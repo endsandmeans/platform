@@ -6,9 +6,11 @@ import { ResearchLink } from "../primitives/ResearchContent";
 export function NetworkDepthNavigation({
   params,
   depth,
+  action = routes.network,
 }: {
   params: Params;
   depth: number;
+  action?: string;
 }) {
   return (
     <Nav
@@ -22,7 +24,7 @@ export function NetworkDepthNavigation({
           key={d}
           control="set-network-depth"
           current={d === depth}
-          href={researchLink(routes.network, params, { depth: String(d) })}
+          href={researchLink(action, params, { depth: String(d) })}
         >
           {d} {d === 1 ? copy.degreeSingular : copy.degreePlural}
         </ResearchLink>

@@ -1,3 +1,5 @@
+import { BoundaryFinancialMetrics } from "../../ui/patterns/BoundaryFinancialMetrics";
+import { getNetworkFinancialTotals } from "../../lib/queries/getNetworkFinancialTotals";
 import { NetworkPathTrace } from "../../ui/patterns/NetworkPathTrace";
 import { networkDrawing } from "../../lib/networkPath";
 import { loadNetworkView } from "../../lib/networkView";
@@ -15,6 +17,7 @@ import {
   ResearchLink,
   SupportingText,
 } from "../../ui/primitives/ResearchContent";
+import { NetworkDiscoveryControls } from "../../ui/patterns/NetworkDiscoveryControls";
 import { NetworkDepthNavigation } from "../../ui/patterns/NetworkDepthNavigation";
 import { RelationshipGraph } from "../../ui/patterns/RelationshipGraph";
 import { RelationshipTable } from "../../ui/patterns/RelationshipTable";
@@ -46,6 +49,10 @@ export default async function Network({
     mode,
     path,
   } = view;
+  const members = Array.from(
+    new Set([id, ...edges.flatMap((e) => [e.subject, e.object])]),
+  ).sort();
+  const totals = await getNetworkFinancialTotals(members, p);
   const selected = param(p, "inspect");
   const selectedEdge = edges.find((e) => selected === "claim." + e.id);
   const nodeId = selected.startsWith("entity.") ? selected.slice(7) : "";
@@ -72,7 +79,11 @@ export default async function Network({
         options={options}
         action={routes.network}
       />
-      <NetworkDepthNavigation params={p} depth={depth} />
+      {param(p, "basis") === "documented" ? (
+        <NetworkDiscoveryControls params={p} action={routes.network} />
+      ) : (
+        <NetworkDepthNavigation params={p} depth={depth} />
+      )}
       <RelationshipGraph
         edges={networkDrawing(edges, path, 16)}
         highlighted={path.map((e) => e.id)}
@@ -106,6 +117,11 @@ export default async function Network({
       />
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
       <RelationshipTable edges={edges} />
+      <BoundaryFinancialMetrics
+        totals={totals}
+        params={{ ...p, members: members.join(",") }}
+        boundary="network"
+      />
       {demo && (
         <ResearchLink
           control="download-network-records"

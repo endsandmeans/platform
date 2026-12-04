@@ -167,6 +167,7 @@ export function MetricGroup({
 export type ListEntry = {
   id: string;
   title: ReactNode;
+  titleCitation?: Citation | null;
   citation: Citation | null;
   description?: ReactNode;
   label?: ReactNode;
@@ -217,6 +218,9 @@ export function RecordList({
             ) : (
               e.title
             )}
+            {e.titleCitation !== undefined && (
+              <CitedValue value={null} citation={e.titleCitation} markerOnly />
+            )}
             {e.description && (
               <div {...slot("recordDescription")}>{e.description}</div>
             )}
@@ -231,10 +235,10 @@ export function RecordList({
 }
 export function DiscoveryColumns({
   network,
-  campaigns,
+  anchors,
 }: {
   network: ReactNode;
-  campaigns: ReactNode;
+  anchors: ReactNode;
 }) {
   return (
     <Row data-ui="DiscoveryColumns" {...slot("discoveryColumns")}>
@@ -245,10 +249,10 @@ export function DiscoveryColumns({
         {network}
       </Col>
       <Col
-        {...componentOptions.rankedCampaignsColumn}
-        {...slot("rankedCampaignsColumn")}
+        {...componentOptions.rankedNetworkAnchorsColumn}
+        {...slot("rankedNetworkAnchorsColumn")}
       >
-        {campaigns}
+        {anchors}
       </Col>
     </Row>
   );

@@ -1,10 +1,11 @@
-import { CitedValue } from "../ui/primitives/Citations";
 import { copy } from "../ui/copy";
 import { sourceCitation, calculationCitation } from "../ui/citations";
 import { getRelationshipRegister } from "../lib/queries/getRelationshipRegister";
-import { getRankedCampaigns } from "../lib/queries/getRankedCampaigns";
+import { getRankedNetworkAnchors } from "../lib/queries/getRankedNetworkAnchors";
+import { anchorMetric, networkDepth } from "../lib/discovery";
+import { NetworkDiscoveryControls } from "../ui/patterns/NetworkDiscoveryControls";
 import { getFilterOptions } from "../lib/queries/getFilterOptions";
-import { getFeaturedNetwork } from "../lib/queries/getFeaturedNetwork";
+import { getNetworkRelationships } from "../lib/queries/getNetworkRelationships";
 import { getHomepageCoverageCounts } from "../lib/queries/getHomepageCoverageCounts";
 import { getDirectoryEntities } from "../lib/queries/getDirectoryEntities";
 import { atlasBrand } from "../ui/brand";
@@ -30,25 +31,25 @@ export default async function Home({
   searchParams: Promise<Params>;
 }) {
   const p = await searchParams;
-  const [edges, campaigns, options, featured, coverage, entities] =
-    await Promise.all([
-      getRelationshipRegister(p),
-      getRankedCampaigns(p),
-      getFilterOptions(),
-      getFeaturedNetwork(p),
-      getHomepageCoverageCounts(),
-      getDirectoryEntities(),
-    ]);
-  const counts = new Map<string, number>();
-  featured.forEach((edge) =>
-    [edge.subject, edge.object].forEach((id) =>
-      counts.set(id, (counts.get(id) ?? 0) + 1),
-    ),
-  );
-  const commonNode = [...counts].sort(
-    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
-  )[0]?.[0];
-
+  const metric = anchorMetric(p),
+    depth = networkDepth(p);
+  const [edges, anchors, options, coverage, entities] = await Promise.all([
+    getRelationshipRegister(p),
+    getRankedNetworkAnchors(p),
+    getFilterOptions(),
+    getHomepageCoverageCounts(),
+    getDirectoryEntities(),
+  ]);
+  const anchor = anchors[0];
+  const scope = {
+    ...p,
+    basis: "documented",
+    depth: String(depth),
+    order: metric,
+  };
+  const featured = anchor
+    ? await getNetworkRelationships(scope, anchor.id, depth)
+    : [];
   return (
     <ResearchPage
       section={copy.discoverySection}
@@ -65,6 +66,7 @@ export default async function Home({
       }
     >
       <RelationshipFilterForm params={p} options={options} />
+      <NetworkDiscoveryControls params={p} />
       <DiscoveryColumns
         network={
           <ResearchSection
@@ -73,8 +75,8 @@ export default async function Home({
               featured.length > 0 && (
                 <ResearchLink
                   control="explore-featured-network"
-                  href={researchLink(routes.network, p, {
-                    focus: commonNode,
+                  href={researchLink(routes.network, scope, {
+                    focus: anchor.id,
                     after: "",
                   })}
                 >
@@ -85,7 +87,7 @@ export default async function Home({
           >
             {featured.length ? (
               <>
-                <RelationshipGraph edges={featured} />
+                <RelationshipGraph edges={featured.slice(0, 12)} />
                 <SupportingText>{copy.featuredNetworkScope}</SupportingText>
               </>
             ) : (
@@ -93,28 +95,30 @@ export default async function Home({
             )}
           </ResearchSection>
         }
-        campaigns={
-          <ResearchSection title={copy.rankedCampaignsHeading}>
-            <SupportingText>{copy.campaignRankingDescription}</SupportingText>
-            {campaigns.length ? (
+        anchors={
+          <ResearchSection title={copy.rankedNetworkAnchorsHeading}>
+            <SupportingText>{copy.networkRankDescription}</SupportingText>
+            {anchors.length ? (
               <RecordList
                 ranked
-                control="open-ranked-campaign"
-                entries={campaigns.map((c) => ({
-                  id: c.id,
-                  citation: calculationCitation("rank", {
-                    ...p,
-                    campaign: c.id,
+                control="open-ranked-network"
+                entries={anchors.map((a) => ({
+                  id: a.id,
+                  citation: calculationCitation(metric, { ...p, anchor: a.id }),
+                  title: a.name,
+                  titleCitation: sourceCitation(a),
+                  href: researchLink(routes.network, scope, {
+                    focus: a.id,
+                    after: "",
                   }),
-                  title: (
-                    <CitedValue value={c.name} citation={sourceCitation(c)} />
+                  description: copy.networkRankScore(
+                    a.score,
+                    copy.networkRankLabels[metric],
                   ),
-                  href: profile(c),
-                  description: c.links + copy.campaignLinksSuffix,
                 }))}
               />
             ) : (
-              <EmptyState>{copy.campaignRankingEmpty}</EmptyState>
+              <EmptyState>{copy.noRankedNetworks}</EmptyState>
             )}
             <ResearchLink
               control="open-ranking-methodology"

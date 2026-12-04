@@ -107,7 +107,10 @@ export function RelationshipFilterForm({
       action={action}
       {...slot("filterForm")}
     >
-      <PreservedFields params={params} names={["q", "focus", "depth"]} />
+      <PreservedFields
+        params={params}
+        names={["q", "focus", "depth", "order", "basis"]}
+      />
       {fields.map((f) => (
         <Col
           {...componentOptions.filterFieldColumn}

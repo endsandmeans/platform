@@ -21,7 +21,6 @@
   "open-profile-source": "ui/templates/RecordProfile.tsx",
   "open-project-methodology": "app/methodology/page.tsx",
   "open-publisher-file": "app/source/[id]/page.tsx",
-  "open-ranked-campaign": "app/page.tsx",
   "open-ranking-methodology": "app/page.tsx",
   "open-relationship-object": "ui/patterns/RelationshipTable.tsx",
   "open-relationship-subject": "ui/patterns/RelationshipTable.tsx",
@@ -58,5 +57,7 @@
   "download-network-records": "app/network/page.tsx",
   "open-publisher-item": "app/source/[id]/page.tsx",
   "next-search-results": "app/search/page.tsx",
-  "first-search-results": "app/search/page.tsx"
+  "first-search-results": "app/search/page.tsx",
+  "open-ranked-network": "app/page.tsx",
+  "select-network-ranking": "ui/patterns/NetworkDiscoveryControls.tsx"
 }

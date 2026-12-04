@@ -1,3 +1,4 @@
+import { getCampaignDeclarations } from "../../../lib/queries/getCampaignDeclarations";
 import { notFound } from "next/navigation";
 import { RecordProfile } from "../../../ui/templates/RecordProfile";
 import { getEntity } from "../../../lib/queries/getEntity";
@@ -17,12 +18,15 @@ export default async function Page({
   const [e] = await getEntity(id);
   if (!e) notFound();
   if (e.kind !== "campaign") notFound();
-  const [edges, identifiers, sources, totals] = await Promise.all([
-    getEntityRelationships(id),
-    getEntityIdentifiers(id),
-    getEntitySources(id),
-    getCampaignFinancialTotals(id),
-  ]);
+  const [edges, identifiers, sources, totals, declarations] = await Promise.all(
+    [
+      getEntityRelationships(id),
+      getEntityIdentifiers(id),
+      getEntitySources(id),
+      getCampaignFinancialTotals(id),
+      getCampaignDeclarations(id),
+    ],
+  );
   return (
     <RecordProfile
       e={e}
@@ -30,6 +34,7 @@ export default async function Page({
       identifiers={identifiers}
       sources={sources}
       totals={totals}
+      declarations={declarations}
     />
   );
 }

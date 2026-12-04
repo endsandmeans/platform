@@ -58,14 +58,57 @@ export const copy = {
   featuredNetworkHeading: "Network explorer",
   exploreNetworkAction: "Explore network",
   featuredNetworkScope:
-    "Centered on the entity with the most matching relationships. Up to 12 edges shown.",
-  filteredNetworkEmpty:
-    "No relationships meet these filters. Organization filings can be explored below.",
-  rankedCampaignsHeading: "Campaigns",
-  campaignRankingDescription:
-    "Ordered by distinct matching relationships touching documented members.",
-  campaignLinksSuffix: " links",
-  campaignRankingEmpty: "No documented campaign memberships match.",
+    "The drawing shows up to 12 documented relationships around the highest-ranked anchor in the selected scope.",
+  filteredNetworkEmpty: "No documented networks match this scope.",
+  rankedNetworkAnchorsHeading: "Networks by anchor",
+  networkRankingLabel: "Order network anchors",
+  networkRankLabels: {
+    documented_links: "Documented relationships",
+    documented_transfers: "Documented transfers",
+  },
+  networkRankDescription:
+    "Each score counts distinct records directly touching its anchor. A connection alone does not establish coordination, control or intent.",
+  networkScopeSummary: (
+    metric: string,
+    depth: number,
+    period: string,
+    place: string,
+    role: string,
+    category: string,
+  ) =>
+    metric +
+    " · " +
+    depth +
+    (depth === 1 ? " degree" : " degrees") +
+    " · " +
+    period +
+    " · " +
+    place +
+    " · " +
+    role +
+    " · " +
+    category,
+  networkPeriodRange: (from: string, to: string) => from + " to " + to,
+  periodOpen: "open",
+  allRecordedDates: "All recorded dates",
+  allRecordedPlaces: "All recorded places",
+  allGeographicRoles: "All geographic roles",
+  allDocumentedRelationships: "All documented relationships",
+  noRankedNetworks: "No anchor has a qualifying record in this scope.",
+  networkRankScore: (score: number, metric: string) => metric + " · " + score,
+  networkFinancialFlowsHeading:
+    "Transfers across the displayed network boundary",
+  networkFinancialBoundaryDescription:
+    "The boundary contains the anchor and every endpoint in this filtered network table. Each eligible transfer touching that boundary counts once in its original currency. Incoming and outgoing include transfers that cross its edge.",
+  networkFinancialMetricLabels: {
+    gross_known: "Gross transfers",
+    external_known: "Incoming external funding",
+    internal_known: "Within the boundary",
+    outgoing_known: "Leaving the boundary",
+    unknown_amounts: "Records with unknown amounts",
+  },
+  noNetworkTransfers:
+    "No eligible transfers touch this network boundary in the selected scope.",
   rankingMethodLink: "How results are ordered",
   relationshipRegisterHeading: "Relationship register",
   nextRelationshipsAction: "Next relationships",
@@ -78,13 +121,13 @@ export const copy = {
   methodologyTitle: "Reading the atlas",
   countingHeading: "What the register counts",
   countingDescription:
-    "Campaigns are ordered by the number of distinct matching relationships touching a documented member. A shared donor or a common board member alone establishes neither control nor coordination.",
+    "Networks are ordered by their anchor’s documented relationships or transfers within the selected scope. A shared donor or a common board member alone establishes neither control nor coordination.",
   evidenceStandardsHeading: "Evidence and uncertainty",
   evidenceStandardsDescription:
     "Each relationship identifies its source, locator, attribution and methodology. Documented claims require a primary source. Reported claims, inferences, disputes and unknowns retain their labels. A source can be challenged.",
   accountingHeading: "Accounting boundaries",
   accountingDescription:
-    "Gross transfers include each current transaction touching a campaign member once. External funding enters from outside the current membership boundary. Totals stay in original currencies. Undisclosed amounts are counted separately. A transfer through two members establishes no claim about the origin of particular funds.",
+    "Gross transfers include each current transaction touching the stated boundary once. External funding enters from outside that boundary. Totals stay in original currencies. Undisclosed amounts are counted separately. A transfer through two members establishes no claim about the origin of particular funds.",
   coverageHeading: "Dataset coverage",
   syntheticCoverageDescription:
     "Synthetic records illustrate the research tools. No real-world findings appear in this mode.",
@@ -101,6 +144,7 @@ export const copy = {
     "Explore incoming and outgoing connections. Line direction follows each recorded claim.",
   networkExplorerLimits:
     "The initial view follows up to 8 relationships per step. Expand up to four branches in pages of eight, up to three pages per branch and three degrees from the focus. The view shows up to 50 table rows and 16 graph edges. Solid lines indicate funding. Select a line to inspect its evidence.",
+  campaignDeclarationHeading: "Source-declared effort",
   officialIdentifiersHeading: "Official identifiers",
   searchMatchedField: (field: string, value: string) => field + " · " + value,
   searchNextPageAction: "Next search results",
@@ -263,13 +307,16 @@ export const copy = {
     import:
       "Method v1. The import manifest records the eligible rows in the original archive and its selection rule. These are the selected source records from the same archive checksum.",
     entities: "Count of published entity IDs visible to this reader.",
-    records:
-      "Count of published, redistributable source versions visible to this reader.",
+    records: "Count of source versions permitted for display to this reader.",
     claims:
       "Count of current published relationship IDs visible to this reader.",
+    documented_links:
+      "Method v1. Count distinct documented, unchallenged relationships incident to the anchor within the selected period, geography and category. A self-link counts once. Ties use the stable anchor identifier.",
+    documented_transfers:
+      "Method v1. Count distinct eligible transfer records incident to the anchor within the selected period, geography and category. Each transaction counts once. Ties use the stable anchor identifier.",
     rank: "Count distinct matching relationships touching at least one documented, unchallenged campaign member.",
     gross_known:
-      "Sum known amounts for current transactions touching the membership boundary, once per identity and currency.",
+      "Sum known amounts for current transactions touching the stated boundary, once per identity and currency.",
     external_known:
       "Sum known amounts entering from a non-member to a member, in the reported currency.",
     internal_known:
@@ -277,6 +324,6 @@ export const copy = {
     outgoing_known:
       "Sum known amounts leaving a member for a non-member, in the reported currency.",
     unknown_amounts:
-      "Count transactions with undisclosed amounts touching the membership boundary, by currency.",
+      "Count transactions with undisclosed amounts touching the stated boundary, by currency.",
   },
 } as const;

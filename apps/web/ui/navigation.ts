@@ -21,6 +21,8 @@ export const filterFields = [
 ] as const;
 export const queryFields = [
   "q",
+  "order",
+  "basis",
   ...filterFields,
   "focus",
   "depth",
@@ -32,7 +34,9 @@ export const queryFields = [
 export function queryValue(p: Params, key: string) {
   const value = p[key];
   return typeof value === "string"
-    ? value.trim().slice(0, key === "branches" ? 512 : 150)
+    ? value
+        .trim()
+        .slice(0, key === "members" ? 4096 : key === "branches" ? 512 : 150)
     : "";
 }
 export function researchLink(

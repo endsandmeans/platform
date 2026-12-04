@@ -44,7 +44,7 @@ class DataLayer(unittest.TestCase):
             source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
         source_terms.mirror(self.db)
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
-        self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|3")
+        self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|4")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
     def test_migrations_repeat_and_reject_drift(self):
@@ -58,6 +58,19 @@ class DataLayer(unittest.TestCase):
         finally:
             digest=hashlib.sha256((ROOT/"migrations/001_foundation.sql").read_bytes()).hexdigest()
             psql(f"UPDATE em_meta.migration SET sha256='{digest}' WHERE name='001_foundation.sql'",self.db)
+
+    def test_network_ranking_and_arbitrary_boundary(self):
+        self.assertEqual(self.query(f"SELECT count(*) FROM api.anchor_metric_records(NULL,NULL,NULL,NULL,NULL,'documented_transfers') WHERE anchor_id='{uid(2)}'"),"3")
+        self.assertEqual(self.query(f"SELECT count(*) FROM api.anchor_metric_records(NULL,NULL,NULL,NULL,NULL,'documented_links') WHERE anchor_id='{uid(2)}'"),"6")
+        self.assertEqual(self.query(f"SELECT * FROM api.boundary_totals(ARRAY['{uid(2)}'::uuid,'{uid(2)}'::uuid])"),"USD|205.25|105.25||100.00|0|3")
+        self.assertEqual(self.query(f"SELECT * FROM api.boundary_totals(ARRAY['{uid(2)}'::uuid,'{uid(3)}'::uuid])"),
+                         self.query(f"SELECT * FROM api.campaign_totals('{uid(5)}')"))
+        self.assertEqual(self.query(f"SELECT count(*) FROM api.boundary_totals(ARRAY['{uid(2)}'::uuid],NULL,'2026-01-01')"),"0")
+        self.assertEqual(self.query(f"SELECT count(*) FROM api.campaign_declaration WHERE entity_id='{uid(5)}'"),"1")
+        probe=psql(f"""BEGIN; INSERT INTO core.entity(dataset,id,kind,name,publishable)
+              VALUES('synthetic','{uid(399)}','campaign','Undeclared fixture',true);
+            SET LOCAL ROLE em_demo_reader; SELECT count(*) FROM api.entity WHERE id='{uid(399)}'; ROLLBACK;""",self.db)
+        self.assertEqual(probe.stdout.strip(),"0")
 
     def test_financial_boundary_and_currency(self):
         self.assertEqual(self.query(f"SELECT * FROM api.campaign_totals('{uid(5)}')"),

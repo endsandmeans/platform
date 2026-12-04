@@ -1,3 +1,5 @@
+import type { CampaignDeclaration } from "../../lib/queries/getCampaignDeclarations";
+import { BoundaryFinancialMetrics } from "../patterns/BoundaryFinancialMetrics";
 import { copy } from "../copy";
 import { sourceCitation, calculationCitation } from "../citations";
 import { CitedValue } from "../primitives/Citations";
@@ -28,6 +30,7 @@ export function RecordProfile({
   sources,
   totals,
   transferTotals = [],
+  declarations = [],
 }: {
   e: Entity;
   edges: Edge[];
@@ -35,6 +38,7 @@ export function RecordProfile({
   sources: SourceRecord[];
   totals: FinancialTotal[];
   transferTotals?: EntityTransferTotal[];
+  declarations?: CampaignDeclaration[];
 }) {
   const campaign = e.kind === "campaign",
     id = e.id;
@@ -44,6 +48,18 @@ export function RecordProfile({
         section={human(e.kind) + copy.profileSectionSuffix}
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
       >
+        {declarations.length > 0 && (
+          <ResearchSection title={copy.campaignDeclarationHeading}>
+            <RecordList
+              entries={declarations.map((d) => ({
+                id: d.source_id!,
+                title: d.declaration,
+                label: d.locator,
+                citation: sourceCitation(d),
+              }))}
+            />
+          </ResearchSection>
+        )}
         {identifiers.length > 0 && (
           <ResearchSection title={copy.officialIdentifiersHeading}>
             <RecordFields
@@ -92,35 +108,11 @@ export function RecordProfile({
           </ResearchSection>
         )}
         {campaign && (
-          <ResearchSection title={copy.financialFlowsHeading}>
-            <SupportingText>{copy.financialBoundaryDescription}</SupportingText>
-            {totals.map((t) => (
-              <MetricGroup
-                key={t.currency}
-                title={t.currency}
-                entries={(
-                  [
-                    "gross_known",
-                    "external_known",
-                    "internal_known",
-                    "outgoing_known",
-                    "unknown_amounts",
-                  ] as const
-                ).map((key) => [
-                  copy.financialMetricLabels[key],
-                  t[key] ?? copy.noKnownAmount,
-                  calculationCitation(
-                    key,
-                    { campaign: id, currency: t.currency },
-                    true,
-                  ),
-                ])}
-              />
-            ))}
-            {!totals.length && (
-              <EmptyState>{copy.noCampaignTransfers}</EmptyState>
-            )}
-          </ResearchSection>
+          <BoundaryFinancialMetrics
+            totals={totals}
+            boundary="campaign"
+            params={{ campaign: id }}
+          />
         )}
         <ResearchSection
           title={copy.connectedRecordsHeading}

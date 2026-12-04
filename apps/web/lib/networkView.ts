@@ -1,7 +1,8 @@
+import { networkDepth } from "./discovery";
 import { getEntity } from "./queries/getEntity";
 import { getNetworkRelationships } from "./queries/getNetworkRelationships";
 import { getNetworkBranchRelationships } from "./queries/getNetworkBranchRelationships";
-import { readBranches, expandNetwork, branchLimits } from "./networkBranches";
+import { readBranches, expandNetwork } from "./networkBranches";
 import { findVisiblePath, traceMode } from "./networkPath";
 import { param, uuid, type Params } from "./research";
 
@@ -9,13 +10,7 @@ import { param, uuid, type Params } from "./research";
 export async function loadNetworkView(params: Params) {
   const id = param(params, "focus");
   if (!uuid(id)) return null;
-  const depth = Math.max(
-    1,
-    Math.min(
-      branchLimits.distance,
-      Number.parseInt(param(params, "depth")) || 1,
-    ),
-  );
+  const depth = networkDepth(params);
   const [[entity], base] = await Promise.all([
     getEntity(id),
     getNetworkRelationships(params, id, depth),

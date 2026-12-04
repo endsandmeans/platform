@@ -132,7 +132,7 @@ if (!unavailable)
     await metric.getByRole("link", { name: "Underlying records" }).click();
     await expect(
       page.getByText(
-        "Count of published, redistributable source versions visible to this reader.",
+        "Count of source versions permitted for display to this reader.",
       ),
     ).toBeVisible();
     let actual = 0;
@@ -478,4 +478,85 @@ if (demo)
       .click();
     await expect(records).toHaveCount(1);
     await expect(records).toHaveAttribute("href", "/evidence/" + id(205));
+  });
+
+if (demo)
+  test("network discovery changes its metric, depth, period and geographic scope", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const anchors = page.locator('[data-control="open-ranked-network"]');
+    const anchor = anchors.first();
+    await expect(anchor).toBeVisible();
+    const original = await anchors.allTextContents();
+    await page
+      .getByRole("link", { name: "Documented transfers", exact: true })
+      .click();
+    await expect(page).toHaveURL(/order=documented_transfers/);
+    await expect(
+      page.getByText(/Documented transfers · 1 degree/),
+    ).toBeVisible();
+    expect(await anchors.allTextContents()).not.toEqual(original);
+    await page
+      .locator('[data-control="set-network-depth"]')
+      .filter({ hasText: "2 degrees" })
+      .click();
+    await expect(anchor).toHaveAttribute("href", /depth=2/);
+    await page
+      .locator('[data-control="filter-geography"]')
+      .selectOption("Fictional North");
+    await page
+      .locator('[data-control="filter-geographic-role"]')
+      .selectOption("funding_origin");
+    await page.locator('[data-control="apply-relationship-filters"]').click();
+    await expect(anchors).toHaveCount(2);
+    await anchor.click();
+    await expect(
+      page.getByRole("heading", {
+        name: "Transfers across the displayed network boundary",
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("100.00", { exact: false }).first(),
+    ).toBeVisible();
+    const metric = page
+      .locator(
+        '[data-ui="BoundaryFinancialMetrics"] [data-control="inspect-calculation-records"]',
+      )
+      .first();
+    await metric.click();
+    await expect(
+      page.locator('[data-control="open-calculation-record"]'),
+    ).toHaveCount(1);
+    await page.goto("/?order=documented_transfers&from=2026-01-01");
+    await expect(anchors).toHaveCount(0);
+    await expect(
+      page.getByText("No anchor has a qualifying record in this scope."),
+    ).toBeVisible();
+  });
+
+if (!demo && !unavailable)
+  test("a reader with no declared campaigns can discover any available documented networks", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Networks by anchor" }),
+    ).toBeVisible();
+    const rows = page.locator('[data-control="inspect-relationship-evidence"]');
+    if (await rows.count()) {
+      const anchor = page
+        .locator('[data-control="open-ranked-network"]')
+        .first();
+      await expect(anchor).toHaveAttribute("href", /basis=documented/);
+      await anchor.click();
+      await expect(
+        page.getByRole("heading", {
+          name: "Transfers across the displayed network boundary",
+        }),
+      ).toBeVisible();
+    } else
+      await expect(
+        page.getByText("No anchor has a qualifying record in this scope."),
+      ).toBeVisible();
   });

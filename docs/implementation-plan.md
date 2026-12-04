@@ -11,7 +11,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | Item | State | Existing behavior and required revision |
 | --- | --- | --- |
 | Revised local terms gate | Done | Distinguish prepared government samples from public deployment and distribution. Preserve the sampled rows and drift flags. |
-| 4.1 Computed networks | Next | Replace homepage campaign ordering with bounded, adjustable anchor-network rankings. Generalize campaign accounting to explicit boundaries. |
+| 4.1 Computed networks | Verified | Homepage ranks documented connections without a campaign. The network ledger uses its displayed endpoints, filters and currency. Campaign pages require a source declaration. |
 | 4.2 Objectives | Pending | Constrain objectives to exact quoted evidence or published codes with source definitions. Test search and empty states. |
 | 4.3 Outcomes and beneficiaries | Pending | Require sourced official events and explicit beneficiary statements. Apply the standing timing note. |
 | 4.4 Computation boundary | Pending | Register deterministic methods and block model dependencies and service calls in application and ingestion CI. |
@@ -59,6 +59,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Computed network verification
+
+`make DB=native test` passed all 12 UI tests, 14 database and connector tests, the production build, both HTTP research paths and 60 browser cases across two viewport sizes. A reader can change the ordering and depth, filter by date and place, open a network and follow a subtotal to the contributing claims. The local sample exercised discovery with zero campaigns. The first browser run caught a citation link inside the anchor link on the homepage. The shared record list now renders them as independently operable links. The database tests compare campaign and explicit boundaries, repeated members, distinct ranking bases and an undeclared campaign.
 
 ### Prepared government samples
 

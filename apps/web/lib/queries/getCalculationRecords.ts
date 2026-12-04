@@ -1,6 +1,7 @@
 import { rows } from "./client";
 import { entitySource, filtered } from "./fragments";
 import { filterArgs, type Params, uuid } from "../research";
+import { anchorMetrics } from "../discovery";
 import { routes } from "../../ui/navigation";
 import type { SourcePointer } from "./types";
 
@@ -46,6 +47,27 @@ export async function getCalculationRecords(
     sql =
       "SELECT id,publisher||' · '||source_key title,'source' destination,id source_id,NULL::uuid assertion_id,'documented' classification,'source' basis,NULL::text amount,NULL::text currency FROM api.source WHERE checksum_sha256=$1";
     args = [params.archive];
+  } else if (
+    Object.hasOwn(anchorMetrics, metric) &&
+    typeof params.anchor === "string" &&
+    uuid(params.anchor)
+  ) {
+    sql = `SELECT r.id,r.statement title,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
+      'relationship' basis,NULL::text amount,NULL::text currency
+      FROM api.anchor_metric_records($1,$2,$3,$4,$5,$6) a JOIN api.relationship r ON r.id=a.assertion_id WHERE a.anchor_id=$7`;
+    args = [...filterArgs(params), metric, params.anchor];
+  } else if (
+    Object.hasOwn(buckets, metric) &&
+    typeof params.members === "string" &&
+    typeof currency === "string" &&
+    /^[A-Z]{3}$/.test(currency)
+  ) {
+    const members = params.members.split(",");
+    if (members.length > 101 || !members.every(uuid)) return [];
+    sql = `SELECT r.id,r.statement title,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
+      'transfer' basis,b.amount::text,b.currency FROM api.boundary_transfer_basis($1,$2,$3,$4,$5,$6) b
+      JOIN api.relationship r ON r.id=b.assertion_id WHERE b.currency=$7 AND ${buckets[metric as keyof typeof buckets]}`;
+    args = [members, ...filterArgs(params), currency];
   } else if (
     typeof campaign === "string" &&
     uuid(campaign) &&

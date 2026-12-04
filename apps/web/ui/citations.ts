@@ -24,6 +24,8 @@ export function calculationCitation(
   const query = new URLSearchParams({ metric });
   for (const key of [
     "archive",
+    "members",
+    "anchor",
     "campaign",
     "entity",
     "direction",
