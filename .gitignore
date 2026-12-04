@@ -168,3 +168,5 @@ data/private/
 *.dump
 *.sql.gz
 .pgpass
+# Next generates this declaration for the installed framework.
+next-env.d.ts

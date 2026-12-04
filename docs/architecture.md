@@ -1,0 +1,13 @@
+# Request and data paths
+
+A visitor requests the atlas, selects a published campaign or organization, follows a graph edge and opens its source version. The Next.js server binds values to PostgreSQL query parameters. Its connection pool uses a dedicated login with one reader group. Queries read security-barrier views in the api schema. The application checks its role at startup on the first query. It exposes read-only pages and no administrative endpoints.
+
+Ingestion runs separately. A checksummed archive passes a source-specific field allowlist and deterministic sample into a single transaction. A namespace-qualified external identifier maps to a stable UUID. Source record versions, aliases, normalized filing links and run counts commit together. Updating an entity label preserves its previous name. A repeat of the same file reuses IDs. The provenance model and financial boundaries are described in [methodology](methodology.md).
+
+The database separates public records and synthetic fixtures by a dataset discriminator and composite foreign keys. Publication views select a dataset from database role membership. The browser cannot switch datasets. The demonstration server uses its own login and a global banner. Proprietary or restricted source payloads are never selectable from the reader roles. Both modes share schema, UI and query code.
+
+## Local operation and recovery
+
+Use a dedicated local PostgreSQL cluster. The owner runs setup, migrations, imports and fixtures. Locally generated login files in .local/ and the Compose password in .env are private. Compose binds PostgreSQL to loopback. The web server binds to loopback. Native installations must permit password authentication for the generated reader logins. Set up ordinary host-level access controls before considering a deployment. No public deployment is configured.
+
+Stop the local web process with Ctrl-C. Stop Compose with make stop; the named volume retains the database. Before an upgrade, take a private pg_dump in custom format. Restore it into a fresh dedicated database, run make setup against the restored database and verify counts, provenance and both reader modes before switching. Preserve secrets separately or explicitly provision replacement reader logins. Public observability, rate limiting at an ingress, scheduled backups and recovery drills are future operational gates.

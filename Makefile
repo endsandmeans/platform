@@ -1,0 +1,33 @@
+PYTHON ?= python3
+DB ?= compose
+export EM_DB_BACKEND := $(DB)
+export NEXT_TELEMETRY_DISABLED := 1
+
+.PHONY: setup dev demo test test-data test-http import-fec import-irs stop
+setup:
+	npm ci --cache .scratch/npm
+	$(PYTHON) scripts/db.py setup
+
+dev:
+	$(PYTHON) scripts/db.py web
+
+demo:
+	$(PYTHON) scripts/db.py demo
+
+test: test-data test-http
+
+test-data:
+	$(PYTHON) -m unittest discover -s tests -v
+
+test-http:
+	npm run build
+	$(PYTHON) -m scripts.check_http
+
+import-fec:
+	$(PYTHON) -m ingestion.import_records fec
+
+import-irs:
+	$(PYTHON) -m ingestion.import_records irs
+
+stop:
+	docker compose stop db

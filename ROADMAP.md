@@ -1,0 +1,11 @@
+# Delivery status
+
+| Area | Working today | Remaining work |
+| --- | --- | --- |
+| Foundation | Checksummed migrations, PostgreSQL readers, provenance, immutable source and assertion versions, explicit dataset boundaries. | Production hardening, backup drills, review and correction tools. |
+| Discovery | Database-driven network, campaigns ordered by a disclosed metric, universal substring search, category, role, geography and date filters, stable profiles and evidence links. | Fuzzy and structured queries, geographic map, additional rankings and presentation of broader coverage. |
+| Network and finance | Directed edges, linked nodes and evidence, zoom, bounded expansion, shareable views and accessible table. Decimal gross, internal, incoming and outgoing totals by currency. | Explicit path finder, larger graph layouts, historical campaign boundaries, currency conversions and reconciliation across source systems. |
+| Real sources | FEC committee master and IRS Form 990 e-file index, deterministic capped samples, source-level coverage and organization-to-record links. | FEC committee transfers, Form 990 schedules, scheduled refreshes and review of new source versions. Current real records establish neither transfers nor campaigns. |
+| Governance and reach | Open software, public methodology, published limitations and a contributor correction path. | Submission review, public API and exports, additional jurisdictions, institutional governance. |
+
+The [implementation plan](docs/implementation-plan.md) records checks for the current slice. The complete MVP is evaluated against specification §38. Production deployment requires an explicit decision.

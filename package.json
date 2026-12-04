@@ -1,0 +1,25 @@
+{
+  "name": "ends-and-means",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "packageManager": "npm@11.9.0",
+  "scripts": {
+    "build": "next build apps/web --webpack",
+    "dev": "next dev apps/web --hostname 127.0.0.1 --webpack",
+    "start": "next start apps/web --hostname 127.0.0.1"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
