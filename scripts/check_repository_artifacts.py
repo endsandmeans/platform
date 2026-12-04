@@ -14,6 +14,8 @@ CONFIG = {
     "requirements.txt", "requirements-checks.txt",
     "governance/api-v1.json", "governance/computation.json", "governance/dependency-licenses.json",
     "ingestion/fec_transfers_manifest.json", "ingestion/manifests.json",
+    *(f"scripts/publication_projection/{name}.sql" for name in
+      ("documentation", "relationship", "state", "volume_controls")),
     *(f"apps/web/ui/{name}.json" for name in (
         "citation-owners", "claim-templates", "component-owners", "control-owners",
         "metric-registry", "query-owners", "route-owners")),

@@ -41,3 +41,36 @@ At application commit `342ff8c`, the same fixture and budgets ran against migrat
 | Depth-two network | 2 s | 7.173 s | 0/4 |
 
 All 16 requests returned HTTP 500. PostgreSQL reported statement cancellations at the configured timeout. The measurements include other request work and cannot attribute the extra elapsed time to individual queries. The command exited 1 and removed its disposable database. Successful latency at this scale remains unknown. The [cost estimate](cost-estimate.md) uses this fixture’s storage. Larger real imports still require an approved performance approach and a passing representative run.
+
+## Publication projection prototype
+
+Run `make test-volume-projection` or `make DB=native test-volume-projection`. The target builds the ordinary production app, prepares a fresh synthetic database, installs its indexed reader and runs the same four HTTP cases and limits. It then checks every generated transfer, withdraws the source for the first ten lines, measures the fallback and rebuild, verifies the remaining lines, and removes the database. Normal setup does not install the indexed copies.
+
+The first indexed implementation still expanded dates for every eligible edge before choosing a page. PostgreSQL’s graph plan materialized roughly 981,000 rows per loop to return 50 links. Fetching details by selected edge ID reduced the measured depth-two SQL execution to 18.724 ms in that diagnostic database. That measurement excludes HTTP, financial queries and page rendering. Supporting dates now use the requested comparison day, including for printed or shared historical views.
+
+On the first complete four-route run with those changes, all 16 HTTP requests returned a valid reader page. The slowest times were 5.849 s for home, 1.531 s for the profile, 2.724 s for search and 1.912 s for the graph. The homepage still grouped anchor records at request time and search still traversed wide relationship rows. The next build projected the default rankings and the narrow text and transaction fields used for matching. Filtered rankings retain the governed financial or relationship ledger. Search still performs literal substring matching and resolves financial presentation and citations for the selected page.
+
+The ordinary official reader initially timed out on a no-match search with the new live search input. Its unbounded join took 3.973 s to count 89 rows. Migration 061 evaluates the existing admitted claim and transfer sets once before joining. The same count took 0.157 s and the real HTTP search returned its correct empty result in 0.799 s.
+
+### Final production HTTP results
+
+PostgreSQL 16.16, migrations through 061, 20,000 organizations, 120,000 source versions and one million transfers. Each route used the dedicated demonstration login, normal production build and unchanged five-second statement limit. The first request warmed the route. The budget applies to the slowest of the next three.
+
+| Route | Budget | Warmup | Timed requests | Slowest | Result |
+| --- | ---: | ---: | --- | ---: | --- |
+| Homepage | 3 s | 1.442 s | 1.312, 1.275, 1.416 s | 1.416 s | Pass |
+| Organization profile | 2 s | 0.965 s | 0.824, 0.790, 0.712 s | 0.824 s | Pass |
+| Exact organization search | 2 s | 0.741 s | 0.773, 0.905, 0.840 s | 0.905 s | Pass |
+| Depth-two graph | 2 s | 1.080 s | 0.781, 0.670, 0.768 s | 0.781 s | Pass |
+
+All 16 requests returned valid pages. A separate HTTP check followed the USD 0.43 transfer to filing 5, line locator `lines[1]`. The independent full-population check regenerated every expected citation, source key, locator, endpoint, currency and amount. It reconciled 1,000,000 rows to USD 404,088,767.30.
+
+The initial projection took 164.49 s to install, populate and prepare for reads. Its tables used 1,973,649,408 bytes and its indexes used 594,460,672 bytes, together **2.39 GiB in addition to the original database**. The complete fixture database occupied 3,781,794,839 bytes. Temporary files and WAL during refresh are outside those figures.
+
+### Withdrawal and availability
+
+Withdrawing the first ten-line filing committed in 0.004 s. A fresh reader confirmed that the source was hidden and the old projection was ineligible in 1.369 s. During invalidation the full live transfer total exceeded the five-second statement limit in 5.010 s. The reader did not return the previous total. On the smaller mixed fixture, the original and indexed paths agreed exactly under withdrawals, amendments, held reviews and identity changes. Those checks include citation locators, original currencies, self-transfers and boundary totals.
+
+The rebuild took 250.83 s. The independent control verified all 999,990 remaining filing lines, citations and endpoint pairs. Their total was USD 404,088,766.65, exactly USD 0.65 below the original. Immediately after the rebuild the projection occupied 3,946,856,448 table bytes and 890,912,768 index bytes (4.51 GiB combined). Those sizes include space occupied by old row versions. Steady-state space reuse after vacuum remains unmeasured. The run exited 0 and removed its disposable database.
+
+Keep the projection opt-in. Before expanding imports, test incremental maintenance under concurrent withdrawals and writes, measure how long a correct total takes throughout the update, and repeat on concentrated hubs and amendment histories. Include writer waits and peak disk use in the adoption decision.
