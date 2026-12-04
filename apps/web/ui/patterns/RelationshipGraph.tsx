@@ -2,25 +2,46 @@ import { copy } from "../copy";
 import { instance, type Graph } from "@viz-js/viz";
 import sanitizeHtml from "sanitize-html";
 import type { Edge } from "../../lib/research";
-import { routes } from "../navigation";
+import { networkInspectionLink, routes, type Params } from "../navigation";
 import { graphLayout } from "./graphSettings";
 import { RelationshipGraphViewport } from "./RelationshipGraphViewport";
 let engine: ReturnType<typeof instance> | undefined;
-export async function RelationshipGraph({ edges }: { edges: Edge[] }) {
+export async function RelationshipGraph({
+  edges,
+  networkParams,
+}: {
+  edges: Edge[];
+  networkParams?: Params;
+}) {
   if (!edges.length) return null;
+  const nodeHref = (id: string) =>
+    networkParams
+      ? networkInspectionLink(networkParams, "entity." + id)
+      : routes.entity(id);
+  const edgeHref = (id: string) =>
+    networkParams
+      ? networkInspectionLink(networkParams, "claim." + id)
+      : routes.evidence(id);
   const names = new Map<string, string>();
   const links = new Map<
     string,
-    { label: string; control: "open-graph-node" | "inspect-graph-edge" }
+    {
+      label: string;
+      control:
+        | "open-graph-node"
+        | "inspect-graph-edge"
+        | "inspect-network-node"
+        | "inspect-network-edge";
+    }
   >();
   for (const edge of edges) {
     names.set(edge.subject, edge.src);
     names.set(edge.object, edge.dst);
-    links.set(routes.evidence(edge.id), {
+    links.set(edgeHref(edge.id), {
       label: [edge.src, edge.predicate.replaceAll("_", " "), edge.dst].join(
         " ",
       ),
-      control: "inspect-graph-edge",
+      control: networkParams ? "inspect-network-edge" : "inspect-graph-edge",
     });
   }
   const graph: Graph = {
@@ -42,20 +63,20 @@ export async function RelationshipGraph({ edges }: { edges: Edge[] }) {
         name.length > graphLayout.labelCharacters
           ? name.slice(0, graphLayout.labelCharacters - 1) + "…"
           : name;
-      links.set(routes.entity(id), {
+      links.set(nodeHref(id), {
         label: label === name ? name : copy.graphAccessibleName(label, name),
-        control: "open-graph-node",
+        control: networkParams ? "inspect-network-node" : "open-graph-node",
       });
       return {
         name: id,
-        attributes: { label, URL: routes.entity(id), tooltip: name },
+        attributes: { label, URL: nodeHref(id), tooltip: name },
       };
     }),
     edges: edges.map((e) => ({
       tail: e.subject,
       head: e.object,
       attributes: {
-        URL: routes.evidence(e.id),
+        URL: edgeHref(e.id),
         style: e.predicate === "funds" ? "solid" : "dashed",
       },
     })),

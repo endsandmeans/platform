@@ -41,3 +41,10 @@ export function researchLink(
   }
   return path + "?" + query.toString();
 }
+
+export function networkInspectionLink(params: Params, selection?: string) {
+  const base = researchLink(routes.network, params, {});
+  return selection
+    ? base + "&inspect=" + encodeURIComponent(selection) + "#network-inspector"
+    : base + "#network-inspector-select";
+}

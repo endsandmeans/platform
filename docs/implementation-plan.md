@@ -64,3 +64,13 @@ The graph decision records how to add branch expansion, evidence panels and high
 The imported-record audit caught an accessible-name mismatch on truncated graph nodes. The graph now includes the visible short label in its full accessible name, with a regression test. The pagination and keyboard tests wait for the destination and enter the shared table citation through its caption. A stale-slot probe caught the slot factory counting its own declaration as usage. The fixture test now requires a consuming component.
 
 Human review remains for screen-reader announcements, dense graph legibility, physical touch/pinch comfort and interpretation of original documents. The [ownership index](ui-governance.md) and [graph decision](decisions/2026-12-03-bounded-graph-rendering.md) identify the implementation owner and outstanding graph work.
+
+## Network investigation
+
+The bounded graph decision defines the next investigation checkpoints on PR #1. In the explorer, a reader should be able to select an entity or relationship, inspect its evidence, and share or close the selection while retaining the network filters. Profile and evidence pages remain available through ordinary links.
+
+1. Deliver in-place node and assertion inspection with a keyboard-equivalent selector. Admit only selections present in the current reader's bounded result. Verify share, close, back, source navigation and reader isolation.
+2. Extend the same network view with branch-specific expansion and bounded traversal. Validate shared descendants, deterministic limits and filter changes before recording availability in the roadmap.
+3. Add bounded directed path inspection with ordered, cited steps. Verify that unsupported direction, missing amounts and truncated views retain their uncertainty.
+
+The inspector checkpoint passed `make DB=native test` on the production build: nine UI/governance tests, ten database tests and 44 browser checks. The inspector accepts only records in the filtered network. Desktop and mobile tests opened an SVG edge by keyboard, reopened the shared selection, followed the entity selector, closed it with focus restored and revisited it through browser history.

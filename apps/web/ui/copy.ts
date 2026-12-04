@@ -1,5 +1,20 @@
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  networkClaimStatement: "Claim",
+  networkInspectorHeading: "Inspect this network",
+  inspectNetworkRecordLabel: "Entity or relationship",
+  chooseNetworkRecord: "Choose a record",
+  inspectNetworkEntities: "Entities",
+  inspectNetworkRelationships: "Relationships",
+  networkEdgeLabel: (subject: string, relationship: string, object: string) =>
+    subject + " · " + relationship + " · " + object,
+  inspectNetworkAction: "Inspect record",
+  openNetworkProfile: "Open full profile",
+  openNetworkEvidence: "Open full evidence record",
+  clearNetworkInspection: "Close inspection",
+  networkSelectionOutsideView:
+    "This record is outside the current network view.",
+
   metadataAtlasSuffix: " | Research atlas",
   discoverySection: "Discovery atlas",
   discoveryDescription:

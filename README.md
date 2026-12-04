@@ -56,3 +56,5 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 * [Permanent specification](docs/spec.md) · [Development principles](AGENTS.md)
 
 The software is licensed under [AGPL-3.0](LICENSE). Source data retains its own conditions.
+
+In the network explorer, select a node or relationship in the drawing or use **Inspect this network**. The selection URL retains the filters and depth. Open its source or full record, or close inspection to return to the selector.

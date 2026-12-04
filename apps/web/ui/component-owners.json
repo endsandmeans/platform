@@ -21,5 +21,6 @@
   "RecordProfile": "ui/templates/RecordProfile.tsx",
   "CitedValue": "ui/primitives/Citations.tsx",
   "SourceMarker": "ui/primitives/Citations.tsx",
-  "PreservedFields": "ui/patterns/ResearchForms.tsx"
+  "PreservedFields": "ui/patterns/ResearchForms.tsx",
+  "NetworkInspector": "ui/patterns/NetworkInspector.tsx"
 }

@@ -214,3 +214,50 @@ if (demo)
     await page.goto("/methodology?metric=__proto__");
     await expect(page.getByText("Calculation unavailable")).toBeVisible();
   });
+
+if (demo)
+  test("inspect graph evidence, reopen a shared URL and close with the keyboard", async ({
+    page,
+  }) => {
+    const base = "/network?focus=" + id(2) + "&depth=2&category=funds";
+    await page.goto(base);
+    const edge = page.locator('[data-control="inspect-network-edge"]').first();
+    const destination = await edge.getAttribute("href");
+    await edge.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new URL(destination, page.url()).href);
+    const panel = page.locator('[data-ui="NetworkInspector"]');
+    await expect(
+      panel.getByRole("link", { name: "Open full evidence record" }),
+    ).toBeVisible();
+    await expect(
+      panel.locator('[data-control="inspect-value-source"]'),
+    ).toHaveCount(1);
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    await page.reload();
+    await expect(panel.getByText("Claim", { exact: true })).toBeVisible();
+    const select = panel.locator("select");
+    await select.selectOption("entity." + id(2));
+    await select.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(
+      panel.getByRole("link", { name: "Open full profile" }),
+    ).toBeVisible();
+    await panel.getByRole("link", { name: "Close inspection" }).click();
+    await expect(select).toBeFocused();
+    await expect(page).toHaveURL(
+      /category=funds.*focus=.*depth=2#network-inspector-select/,
+    );
+    await page.goBack();
+    await expect(
+      panel.getByRole("link", { name: "Open full profile" }),
+    ).toBeVisible();
+    await page.goto(base + "&inspect=claim." + id(999));
+    await expect(
+      panel.getByText("This record is outside the current network view."),
+    ).toBeVisible();
+    await expect(panel.locator('[data-ui="RecordFields"]')).toHaveCount(0);
+  });

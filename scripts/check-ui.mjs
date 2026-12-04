@@ -200,6 +200,13 @@ for (const source of program.getSourceFiles()) {
         if (ts.isStringLiteral(expr)) {
           register(kind, expr.text, expr);
           if (kind === "component") rendered.add(expr.text);
+        } else if (
+          ts.isConditionalExpression(expr) &&
+          ts.isStringLiteral(expr.whenTrue) &&
+          ts.isStringLiteral(expr.whenFalse)
+        ) {
+          register(kind, expr.whenTrue.text, expr.whenTrue);
+          register(kind, expr.whenFalse.text, expr.whenFalse);
         } else if (ts.isJsxAttribute(node) && expr)
           for (const key of values(expr))
             if (!key || !owners[kind][key])

@@ -39,5 +39,12 @@
   "inspect-calculation-records": "ui/primitives/Citations.tsx",
   "inspect-calculation-method": "ui/primitives/Citations.tsx",
   "open-calculation-record": "app/methodology/page.tsx",
-  "next-calculation-records": "app/methodology/page.tsx"
+  "next-calculation-records": "app/methodology/page.tsx",
+  "select-network-record": "ui/patterns/NetworkInspector.tsx",
+  "inspect-selected-network-record": "ui/patterns/NetworkInspector.tsx",
+  "open-inspected-network-entity": "ui/patterns/NetworkInspector.tsx",
+  "open-inspected-network-claim": "ui/patterns/NetworkInspector.tsx",
+  "clear-network-inspection": "ui/patterns/NetworkInspector.tsx",
+  "inspect-network-node": "ui/patterns/RelationshipGraph.tsx",
+  "inspect-network-edge": "ui/patterns/RelationshipGraph.tsx"
 }

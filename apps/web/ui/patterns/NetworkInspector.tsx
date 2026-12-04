@@ -1,0 +1,162 @@
+"use client";
+import {useEffect,useRef} from "react";
+import { copy } from "../copy";
+import {
+  routes,
+  queryFields,
+  networkInspectionLink,
+  type Params,
+} from "../navigation";
+import { sourceCitation } from "../citations";
+import { type Edge, type Entity, profile } from "../../lib/research";
+import type { Claim } from "../../lib/queries/types";
+import { slot } from "../appearance";
+import { Form, FormSelect, FormLabel, Button } from "../primitives/bootstrap";
+import {
+  BodyText,
+  RecordFields,
+  ResearchLink,
+  ResearchSection,
+} from "../primitives/ResearchContent";
+import { CitedValue } from "../primitives/Citations";
+import { PreservedFields } from "./ResearchForms";
+
+export function NetworkInspector({
+  params,
+  edges,
+  selected,
+  entity,
+  claim,
+}: {
+  params: Params;
+  edges: Edge[];
+  selected: string;
+  entity?: Entity;
+  claim?: Claim;
+}) {
+  const region=useRef<HTMLElement>(null);
+  const selector=useRef<HTMLSelectElement>(null);
+  useEffect(()=>{
+    function focusFragment(){
+      if(location.hash==="#network-inspector-select"&&!selected)selector.current?.focus();
+      if(location.hash==="#network-inspector"&&selected)region.current?.focus();
+    }
+    focusFragment();
+    window.addEventListener("hashchange",focusFragment);
+    return ()=>window.removeEventListener("hashchange",focusFragment);
+  },[selected]);
+  const names = new Map<string, string>();
+  for (const edge of edges) {
+    names.set(edge.subject, edge.src);
+    names.set(edge.object, edge.dst);
+  }
+  if (!edges.length && !selected) return null;
+  return (
+    <section
+      ref={region}
+      data-ui="NetworkInspector"
+      id="network-inspector"
+      aria-label={copy.networkInspectorHeading}
+      tabIndex={-1}
+      {...slot("researchSection")}
+    >
+      <ResearchSection title={copy.networkInspectorHeading}>
+        <Form
+          method="get"
+          action={routes.network + "#network-inspector"}
+          {...slot("networkInspectForm")}
+        >
+          <PreservedFields params={params} names={queryFields} />
+          <FormLabel htmlFor="network-inspector-select">
+            {copy.inspectNetworkRecordLabel}
+          </FormLabel>
+          <FormSelect
+            ref={selector}
+            id="network-inspector-select"
+            key={selected}
+            name="inspect"
+            data-control="select-network-record"
+            defaultValue={selected}
+          >
+            <option value="">{copy.chooseNetworkRecord}</option>
+            <optgroup label={copy.inspectNetworkEntities}>
+              {[...names].map(([id, name]) => (
+                <option key={id} value={"entity." + id}>
+                  {name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={copy.inspectNetworkRelationships}>
+              {edges.map((edge) => (
+                <option key={edge.id} value={"claim." + edge.id}>
+                  {copy.networkEdgeLabel(
+                    edge.src,
+                    edge.predicate.replaceAll("_", " "),
+                    edge.dst,
+                  )}
+                </option>
+              ))}
+            </optgroup>
+          </FormSelect>
+          <Button type="submit" data-control="inspect-selected-network-record">
+            {copy.inspectNetworkAction}
+          </Button>
+        </Form>
+        {entity && (
+          <>
+            <BodyText>
+              <CitedValue
+                value={entity.name}
+                citation={sourceCitation(entity)}
+              />
+            </BodyText>
+            <ResearchLink
+              href={profile(entity)}
+              control="open-inspected-network-entity"
+            >
+              {copy.openNetworkProfile}
+            </ResearchLink>
+          </>
+        )}
+        {claim && (
+          <>
+            <RecordFields
+              citation={sourceCitation(claim)}
+              entries={[
+                [copy.networkClaimStatement, claim.statement],
+                [copy.evidenceClassLabel, claim.classification],
+                [copy.attributedToLabel, claim.attribution],
+                [
+                  copy.evidenceChallengeLabel,
+                  claim.challenged
+                    ? copy.publishedChallenge
+                    : copy.noPublishedChallenge,
+                ],
+                [copy.limitationsLabel, claim.limitations],
+              ]}
+            />
+            <ResearchLink
+              href={routes.evidence(claim.id)}
+              control="open-inspected-network-claim"
+            >
+              {copy.openNetworkEvidence}
+            </ResearchLink>
+          </>
+        )}
+        {selected && !entity && !claim && (
+          <BodyText>{copy.networkSelectionOutsideView}</BodyText>
+        )}
+        {selected && (
+          <BodyText>
+            <ResearchLink
+              href={networkInspectionLink(params)}
+              control="clear-network-inspection"
+            >
+              {copy.clearNetworkInspection}
+            </ResearchLink>
+          </BodyText>
+        )}
+      </ResearchSection>
+    </section>
+  );
+}

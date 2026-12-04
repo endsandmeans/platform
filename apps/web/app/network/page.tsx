@@ -1,3 +1,5 @@
+import { NetworkInspector } from "../../ui/patterns/NetworkInspector";
+import { getClaim } from "../../lib/queries/getClaim";
 import { copy } from "../../ui/copy";
 import { CitedValue } from "../../ui/primitives/Citations";
 import { sourceCitation } from "../../ui/citations";
@@ -32,6 +34,19 @@ export default async function Network({
     getFilterOptions(),
   ]);
   if (!entity) notFound();
+  const selected = param(p, "inspect");
+  const selectedEdge = edges.find((e) => selected === "claim." + e.id);
+  const nodeId = selected.startsWith("entity.") ? selected.slice(7) : "";
+  const visibleNode = edges.some(
+    (e) => e.subject === nodeId || e.object === nodeId,
+  );
+  const [claim] = selectedEdge ? await getClaim(selectedEdge.id) : [];
+  const [selectedEntity] = visibleNode
+    ? nodeId === id
+      ? [entity]
+      : await getEntity(nodeId)
+    : [];
+
   return (
     <ResearchPage
       section={copy.networkExplorerHeading}
@@ -46,7 +61,14 @@ export default async function Network({
         action={routes.network}
       />
       <NetworkDepthNavigation params={p} depth={depth} />
-      <RelationshipGraph edges={edges.slice(0, 16)} />
+      <RelationshipGraph edges={edges.slice(0, 16)} networkParams={p} />
+      <NetworkInspector
+        params={p}
+        edges={edges}
+        selected={selected}
+        entity={selectedEntity}
+        claim={claim}
+      />
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
       <RelationshipTable edges={edges} />
     </ResearchPage>
