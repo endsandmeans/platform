@@ -1,0 +1,122 @@
+import csv
+import hashlib
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from uuid import UUID, uuid4
+import zipfile
+
+from ingestion.import_records import MANIFEST, ingest
+from scripts.db import ROOT, load_demo, migrate, psql, start
+
+
+def uid(number):
+    return str(UUID(int=number))
+
+
+class DataLayer(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        start()
+        cls.db = "em_test_" + uuid4().hex
+        psql("CREATE DATABASE " + cls.db, "postgres")
+        cls.addClassCleanup(psql, "DROP DATABASE " + cls.db, "postgres")
+        migrate(cls.db)
+        load_demo(cls.db)
+
+    def query(self, sql, role="em_demo_reader"):
+        return psql(f"SET SESSION AUTHORIZATION {role};\n{sql}", self.db).stdout.strip()
+
+    def test_migrations_repeat_and_reject_drift(self):
+        migrate(self.db)
+        count = psql("SELECT count(*) FROM em_meta.migration", self.db).stdout.strip()
+        self.assertEqual(int(count),len(list((ROOT/"migrations").glob("*.sql"))))
+        psql("UPDATE em_meta.migration SET sha256='altered' WHERE name='001_foundation.sql'", self.db)
+        try:
+            with self.assertRaisesRegex(RuntimeError,"Checksum mismatch"):
+                migrate(self.db)
+        finally:
+            digest=hashlib.sha256((ROOT/"migrations/001_foundation.sql").read_bytes()).hexdigest()
+            psql(f"UPDATE em_meta.migration SET sha256='{digest}' WHERE name='001_foundation.sql'",self.db)
+
+    def test_financial_boundary_and_currency(self):
+        self.assertEqual(self.query(f"SELECT * FROM api.campaign_totals('{uid(5)}')"),
+            "EUR|19.99|19.99|||0|1\nUSD|205.25|100.00|105.25||0|3")
+        self.assertEqual(self.query(f"SELECT unknown_amounts FROM api.campaign_totals('{uid(6)}') WHERE currency='USD'"),"1")
+        self.assertEqual(self.query("SELECT amount IS NULL FROM api.transfer WHERE transaction_key='G4'"),"t")
+
+    def test_no_inferred_control_or_automatic_merges(self):
+        self.assertEqual(self.query("SELECT count(*) FROM api.relationship WHERE predicate IN ('coordinates_with','controls')"),"0")
+        self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name LIKE 'Orvindle Relay%'"),"2")
+        self.assertEqual(self.query(f"SELECT kind FROM api.entity WHERE id='{uid(8)}'"),"cluster")
+        self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship WHERE predicate='member_of' AND object='{uid(8)}'"),"0")
+
+    def test_filters_distinguish_geographic_roles_dates_and_categories(self):
+        for role,claim in [("funding_origin",202),("activity",203)]:
+            self.assertEqual(self.query(f"SELECT id FROM api.list_relationships('funds','2025-04-01','2025-04-01','Fictional North','{role}')"),uid(claim))
+        self.assertEqual(self.query("SELECT count(*) FROM api.list_relationships('funds','2026-01-01')"),"0")
+
+    def test_current_amendment_and_inspectable_history(self):
+        self.assertEqual(self.query("SELECT version FROM api.source WHERE source_key='ledger' ORDER BY version"),"1\n2")
+        self.assertEqual(self.query("SELECT amount FROM api.transfer WHERE transaction_key='G1'"),"100.00")
+        with self.assertRaisesRegex(RuntimeError,"Append a new version"):
+            psql(f"UPDATE core.source_record SET filed_on=current_date WHERE id='{uid(101)}'",self.db)
+
+    def test_inspectable_evidence_and_missing_citation_rejected(self):
+        self.assertEqual(self.query(f"SELECT stance FROM api.evidence WHERE assertion_id='{uid(213)}' ORDER BY stance"),"basis\nchallenges")
+        self.assertEqual(self.query("SELECT count(*) FROM api.relationship r LEFT JOIN api.source s ON s.id=r.source_id WHERE s.id IS NULL OR r.locator=''"),"0")
+        # Clone a valid normalized assertion, changing only the citation and identity.
+        with self.assertRaisesRegex(RuntimeError,"primary source|foreign key"):
+            psql(f"""INSERT INTO core.assertion SELECT (jsonb_populate_record(NULL::core.assertion,
+              to_jsonb(a)||jsonb_build_object('id',gen_random_uuid(),'claim_key',gen_random_uuid(),'source_id',gen_random_uuid()))).*
+              FROM core.assertion a WHERE a.id='{uid(202)}'""", self.db)
+
+    def test_permissions_private_records_and_dataset_boundary(self):
+        self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE dataset='synthetic'","em_reader"),"0")
+        self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
+        self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship WHERE id='{uid(214)}'"),"0")
+        for role in ("em_reader","em_demo_reader"):
+            for stmt in ("SELECT original FROM core.source_record","DELETE FROM api.entity"):
+                with self.assertRaisesRegex(RuntimeError,"permission denied|cannot delete"):
+                    self.query(stmt,role)
+
+    def test_walk_is_bounded_and_cycle_safe(self):
+        self.assertEqual(self.query(f"""SELECT bool_and(cardinality(entity_path)=
+          (SELECT count(DISTINCT x) FROM unnest(entity_path) x)),max(cardinality(edge_path))<=3,
+          bool_or(cardinality(edge_path)>=2) FROM api.walk('{uid(1)}',100)"""),"t|t|t")
+
+    def test_fixtures_idempotent(self):
+        before=self.query("SELECT count(*) FROM api.transfer")
+        load_demo(self.db)
+        self.assertEqual(self.query("SELECT count(*) FROM api.transfer"),before)
+
+    def test_connectors_repeat_preserve_versions_and_reject_drift(self):
+        # Generated local source snapshots exercise real parsers and persistence.
+        # Public-record test rows exist only inside the disposable test database.
+        with tempfile.TemporaryDirectory(dir=ROOT/".scratch") as directory:
+            for source in MANIFEST:
+                path=Path(directory)/source
+                for version in (1,2):
+                    name=f"Fictional Yevvoro {version}"
+                    if source=="fec":
+                        line=["C00000001",name,"","Private fixture contact"]+[""]*11
+                        with zipfile.ZipFile(path,"w") as z:
+                            z.writestr("cm.txt","|".join(line))
+                    else:
+                        with path.open("w") as f:
+                            writer=csv.writer(f)
+                            writer.writerow(["OBJECT_ID","EIN","TAXPAYER_NAME","RETURN_TYPE","TAX_PERIOD","SUB_DATE"])
+                            writer.writerow(["1","000000001",name,"990","202312","2024"])
+                    with patch.dict(MANIFEST[source],sha256=hashlib.sha256(path.read_bytes()).hexdigest()):
+                        self.assertEqual(ingest(source,path,self.db),(1,1))
+                        self.assertEqual(ingest(source,path,self.db),(1,1))
+                with self.assertRaisesRegex(ValueError,"checksum"):
+                    ingest(source,path,self.db)
+                publisher=MANIFEST[source]["publisher"]
+                self.assertEqual(self.query(f"SELECT version FROM api.source WHERE publisher='{publisher}' ORDER BY version","em_reader"),"1\n2")
+                self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship r JOIN api.source s ON s.id=r.source_id WHERE s.publisher='{publisher}'","em_reader"),"1")
+            self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name='Fictional Yevvoro 2'","em_reader"),"2")
+            self.assertEqual(self.query("SELECT count(*) FROM api.alias WHERE name='Fictional Yevvoro 1'","em_reader"),"2")
+            self.assertEqual(self.query("SELECT count(*) FROM api.coverage","em_reader"),"4")
+            self.assertEqual(self.query("SELECT count(*) FROM api.filing_field WHERE value LIKE '%Private fixture%'","em_reader"),"0")
