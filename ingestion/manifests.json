@@ -3,20 +3,26 @@
     "publisher": "Federal Election Commission",
     "url": "https://www.fec.gov/files/bulk-downloads/2024/cm24.zip",
     "sha256": "433a7694b0cd74dd6a9e54793afb28604b707f2f045c8a26679775bd207e2af7",
-    "period": "2023–2024 election cycle", "jurisdiction": "United States, federal",
-    "record_type": "committee registration", "namespace": "FEC committee ID",
-    "terms": "Political committee registration names and codes only. Excludes contributor and contact information.",
+    "period": "2023–2024 election cycle",
+    "jurisdiction": "United States, federal",
+    "record_type": "committee registration",
+    "namespace": "FEC committee ID",
     "documentation": "https://www.fec.gov/campaign-finance-data/committee-master-file-description/",
-    "use_guidance": "https://www.fec.gov/updates/sale-or-use-contributor-information/"
+    "use_guidance": "https://www.fec.gov/updates/sale-or-use-contributor-information/",
+    "terms_key": "fec",
+    "terms_manifest": "terms/fec.json"
   },
   "irs": {
     "publisher": "Internal Revenue Service",
     "url": "https://apps.irs.gov/pub/epostcard/990/xml/2024/index_2024.csv",
     "sha256": "c00051a33f65d408ea7f6d5fa008c7f82f9bc6223751f4a6e29d59f5e17f826d",
-    "period": "2024 submission index", "jurisdiction": "United States, federal",
-    "record_type": "Form 990 e-file index entry", "namespace": "IRS EIN",
-    "terms": "Public organization-level filing index metadata. No return XML, schedules, donors, or contact details.",
+    "period": "2024 submission index",
+    "jurisdiction": "United States, federal",
+    "record_type": "Form 990 e-file index entry",
+    "namespace": "IRS EIN",
     "documentation": "https://www.irs.gov/charities-non-profits/form-990-series-downloads",
-    "use_guidance": "https://www.irs.gov/pub/irs-pdf/p5891.pdf"
+    "use_guidance": "https://www.irs.gov/pub/irs-pdf/p5891.pdf",
+    "terms_key": "irs",
+    "terms_manifest": "terms/irs.json"
   }
 }

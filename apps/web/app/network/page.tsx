@@ -19,6 +19,7 @@ import { NetworkDepthNavigation } from "../../ui/patterns/NetworkDepthNavigation
 import { RelationshipGraph } from "../../ui/patterns/RelationshipGraph";
 import { RelationshipTable } from "../../ui/patterns/RelationshipTable";
 import { RelationshipFilterForm } from "../../ui/patterns/ResearchForms";
+import { demo } from "../../lib/dataset";
 import { notFound } from "next/navigation";
 
 import { param, type Params } from "../../lib/research";
@@ -105,13 +106,15 @@ export default async function Network({
       />
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
       <RelationshipTable edges={edges} />
-      <ResearchLink
-        control="download-network-records"
-        download
-        href={researchLink(routes.networkExport, p, {})}
-      >
-        {copy.downloadNetworkRecords}
-      </ResearchLink>
+      {demo && (
+        <ResearchLink
+          control="download-network-records"
+          download
+          href={researchLink(routes.networkExport, p, {})}
+        >
+          {copy.downloadNetworkRecords}
+        </ResearchLink>
+      )}
     </ResearchPage>
   );
 }

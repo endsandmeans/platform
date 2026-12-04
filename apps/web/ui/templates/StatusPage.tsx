@@ -4,27 +4,35 @@ import { ResearchPage } from "./ResearchPage";
 import { ResearchLink } from "../primitives/ResearchContent";
 import { Button } from "../primitives/bootstrap";
 import { routes } from "../navigation";
-export function StatusPage({ retry }: { retry?: () => void }) {
+export function StatusPage({
+  retry,
+  reload = false,
+}: {
+  retry?: () => void;
+  reload?: boolean;
+}) {
+  const retryAction =
+    retry ?? (reload ? () => window.location.reload() : undefined);
   return (
     <section data-ui="StatusPage">
       <ResearchPage
         section={copy.statusSection}
         title={
-          retry
+          retryAction
             ? copy.databaseUnavailableHeading
             : copy.recordUnavailableHeading
         }
         description={
-          retry
+          retryAction
             ? copy.databaseUnavailableDescription
             : copy.recordUnavailableDescription
         }
       >
-        {retry ? (
+        {retryAction ? (
           <Button
             data-control="retry-research-request"
             type="button"
-            onClick={retry}
+            onClick={retryAction}
           >
             {copy.retryLabel}
           </Button>

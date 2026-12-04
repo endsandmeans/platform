@@ -69,6 +69,20 @@ export default async function Page({
           [copy.extractionLabel, s.extraction],
           [copy.transformationLabel, s.transformation],
           [copy.reuseConditionsLabel, s.license],
+          [copy.requiredAttributionLabel, s.attribution],
+          [copy.sourceTermsScopeLabel, s.source_scope],
+          [copy.personalDataConditionsLabel, s.personal_data],
+          [copy.commercialUseConditionsLabel, s.commercial_use],
+          [
+            copy.sourceRedistributionLabel,
+            s.redistribution_allowed
+              ? copy.permittedWithinScope
+              : copy.withheldByTerms,
+          ],
+          [
+            copy.sourceExportLabel,
+            s.export_allowed ? copy.permittedWithinScope : copy.withheldByTerms,
+          ],
           [copy.checksumLabel, s.checksum_sha256 ?? copy.unavailableChecksum],
           ...details.map((d) => [d.field, d.value] as const),
         ]}

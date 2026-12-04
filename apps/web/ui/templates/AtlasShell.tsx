@@ -1,3 +1,6 @@
+import { sourceCitation } from "../citations";
+import { CitedValue } from "../primitives/Citations";
+import type { SourcePointer } from "../../lib/queries/types";
 import { copy } from "../copy";
 import { atlasBrand } from "../brand";
 import { slot } from "../appearance";
@@ -7,9 +10,11 @@ import { AtlasSearchForm } from "../patterns/ResearchForms";
 import { routes } from "../navigation";
 export function AtlasShell({
   demo,
+  credits,
   children,
 }: {
   demo: boolean;
+  credits: (SourcePointer & { attribution: string })[];
   children: React.ReactNode;
 }) {
   return (
@@ -59,6 +64,13 @@ export function AtlasShell({
         </Container>
         <footer {...slot("footer")}>
           <Container {...slot("footerContents")}>
+            {credits.map((c) => (
+              <CitedValue
+                key={c.attribution}
+                value={c.attribution}
+                citation={sourceCitation(c)}
+              />
+            ))}
             {atlasBrand.name} <span>{copy.footerAtlasDescription}</span>
             <ResearchLink
               control="open-atlas-methodology"

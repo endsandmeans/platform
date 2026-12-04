@@ -52,7 +52,7 @@ class Page(HTMLParser):
         return next(link for link in self.links if link.startswith(prefix))
 
 
-def check(base,demo,expect_imports,expect_transfers=False):
+def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False):
     def get(path): return Page(base+path,demo)
     home=get("/")
     assert "See how influence works." in home.text
@@ -99,6 +99,18 @@ def check(base,demo,expect_imports,expect_transfers=False):
             b=set(second.controls["open-search-result"])
             assert len(a)==60 and b and a.isdisjoint(b)
             assert set(get(second.controls["first-search-results"][0]).controls["open-search-result"])==a
+    if expect_withheld:
+        assert not demo
+        for query in ["C00000935","13-3802313","A1793C1AC2B284C96CB","Federal Election Commission"]:
+            assert "No published records match" in get("/search?"+urlencode({"q":query})).text
+        assert not home.controls.get("open-directory-entity") and not home.controls.get("inspect-relationship-evidence")
+        with_url=base+"/api/v1/network?focus=00000000-0000-0000-0000-000000000001"
+        try:
+            urlopen(with_url,timeout=5)
+        except HTTPError as error:
+            assert error.code==404
+        else:
+            raise AssertionError("The real-data API must remain closed")
     if expect_transfers:
         assert not demo
         result=get("/search?q=A1793C1AC2B284C96CB&category=funds")
@@ -130,5 +142,6 @@ if __name__=="__main__":
     parser.add_argument("--demo",action="store_true")
     parser.add_argument("--expect-imports",action="store_true")
     parser.add_argument("--expect-transfers",action="store_true")
+    parser.add_argument("--expect-withheld",action="store_true")
     args=parser.parse_args()
-    check(args.base,args.demo,args.expect_imports,args.expect_transfers)
+    check(args.base,args.demo,args.expect_imports,args.expect_transfers,args.expect_withheld)

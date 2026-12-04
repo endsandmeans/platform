@@ -13,6 +13,7 @@ from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
 from scripts.db import ROOT, psql
+from ingestion.source_terms import require
 
 MANIFEST = json.loads((Path(__file__).with_name("manifests.json")).read_text())
 SAMPLE_RULE = "v1: first 30 by SHA-256(source:record-id), then record ID"
@@ -60,12 +61,14 @@ def literal(value):
 
 def ingest(source, file, db=None):
     cfg = MANIFEST[source]
+    terms=cfg["terms_key"]
+    require(terms,db)
     with file.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if digest != cfg["sha256"]:
         raise ValueError("Archive checksum changed. Review the source revision and update its manifest.")
     count, selected = sample(source,file)
-    statements=["BEGIN;", "SELECT pg_advisory_xact_lock(21873005);"]
+    statements=["BEGIN;", "SELECT pg_advisory_xact_lock(21873005);",f"SELECT core.require_source_terms({literal(terms)});"]
     for key,identifier,name,original in selected:
         entity_id=uuid5(NAMESPACE_URL, cfg["namespace"]+":"+identifier)
         record_id=uuid5(NAMESPACE_URL, cfg["url"]+":"+key+":"+digest)
@@ -88,10 +91,10 @@ INSERT INTO core.entity(dataset,id,kind,name,publishable) VALUES
  AND NOT EXISTS (SELECT FROM core.source_record WHERE dataset='public_record' AND id='{record_id}');
 INSERT INTO core.external_id VALUES ('public_record',{literal(cfg['namespace'])},{literal(identifier)},'{entity_id}')
  ON CONFLICT DO NOTHING;
-INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,license,
- redistributable,source_kind,original,checksum_sha256,extraction,transformation)
+INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,terms_key,
+ record_cleared,source_kind,original,checksum_sha256,extraction,transformation)
  SELECT 'public_record','{record_id}',{literal(cfg['publisher'])},{literal(key)},
- coalesce(max(version),0)+1,{literal(cfg['url'])},now(),{literal(cfg['terms'])},true,'primary',
+ coalesce(max(version),0)+1,{literal(cfg['url'])},now(),{literal(terms)},core.require_source_terms({literal(terms)}),'primary',
  {literal(raw)}::jsonb,'{digest}',{literal(cfg['record_type'])},'Allowlisted organization fields; archive SHA-256'
  FROM core.source_record WHERE dataset='public_record' AND publisher={literal(cfg['publisher'])}
  AND source_key={literal(key)} ON CONFLICT (dataset,id) DO NOTHING;
@@ -109,8 +112,8 @@ INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,objec
 INSERT INTO core.geography VALUES ('public_record','{claim_id}','United States','filing_jurisdiction')
  ON CONFLICT DO NOTHING;""")
     statements.append(f"""INSERT INTO core.import_run(dataset,source,period,jurisdiction,archive_sha256,
- sample_rule,eligible_count,selected_count) VALUES ('public_record',{literal(source)},{literal(cfg['period'])},
- {literal(cfg['jurisdiction'])},'{digest}',{literal(SAMPLE_RULE)},{count},{len(selected)})
+ sample_rule,eligible_count,selected_count,terms_key) VALUES ('public_record',{literal(source)},{literal(cfg['period'])},
+ {literal(cfg['jurisdiction'])},'{digest}',{literal(SAMPLE_RULE)},{count},{len(selected)},{literal(terms)})
  ON CONFLICT DO NOTHING; COMMIT;""")
     psql("\n".join(statements),db)
     return len(selected),count
@@ -121,6 +124,7 @@ def main():
     parser.add_argument("source",choices=MANIFEST)
     parser.add_argument("--file",type=Path,help="Use an existing file with the pinned SHA-256")
     args=parser.parse_args()
+    require(MANIFEST[args.source]["terms_key"])
     folder=ROOT / ".scratch" / "ingestion"
     folder.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:

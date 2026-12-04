@@ -1,6 +1,7 @@
 BEGIN;
 SELECT pg_advisory_xact_lock(21873005);
 CREATE TEMP VIEW incoming AS SELECT /* PAYLOAD */ AS data;
+SELECT core.require_source_terms(data->>'terms_key') FROM incoming;
 SELECT EXISTS(SELECT FROM core.connector_snapshot s,incoming i WHERE
   (s.source,s.period,s.digest)=(i.data->>'source',i.data->>'period',i.data->>'digest')) AS seen \gset
 \if :seen
@@ -10,11 +11,11 @@ CROSS JOIN LATERAL jsonb_to_recordset(i.data->'documents') x(
   id uuid,source_key text,url text,filed_on date,original jsonb,checksum text,extraction text,transformation text);
 ALTER TABLE documents ADD PRIMARY KEY(id), ADD UNIQUE(source_key);
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,filed_on,
-    license,redistributable,source_kind,original,checksum_sha256,extraction,transformation)
+    terms_key,record_cleared,source_kind,original,checksum_sha256,extraction,transformation)
 SELECT 'public_record',d.id,i.data->>'publisher',d.source_key,coalesce((
    SELECT max(s.version) FROM core.source_record s WHERE dataset='public_record'
    AND publisher=i.data->>'publisher' AND s.source_key=d.source_key),0)+1,
-   d.url,now(),d.filed_on,i.data->>'terms',true,'primary',d.original,d.checksum,d.extraction,d.transformation
+   d.url,now(),d.filed_on,i.data->>'terms_key',core.require_source_terms(i.data->>'terms_key'),'primary',d.original,d.checksum,d.extraction,d.transformation
 FROM documents d,incoming i WHERE NOT EXISTS(SELECT FROM core.source_record s WHERE s.dataset='public_record' AND s.id=d.id);
 
 CREATE TEMP TABLE organizations ON COMMIT DROP AS SELECT x.* FROM incoming i
@@ -62,9 +63,9 @@ WHERE t.dataset='public_record' AND t.namespace=i.data->>'namespace'
 INSERT INTO core.connector_snapshot(source,period,digest,source_hashes,eligible_count,sampled_count,verified_count)
 SELECT data->>'source',data->>'period',data->>'digest',data->'hashes',(data->>'eligible')::integer,
  (data->>'sampled')::integer,(SELECT count(*) FROM transfers) FROM incoming;
-INSERT INTO core.import_run(dataset,source,period,jurisdiction,archive_sha256,sample_rule,eligible_count,selected_count)
+INSERT INTO core.import_run(dataset,source,period,jurisdiction,archive_sha256,sample_rule,eligible_count,selected_count,terms_key)
 SELECT 'public_record',data->>'source',data->>'period',data->>'jurisdiction',data->'hashes'->>'transactions',data->>'rule',
- (data->>'eligible')::integer,(SELECT count(*) FROM transfers) FROM incoming
+ (data->>'eligible')::integer,(SELECT count(*) FROM transfers),data->>'terms_key' FROM incoming
 ON CONFLICT(dataset,source,archive_sha256,sample_rule) DO UPDATE SET
  eligible_count=excluded.eligible_count,selected_count=excluded.selected_count,imported_at=now();
 \endif

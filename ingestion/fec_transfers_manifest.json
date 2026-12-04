@@ -1,7 +1,7 @@
 {
   "source": "fec-committee-transfers",
   "publisher": "Federal Election Commission",
-  "period": "2017\u20132018 election cycle",
+  "period": "2017–2018 election cycle",
   "jurisdiction": "United States, federal",
   "transactions": {
     "url": "https://www.fec.gov/files/bulk-downloads/2018/oth18.zip",
@@ -24,5 +24,7 @@
   "disbursements": {
     "url": "https://api.open.fec.gov/v1/schedules/schedule_b/",
     "sha256": "6eb4d1a12d99aada6424958638550aa12917f9f8a26ffec51c5127544a99fabe"
-  }
+  },
+  "terms_key": "fec",
+  "terms_manifest": "terms/fec.json"
 }

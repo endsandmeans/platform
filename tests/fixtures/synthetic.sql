@@ -14,9 +14,9 @@ SELECT 'synthetic',pg_temp.fixture_id(n),kind,name,true FROM (VALUES
 ) AS v(n,kind,name) ON CONFLICT DO NOTHING;
 
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,
-    published_on,license,redistributable,source_kind,original,extraction,transformation)
+    published_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
 SELECT 'synthetic',pg_temp.fixture_id(n),'Fixture register',key,ver,'https://example.invalid/'||n,
-    '2025-05-01T00:00:00Z','2025-04-30','Fictional demonstration',allowed,'primary',
+    '2025-05-01T00:00:00Z','2025-04-30','synthetic',allowed,'primary',
     jsonb_build_object('fictional',true,'entry',n,'version',ver),
     'Authored fixture','Mapped illustrative lines to directed claims'
 FROM (VALUES (101,'ledger',1,true),(102,'ledger',2,true),(103,'challenge',1,true),

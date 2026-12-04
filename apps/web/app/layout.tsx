@@ -1,3 +1,5 @@
+import { getSourceAttributions } from "../lib/queries/getSourceAttributions";
+import { StatusPage } from "../ui/templates/StatusPage";
 import { copy } from "../ui/copy";
 import { atlasBrand } from "../ui/brand";
 import type { Metadata } from "next";
@@ -9,6 +11,15 @@ export const metadata: Metadata = {
   title: atlasBrand.name + copy.metadataAtlasSuffix,
   description: atlasBrand.description,
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <AtlasShell demo={demo}>{children}</AtlasShell>;
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const credits = await getSourceAttributions().catch(() => null);
+  return (
+    <AtlasShell demo={demo} credits={credits ?? []}>
+      {credits ? children : <StatusPage reload />}
+    </AtlasShell>
+  );
 }

@@ -7,6 +7,7 @@ from uuid import uuid4
 from zipfile import ZipFile
 
 from ingestion import fec_transfers as connector
+from tests.terms_fixture import install
 from scripts.db import ROOT, migrate, psql, start
 
 
@@ -103,6 +104,7 @@ class CommitteeTransfers(unittest.TestCase):
 
             def release(history, items):
                 manifest = copy.deepcopy(connector.MANIFEST)
+                manifest["terms_key"] = install(self.db,"fec")
                 for key, digest in (
                     ("transactions", connector.checksum(bulk)),
                     ("committees", connector.checksum(master)),
@@ -165,4 +167,4 @@ class CommitteeTransfers(unittest.TestCase):
                 "3",
             )
             with self.assertRaisesRegex(ValueError, "checksum"):
-                connector.ingest(bulk, master, filings, details, self.db)
+                connector.ingest(bulk, master, filings, details, self.db, {**connector.MANIFEST,"terms_key":install(self.db,"fec")})

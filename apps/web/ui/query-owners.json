@@ -23,5 +23,6 @@
   "getNetworkBranchRelationships": "lib/queries/getNetworkBranchRelationships.ts",
   "getNetworkExportRecords": "lib/queries/getNetworkExportRecords.ts",
   "getEntityIdentifiers": "lib/queries/getEntityIdentifiers.ts",
-  "getEntityTransferTotals": "lib/queries/getEntityTransferTotals.ts"
+  "getEntityTransferTotals": "lib/queries/getEntityTransferTotals.ts",
+  "getSourceAttributions": "lib/queries/getSourceAttributions.ts"
 }

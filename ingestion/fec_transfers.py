@@ -15,6 +15,7 @@ from urllib.parse import urlencode
 from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
+from ingestion.source_terms import require
 from ingestion.import_records import literal
 from scripts.db import ROOT, psql
 
@@ -23,7 +24,6 @@ MANIFEST = json.loads(
 )
 SAMPLE_SIZE = 30
 SAMPLE_RULE = "v1: eligible 2017–2018 24G electronic rows, unique filer/transaction, first 30 by SHA-256(FEC:SUB_ID), current filing and exact Schedule B item confirmed"
-TERMS = "Organization-level FEC committee identifiers and reported transfer fields. Original records retain FEC use conditions."
 
 
 def checksum(path):
@@ -447,7 +447,7 @@ def build_payload(register, eligible, selected, filings, details, config):
         "sampled": len(selected),
         "hashes": hashes,
         "digest": release,
-        "terms": TERMS,
+        "terms_key": config["terms_key"],
         "rule": SAMPLE_RULE,
         "namespace": "FEC Schedule B 2017-2018 24G",
         "limitations": "A reported committee transfer does not establish the original funding source, intent or campaign participation. Verified against the pinned filing-status and item snapshots.",
@@ -457,6 +457,7 @@ def build_payload(register, eligible, selected, filings, details, config):
 
 def ingest(transactions, master, filings=None, details=None, db=None, config=None):
     config = MANIFEST if config is None else config
+    require(config["terms_key"],db)
     verify_file(transactions, config["transactions"]["sha256"])
     verify_file(master, config["committees"]["sha256"])
     register = committees(master)
@@ -489,6 +490,7 @@ def main():
             help="Use a local copy of the reviewed source snapshot",
         )
     args = parser.parse_args()
+    require(MANIFEST["terms_key"])
     folder = ROOT / ".scratch" / "ingestion"
     folder.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder) as temporary:

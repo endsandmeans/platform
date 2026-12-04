@@ -13,18 +13,9 @@ make demo
 
 Open <http://127.0.0.1:3000>. Select a campaign to see documented membership and original-currency totals, open a connected entity, expand the network to two degrees, then follow an evidence link to its source and version. Every demonstration page is labeled synthetic. Stop the server with Ctrl-C.
 
-To use the public-record dataset:
+Run `make dev` for the local public reader. The previously imported sources remain in private storage pending review. The three real connectors stop before downloading data while their terms are ineligible. Use `make demo` for the working investigation, search and transfer-ledger examples.
 
-```sh
-make import-fec
-make import-irs
-make import-fec-transfers
-make dev
-```
-
-These imports publish sampled committee registrations, nonprofit filing-index records and verified committee-to-committee transfers. The transfer import checks its electronic filings and precise amounts against two pinned OpenFEC responses using the public demonstration key. A changed input stops the import before any database writes. The public mode starts empty until records are imported. Local browsing requires neither an account nor an external service. The [source manifests](ingestion/manifests.json) and [transfer manifest](ingestion/fec_transfers_manifest.json), together with the [publication policy](docs/privacy.md), describe eligible records, original terms and retained fields.
-
-Enter a committee ID or EIN in the search box to open an organization and its cited official identifier. An EIN with or without a hyphen leads to the same record. An itemized transaction ID can lead to its financial claim and source versions. Use **Next search results** to continue a broad search with the same filters. Organization profiles group transfers by direction and currency. Follow **Underlying records** to the individual transfer and its published evidence.
+The [source terms packet](docs/data-sources.md) lists the FEC and IRS review records, restrictions, approval command and drift check. Founder review and qualified legal review are distinct decisions. The public API and real-data downloads are closed until the [pre-launch gate](ROADMAP.md#pre-launch-gate).
 
 Setup creates a local .env, private logins, a Compose volume and the database on 127.0.0.1:55432. Set EM_DB_PORT in the shell for a different database port and PORT for the web port. Run make stop to stop the database. Do not commit generated credentials.
 
@@ -66,4 +57,4 @@ To expand a single branch, inspect an entity and choose **Expand this entity’s
 
 Choose **Trace a path**, a target and a direction to inspect the shortest matching path in the current network table. The graph highlights the same ordered assertions shown in the cited step list. Transfer paths retain the reported amounts and currencies, including undisclosed amounts.
 
-The network page can download its filtered table and citations as JSON. The HTTP contract is documented in [Network export v1](docs/network-export.md).
+The demonstration network page can download its filtered table and citations as JSON. The HTTP contract is documented in [Network export v1](docs/network-export.md).

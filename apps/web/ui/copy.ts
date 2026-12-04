@@ -1,5 +1,13 @@
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  sourceTermsScopeLabel: "Reviewed data scope",
+  personalDataConditionsLabel: "Personal-data conditions",
+  commercialUseConditionsLabel: "Commercial-use conditions",
+  sourceRedistributionLabel: "Redistribution",
+  sourceExportLabel: "Export",
+  permittedWithinScope: "Permitted within the recorded scope",
+  withheldByTerms: "Withheld under the source policy",
+  requiredAttributionLabel: "Required source credit",
   publisherRecordsHeading: "Publisher record",
   publisherItemAction: "Open itemized record at the FEC",
   downloadNetworkRecords: "Download this network and its citations (JSON)",

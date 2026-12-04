@@ -1,5 +1,7 @@
 # Request and data paths
 
+The reader applies [structured source terms](data-sources.md) before projecting any real records. Only the synthetic server offers a local network export. Previous FEC and IRS imports remain in the database and are withheld while their reviews are pending.
+
 A visitor requests the atlas, selects a published campaign or organization, follows a graph edge and opens its source version. The Next.js server binds values to PostgreSQL query parameters. Its connection pool uses a dedicated login with one reader group. Queries read security-barrier views in the api schema. The application checks its role at startup on the first query. It exposes read-only pages and no administrative endpoints.
 
 Ingestion runs separately. A checksummed archive passes a source-specific field allowlist and deterministic sample into a single transaction. A namespace-qualified external identifier maps to a stable UUID. Source record versions, aliases, normalized filing links and run counts commit together. Updating an entity label preserves its previous name. A repeat of the same file reuses IDs. The provenance model and financial boundaries are described in [methodology](methodology.md).

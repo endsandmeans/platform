@@ -2,14 +2,14 @@
 
 ## Active plan under Addendum 1
 
-The [permanent addendum](addenda/001-foundations-and-source-terms.md) controls the current branch. Earlier verification records below describe the pre-addendum baseline. PR #1 merged through network export. Subsequent commits are on the same feature branch. Real-record ingestion is paused, existing samples are retained, and the public preview was stopped pending query-level withholding. Use generated fixtures for development.
+The [permanent addendum](addenda/001-foundations-and-source-terms.md) controls the current branch. Earlier verification records below describe the pre-addendum baseline. PR #1 merged through network export. Subsequent commits are on the same feature branch. Real-record ingestion is paused, existing samples are retained, and the public reader now withholds them at query level. Use generated fixtures for development.
 
 ### Audit and resumable sequence
 
 | Item | Status | Existing component or conflict | Required revision and acceptance |
 | --- | --- | --- | --- |
-| 5.1 Structured source terms | In progress | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Close import and publication until approved. Check drift, attribution and export restrictions. |
-| 5.2 Sourced attributes | Pending | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
+| 5.1 Structured source terms | Done | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Close import and publication until approved. Check drift, attribution and export restrictions. |
+| 5.2 Sourced attributes | Next | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
 | 5.3 Reference geography | Pending | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
 | 5.4 Source date precision | Pending | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
 | 5.5 Review records | Pending | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
@@ -26,6 +26,10 @@ The [permanent addendum](addenda/001-foundations-and-source-terms.md) controls t
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Verified addendum checkpoints
+
+**5.1.** [Source review packet and founder command](data-sources.md). Five live policy documents matched their saved copies. All three real connector commands stopped before download. The owner counted 166 retained real source versions. The public reader counted zero sources, entities, claims and coverage rows. The synthetic reader retained its three published source versions. Previously valid real entity, claim and source URLs returned HTTP 404. The real-data API is closed. The pre-existing private demonstration source remains excluded from the demonstration export. Current real holds require qualified legal review. The final `make DB=native test` passed 12 UI/governance/network tests, 13 database/connector tests, the production build, both HTTP flows and all 56 browser checks. `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-withheld` passed against the retained local records.
 
 ### Governance and decisions
 

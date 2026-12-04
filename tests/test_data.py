@@ -8,6 +8,8 @@ from uuid import UUID, uuid4
 import zipfile
 
 from ingestion.import_records import MANIFEST, ingest
+from ingestion import source_terms
+from tests.terms_fixture import install
 from scripts.db import ROOT, load_demo, migrate, psql, start
 
 
@@ -27,6 +29,18 @@ class DataLayer(unittest.TestCase):
 
     def query(self, sql, role="em_demo_reader"):
         return psql(f"SET SESSION AUTHORIZATION {role};\n{sql}", self.db).stdout.strip()
+
+    def test_source_terms_block_real_ingestion_and_survive_refresh(self):
+        # These tests never approve a real-source policy. The live terms page is not fetched.
+        for key in ("fec","irs","missing"):
+            with self.assertRaisesRegex(RuntimeError,"awaiting required review"):
+                source_terms.require(key,self.db)
+        with self.assertRaisesRegex(ValueError,"terms changed"):
+            source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
+        source_terms.mirror(self.db)
+        self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|automated")
+        self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|3")
+        self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
     def test_migrations_repeat_and_reject_drift(self):
         migrate(self.db)
@@ -130,10 +144,10 @@ class DataLayer(unittest.TestCase):
                             writer=csv.writer(f)
                             writer.writerow(["OBJECT_ID","EIN","TAXPAYER_NAME","RETURN_TYPE","TAX_PERIOD","SUB_DATE"])
                             writer.writerow(["1","000000001",name,"990","202312","2024"])
-                    with patch.dict(MANIFEST[source],sha256=hashlib.sha256(path.read_bytes()).hexdigest()):
+                    with patch.dict(MANIFEST[source],terms_key=install(self.db,source),sha256=hashlib.sha256(path.read_bytes()).hexdigest()):
                         self.assertEqual(ingest(source,path,self.db),(1,1))
                         self.assertEqual(ingest(source,path,self.db),(1,1))
-                with self.assertRaisesRegex(ValueError,"checksum"):
+                with patch.dict(MANIFEST[source],terms_key=install(self.db,source)), self.assertRaisesRegex(ValueError,"checksum"):
                     ingest(source,path,self.db)
                 publisher=MANIFEST[source]["publisher"]
                 self.assertEqual(self.query(f"SELECT version FROM api.source WHERE publisher='{publisher}' ORDER BY version","em_reader"),"1\n2")

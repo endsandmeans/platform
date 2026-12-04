@@ -1,5 +1,7 @@
 # Source handling and publication
 
+The FEC and IRS samples are retained privately under [structured source terms](data-sources.md). Real ingestion and display are withheld. The openFEC acceptable-use policy includes a commercial-use restriction. The existing bounded transfer workflow describes the retained sample and may run against generated test inputs.
+
 The organization-level batch imports use pinned HTTPS sources. The transfer connector also verifies minimized, checksummed filing and disbursement responses from OpenFEC. Decode expected file layouts, retain allowlisted fields and discard the download after processing. Treat source text as untrusted. Link to the publisher's file, display its SHA-256 and record identifier, and retain historical source versions separately from the current interpretation. The recorded retrieval time is the import timestamp for the supplied bytes. Source files supplied offline may have been acquired earlier.
 
 * **FEC.** Keep committee ID, committee name and committee type from the 2024 committee master. Exclude treasurer, addresses, candidate identifiers and all individual contributor records. The FEC permits use of political committee names and restricts certain uses of contributor information. [File description](https://www.fec.gov/campaign-finance-data/committee-master-file-description/) · [FEC use guidance](https://www.fec.gov/updates/sale-or-use-contributor-information/)

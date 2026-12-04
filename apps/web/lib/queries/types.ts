@@ -18,6 +18,13 @@ export type SourceRecord = SourcePointer & {
   published_on: Date | null;
   filed_on: Date | null;
   license: string;
+  attribution: string;
+  terms_url: string;
+  source_scope: string;
+  personal_data: string;
+  commercial_use: string;
+  redistribution_allowed: boolean;
+  export_allowed: boolean;
   source_kind: string;
   extraction: string;
   transformation: string;

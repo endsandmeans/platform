@@ -353,12 +353,10 @@ if (!unavailable)
       const hidden = await request.get("/api/v1/network?focus=" + id(2));
       expect(hidden.status()).toBe(404);
       await page.goto("/");
-      const first = page
-        .locator('[data-control="open-directory-entity"]')
-        .first();
-      if (!(await first.count())) return;
-      await first.click();
-      await page.locator('[data-control="explore-profile-network"]').click();
+      await expect(
+        page.locator('[data-control="download-network-records"]'),
+      ).toHaveCount(0);
+      return;
     } else
       await page.goto(
         "/network?focus=" +
@@ -399,6 +397,10 @@ if (!unavailable)
     }
     for (const s of data.sources) {
       expect(s.license).toBeTruthy();
+      expect(s.attribution).toBeTruthy();
+      expect(s.reuse_conditions.export_allowed).toBe(true);
+      expect(s.reuse_conditions.personal_data).toBeTruthy();
+      expect(s.terms_url).toBeTruthy();
       expect(s).not.toHaveProperty("original");
       if (demo) expect(s.original_url).toBeNull();
     }

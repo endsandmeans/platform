@@ -11,6 +11,11 @@ import {
 import { copy } from "../../../../ui/copy";
 
 export async function GET(request: Request) {
+  if (!demo)
+    return Response.json(
+      { error: copy.recordUnavailableHeading },
+      { status: 404, headers: { "Cache-Control": "private, no-store" } },
+    );
   const input = new URL(request.url).searchParams,
     params: Params = {};
   for (const key of input.keys()) {

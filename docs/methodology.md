@@ -1,5 +1,7 @@
 # Evidence, discovery and accounting
 
+The FEC and IRS counts below describe the historical import into private storage. The public reader withholds those records pending the reviews in [source terms](data-sources.md). The synthetic reader remains available for investigation and verification.
+
 The nineteen principles in [§6 of the specification](spec.md#6-foundational-project-principles) govern every dataset and the platform itself. Discovery uses published records in the selected dataset. No organization, donor, cause or topic receives preferential inclusion or placement. A filing, a financial transfer and an analytical hypothesis express different claims.
 
 ## Evidence and corrections

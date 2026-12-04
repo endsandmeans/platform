@@ -10,6 +10,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__" and not __package__:
+    sys.path.insert(0, str(ROOT))
+
 DEMO_SQL = ROOT / "tests/fixtures/synthetic.sql"
 
 
@@ -79,6 +82,8 @@ SELECT NOT EXISTS (SELECT FROM em_meta.migration WHERE name='{name}') AS pending
 INSERT INTO em_meta.migration(name, sha256) VALUES ('{name}', '{digest}');
 \\endif""")
     psql("\n".join([*steps, "COMMIT;"]), db)
+    from ingestion.source_terms import mirror
+    mirror(db)
 
 
 def load_demo(db=None):
