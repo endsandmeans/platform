@@ -6,6 +6,8 @@
     "campaign_members(campaign_id uuid)": "uuid[]",
     "campaign_totals(campaign_id uuid, since date DEFAULT NULL::date, until_date date DEFAULT NULL::date)": "TABLE(currency text, gross_known numeric, external_known numeric, internal_known numeric, outgoing_known numeric, unknown_amounts bigint, transaction_count bigint)",
     "campaign_transfer_basis(campaign_id uuid)": "TABLE(assertion_id uuid, currency text, amount numeric, booked_on date, payer_in boolean, payee_in boolean)",
+    "documentation_age(candidates jsonb, compared_on date, threshold_days integer, method_version integer)": "jsonb",
+    "documentation_day()": "date",
     "entity_transfer_basis(entity_id uuid)": "TABLE(assertion_id uuid, direction text, currency text, amount numeric)",
     "entry_statement(entry_key text, fields jsonb)": "text",
     "list_relationships(category text DEFAULT NULL::text, since date DEFAULT NULL::date, until_date date DEFAULT NULL::date, place_name text DEFAULT NULL::text, place_role text DEFAULT NULL::text, after_id uuid DEFAULT NULL::uuid, page_size integer DEFAULT 50)": "SETOF api.relationship",
@@ -267,6 +269,15 @@
       "statement_version integer",
       "statement_parts jsonb"
     ],
+    "relationship_age_policy": [
+      "version integer",
+      "older_after_days integer"
+    ],
+    "relationship_documentation": [
+      "dataset text",
+      "assertion_id uuid",
+      "documentation jsonb"
+    ],
     "source": [
       "dataset text",
       "id uuid",
@@ -307,6 +318,10 @@
       "export_allowed boolean",
       "attribution text",
       "terms_url text"
+    ],
+    "source_documentation": [
+      "source_id uuid",
+      "documentation jsonb"
     ],
     "stated_objective": [
       "dataset text",

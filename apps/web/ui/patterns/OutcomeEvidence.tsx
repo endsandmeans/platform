@@ -1,3 +1,4 @@
+import { LastDocumented } from "./LastDocumented";
 import { display } from "../format";
 import type { RecordedOutcome } from "../../lib/queries/getRecordedOutcomes";
 import type { BeneficiaryStatement } from "../../lib/queries/getBeneficiaryStatements";
@@ -62,7 +63,7 @@ export function BeneficiaryStatements({
               id: record.source_id + ":" + record.ordinal,
               anchor: source ? anchor : undefined,
               label:
-                human(record.predicate) + copy.separator + record.source_kind,
+                <>{human(record.predicate) + copy.separator + record.source_kind + copy.separator}<LastDocumented date={record.documentation} citedSourceId={record.source_id} /></>,
               title: record.statement,
               description: record.publisher + copy.separator + record.locator,
               citation: sourceCitation({ ...record, source_anchor: anchor }),

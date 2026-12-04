@@ -10,6 +10,7 @@ The web application connects with a dedicated login using the PostgreSQL catalog
 | Inspect institutional capacity | `person_capacity` identifies the admitted person, institution, exact source field and reviewed role. |
 | Inspect an assertion and its source | `relationship`, `edge_record`, `evidence`, `entity_source`, `source`, `filing_field`, `source_conditions` |
 | Explore a network or calculate totals | `anchor_metric_records`, `walk`, `boundary_transfer_basis`, `boundary_totals`, `entity_transfer_basis` |
+| Date supporting evidence | `relationship_documentation` and `source_documentation` expose original periods, contributing source IDs, age bounds, comparison day and policy version. `relationship_age_policy` identifies the current threshold. `documentation_age` accepts an explicit day for reproducible comparison. |
 | Check publisher controls | `coverage.reconciliation_status` and `coverage.reconciliation_checks` describe the visible receipt. `unreconciled_assertion` lists only visible contributing assertion IDs affected by failed controls. Exact filing control amounts stay private. |
 | Identify a release and method | `data_version`, `metric_definition`, `coverage`, `contract_version` |
 

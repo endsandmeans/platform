@@ -1,3 +1,4 @@
+import { LastDocumented } from "./LastDocumented";
 import { type Edge } from "../../lib/research";
 import { traceModes, type TraceMode } from "../../lib/networkPath";
 import { copy } from "../copy";
@@ -125,6 +126,7 @@ export function NetworkPathTrace({
                         </ResearchLink>
                       }
                     />
+                    <SupportingText><LastDocumented date={e.documentation} citedSourceId={e.source_id} assertionId={e.id} /></SupportingText>
                     {e.currency && (
                       <SupportingText>
                         {copy.calculationAmount(e.amount, e.currency)}

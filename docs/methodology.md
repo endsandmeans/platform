@@ -18,6 +18,14 @@ Source, relationship, transfer, official event and boundary dates retain the pre
 
 Date filters include an assertion when its effective interval overlaps the selected days. If a financial assertion omits the effective period, the eligible transfer’s booking period supplies the filter date. Ledger calculations use the booking period. Selecting one day within a reported quarter includes the whole transfer once. Amounts are never prorated. An unknown date remains visible with the all-dates setting and drops out of a bounded result. Reversed bounds return no records. Comparison bounds stay internal.
 
+### Last documented and older records
+
+Every relationship has a **Last documented** label. Use the publication date supplied by each admitted basis or supporting source, falling back to its filing date when publication is undated. Neither the time of retrieval nor the date of an activity, accounting period, challenge or review advances this label. A group with no dated support displays **Date unknown**. A single-source beneficiary statement or campaign declaration uses that source's date.
+
+A year, quarter or month retains its stated precision. Two source periods can overlap. Show every dated source that could be the latest and disclose overlapping periods. The earliest possible latest date is the latest of the starts. The latest possible date is the latest of the ends. The resulting age is an interval in days when precision requires one. Unknown source dates cannot establish a newer date.
+
+Policy v1 marks a relationship **Older record** only when its youngest possible age exceeds 730 days. If the threshold falls inside the possible age range, show **Age may exceed the threshold**. Label a future-dated source separately. A newer record can describe past activity. The date alone establishes no continuing relationship. Age is evaluated at the explicit comparison day (UTC by default), independently of the activity period used to filter results. The registered threshold lives in `core.relationship_age_policy`. Changing it requires a new policy version and changes the data stamp. [Reader contract](public-data-contract.md).
+
 ## Evidence and corrections
 
 An assertion records a subject, predicate, object, classification, attribution, limitations, methodology version, source version and locator. Publication requires an accepted review for the current claim revision, two visible endpoints and applicable source display rights. A documented assertion requires a primary source. Additional citations can support or challenge it. Researchers must assess whether each record specifically supports control, coordination or intent. Shared directors, common donors and geography establish none of these claims by themselves.

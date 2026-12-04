@@ -39,7 +39,17 @@ export type SourceRecord = SourcePointer & {
   transformation: string;
   checksum_sha256: string | null;
 };
+export type Documentation = {
+  sources: { source_id: string; period: string; precision: string }[];
+  as_of: string;
+  threshold_days: number;
+  policy_version: number;
+  age_min_days: number | null;
+  age_max_days: number | null;
+  status: "unknown" | "dated" | "older" | "uncertain" | "future";
+};
 export type Claim = SourcePointer & {
+  documentation: Documentation;
   id: string;
   revision: number;
   subject: string;

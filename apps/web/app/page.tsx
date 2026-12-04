@@ -132,7 +132,7 @@ async function Home({
         }
       />
       <ResearchSection title={copy.relationshipRegisterHeading}>
-        <RelationshipTable edges={edges.slice(0, 24)} />
+        <RelationshipTable params={p} edges={edges.slice(0, 24)} />
         {edges.length === 25 && (
           <ResearchLink
             control="next-relationships-page"

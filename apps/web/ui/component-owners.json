@@ -1,4 +1,5 @@
 {
+  "LastDocumented": "ui/patterns/LastDocumented.tsx",
   "MissingResearchRecord": "ui/patterns/SuppressionNotice.tsx",
   "AttributeSuppressionNotice": "ui/patterns/SuppressionNotice.tsx",
   "AtlasShell": "ui/templates/AtlasShell.tsx",

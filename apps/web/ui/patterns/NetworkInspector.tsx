@@ -1,4 +1,5 @@
 "use client";
+import { LastDocumented } from "./LastDocumented";
 import { display } from "../format";
 import { useEffect, useRef } from "react";
 import { copy } from "../copy";
@@ -96,7 +97,7 @@ export function NetworkInspector({
                     edge.src,
                     edge.predicate.replaceAll("_", " "),
                     edge.dst,
-                  )}
+                  ) + copy.separator + copy.documentationLabel(edge.documentation, true)}
                 </option>
               ))}
             </optgroup>
@@ -123,6 +124,7 @@ export function NetworkInspector({
         )}
         {claim && (
           <>
+            <BodyText><LastDocumented date={claim.documentation} citedSourceId={claim.source_id} assertionId={claim.id} /></BodyText>
             <RecordFields
               citation={sourceCitation(claim)}
               entries={[

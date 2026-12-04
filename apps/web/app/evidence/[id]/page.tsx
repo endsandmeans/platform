@@ -1,3 +1,4 @@
+import { LastDocumented } from "../../../ui/patterns/LastDocumented";
 import { display } from "../../../ui/format";
 import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
@@ -54,6 +55,8 @@ async function Page({
         </>
       }
     >
+      <SupportingText><LastDocumented date={claim.documentation} citedSourceId={claim.source_id} assertionId={claim.id} /></SupportingText>
+      <SupportingText>{copy.documentationReference(claim.documentation.as_of, claim.documentation.threshold_days)}</SupportingText>
       <RecordFields
         citation={sourceCitation(claim)}
         entries={[

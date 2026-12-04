@@ -121,7 +121,7 @@ async function Network({
         path={path}
       />
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
-      <RelationshipTable edges={edges} />
+      <RelationshipTable params={p} edges={edges} />
       <BoundaryFinancialMetrics
         totals={totals}
         params={{ ...p, members: members.join(",") }}

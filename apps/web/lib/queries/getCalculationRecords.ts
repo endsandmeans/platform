@@ -3,12 +3,13 @@ import { filtered } from "./fragments";
 import { filterArgs, type Params, uuid } from "../research";
 import { isAnchorMetric } from "../discovery";
 import { routes } from "../../ui/navigation";
-import type { SourcePointer } from "./types";
+import type { Documentation, SourcePointer } from "./types";
 
 type BasisRow = SourcePointer & {
   id: string;
   title: string;
   unreconciled: boolean;
+  documentation: Documentation | null;
   title_parts?: import("../../ui/format").DisplayPart[] | null;
   destination: "entity" | "campaign" | "source" | "evidence";
   amount: string | null;
@@ -110,7 +111,9 @@ export async function getCalculationRecords(
   } else return [];
   args.push(after || null);
   const result = await rows<BasisRow>(
-    `SELECT contributions.*, EXISTS(SELECT FROM api.unreconciled_assertion u WHERE u.id=contributions.assertion_id) unreconciled FROM (${sql}) contributions WHERE ($${args.length}::uuid IS NULL OR id > $${args.length}) /* metric:ledger_order */ ORDER BY id LIMIT 51`,
+    `WITH dates AS MATERIALIZED (SELECT assertion_id,documentation FROM api.relationship_documentation)
+     SELECT contributions.*, (SELECT d.documentation FROM dates d WHERE d.assertion_id=contributions.assertion_id) documentation,
+       EXISTS(SELECT FROM api.unreconciled_assertion u WHERE u.id=contributions.assertion_id) unreconciled FROM (${sql}) contributions WHERE ($${args.length}::uuid IS NULL OR id > $${args.length}) /* metric:ledger_order */ ORDER BY id LIMIT 51`,
     args,
   );
   return result.map((r) => ({ ...r, href: routes[r.destination](r.id) }));

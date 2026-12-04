@@ -60,7 +60,7 @@ The adapter exports Next Link and React Bootstrap form controls, navigation, lis
 - ResearchLink binds the maintained link to an action pointer. SourceMarker opens a full citation or calculation ledger. CitedValue pairs the marker with the value and its evidence class or uncertainty.
 - ResearchSection, BodyText and SupportingText own semantic section headings and paragraphs. RecordFields and MetricGroup use native definition lists for label/value associations. RelationshipTable owns column headers and cell scope inside the maintained table. React Bootstrap has no equivalent domain semantics.
 - RecordList and DiscoveryColumns compose maintained lists and responsive grids. AtlasShell and ResearchPage own document landmarks, headings and reading order. RecordProfile owns the campaign boundary and the placement of record evidence.
-- RelationshipGraph links only to registered record destinations. Dagre owns placement and visx owns drawing. For geometry and zoom limits use pointers such as `graphLayout.nodeWidth`, `graphLayout.spacing.ranksep` and `graphZoom.maximum`. Its SVG and accessible table share record identities. See the [graph decision](decisions/2026-12-04-graph-renderer-license.md).
+- RelationshipGraph links only to registered record destinations. Dagre owns placement and visx owns drawing. `LastDocumented` and `copy.documentationLabel` own visible age, uncertainty and older-record wording throughout the site. For geometry and zoom limits use pointers such as `graphLayout.nodeWidth`, `graphLayout.spacing.ranksep` and `graphZoom.maximum`. Its SVG and accessible table share record identities. See the [graph decision](decisions/2026-12-04-graph-renderer-license.md).
 
 ## Enforcement and review
 

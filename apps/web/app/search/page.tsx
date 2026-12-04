@@ -1,3 +1,4 @@
+import { LastDocumented } from "../../ui/patterns/LastDocumented";
 import { display } from "../../ui/format";
 import { publishedPage } from "../../lib/publishedPage";
 import { copy } from "../../ui/copy";
@@ -62,7 +63,7 @@ async function Search({
               citation: sourceCitation(h),
               title: display.statement(h.title_parts, h.title),
               href: h.href,
-              label: h.kind,
+              label: h.documentation ? <>{h.kind}{copy.separator}<LastDocumented date={h.documentation} citedSourceId={h.source_id} assertionId={h.assertion_id} /></> : h.kind,
               description: h.historical_name
                 ? copy.searchMatchedField(
                     copy.historicalNameMatch,

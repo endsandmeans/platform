@@ -1,7 +1,33 @@
+import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
   publishedDataVersion: (version: string) => "Data version " + version,
+  documentationLabel: (date?: Documentation | null, short = false): string => {
+    if (!date?.sources.length) return copy.lastDocumented + copy.separator + copy.dateUnknown;
+    const periods = [...new Set(date.sources.map(source => display.period(source.period)))];
+    const pieces = [copy.lastDocumented + " " + periods.join(copy.documentationPeriodSeparator)];
+    if (periods.length > 1) pieces.push(copy.overlappingDocumentation);
+    if (!short && date.age_min_days !== null && date.age_max_days !== null)
+      pieces.push(copy.daysOld(date.age_min_days, date.age_max_days));
+    if (date.status === "older") pieces.push(copy.olderRecord);
+    if (date.status === "uncertain") pieces.push(copy.uncertainRecordAge);
+    if (date.status === "future") pieces.push(copy.futureDatedRecord);
+    return pieces.join(copy.separator);
+  },
+  lastDocumented: "Last documented",
+  dateUnknown: "Date unknown",
+  overlappingDocumentation: "Overlapping source dates",
+  olderRecord: "Older record",
+  uncertainRecordAge: "Age may exceed the threshold",
+  futureDatedRecord: "Future-dated source",
+  documentationPeriodSeparator: " / ",
+  daysOld: (minimum: number, maximum: number) => minimum === maximum
+    ? display.number(minimum) + (minimum === 1 ? " day old" : " days old")
+    : display.number(minimum) + "–" + display.number(maximum) + " days old",
+  documentationReference: (day: string, days: number) =>
+    "Age on " + display.period(day) + ". Older records exceed " + display.number(days) + " days.",
+  relationshipFilterPeriod: (range: string) => "Relationship period · " + range,
   sourceTermsScopeLabel: "Reviewed data scope",
   personalDataConditionsLabel: "Personal-data conditions",
   commercialUseConditionsLabel: "Commercial-use conditions",
@@ -27,7 +53,7 @@ export const copy = {
   traceNetworkPath: "Find path",
   clearNetworkPath: "Clear path",
   networkPathMethod:
-    "Method v1. Find one shortest path of up to three steps in the filtered table. Assertion ID breaks ties. Transfer paths use current, documented and unchallenged transactions in their original currencies. A path cannot establish the origin of particular funds.",
+    "Method v1. Find one shortest path of up to three steps in the filtered table. Assertion ID breaks ties. Transfer paths use the latest accepted, documented and unchallenged transaction revisions in their original currencies. A path cannot establish the origin of particular funds.",
   networkPathUnavailable:
     "No path in this direction appears in the current bounded view. Other records may exist outside it.",
 
@@ -124,7 +150,7 @@ export const copy = {
     "Each relationship identifies its source, locator, attribution and methodology. Documented claims require a primary source. Reported claims, inferences, disputes and unknowns retain their labels. A source can be challenged.",
   accountingHeading: "Accounting boundaries",
   accountingDescription:
-    "Gross transfers include each current transaction touching the stated boundary once. External funding enters from outside that boundary. Totals stay in original currencies. Undisclosed amounts are counted separately. A transfer through two members establishes no claim about the origin of particular funds.",
+    "Gross transfers include the latest accepted revision of each transaction touching the stated boundary once. External funding enters from outside that boundary. Totals stay in original currencies. Undisclosed amounts are counted separately. A transfer through two members establishes no claim about the origin of particular funds.",
   coverageHeading: "Dataset coverage",
   syntheticCoverageDescription:
     "Synthetic records illustrate the research tools. No real-world findings appear in this mode.",
@@ -233,7 +259,7 @@ export const copy = {
   profileSectionSuffix: " profile",
   entityTransfersHeading: "Transfers involving this organization",
   entityTransferScope:
-    "These figures cover current, documented transfers in the atlas. Each group uses the original currency and counts a transaction once. The records may cover only part of the organization’s activity.",
+    "These figures use the latest accepted revision of each documented transfer in the atlas. Each group uses the original currency and counts a transaction once. The records may cover only part of the organization’s activity.",
   noEntityTransfers:
     "The atlas has no published transfer records for this organization.",
   entityTransferDirections: {

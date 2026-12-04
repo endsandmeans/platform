@@ -1,3 +1,4 @@
+import { LastDocumented } from "../../ui/patterns/LastDocumented";
 import { display } from "../../ui/format";
 import { isMetric, metricDefinition, metricVersion } from "../../lib/metrics";
 import { MetricDefinitionFields } from "../../ui/patterns/MetricDefinitionFields";
@@ -73,7 +74,7 @@ async function Methodology({
                     id: r.id,
                     title: display.statement(r.title_parts, r.title),
                     href: r.href,
-                    label: copy.calculationBasisLabels[r.basis],
+                    label: r.documentation ? <>{copy.calculationBasisLabels[r.basis]}{copy.separator}<LastDocumented date={r.documentation} citedSourceId={r.source_id} assertionId={r.assertion_id} /></> : copy.calculationBasisLabels[r.basis],
                     citation: sourceCitation(r),
                     description: r.currency
                       ? copy.markUnreconciled(copy.calculationAmount(r.amount, r.currency), r.unreconciled)

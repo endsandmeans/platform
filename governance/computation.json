@@ -57,6 +57,12 @@
       "rule": "Order edges by stable ID, cap neighbors at eight, and traverse up to the configured depth."
     },
     {
+      "id": "relationship-documentation-age",
+      "version": 1,
+      "owner": "migrations/058_relationship_documentation.sql",
+      "rule": "Use reader-admitted basis and supporting source dates at their original precision. Retain overlapping possible latest sources and compare their date bounds against the explicit UTC comparison day and registered policy."
+    },
+    {
       "id": "bounded-graph-layout",
       "version": 1,
       "owner": "apps/web/ui/patterns/RelationshipGraph.tsx",

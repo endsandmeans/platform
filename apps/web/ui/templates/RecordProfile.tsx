@@ -1,3 +1,4 @@
+import { LastDocumented } from "../patterns/LastDocumented";
 import { display } from "../format";
 import { metricName } from "../../lib/metrics";
 import { AttributeSuppressionNotice } from "../patterns/SuppressionNotice";
@@ -82,7 +83,7 @@ export function RecordProfile({
               entries={declarations.map((d) => ({
                 id: d.source_id!,
                 title: d.declaration,
-                label: d.locator,
+                label: <>{d.locator}{copy.separator}<LastDocumented date={d.documentation} citedSourceId={d.source_id} /></>,
                 citation: sourceCitation(d),
               }))}
             />

@@ -291,7 +291,10 @@ test("a shortened graph label is part of its full accessible name", async () => 
 });
 
 test("parallel relationships and self-transfers have distinct directed evidence paths", () => {
-  const first = { id: "first", subject: "a", object: "b", src: "Alpha", dst: "Beta", predicate: "funds" };
+  const first = { id: "first", subject: "a", object: "b", src: "Alpha", dst: "Beta", predicate: "funds",
+    documentation: {sources: [{source_id: "source", period: "2019-Q3", precision: "quarter"}],
+      status: "older", age_min_days: 800, age_max_days: 891}
+  };
   const edges = [first, { ...first, id: "second" },
     { ...first, id: "loop", object: "a", dst: "Alpha", predicate: "member_of" }];
   const w = html(RelationshipGraph({ edges, highlighted: ["second"] }));
@@ -301,6 +304,11 @@ test("parallel relationships and self-transfers have distinct directed evidence 
     for (const path of paths) {
       assert.ok(path.getAttribute("d").length > 25);
       assert.ok(w.document.getElementById(path.getAttribute("marker-end").slice(5, -1)));
+    }
+    for (const path of paths) {
+      const link = path.closest("a");
+      assert.match(link.textContent, /Last documented 2019-Q3.*Older record/);
+      assert.match(link.getAttribute("aria-label"), /2019-Q3/);
     }
     assert.ok(paths[1].closest(".network-path-edge"));
     assert.ok(paths[2].getAttribute("stroke-dasharray"));

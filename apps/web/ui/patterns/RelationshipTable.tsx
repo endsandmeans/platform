@@ -1,3 +1,5 @@
+import { LastDocumented } from "./LastDocumented";
+import { date, param, type Params } from "../../lib/research";
 import { display } from "../format";
 import { copy } from "../copy";
 import { slot, componentOptions } from "../appearance";
@@ -7,14 +9,18 @@ import { SourceMarker } from "../primitives/Citations";
 import { sourceCitation, sharedSourceCitation } from "../citations";
 import { Table } from "../primitives/bootstrap";
 import { EmptyState, ResearchLink, MetricMethodLink } from "../primitives/ResearchContent";
-export function RelationshipTable({ edges }: { edges: Edge[] }) {
+export function RelationshipTable({ edges, params = {} }: { edges: Edge[]; params?: Params }) {
+  const start = date(param(params, "from")), end = date(param(params, "to"));
+  const period = start || end ? copy.networkPeriodRange(display.period(start) ?? copy.periodOpen, display.period(end) ?? copy.periodOpen) : copy.allRecordedDates;
   if (!edges.length)
     return <EmptyState>{copy.emptyRelationshipTable}</EmptyState>;
   const shared = sharedSourceCitation(edges.map(sourceCitation));
   return (
     <Table data-ui="RelationshipTable" {...componentOptions.relationshipTable}>
       <caption>
-        {copy.relationshipTableCaption} <MetricMethodLink metric="record_order" />
+        {copy.relationshipTableCaption} {copy.relationshipFilterPeriod(period)}{" "}
+        {edges[0].documentation && copy.documentationReference(edges[0].documentation.as_of, edges[0].documentation.threshold_days)}{" "}
+        <MetricMethodLink metric="record_order" />
         {shared && <SourceMarker citation={shared} />}
       </caption>
       <thead>
@@ -24,6 +30,7 @@ export function RelationshipTable({ edges }: { edges: Edge[] }) {
             copy.relationshipTypeColumn,
             copy.relationshipToColumn,
             copy.relationshipEvidenceColumn,
+            copy.lastDocumented,
           ].map((h) => (
             <th key={h} scope="col">
               {h}
@@ -86,6 +93,7 @@ export function RelationshipTable({ edges }: { edges: Edge[] }) {
               </ResearchLink>
               {!shared && <SourceMarker citation={sourceCitation(e)} />}
             </td>
+            <td><LastDocumented date={e.documentation} citedSourceId={e.source_id} assertionId={e.id} /></td>
           </tr>
         ))}
       </tbody>

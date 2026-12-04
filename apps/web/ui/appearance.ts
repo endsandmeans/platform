@@ -79,6 +79,7 @@ export const componentOptions = {
   recordList: { variant: "flush" as const },
   emptyState: { variant: "light" as const },
   graphNodeLabel: { textAnchor: "middle" as const, verticalAnchor: "middle" as const, fontSize: 12 },
+  graphEvidenceLabel: { textAnchor: "middle" as const, verticalAnchor: "middle" as const, fontSize: 11 },
   graphArrow: { size: 6, strokeWidth: 1, fill: "context-stroke" },
   graphScale: { preserveAspectRatio: "xMidYMid meet" },
   graphZoomButton: { size: "sm" as const },

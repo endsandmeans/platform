@@ -2,7 +2,7 @@ import { rows } from "./client";
 import { filterArgs, param, type Params } from "../research";
 import { routes } from "../../ui/navigation";
 import { filtered } from "./fragments";
-import type { SourcePointer } from "./types";
+import type { Documentation, SourcePointer } from "./types";
 
 type SearchRow = SourcePointer & {
   id: string;
@@ -10,6 +10,7 @@ type SearchRow = SourcePointer & {
   title: string;
   title_parts: import("../../ui/format").DisplayPart[] | null;
   historical_name: string | null;
+  documentation: Documentation | null;
   matched_field: string | null;
   matched_value: string | null;
   destination: "entity" | "campaign" | "evidence" | "source";
@@ -29,7 +30,7 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
   // The cursor is resolved inside this reader's filtered results. Titles may
   // repeat or exceed URL parameter limits, so only the destination and ID travel.
   const hits = await rows<SearchRow>(
-    `WITH selected AS MATERIALIZED (${filtered}),
+    `WITH dates AS MATERIALIZED (SELECT assertion_id,documentation FROM api.relationship_documentation), selected AS MATERIALIZED (${filtered}),
     identity_matches AS MATERIALIZED (
       SELECT entity_id,namespace,identifier,source_id FROM api.entity_identifier
       WHERE $9 <> '' AND identifier=$9
@@ -74,7 +75,8 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
       FROM api.source s LEFT JOIN filing_matches f ON f.source_id=s.id
       WHERE (f.source_id IS NOT NULL OR strpos(lower(s.publisher||' '||s.source_key),lower($6))>0)
         AND (NOT $7 OR EXISTS(SELECT FROM api.evidence ev JOIN selected r ON r.id=ev.assertion_id WHERE ev.source_id=s.id))
-    ) SELECT id,kind,title,title_parts,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal,attribute_id,historical_name
+    ) SELECT id,kind,title,title_parts,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal,attribute_id,historical_name,
+        (SELECT d.documentation FROM dates d WHERE d.assertion_id=h.assertion_id) documentation
       FROM hits h WHERE $8='' OR (priority,title,kind,id,destination) > (
         SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8
       ) /* metric:search_order */ ORDER BY priority,title,kind,id,destination LIMIT $10`,

@@ -1641,6 +1641,8 @@ Flag unresolved legal questions for qualified human review rather than assuming 
 
 # 30. SECURITY AND OPERATIONAL REQUIREMENTS
 
+Show the date of the latest supporting source beside every relationship at its original precision. State the date filter, age and comparison day. Use the registered older-record threshold and visible text for unknown or uncertain dates. See [last documented](methodology.md#last-documented-and-older-records).
+
 Reconcile each import against declared publisher controls within the same population and currency. Persist comparison outcomes, display them on coverage, and mark affected totals when an exact count or amount differs. See [publisher reconciliation](methodology.md#publisher-reconciliation).
 
 Apply the roadmap pre-launch gate and its earlier legal-review triggers. Check dependency licenses and vulnerabilities in CI. Public deployment requires written founder approval.

@@ -1,4 +1,4 @@
-import type { SourcePointer } from "./queries/types";
+import type { Documentation, SourcePointer } from "./queries/types";
 import { queryValue as param, routes } from "../ui/navigation";
 export { param };
 
@@ -14,6 +14,7 @@ export function date(v: string) {
 }
 export type Entity = SourcePointer & { id: string; name: string; kind: string };
 export type Edge = SourcePointer & {
+  documentation: Documentation;
   id: string;
   subject: string;
   object: string;

@@ -75,6 +75,8 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
         graph=get(profile.first("/network?"))
         deeper=get(next(h for h in graph.links if h.startswith("/network?") and "depth=2" in h))
         claim=get(deeper.first("/evidence/"))
+        assert "Last documented" in claim.text and "days old" in claim.text
+        assert "Last documented" in graph.text and "Relationship period" in graph.text
         assert "Publication review" in claim.text and ("synthetic-fixture" in claim.text or "legacy-review-state" in claim.text)
         source=get(claim.first("/source/"))
         assert "Fixture register" in source.text and "Available versions" in source.text
@@ -82,6 +84,10 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
             packet=json.load(response)
             assert packet["data_version"]==version
             exported=packet["relationships"][0]
+        dates=exported["documentation"]
+        assert dates["policy_version"]==1 and dates["threshold_days"]==730
+        assert dates["sources"] and dates["sources"][0]["precision"]=="day"
+        assert dates["sources"][0]["period"] in graph.text
         claim_url="/evidence/"+exported["id"]
         assert exported["statement_version"]==1 and exported["statement"] in get(claim_url).text
         assert claim_url in get("/search?"+urlencode({"q":exported["statement"]})).links
@@ -147,6 +153,7 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
         transfers=get("/?category=funds")
         claim=get(transfers.first("/evidence/"))
         assert "documented funding from" in claim.text and "FEC 24G" in claim.text
+        assert "Last documented" in claim.text and "Older record" in claim.text
         assert "Documented transfer" in claim.text and "Filing transaction identifier" in claim.text
         payer=get(claim.controls["open-claim-subject"][0])
         sent=next(h for h in payer.controls["inspect-calculation-records"] if "metric=entity_total" in h and "direction=outgoing" in h)
