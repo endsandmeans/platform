@@ -38,8 +38,6 @@ When beginning work:
 - Do not deploy publicly without explicit approval.
 - Do not assume access to credentials or services that have not been provided.
 
-Each working session has a defined scope. Complete that scope fully before starting anything beyond it. Section 41 defines the session sequence.
-
 When encountering a blocker, complete all remaining work that does not depend on it. Document the blocker and provide reproducible instructions for resolving it.
 
 ---
@@ -2112,48 +2110,37 @@ Begin implementation immediately.
 
 Do not respond only with a project plan.
 
-Work proceeds in scoped sessions. Each session must leave the repository working, tested and documented.
-
-This session is Session 1. Complete it fully. Do not start Session 2 or 3 work unless every Session 1 item is finished and its tests pass.
-
-## Session 1 — Foundation and data layer (this session)
+Start with the following sequence:
 
 1. Inspect the repository, current branch and existing files.
 2. Confirm the repository's existing license.
 3. Determine available development tools.
-4. Create AGENTS.md containing the permanent project principles.
-5. Update README.md and .gitignore.
-6. Record the tooling choices as architecture decision records.
-7. Configure local development infrastructure and the entry-point commands.
-8. Create the initial PostgreSQL schema and migrations, including the read-only application role.
-9. Implement the evidence-backed entity, relationship, assertion and provenance model.
-10. Create clearly separated synthetic development fixtures.
-11. Implement the core queries: bounded graph traversal, financial aggregation and filtered listing.
-12. Write automated tests, including every regression test in Section 33 that the data layer can satisfy. List any deferred test with the reason.
-13. Configure continuous integration.
-14. Establish architecture, methodology, evidence and financial accounting documentation, and the roadmap.
+4. Create AGENTS.md containing permanent project principles.
+5. Update README.md.
+6. Establish architecture and methodology documentation.
+7. Establish the initial application structure.
+8. Configure local development infrastructure.
+9. Create the initial PostgreSQL schema and migrations.
+10. Implement the evidence-backed entity and relationship model.
+11. Create clearly separated synthetic development fixtures.
+12. Build the discovery-first homepage.
+13. Connect the homepage to the database.
+14. Implement universal search.
+15. Implement functional geographic and category filters.
+16. Implement entity profiles.
+17. Implement campaign profiles.
+18. Implement interactive network exploration.
+19. Implement source and evidence inspection.
+20. Establish initial FEC and IRS ingestion connector foundations.
+21. Import a bounded sample of real records if lawful access is available.
+22. Run applicable automated tests.
+23. Document actual progress, limitations and next steps.
 
-## Session 2 — Discovery interface (later)
+If the entire sequence cannot be completed in one session, deliver the most complete working vertical slice possible.
 
-1. Build the discovery-first homepage on the database.
-2. Implement universal search.
-3. Implement functional geographic, category and date filters.
-4. Implement entity profiles and campaign profiles.
-5. Implement interactive network exploration.
-6. Implement source and evidence inspection.
-7. Implement the demonstration-mode banner.
-8. Add the remaining regression tests and end-to-end tests.
+Prioritize functionality that connects the database, discovery interface, search, network explorer and supporting evidence.
 
-## Session 3 — Ingestion (later)
-
-1. Establish the FEC and IRS connectors with manifests.
-2. Import a bounded, neutrally scoped sample of organization-level records if lawful access is available.
-3. Add ingestion tests, including amended filings and duplicate runs.
-4. Build the data coverage indicators from actual ingestion history.
-
-Later sessions follow the roadmap in Section 37.
-
-Do not spend an entire session producing documentation without implementing software.
+Do not spend the entire first session producing documentation without implementing software.
 
 Do not create fake completion reports.
 
@@ -2195,4 +2182,4 @@ The software belongs to an open-source ecosystem.
 
 **See how influence works.**
 
-Begin Session 1.
+Begin building the working application.
