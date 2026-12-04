@@ -1,3 +1,4 @@
+import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
 import { getEntityAttributes } from "../../../lib/queries/getEntityAttributes";
 import { getRecordedOutcomes } from "../../../lib/queries/getRecordedOutcomes";
 import { getBeneficiaryStatements } from "../../../lib/queries/getBeneficiaryStatements";
@@ -20,7 +21,7 @@ export default async function Page({
   const { id } = await params;
   if (!uuid(id)) notFound();
   const [e] = await getEntity(id);
-  if (!e) notFound();
+  if (!e) return <MissingResearchRecord kind="entity" id={id} />;
   if (e.kind !== "campaign") notFound();
   const [
     attributes,

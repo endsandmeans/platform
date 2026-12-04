@@ -301,6 +301,19 @@ class DataLayer(unittest.TestCase):
             self.assertEqual(self.query("SELECT namespace,identifier FROM api.entity_identifier ORDER BY namespace","em_local_samples_reader"),
                              "FEC committee ID|C00000001\nIRS EIN|000000001")
             self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier"),"0")
+            entity=self.query("SELECT entity_id FROM api.entity_identifier WHERE namespace='IRS EIN'","em_local_samples_reader")
+            result=psql(f"""BEGIN;
+              INSERT INTO core.suppression_event(dataset,kind,target_id,action,reason,explanation,decided_by,show_notice)
+                VALUES('public_record','entity','{entity}','suppress','privacy','Fixture privacy review','Fixture editor',true);
+              SET LOCAL ROLE em_local_samples_reader;
+              SELECT count(*) FROM api.entity_identifier WHERE namespace='IRS EIN';
+              SELECT count(*) FROM api.filing_field WHERE field='TAXPAYER_NAME';
+              SELECT count(*) FROM api.source WHERE publisher='Internal Revenue Service';
+              SELECT count(*) FROM api.entity_identifier WHERE namespace='FEC committee ID';
+              SET LOCAL ROLE em_reader;
+              SELECT count(*) FROM api.suppression_notice;
+              ROLLBACK;""",self.db).stdout.strip()
+            self.assertEqual(result.splitlines(),["0","0","0","1","0"])
             # A value in the normalized table without its own published source must remain private.
             psql("INSERT INTO core.external_id SELECT dataset,namespace,'C99999999',entity_id FROM core.external_id WHERE namespace='FEC committee ID' LIMIT 1",self.db)
             self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier WHERE identifier='C99999999'","em_local_samples_reader"),"0")

@@ -40,6 +40,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | An old place name can describe more than one jurisdiction or boundary, and a filing location can be mistaken for activity | Before converting the existing associations | Retain the reported role, bind each association to its reference version and consult the existing publisher’s country-code documentation for the sole real filing jurisdiction. |
 | A filing year or tax-period ending month can be mistaken for a transaction day or a full fiscal year | Before revising date queries | Preserve precision and distinguish filing dates, transaction dates and reporting boundaries. Test overlap on both sides of a period. |
 | A replay could grant publication after a later review withheld a claim | Before replacing review flags | Record the initial rule only on insertion, order subsequent decisions for the same target, and verify that a replay preserves a hold. |
+| Withdrawing a challenge or a raw filing field could expose the same claim through a total, an identifier search or an amended version | Before enabling suppression | Apply scope to the immutable record family, hide dependent records when their evidence is withheld and test the actual download and search routes. |
 | A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
 | Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
 | A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
@@ -53,7 +54,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.3 Reference geography | Verified | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
 | 5.4 Source date precision | Verified | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
 | 5.5 Review records | Verified | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
-| 5.6 Reversible suppression | Pending | entity, attribute, source, relationship, totals, graph and exports | Integrate append-only suppression and release into publication views and routes. |
+| 5.6 Reversible suppression | Verified | entity, attribute, source, relationship, totals, graph and exports | Integrate append-only suppression and release into publication views and routes. |
 | 5.7 Entity resolution decisions | Pending | core.external_id, duplicate handling, profiles and profile links | Add evidenced exact-identifier decisions, reversible redirects and name-only negative cases. |
 | 5.8 Governed claim templates | Pending | free text in both importers and fixture, search, export and evidence | Use structured fields and shared registry templates for every rendered statement. |
 | 5.9 Bulk loading and volume budgets | Pending | import_records.py, fec_transfers.py, fec_transfer_import.sql, profile/search/graph | COPY-stage synthetic and accepted batches. Measure four paths at a million relationships. |
@@ -66,6 +67,12 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Suppression verification
+
+A private event can withhold or release a claim family, attribute series, entity or publisher source family. The same reader projections govern search, graph traversal, totals and exports. Withholding a challenge withholds its dependent relationship. The source, evidence and profile routes show a neutral notice only when the decision authorizes one. The validator serializes transitions. No original record is deleted.
+
+The built HTTP test follows an amended transfer, withdraws it through its earlier revision, checks its evidence notice, removes it from search, the explorer and the JSON download, verifies the changed campaign gross, then releases it and checks that all values return. A privately withheld entity returned 404 from both profile and export. The tests use a disposable synthetic database. A separate bounded-format fixture verified that official identifiers, raw names and source links are withheld together and unrelated records survive. On the local sample the unsuppressed relationship count executed in 10.4 ms, and the homepage returned HTTP 200. `make DB=native test` passed the computation gate, 12 UI tests, 31 database/connector/policy tests, the production build, 66 isolated browser cases and all HTTP flows.
 
 ### Claim review verification
 

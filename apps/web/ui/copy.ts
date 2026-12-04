@@ -270,6 +270,8 @@ export const copy = {
   reportingEndLabel: "Reporting period ends",
   fiscalYearLabel: "Reported fiscal year",
   calendarYearLabel: "Reported calendar year",
+  recordSuppressionNotice: "This record has been withheld from display.",
+  attributeSuppressionNotice: "A source field has been withheld from display.",
   claimReviewHeading: "Publication review",
   humanClaimReview: "A recorded human review accepted this revision.",
   automatedClaimReview: (rule: string, version: number) =>

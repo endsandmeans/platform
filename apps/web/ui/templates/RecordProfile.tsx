@@ -1,3 +1,4 @@
+import { AttributeSuppressionNotice } from "../patterns/SuppressionNotice";
 import { EntityAttributes } from "../patterns/EntityAttributes";
 import type { EntityAttribute } from "../../lib/queries/getEntityAttributes";
 import {
@@ -66,6 +67,7 @@ export function RecordProfile({
         section={human(e.kind) + copy.profileSectionSuffix}
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
       >
+        <AttributeSuppressionNotice kind="entity" id={e.id} />
         <EntityAttributes attributes={attributes} />
         <StatedObjectives records={objectives} />
         <OfficialEventTimeline events={events} />

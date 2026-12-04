@@ -7,9 +7,11 @@ import { routes } from "../navigation";
 export function StatusPage({
   retry,
   reload = false,
+  suppressed = false,
 }: {
   retry?: () => void;
   reload?: boolean;
+  suppressed?: boolean;
 }) {
   const retryAction =
     retry ?? (reload ? () => window.location.reload() : undefined);
@@ -25,7 +27,9 @@ export function StatusPage({
         description={
           retryAction
             ? copy.databaseUnavailableDescription
-            : copy.recordUnavailableDescription
+            : suppressed
+              ? copy.recordSuppressionNotice
+              : copy.recordUnavailableDescription
         }
       >
         {retryAction ? (

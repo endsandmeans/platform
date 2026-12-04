@@ -1,3 +1,4 @@
+import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
 import { copy } from "../../../ui/copy";
 import { sourceCitation } from "../../../ui/citations";
 import { CitedValue } from "../../../ui/primitives/Citations";
@@ -23,7 +24,7 @@ export default async function Page({
   const { id } = await params;
   if (!uuid(id)) notFound();
   const [claim] = await getClaim(id);
-  if (!claim) notFound();
+  if (!claim) return <MissingResearchRecord kind="assertion" id={id} />;
   const citations = await getClaimCitations(id);
   return (
     <ResearchPage

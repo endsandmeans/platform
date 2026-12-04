@@ -1,4 +1,6 @@
 {
+  "MissingResearchRecord": "ui/patterns/SuppressionNotice.tsx",
+  "AttributeSuppressionNotice": "ui/patterns/SuppressionNotice.tsx",
   "AtlasShell": "ui/templates/AtlasShell.tsx",
   "DemonstrationBanner": "ui/templates/AtlasShell.tsx",
   "ResearchPage": "ui/templates/ResearchPage.tsx",

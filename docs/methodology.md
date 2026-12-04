@@ -22,6 +22,8 @@ An assertion records a subject, predicate, object, classification, attribution, 
 
 Append a new assertion revision under the same claim key to correct or withdraw it. Only the highest revision can appear, including when that revision removes a claim from publication. Source versions and historical assertions remain in private tables. Published source pages link available versions. There is no external submission workflow. Contributors can propose a correction with a record identifier, version, locator and explanation through the repository. Send private material only through an agreed private channel.
 
+A suppression removes the selected record family from the reader’s evidence, search, network, accounting and download queries. A withheld challenge removes the dependent claim from analysis. Releasing a suppression restores only otherwise eligible records. An optional public notice contains no private reason or subject details. [Suppression and release procedure](privacy.md#withholding-and-releasing-a-record).
+
 ### Publication review
 
 A review records the exact assertion, attribute or source-entry version, decision, basis, time and reviewer. A human decision names the reviewer in private storage. Automated reviews name an immutable rule and version. The latest decision on a revision controls eligibility. An unreviewed, held or rejected revision stays private. Replaying the same file cannot overwrite a subsequent review or restore an earlier revision. The evidence page shows the accepting rule, version, basis and decision time for automated reviews. Source rights and publication scope apply independently.

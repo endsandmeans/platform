@@ -1,3 +1,7 @@
+import {
+  MissingResearchRecord,
+  AttributeSuppressionNotice,
+} from "../../../ui/patterns/SuppressionNotice";
 import { EntityAttributes } from "../../../ui/patterns/EntityAttributes";
 import { getEntityAttributes } from "../../../lib/queries/getEntityAttributes";
 import {
@@ -36,7 +40,7 @@ export default async function Page({
   const { id } = await params;
   if (!uuid(id)) notFound();
   const [s] = await getSourceRecord(id);
-  if (!s) notFound();
+  if (!s) return <MissingResearchRecord kind="source" id={id} />;
   const [history, details, attributes, events, beneficiaries, objectives] =
     await Promise.all([
       getSourceVersions(s.publisher, s.source_key),
@@ -100,6 +104,7 @@ export default async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      <AttributeSuppressionNotice kind="source" id={id} />
       <EntityAttributes attributes={attributes} source />
       <OfficialEventTimeline events={events} source />
       <BeneficiaryStatements statements={beneficiaries} source />
