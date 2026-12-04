@@ -1,4 +1,5 @@
 "use client";
+import { display } from "../format";
 import { useEffect, useRef } from "react";
 import { copy } from "../copy";
 import {
@@ -125,7 +126,7 @@ export function NetworkInspector({
             <RecordFields
               citation={sourceCitation(claim)}
               entries={[
-                [copy.networkClaimStatement, claim.statement],
+                [copy.networkClaimStatement, display.statement(claim.statement_parts, claim.statement)],
                 [copy.evidenceClassLabel, claim.classification],
                 [copy.attributedToLabel, claim.attribution],
                 [

@@ -70,3 +70,5 @@ Run `make test-computation` to check registered product methods, runtime depende
 Run the [million-transfer volume test](docs/operations/volume-test.md) with `make test-volume`. All four large-fixture routes currently exceed their budgets. Keep imports bounded pending the [publication projection proposal](docs/decisions/2026-12-04-published-record-access.md).
 
 The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.
+
+Use `npm run ui:where -- format.currency` for monetary display and `format.period` for partial dates. The same formatter serves research pages, tables and metrics.

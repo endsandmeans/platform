@@ -305,6 +305,9 @@ class DataLayer(unittest.TestCase):
         rendered=self.query(f"SELECT statement FROM api.relationship WHERE id='{uid(202)}'")
         self.assertIn("Fictional research grant",rendered)
         self.assertIn("100.00 USD",rendered)
+        parts=json.loads(self.query(f"SELECT statement_parts FROM api.relationship WHERE id='{uid(202)}'"))
+        self.assertIn({"decimal": "100.00"}, parts)
+        self.assertEqual("".join(p if isinstance(p,str) else p["decimal"] for p in parts),rendered)
         self.assertEqual(self.query(f"SELECT count(*) FROM api.entity_attribute WHERE statement IS NULL OR statement_version<>1"),"0")
         with self.assertRaisesRegex(RuntimeError,"structured_claim_only"):
             psql(f"""INSERT INTO core.assertion SELECT (jsonb_populate_record(NULL::core.assertion,to_jsonb(a)||

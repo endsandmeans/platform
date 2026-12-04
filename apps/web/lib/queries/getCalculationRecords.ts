@@ -8,6 +8,7 @@ import type { SourcePointer } from "./types";
 type BasisRow = SourcePointer & {
   id: string;
   title: string;
+  title_parts?: import("../../ui/format").DisplayPart[] | null;
   destination: "entity" | "campaign" | "source" | "evidence";
   amount: string | null;
   currency: string | null;
@@ -19,7 +20,7 @@ const coverage = {
   records:
     "SELECT id,publisher||' · '||source_key title,'source' destination,id source_id,NULL::uuid assertion_id,'documented' classification,'source' basis FROM api.source",
   claims:
-    "SELECT id,statement title,'evidence' destination,source_id,id assertion_id,classification,'relationship' basis FROM api.relationship",
+    "SELECT id,statement title,statement_parts AS title_parts,'evidence' destination,source_id,id assertion_id,classification,'relationship' basis FROM api.relationship",
 };
 const buckets = {
   gross_known: "true",
@@ -53,7 +54,7 @@ export async function getCalculationRecords(
     typeof params.anchor === "string" &&
     uuid(params.anchor)
   ) {
-    sql = `SELECT r.id,r.statement title,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
+    sql = `SELECT r.id,r.statement title,statement_parts AS title_parts,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
       'relationship' basis,NULL::text amount,NULL::text currency
       FROM api.anchor_metric_records($1,$2,$3,$4,$5,$6) a JOIN api.relationship r ON r.id=a.assertion_id WHERE a.anchor_id=$7`;
     args = [...filterArgs(params), metric, params.anchor];
@@ -65,7 +66,7 @@ export async function getCalculationRecords(
   ) {
     const members = params.members.split(",");
     if (members.length > 101 || !members.every(uuid)) return [];
-    sql = `SELECT r.id,r.statement title,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
+    sql = `SELECT r.id,r.statement title,statement_parts AS title_parts,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
       'transfer' basis,b.amount::text,b.currency FROM api.boundary_transfer_basis($1,$2,$3,$4,$5,$6) b
       JOIN api.relationship r ON r.id=b.assertion_id WHERE b.currency=$7 AND ${buckets[metric as keyof typeof buckets]}`;
     args = [members, ...filterArgs(params), currency];
@@ -75,7 +76,7 @@ export async function getCalculationRecords(
     metric === "rank"
   ) {
     sql = `WITH selected AS (${filtered}),members AS (SELECT subject FROM api.relationship WHERE predicate='member_of' AND object=$6 AND NOT challenged AND classification='documented')
-      SELECT s.id,s.statement title,'evidence' destination,s.source_id,s.id assertion_id,s.classification,'relationship' basis,NULL::text amount,NULL::text currency
+      SELECT s.id,s.statement title,statement_parts AS title_parts,'evidence' destination,s.source_id,s.id assertion_id,s.classification,'relationship' basis,NULL::text amount,NULL::text currency
       FROM selected s WHERE EXISTS(SELECT FROM members m WHERE m.subject IN(s.subject,s.object))`;
     args = [...filterArgs(params), campaign];
   } else if (
@@ -87,7 +88,7 @@ export async function getCalculationRecords(
     typeof currency === "string" &&
     /^[A-Z]{3}$/.test(currency)
   ) {
-    sql = `SELECT r.id,r.statement title,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
+    sql = `SELECT r.id,r.statement title,statement_parts AS title_parts,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
       'transfer' basis,b.amount::text,b.currency
       FROM api.entity_transfer_basis($1) b JOIN api.relationship r ON r.id=b.assertion_id
       WHERE b.direction=$2 AND b.currency=$3 AND ($4 <> 'entity_unknown' OR b.amount IS NULL)`;
@@ -99,10 +100,10 @@ export async function getCalculationRecords(
     typeof currency === "string" &&
     /^[A-Z]{3}$/.test(currency)
   ) {
-    sql = `SELECT r.id,r.statement title,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
+    sql = `SELECT r.id,r.statement title,statement_parts AS title_parts,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
       'transfer' basis,b.amount::text,b.currency FROM api.campaign_transfer_basis($1) b
       JOIN api.relationship r ON r.id=b.assertion_id WHERE b.currency=$2 AND ${buckets[metric as keyof typeof buckets]}
-      UNION ALL SELECT id,statement,'evidence',source_id,id,classification,'membership',NULL,NULL
+      UNION ALL SELECT id,statement,statement_parts,'evidence',source_id,id,classification,'membership',NULL,NULL
       FROM api.relationship WHERE predicate='member_of' AND object=$1 AND NOT challenged`;
     args = [campaign, currency];
   } else return [];

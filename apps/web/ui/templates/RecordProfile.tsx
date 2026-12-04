@@ -1,3 +1,4 @@
+import { display } from "../format";
 import { metricName } from "../../lib/metrics";
 import { AttributeSuppressionNotice } from "../patterns/SuppressionNotice";
 import { EntityAttributes } from "../patterns/EntityAttributes";
@@ -121,7 +122,9 @@ export function RecordProfile({
                       ] as const
                     ).map((metric) => [
                       metricName(metric),
-                      group[metric] ?? copy.noKnownAmount,
+                      metric === "entity_total"
+                        ? display.currency(group[metric], group.currency, copy.noKnownAmount)
+                        : display.number(group[metric]),
                       calculationCitation(metric, {
                         entity: id,
                         direction: group.direction,

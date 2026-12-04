@@ -1,3 +1,4 @@
+import { display } from "../../../ui/format";
 import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
 import { copy } from "../../../ui/copy";
@@ -29,9 +30,9 @@ async function Page({
   const citations = await getClaimCitations(id);
   return (
     <ResearchPage
-      section={copy.evidenceRevisionPrefix + claim.revision}
+      section={copy.evidenceRevisionPrefix + display.number(claim.revision)}
       title={
-        <CitedValue value={claim.statement} citation={sourceCitation(claim)} />
+        <CitedValue value={display.statement(claim.statement_parts, claim.statement)} citation={sourceCitation(claim)} />
       }
       description={
         <>
@@ -64,8 +65,8 @@ async function Page({
               : copy.noPublishedChallenge,
           ],
           [copy.attributedToLabel, claim.attribution],
-          [copy.effectiveFromLabel, claim.effective_start_period],
-          [copy.effectiveToLabel, claim.effective_end_period],
+          [copy.effectiveFromLabel, display.period(claim.effective_start_period)],
+          [copy.effectiveToLabel, display.period(claim.effective_end_period)],
           [copy.methodologyVersionLabel, claim.methodology],
           [copy.limitationsLabel, claim.limitations],
         ]}
@@ -79,7 +80,7 @@ async function Page({
               )
             : copy.humanClaimReview}
           {copy.separator}
-          {claim.review_time.toISOString()}
+          {display.timestamp(claim.review_time)}
         </SupportingText>
         {claim.review_rule_basis && (
           <SupportingText>{claim.review_rule_basis}</SupportingText>
@@ -94,7 +95,7 @@ async function Page({
                 copy.transferOriginalAmountLabel,
                 copy.calculationAmount(claim.amount, claim.currency),
               ],
-              [copy.transferBookingDateLabel, claim.booking_period],
+              [copy.transferBookingDateLabel, display.period(claim.booking_period)],
               [copy.transferCategoryLabel, claim.transaction_category],
               [copy.transferRegisterLabel, claim.transaction_namespace],
               [copy.transferIdentifierLabel, claim.transaction_key],
@@ -124,7 +125,7 @@ async function Page({
               copy.separator +
               c.source_key +
               copy.sourceVersionSeparator +
-              c.version,
+              display.number(c.version),
           }))}
         />
       </ResearchSection>

@@ -1,3 +1,4 @@
+import { display } from "../format";
 import { metricName } from "../../lib/metrics";
 import type { FilterOption } from "../../lib/queries/getFilterOptions";
 import { anchorMetric, anchorMetrics, networkDepth } from "../../lib/discovery";
@@ -49,8 +50,8 @@ export function NetworkDiscoveryControls({
           depth,
           from || to
             ? copy.networkPeriodRange(
-                from || copy.periodOpen,
-                to || copy.periodOpen,
+                display.period(from) ?? copy.periodOpen,
+                display.period(to) ?? copy.periodOpen,
               )
             : copy.allRecordedDates,
           placeLabel || copy.allRecordedPlaces,

@@ -26,6 +26,18 @@ for (const [kind, map, file] of [
   ["copy", copyKeys, g.copy],
 ])
   for (const [name, line] of map) entries.push({ kind, name, file, line });
+const formatter = ts.createSourceFile(g.displayFormat, readFileSync(join(root, g.displayFormat), "utf8"), ts.ScriptTarget.Latest, true);
+function formatEntries(node) {
+  if (ts.isReturnStatement(node) && node.expression && ts.isObjectLiteralExpression(node.expression)) {
+    for (const property of node.expression.properties) {
+      if (property.name)
+        entries.push({kind: "format", name: property.name.getText(formatter), file: g.displayFormat,
+          line: formatter.getLineAndCharacterOfPosition(property.name.getStart(formatter)).line + 1});
+    }
+  }
+  ts.forEachChild(node, formatEntries);
+}
+formatEntries(formatter);
 const templates = ts.parseJsonText(
   g.claimTemplates,
   readFileSync(join(root, g.claimTemplates), "utf8"),

@@ -1,3 +1,4 @@
+import { display } from "../../ui/format";
 import { isMetric, metricDefinition, metricVersion } from "../../lib/metrics";
 import { MetricDefinitionFields } from "../../ui/patterns/MetricDefinitionFields";
 import { publishedPage } from "../../lib/publishedPage";
@@ -69,7 +70,7 @@ async function Methodology({
                   control="open-calculation-record"
                   entries={records.slice(0, 50).map((r) => ({
                     id: r.id,
-                    title: r.title,
+                    title: display.statement(r.title_parts, r.title),
                     href: r.href,
                     label: copy.calculationBasisLabels[r.basis],
                     citation: sourceCitation(r),
@@ -119,11 +120,11 @@ async function Methodology({
               label:
                 c.sample_rule +
                 copy.importedPrefix +
-                c.imported_at.toISOString(),
+                display.timestamp(c.imported_at),
               description:
-                c.selected_count +
+                display.number(c.selected_count) +
                 copy.sampleSelectedFrom +
-                c.eligible_count +
+                display.number(c.eligible_count) +
                 copy.sampleEligibleCoverage +
                 c.jurisdiction +
                 ".",

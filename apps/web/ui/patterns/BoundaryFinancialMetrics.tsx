@@ -1,3 +1,4 @@
+import { display } from "../format";
 import { metricLabel } from "../../lib/metrics";
 import { copy } from "../copy";
 import { calculationCitation } from "../citations";
@@ -52,7 +53,9 @@ export function BoundaryFinancialMetrics({
               ] as const
             ).map((key) => [
               metricLabel(key, boundary),
-              t[key] ?? copy.noKnownAmount,
+              key === "unknown_amounts"
+                ? display.number(t[key])
+                : display.currency(t[key], t.currency, copy.noKnownAmount),
               calculationCitation(key, { ...params, currency: t.currency }),
             ])}
           />

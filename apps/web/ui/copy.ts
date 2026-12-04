@@ -1,3 +1,4 @@
+import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
   publishedDataVersion: (version: string) => "Data version " + version,
@@ -77,7 +78,7 @@ export const copy = {
   ) =>
     metric +
     " · " +
-    depth +
+    display.number(depth) +
     (depth === 1 ? " degree" : " degrees") +
     " · " +
     period +
@@ -94,7 +95,7 @@ export const copy = {
   allGeographicRoles: "All geographic roles",
   allDocumentedRelationships: "All documented relationships",
   noRankedNetworks: "No anchor has a qualifying record in this scope.",
-  networkRankScore: (score: number, metric: string) => metric + " · " + score,
+  networkRankScore: (score: number, metric: string) => metric + " · " + display.number(score),
   networkFinancialFlowsHeading:
     "Transfers across the displayed network boundary",
   networkFinancialBoundaryDescription:
@@ -155,7 +156,7 @@ export const copy = {
     (attribute === "name" && !current ? "Historical name" : attribute) +
     (series ? " · " + series : "") +
     " · revision " +
-    revision +
+    display.number(revision) +
     (current ? " · current" : " · historical"),
   historicalNameMatch: "Historical name",
   campaignDeclarationHeading: "Source-declared effort",
@@ -172,7 +173,7 @@ export const copy = {
   graphAccessibleName: (visible: string, full: string) =>
     visible + " (" + full + ")",
   graphCounts: (entities: number, relationships: number) =>
-    entities + " entities · " + relationships + " relationships",
+    display.number(entities) + " entities · " + display.number(relationships) + " relationships",
   graphZoomGroup: "Network zoom",
   zoomOutLabel: "Zoom out",
   zoomOutSymbol: "−",
@@ -257,7 +258,7 @@ export const copy = {
   claimReviewHeading: "Publication review",
   humanClaimReview: "A recorded human review accepted this revision.",
   automatedClaimReview: (rule: string, version: number) =>
-    rule + " · version " + version,
+    rule + " · version " + display.number(version),
   effectiveFromLabel: "Effective from",
   valueUnknown: "Unknown",
   methodologyVersionLabel: "Methodology version",
@@ -290,15 +291,15 @@ export const copy = {
   filingDateLabel: "Filing date",
   noCalculationRecords: "No contributing records in this view.",
   nextCalculationRecords: "Next contributing records",
-  namedMetricVersion: (name: string, version: string) => name + " · Method v" + version,
+  namedMetricVersion: (name: string, version: string) => name + " · Method v" + display.number(version),
   metricFormula: (value: string) => "Formula · " + value,
   metricInclusion: (value: string) => "Included records · " + value,
   metricLimitations: (value: string) => "Limitations · " + value,
   metricMethodologyVersion: (value: string) => "Methodology v" + value,
   searchResultsCount: (n: number) =>
-    n + (n === 1 ? " result on this page" : " results on this page"),
+    display.number(n) + (n === 1 ? " result on this page" : " results on this page"),
   calculationAmount: (amount: string | null, currency: string) =>
-    (amount ?? "Amount undisclosed") + " " + currency,
+    display.currency(amount, currency, "Amount undisclosed"),
   displayedCountsMethod:
     "Method v1. Search counts the displayed matching records, up to 60 per page. The graph counts the distinct endpoints and relationship records drawn in this view.",
   calculationBasisLabels: {

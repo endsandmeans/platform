@@ -1,3 +1,4 @@
+import { display } from "../format";
 import { copy } from "../copy";
 import { slot, componentOptions } from "../appearance";
 import type { Edge } from "../../lib/research";
@@ -54,7 +55,7 @@ export function RelationshipTable({ edges }: { edges: Edge[] }) {
               {e.predicate.replaceAll("_", " ")}
               {e.currency && (
                 <small {...slot("relationshipAmount")}>
-                  {e.amount ?? copy.amountUndisclosed} {e.currency}
+                  {display.currency(e.amount, e.currency, copy.amountUndisclosed)}
                 </small>
               )}
             </td>

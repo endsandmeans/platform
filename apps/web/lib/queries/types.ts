@@ -47,6 +47,7 @@ export type Claim = SourcePointer & {
   src: string;
   dst: string;
   statement: string;
+  statement_parts: import("../../ui/format").DisplayPart[] | null;
   classification: string;
   predicate: string;
   challenged: boolean;

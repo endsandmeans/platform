@@ -250,7 +250,8 @@
       "review_rule_version integer",
       "review_time timestamp with time zone",
       "review_rule_basis text",
-      "statement_version integer"
+      "statement_version integer",
+      "statement_parts jsonb"
     ],
     "source": [
       "dataset text",

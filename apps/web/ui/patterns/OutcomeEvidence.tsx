@@ -1,3 +1,4 @@
+import { display } from "../format";
 import type { RecordedOutcome } from "../../lib/queries/getRecordedOutcomes";
 import type { BeneficiaryStatement } from "../../lib/queries/getBeneficiaryStatements";
 import { sourceCitation } from "../citations";
@@ -30,7 +31,7 @@ export function OfficialEventTimeline({
               id: event.source_id + ":" + event.ordinal,
               anchor: source ? anchor : undefined,
               label:
-                event.event_period + copy.separator + human(event.event_type),
+                display.period(event.event_period) + copy.separator + human(event.event_type),
               title: event.statement,
               description: event.publisher + copy.separator + event.locator,
               citation: sourceCitation({ ...event, source_anchor: anchor }),

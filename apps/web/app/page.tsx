@@ -1,3 +1,4 @@
+import { display } from "../ui/format";
 import { metricName, metricHref } from "../lib/metrics";
 import { publishedPage } from "../lib/publishedPage";
 import { copy } from "../ui/copy";
@@ -61,7 +62,7 @@ async function Home({
         <MetricGroup
           entries={coverage.map((row) => [
             metricName(row.metric),
-            row.value,
+            display.number(row.value),
             calculationCitation(row.metric),
           ])}
         />

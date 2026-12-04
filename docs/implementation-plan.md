@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| Formatting money as binary floats can change a cited amount, and local time can move a reported day | Before changing presentation | Exercise exact decimal strings, incomplete periods and two locales. Keep publisher quotations and machine-readable values intact. |
 | An internal schema change can silently change the public row shape or remove a reader grant | Before changing a published view or routine | Freeze the v1 columns, types, function signatures and read permissions. Exercise both reader roles after forward migrations. |
 | Migrating an applied database can rewrite checksums or silently replay DDL | Before changing the migration entry point | Compare maintained SQL runners against the existing transaction and ledger. Test fresh setup, replay, drift and rollback. |
 | A citation can carry a different release from its figures, or a withheld source can identify itself through a version | Before attaching the stamp | Fingerprint only the reader’s admitted release and test replay, role isolation, publication changes and consistency between HTML and JSON. |
@@ -69,11 +70,17 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.11 Published data stamp | Verified locally | reader dataset, citations, footer, coverage and export | Footer, coverage and citations use one reader snapshot. The export returns its final rechecked release. Replay, changed inputs, reader isolation and a concurrent withdrawal are exercised. |
 | 5.12 Metric registry | Verified locally | queries, copy.calculationDescriptions, homepage, profiles and methodology | The registry owns computations and presentation ordering. Method links retain the ledger scope and edition. Static and database checks enforce ownership and immutable versions. |
 | 5.13 Versioned data contract | Verified locally | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
-| 5.14 Central formatting | Pending | date and currency formatting in routes, components and copy | Centralize locale and precision handling. Enforce through UI checks. |
+| 5.14 Central formatting | Verified locally | date and currency formatting in routes, components and copy | Centralize locale and precision handling. Enforce through UI checks. |
 | 5.15 Publication rules for people | Pending | core.entity, fixture director, search/graph/export | Require sourced public capacity. Exclude people from bulk exports. |
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Display formatting verification
+
+The shared display module owns every structured number, currency and period in the research interface. Its default locale preserves year-first dates, original currency codes and the source's decimal scale. The evidence title, inspector, search and ledger receive typed amount tokens from the governed statement template. The canonical statement, export data, source quotations and identifiers keep their original values. A reader can follow a total to its ledger, inspect the claim and compare its displayed amount with the original field.
+
+`make DB=native test` passed 42 database tests, 17 UI/contract tests, 70 production-build headless cases and the HTTP flows. Tests cover two locales, a signed amount beyond JavaScript integer precision, more than 100 decimal places, unknowns, a UTC date boundary, partial dates and direct component formatting. `npm run ui:where -- format.currency` resolved the formatter owner.
 
 ### Public data contract verification
 

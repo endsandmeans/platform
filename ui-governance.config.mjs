@@ -15,6 +15,7 @@ export const governance = {
   sourceDirectories: ["app", "ui", "lib"],
   slots: "ui/appearance.ts",
   copy: "ui/copy.ts",
+  displayFormat: "ui/format.ts",
   metricRegistry: "ui/metric-registry.json",
   claimTemplates: "ui/claim-templates.json",
   queryDirectory: "lib/queries/",

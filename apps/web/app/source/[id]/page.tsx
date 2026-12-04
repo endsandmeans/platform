@@ -1,3 +1,4 @@
+import { display } from "../../../ui/format";
 import { MetricMethodLink } from "../../../ui/primitives/ResearchContent";
 import { publishedPage } from "../../../lib/publishedPage";
 import {
@@ -61,7 +62,7 @@ async function Page({
       : [];
   return (
     <ResearchPage
-      section={copy.sourceVersionPrefix + s.version}
+      section={copy.sourceVersionPrefix + display.number(s.version)}
       title={s.publisher}
       description={s.source_key}
     >
@@ -78,13 +79,13 @@ async function Page({
               ? references.map((c) => c.locator).join(copy.locatorSeparator)
               : s.source_key,
           ],
-          [copy.filingDateLabel, s.filing_period],
-          [copy.reportingStartLabel, s.reporting_start],
-          [copy.reportingEndLabel, s.reporting_end],
-          [copy.fiscalYearLabel, s.fiscal_year],
-          [copy.calendarYearLabel, s.calendar_year],
-          [copy.retrievedLabel, s.retrieved_at.toISOString()],
-          [copy.publicationDateLabel, s.publication_period],
+          [copy.filingDateLabel, display.period(s.filing_period)],
+          [copy.reportingStartLabel, display.period(s.reporting_start)],
+          [copy.reportingEndLabel, display.period(s.reporting_end)],
+          [copy.fiscalYearLabel, display.period(s.fiscal_year)],
+          [copy.calendarYearLabel, display.period(s.calendar_year)],
+          [copy.retrievedLabel, display.timestamp(s.retrieved_at)],
+          [copy.publicationDateLabel, display.period(s.publication_period)],
           [copy.extractionLabel, s.extraction],
           [copy.transformationLabel, s.transformation],
           [copy.reuseConditionsLabel, s.license],
@@ -135,7 +136,7 @@ async function Page({
           entries={history.map((h) => ({
             id: h.id,
             citation: sourceCitation(h),
-            title: copy.versionLinkPrefix + h.version,
+            title: copy.versionLinkPrefix + display.number(h.version),
             href: routes.source(h.id),
           }))}
         />

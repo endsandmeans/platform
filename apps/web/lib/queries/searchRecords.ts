@@ -8,6 +8,7 @@ type SearchRow = SourcePointer & {
   id: string;
   kind: string;
   title: string;
+  title_parts: import("../../ui/format").DisplayPart[] | null;
   historical_name: string | null;
   matched_field: string | null;
   matched_value: string | null;
@@ -49,7 +50,7 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
     ), transfer_matches AS MATERIALIZED (
       SELECT assertion_id,namespace,transaction_key FROM api.transfer WHERE $6<>'' AND lower(transaction_key)=lower($6)
     ), hits AS (
-      SELECT e.id,e.kind,e.name title,CASE WHEN e.kind='campaign' THEN 'campaign' ELSE 'entity' END destination,
+      SELECT e.id,e.kind,e.name title,NULL::jsonb title_parts,CASE WHEN e.kind='campaign' THEN 'campaign' ELSE 'entity' END destination,
         coalesce(i.source_id,o.source_id,h.source_id,e.name_source_id) AS source_id,NULL::uuid AS assertion_id,CASE WHEN i.entity_id IS NOT NULL OR o.entity_id IS NOT NULL THEN 'documented' ELSE coalesce(h.classification,e.name_classification) END AS classification,
         i.namespace matched_field,coalesce(i.identifier,o.words) matched_value,
         CASE WHEN i.entity_id IS NULL THEN o.objective_ordinal END AS objective_ordinal,
@@ -61,19 +62,19 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
         AND (i.entity_id IS NOT NULL OR o.entity_id IS NOT NULL OR strpos(lower(e.name),lower($6))>0
           OR h.entity_id IS NOT NULL)
       UNION ALL
-      SELECT r.id,'relationship',r.statement,'evidence',r.source_id,r.id,r.classification,
+      SELECT r.id,'relationship',r.statement,r.statement_parts,'evidence',r.source_id,r.id,r.classification,
         coalesce(f.field,t.namespace),coalesce(f.value,t.transaction_key),NULL::text,NULL::uuid,NULL::text,
         CASE WHEN f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL THEN 1 ELSE 2 END
       FROM selected r LEFT JOIN filing_matches f ON f.source_id=r.source_id
       LEFT JOIN transfer_matches t ON t.assertion_id=r.id
       WHERE f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL OR strpos(lower(r.statement||' '||r.predicate),lower($6))>0
       UNION ALL
-      SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,'source',s.id,NULL::uuid,'documented',
+      SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,jsonb_build_array(s.publisher||' · '||s.source_key||' v',jsonb_build_object('integer',s.version)),'source',s.id,NULL::uuid,'documented',
         f.field,f.value,NULL::text,NULL::uuid,NULL::text,CASE WHEN f.source_id IS NOT NULL OR lower(s.source_key)=lower($6) THEN 1 ELSE 2 END
       FROM api.source s LEFT JOIN filing_matches f ON f.source_id=s.id
       WHERE (f.source_id IS NOT NULL OR strpos(lower(s.publisher||' '||s.source_key),lower($6))>0)
         AND (NOT $7 OR EXISTS(SELECT FROM api.evidence ev JOIN selected r ON r.id=ev.assertion_id WHERE ev.source_id=s.id))
-    ) SELECT id,kind,title,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal,attribute_id,historical_name
+    ) SELECT id,kind,title,title_parts,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal,attribute_id,historical_name
       FROM hits h WHERE $8='' OR (priority,title,kind,id,destination) > (
         SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8
       ) /* metric:search_order */ ORDER BY priority,title,kind,id,destination LIMIT $10`,

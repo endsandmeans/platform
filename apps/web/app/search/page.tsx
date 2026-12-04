@@ -1,3 +1,4 @@
+import { display } from "../../ui/format";
 import { publishedPage } from "../../lib/publishedPage";
 import { copy } from "../../ui/copy";
 import { CitedValue } from "../../ui/primitives/Citations";
@@ -59,7 +60,7 @@ async function Search({
             entries={hits.map((h) => ({
               id: h.href,
               citation: sourceCitation(h),
-              title: h.title,
+              title: display.statement(h.title_parts, h.title),
               href: h.href,
               label: h.kind,
               description: h.historical_name

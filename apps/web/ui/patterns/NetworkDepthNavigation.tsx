@@ -1,3 +1,4 @@
+import { display } from "../format";
 import { copy } from "../copy";
 import { Nav } from "../primitives/bootstrap";
 import { slot } from "../appearance";
@@ -26,7 +27,7 @@ export function NetworkDepthNavigation({
           current={d === depth}
           href={researchLink(action, params, { depth: String(d) })}
         >
-          {d} {d === 1 ? copy.degreeSingular : copy.degreePlural}
+          {display.number(d)} {d === 1 ? copy.degreeSingular : copy.degreePlural}
         </ResearchLink>
       ))}
     </Nav>

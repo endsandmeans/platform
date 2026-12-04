@@ -1,3 +1,4 @@
+import { displayLocale } from "../format";
 import { copy } from "../copy";
 import { atlasBrand } from "../brand";
 import { slot } from "../appearance";
@@ -13,7 +14,7 @@ export function AtlasShell({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang={displayLocale}>
       <body data-ui="AtlasShell">
         <ResearchLink
           control="skip-to-research"
