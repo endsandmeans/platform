@@ -40,6 +40,7 @@ The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| The printed graph can misstate its evidence scope or reach after a reader expands a branch. | Before handing off a printable view | Compare a ranked graph, a mixed-evidence profile and an expanded network against the underlying records. Derive caption text from the admitted branches and filter, then test reopening and printing. |
 | A source-code license or an old API manual can be mistaken for current data rights or live service access. | Before classifying an outside project | Read official project documentation and label historical access, current licensing and unverified details separately. |
 | A filing index is much smaller than the actual returns. A synthetic transfer row may also understate receipt, review and amendment storage. | Before quoting scale cost | Measure local row and index bytes, count publisher archive members using directory metadata only, and price a low and high set of stated assumptions. |
 | Requiring sole-owner approval of that same owner’s PR can block all merges. A CODEOWNERS entry can also silently lack write eligibility. | Before documenting account controls | Verify a real repository maintainer and the actual CI job. Configure PR and check requirements separately from future independent approvals. |
@@ -122,6 +123,8 @@ The review packet gives a new reviewer a synthetic financial ledger, two boundar
 `make test-licenses test-computation` passed for 343 npm entries, seven Python pins and the registered computation paths. The release-specific PyPI advisory check returned zero active reports. `pip check` found no broken requirements. Review identified a native extension in the latest Hypothesis distribution and an older spelling of Apache-2.0 in sortedcontainers. The test suite uses a reviewed universal Hypothesis wheel and verifies the exact sortedcontainers notice. [Dependency decision](operations/dependency-review.md#accounting-test-dependencies).
 
 ### Shared-view verification
+
+The handoff audit found that the unrestricted graph caption claimed all records were documented, and that a branch added a second-degree relationship while the caption still said “1 degree.” The shared graph now describes its evidence population, names the discovery metric where applicable and identifies the expanded branches in print. The governed copy and the admitted branch list are used across the homepage, profiles and explorer. Both viewport tests inspect the mixed-evidence profile and reopen an expanded network. `make test-ui` passed 514 pointers and 18 tests. `make DB=native test-http` passed the build, 74 headless cases and six HTTP flows.
 
 Copy the address or use **Share this view**, then reopen a filtered network, selected relationship or metric ledger. The address records the view’s period, scope, depth, filters, edition and age comparison day. Stamped source links retain exact locator fragments. Data withdrawal displays an edition-unavailable page and the file endpoint returns HTTP 409. Following the available-edition link uses the revised published population. [Method and limits](methodology.md#sharing-a-view).
 

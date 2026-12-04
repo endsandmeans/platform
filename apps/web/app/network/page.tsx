@@ -89,7 +89,9 @@ async function Network({
       ) : (
         <NetworkDepthNavigation params={p} depth={depth} />
       )}
-      <RelationshipGraph anchorLabel={entity.name}
+      <RelationshipGraph
+        anchorLabel={entity.name}
+        openBranches={open}
         edges={networkDrawing(edges, path, 16)}
         highlighted={path.map((e) => e.id)}
         networkParams={p}

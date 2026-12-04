@@ -309,15 +309,24 @@ if (demo)
     const before = await members.evaluateAll((items) =>
       items.map((a) => a.getAttribute("href")),
     );
+    const caption = page.locator('[data-slot="graphCaption"]');
+    await expect(caption).toContainText("All evidence classifications");
+    await expect(caption).not.toContainText("Expanded at");
     const extra = "/evidence/" + id(205);
     expect(before.map(href => new URL(href, page.url()).pathname)).not.toContain(extra);
     await page.locator('[data-control="expand-network-branch"]').click();
     await expect(table.locator('a[href^="' + extra + '?"]')).toBeVisible();
     await page.reload();
     await expect(table.locator('a[href^="' + extra + '?"]')).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    await expect(caption).toBeVisible();
+    await expect(caption).toContainText("Expanded at Vellquoin Seedworks");
+    await expect(caption).toContainText("up to 3 degrees from the anchor");
+    await page.emulateMedia({ media: "screen" });
     await expect(table.getByText("member of", { exact: true })).toHaveCount(0);
     await page.locator('[data-control="collapse-network-branch"]').click();
     await expect(table.locator('a[href^="' + extra + '?"]')).toHaveCount(0);
+    await expect(caption).not.toContainText("Expanded at");
     expect(
       await members.evaluateAll((items) =>
         items.map((a) => a.getAttribute("href")),
@@ -702,8 +711,12 @@ if (!unavailable) test("shared context stays visible in print and neutral in pre
     await page.emulateMedia({media:"print"});
     const caption = page.locator('[data-ui="RelationshipGraph"] [data-slot="graphCaption"]');
     await expect(caption).toBeVisible();
-    for (const part of ["2 degrees","2020-01-01","funds","Dashed arrows","unknown",url.searchParams.get("data_version"),"Connections do not establish"]) {
+    for (const part of ["2 degrees","2020-01-01","funds","Documented, unchallenged evidence. Anchor ranking by","Dashed arrows","unknown",url.searchParams.get("data_version"),"Connections do not establish"]) {
       await expect(caption).toContainText(part);
     }
+    await page.goto("/entity/" + id(4));
+    await expect(page.locator('[data-slot="graphCaption"]')).toContainText("All evidence classifications");
+    await expect(page.locator('[data-slot="graphCaption"]')).not.toContainText("All documented relationships");
+    await expect(page.locator('[data-control="inspect-graph-edge"][aria-label*="reported"]').first()).toBeVisible();
   }
 });

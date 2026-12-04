@@ -12,6 +12,14 @@ export const copy = {
   previewEvidence: "Evidence classifications include documented, reported, inferred, disputed and unknown.",
   graphAnchor: (name: string) => "Connections around " + name,
   graphScopeLabel: "Displayed connections",
+  graphAllRelationshipTypes: "All relationship types",
+  graphAllEvidenceClasses: "All evidence classifications",
+  graphRankedEvidenceScope: (metric: string) =>
+    "Documented, unchallenged evidence. Anchor ranking by " + metric + ".",
+  graphExpandedScope: (branches: string[], limit: number) =>
+    "The selected depth applies to the initial network. Expanded at " +
+    branches.join(", ") + ". Branches can reach up to " +
+    display.number(limit) + " degrees from the anchor.",
 
   publishedDataVersion: (version: string) => "Data version " + version,
   documentationLabel: (date?: Documentation | null, short = false): string => {

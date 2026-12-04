@@ -2,7 +2,9 @@ import { graphlib, layout } from "@dagrejs/dagre";
 import type { Edge } from "../../lib/research";
 import { networkInspectionLink, routes, type Params } from "../navigation";
 import { date } from "../../lib/research";
-import { networkDepth } from "../../lib/discovery";
+import { anchorMetric, networkDepth } from "../../lib/discovery";
+import { branchLimits, type OpenBranch } from "../../lib/networkBranches";
+import { metricName } from "../../lib/metrics";
 import { display } from "../format";
 import { queryValue } from "../navigation";
 import { copy } from "../copy";
@@ -21,6 +23,7 @@ export function RelationshipGraph({
   placeLabel,
   anchorLabel,
   highlighted = [],
+  openBranches = [],
 }: {
   edges: Edge[];
   networkParams?: Params;
@@ -28,6 +31,7 @@ export function RelationshipGraph({
   placeLabel?: string;
   anchorLabel?: string;
   highlighted?: string[];
+  openBranches?: OpenBranch[];
 }) {
   if (!edges.length) return null;
   const graph = new graphlib.Graph({ directed: true, multigraph: true });
@@ -88,16 +92,30 @@ export function RelationshipGraph({
         [edge.classification, edge.challenged ? copy.relationshipChallengeSuffix : "", ageLabel].filter(Boolean).join(copy.separator),
     };
   });
-  const from = date(queryValue(graphParams, "from")), to = date(queryValue(graphParams, "to"));
-  const summary = copy.networkScopeSummary(anchorLabel ? copy.graphAnchor(anchorLabel) : copy.graphScopeLabel, networkDepth(graphParams),
-    from || to ? copy.networkPeriodRange(display.period(from) ?? copy.periodOpen, display.period(to) ?? copy.periodOpen) : copy.allRecordedDates,
-    placeLabel || queryValue(graphParams, "place") || copy.allRecordedPlaces, queryValue(graphParams, "role") || copy.allGeographicRoles,
-    queryValue(graphParams, "category") || copy.allDocumentedRelationships);
+  const from = date(queryValue(graphParams, "from"));
+  const to = date(queryValue(graphParams, "to"));
+  const scope = copy.networkScopeSummary(
+    anchorLabel ? copy.graphAnchor(anchorLabel) : copy.graphScopeLabel,
+    networkDepth(graphParams),
+    from || to
+      ? copy.networkPeriodRange(display.period(from) ?? copy.periodOpen, display.period(to) ?? copy.periodOpen)
+      : copy.allRecordedDates,
+    placeLabel || queryValue(graphParams, "place") || copy.allRecordedPlaces,
+    queryValue(graphParams, "role") || copy.allGeographicRoles,
+    queryValue(graphParams, "category") || copy.graphAllRelationshipTypes,
+  );
+  const evidence = queryValue(graphParams, "basis") === "documented"
+    ? copy.graphRankedEvidenceScope(metricName(anchorMetric(graphParams)))
+    : copy.graphAllEvidenceClasses;
+  const details = [scope, evidence];
+  if (openBranches.length) {
+    details.push(copy.graphExpandedScope(openBranches.map(branch => branch.name), branchLimits.distance));
+  }
   const { width, height } = graph.graph();
   return (
     <div data-ui="RelationshipGraph">
       <RelationshipGraphViewport
-        summary={summary}
+        summary={details.join(copy.separator)}
         entities={nodes.length}
         relationships={links.length}
       >
