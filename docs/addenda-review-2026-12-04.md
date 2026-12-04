@@ -61,7 +61,7 @@ Existing migration files retain their checksums. Each change to applied schema o
 | 6.3 · Cost | Combined measured sample and volume-fixture storage with publisher file sizes and counts. | Modeled 15.33–62.41 GiB relational, 4.21–4.80 GiB archives and USD 33.80–129.89/month under stated assumptions. Counted all 728,719 return files from 12 ZIP directories without opening returns. [Model and limitations](operations/cost-estimate.md). |
 | 6.4 · Elections | Methodology applies the same rules throughout the election cycle. | Documentation and register checked. Candidate-publication and charitable-status advice require qualified counsel. |
 | 7.1 · First user | Retained the audience-neutral foundation and deferred audience-specific design. | The audience choice and options document wait until both addenda and MVP acceptance are complete and the next phase needs a choice. |
-| 7.2 · Existing projects | Compared five projects’ coverage, access, rights, overlap and possible role using official materials. | [Landscape review](landscape.md) records access dates and unverified terms. No outside-project data was acquired or integrated. |
+| 7.2 · Existing projects | Compared five projects’ coverage, access, rights, overlap and possible role using official materials. An expanded scan classified about forty more, with unverified claims marked. | [Landscape review](landscape.md) records access dates and unverified terms. No outside-project data was acquired or integrated. |
 
 ## Provisional product decisions
 

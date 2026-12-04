@@ -26,7 +26,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 6.3 Cost | Measured and estimated | [Cost estimate](operations/cost-estimate.md). The two scenarios need 15.33–62.41 GiB of relational storage plus publisher archives. All four scale budgets still fail. |
 | 6.4 Election publishing | Uniform methods documented; counsel open | The methods apply throughout the cycle. The founder register records counsel before any public deployment and before seeking charitable status. |
 | 7.1 First user | Trigger deferred | The founder register, roadmap and audience-neutral plan agree. No first-user decision or options document exists. Draft it only after both foundations and MVP acceptance, when the next feature phase needs a choice. |
-| 7.2 Landscape | Reviewed | [Five projects](landscape.md) compared against official product, access and rights material opened on 2026-12-04. Availability and rights gaps are explicit. No integration or source selection. |
+| 7.2 Landscape | Reviewed | [Five projects](landscape.md) compared against official product, access and rights material opened on 2026-12-04. An [expanded scan](landscape.md#expanded-scan) on the same date classifies about forty more at a lower verification standard. Availability and rights gaps are explicit. No integration or source selection. |
 
 The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit, §38 evidence, scale results, owner register and outstanding hosted check.
 
@@ -107,7 +107,7 @@ The native cluster was relocated by same-filesystem rename after a clean stop. I
 
 ### Existing-project review verification
 
-The landscape compares five relevant projects and assigns each one classification. Current OpenSecrets rights and service availability remain unverified after HTTP 403 responses. Its publisher’s guide is dated 2015. LittleSis’s live site returned an interstitial, and its official source repository supplied the database terms and bulk-page documentation. The review did not call a research-data endpoint or download outside records. The source-selection document and deferred integration row point to the dated comparison.
+The landscape compares five relevant projects and assigns each one classification. Current OpenSecrets rights and service availability remain unverified after HTTP 403 responses. Its publisher’s guide is dated 2015. LittleSis’s live site returned an interstitial, and its official source repository supplied the database terms and bulk-page documentation. The review did not call a research-data endpoint or download outside records. The source-selection document and deferred integration row point to the dated comparison. A wider web scan on the same date added about forty projects across political money, grant flows, open-source tooling and non-US registers. Its rights and status claims are marked not verified. It found no project combining ranked network discovery, per-relationship citation, reconciled ledgers and non-causal outcomes.
 
 ### Storage and cost verification
 
