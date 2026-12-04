@@ -1,0 +1,70 @@
+// Exercise actual ESLint configuration against source text without changing the app.
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ESLint } from "eslint";
+const lint = new ESLint();
+test("routes reject local markup, appearance, copy, SQL and database access", async () => {
+  for (const source of [
+    'export default () => <a href="/">Home</a>',
+    "export default () => <input />",
+    "export default () => <ResearchPage style={{}}/>",
+    'export default () => <ResearchPage title="Headline"/>',
+    'export default () => <ResearchPage>{"Headline"}</ResearchPage>',
+    'const label="Header"; export default ()=><ResearchPage>{label}</ResearchPage>',
+    "export default () => <ResearchPage>{`Count ${1}`}</ResearchPage>",
+    'export const statement="SELECT 1"',
+    "export const statement=`SELECT * FROM api.source`",
+    'import {rows} from "../../lib/queries/client"',
+    'import {Pool} from "pg"',
+    'const query=import("../../lib/queries/client")',
+    'import Nav from "react-bootstrap/Nav"',
+  ]) {
+    const [result] = await lint.lintText(source, {
+      filePath: "apps/web/app/page.tsx",
+    });
+    assert.ok(result.errorCount, source);
+  }
+});
+
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { resolve, join } from "node:path";
+import { governance as g } from "../ui-governance.config.mjs";
+test("a slot definition cannot count itself as a consumer", () => {
+  const scratch = resolve(".scratch/governance-tests");
+  mkdirSync(scratch, { recursive: true });
+  const fixture = mkdtempSync(join(scratch, "slots-"));
+  const web = join(fixture, g.root);
+  const write = (path, content) => writeFileSync(join(web, path), content);
+  const check = () =>
+    spawnSync(process.execPath, [resolve("scripts/check-ui.mjs")], {
+      cwd: fixture,
+      encoding: "utf8",
+    });
+  try {
+    for (const path of g.sourceDirectories)
+      mkdirSync(join(web, path), { recursive: true });
+    for (const path of Object.values(g.registries)) write(path, "{}");
+    write(
+      g.tsconfig,
+      JSON.stringify({
+        compilerOptions: { jsx: "preserve", types: [] },
+        include: ["ui"],
+      }),
+    );
+    write(g.copy, "export const copy={}");
+    write(
+      g.slots,
+      'export const appearance={title:""}; export const componentOptions={}; export function slot(name:keyof typeof appearance){return {"data-slot":name}}',
+    );
+    write("ui/example.tsx", 'const node=<div data-slot="title"/>');
+    assert.equal(check().status, 0);
+    write("ui/example.tsx", 'const node=<div data-slot="unknown"/>');
+    const result = check();
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /Unused slot.title/);
+    assert.match(result.stderr, /undefined appearance slot unknown/);
+  } finally {
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});

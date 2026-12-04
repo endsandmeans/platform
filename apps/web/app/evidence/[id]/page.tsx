@@ -1,0 +1,92 @@
+import { copy } from "../../../ui/copy";
+import { sourceCitation } from "../../../ui/citations";
+import { CitedValue } from "../../../ui/primitives/Citations";
+import { getClaim } from "../../../lib/queries/getClaim";
+import { getClaimCitations } from "../../../lib/queries/getClaimCitations";
+import { ResearchPage } from "../../../ui/templates/ResearchPage";
+import { routes } from "../../../ui/navigation";
+import {
+  ResearchSection,
+  ResearchLink,
+  RecordFields,
+  RecordList,
+} from "../../../ui/primitives/ResearchContent";
+import { notFound } from "next/navigation";
+
+import { uuid, human } from "../../../lib/research";
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  if (!uuid(id)) notFound();
+  const [claim] = await getClaim(id);
+  if (!claim) notFound();
+  const citations = await getClaimCitations(id);
+  return (
+    <ResearchPage
+      section={copy.evidenceRevisionPrefix + claim.revision}
+      title={
+        <CitedValue value={claim.statement} citation={sourceCitation(claim)} />
+      }
+      description={
+        <>
+          <ResearchLink
+            control="open-claim-subject"
+            href={routes.entity(claim.subject)}
+          >
+            {claim.src}
+          </ResearchLink>{" "}
+          {copy.separator}
+          {human(claim.predicate)}
+          {copy.separator}{" "}
+          <ResearchLink
+            control="open-claim-object"
+            href={routes.entity(claim.object)}
+          >
+            {claim.dst}
+          </ResearchLink>
+        </>
+      }
+    >
+      <RecordFields
+        citation={sourceCitation(claim)}
+        entries={[
+          [copy.evidenceClassLabel, claim.classification],
+          [
+            copy.evidenceChallengeLabel,
+            claim.challenged
+              ? copy.publishedChallenge
+              : copy.noPublishedChallenge,
+          ],
+          [copy.attributedToLabel, claim.attribution],
+          [
+            copy.effectiveFromLabel,
+            claim.effective_from?.toISOString().slice(0, 10) ??
+              copy.valueUnknown,
+          ],
+          [copy.methodologyVersionLabel, claim.methodology],
+          [copy.limitationsLabel, claim.limitations],
+        ]}
+      />
+      <ResearchSection title={copy.relatedCitationsHeading}>
+        <RecordList
+          control="open-cited-source"
+          entries={citations.map((c) => ({
+            id: c.id + c.stance,
+            citation: sourceCitation(c),
+            href: routes.source(c.id),
+            label: c.stance + copy.separator + c.locator,
+            title:
+              c.publisher +
+              copy.separator +
+              c.source_key +
+              copy.sourceVersionSeparator +
+              c.version,
+          }))}
+        />
+      </ResearchSection>
+    </ResearchPage>
+  );
+}

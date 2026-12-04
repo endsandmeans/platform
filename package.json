@@ -1,0 +1,42 @@
+{
+  "name": "ends-and-means",
+  "version": "0.1.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "packageManager": "npm@11.9.0",
+  "scripts": {
+    "build": "next build apps/web --webpack",
+    "dev": "next dev apps/web --hostname 127.0.0.1 --webpack",
+    "start": "next start apps/web --hostname 127.0.0.1",
+    "check:ui": "eslint apps/web && node scripts/check-ui.mjs",
+    "test:ui": "TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx --test tests/ui-controls.mjs tests/ui-governance.mjs tests/network-branches.mjs",
+    "ui:where": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ui-where.mjs",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "@viz-js/viz": "3.31.0",
+    "bootstrap": "5.3.9",
+    "next": "16.5.0",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-bootstrap": "2.10.10",
+    "react-dom": "19.3.1",
+    "react-zoom-pan-pinch": "4.4.0",
+    "sanitize-html": "2.18.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/sanitize-html": "2.16.2",
+    "@typescript-eslint/parser": "8.74.0",
+    "eslint": "10.16.0",
+    "jsdom": "29.1.1",
+    "sass": "1.108.2",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

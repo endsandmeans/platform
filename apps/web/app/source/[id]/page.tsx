@@ -1,0 +1,94 @@
+import { getSourceLocators } from "../../../lib/queries/getSourceLocators";
+import { type Params } from "../../../lib/research";
+import { sourceCitation } from "../../../ui/citations";
+import { copy } from "../../../ui/copy";
+import { getSourceRecord } from "../../../lib/queries/getSourceRecord";
+import { getSourceVersions } from "../../../lib/queries/getSourceVersions";
+import { getFilingFields } from "../../../lib/queries/getFilingFields";
+import { ResearchPage } from "../../../ui/templates/ResearchPage";
+import { routes } from "../../../ui/navigation";
+import {
+  ResearchSection,
+  ResearchLink,
+  RecordFields,
+  RecordList,
+} from "../../../ui/primitives/ResearchContent";
+import { notFound } from "next/navigation";
+import { demo } from "../../../lib/dataset";
+import { uuid } from "../../../lib/research";
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  if (!uuid(id)) notFound();
+  const [s] = await getSourceRecord(id);
+  if (!s) notFound();
+  const [history, details] = await Promise.all([
+    getSourceVersions(s.publisher, s.source_key),
+    getFilingFields(id),
+  ]);
+  const raw = (await searchParams).assertion;
+  const assertion = typeof raw === "string" && raw.length <= 60 * 37 ? raw : "";
+  const assertions = assertion.split(",");
+  const references =
+    assertions.length <= 60 && assertions.every(uuid)
+      ? await getSourceLocators(id, assertions)
+      : [];
+  return (
+    <ResearchPage
+      section={copy.sourceVersionPrefix + s.version}
+      title={s.publisher}
+      description={s.source_key}
+    >
+      <RecordFields
+        citation={sourceCitation({
+          ...s,
+          assertion_id: references.length ? assertion : null,
+        })}
+        entries={[
+          [copy.sourceTypeLabel, s.source_kind],
+          [
+            copy.sourceLocatorLabel,
+            references.length
+              ? references.map((c) => c.locator).join(copy.locatorSeparator)
+              : s.source_key,
+          ],
+          [
+            copy.filingDateLabel,
+            s.filed_on?.toISOString().slice(0, 10) ?? copy.valueUnknown,
+          ],
+          [copy.retrievedLabel, s.retrieved_at.toISOString()],
+          [
+            copy.publicationDateLabel,
+            s.published_on?.toISOString().slice(0, 10) ?? copy.valueUnknown,
+          ],
+          [copy.extractionLabel, s.extraction],
+          [copy.transformationLabel, s.transformation],
+          [copy.reuseConditionsLabel, s.license],
+          [copy.checksumLabel, s.checksum_sha256 ?? copy.unavailableChecksum],
+          ...details.map((d) => [d.field, d.value] as const),
+        ]}
+      />
+      {!demo && /^https?:\/\//.test(s.original_url) && (
+        <ResearchLink control="open-publisher-file" href={s.original_url}>
+          {copy.originalFileAction}
+        </ResearchLink>
+      )}
+      <ResearchSection title={copy.availableVersionsHeading}>
+        <RecordList
+          control="open-source-version"
+          entries={history.map((h) => ({
+            id: h.id,
+            citation: sourceCitation(h),
+            title: copy.versionLinkPrefix + h.version,
+            href: routes.source(h.id),
+          }))}
+        />
+      </ResearchSection>
+    </ResearchPage>
+  );
+}

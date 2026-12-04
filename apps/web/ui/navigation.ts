@@ -1,0 +1,56 @@
+export type { Params } from "../lib/research";
+import type { Params } from "../lib/research";
+export const routes = {
+  atlas: "/",
+  search: "/search",
+  methodology: "/methodology",
+  network: "/network",
+  networkExport: "/api/v1/network",
+  entity: (id: string) => "/entity/" + encodeURIComponent(id),
+  campaign: (id: string) => "/campaign/" + encodeURIComponent(id),
+  evidence: (id: string) => "/evidence/" + encodeURIComponent(id),
+  source: (id: string) => "/source/" + encodeURIComponent(id),
+  repository: "https://github.com/endsandmeans/platform",
+} as const;
+export const filterFields = [
+  "category",
+  "place",
+  "role",
+  "from",
+  "to",
+] as const;
+export const queryFields = [
+  "q",
+  ...filterFields,
+  "focus",
+  "depth",
+  "branches",
+  "traceTo",
+  "traceMode",
+  "after",
+] as const;
+export function queryValue(p: Params, key: string) {
+  const value = p[key];
+  return typeof value === "string"
+    ? value.trim().slice(0, key === "branches" ? 512 : 150)
+    : "";
+}
+export function researchLink(
+  path: string,
+  params: Params,
+  changes: Partial<Record<(typeof queryFields)[number], string>>,
+) {
+  const query = new URLSearchParams();
+  for (const key of queryFields) {
+    const value = changes[key] ?? queryValue(params, key);
+    if (value) query.set(key, value);
+  }
+  return path + "?" + query.toString();
+}
+
+export function networkInspectionLink(params: Params, selection?: string) {
+  const base = researchLink(routes.network, params, {});
+  return selection
+    ? base + "&inspect=" + encodeURIComponent(selection) + "#network-inspector"
+    : base + "#network-inspector-select";
+}

@@ -1,0 +1,68 @@
+# UI ownership
+
+Use this index to identify the source of an interface change. The same controls serve the public and demonstration readers.
+
+## Find an owner
+
+Inspect an element or read its server-rendered HTML. Three attributes identify different owners. Run `npm run ui:where -- NAME` from the repository root to print the file and line. Run `npm run ui:where` to list the index.
+
+| Pointer | What it controls | Example |
+| --- | --- | --- |
+| `data-control` | The action, submission field or navigation destination | `filter-geographic-role` maps the labeled select to the `role` query parameter. |
+| `data-slot` | The Bootstrap spacing, sizing, typography or responsive layout on an element or enclosing region | `filterFieldColumn` controls the responsive column width for all filter fields. |
+| `data-ui` | The reusable component or template that owns the region | `RelationshipFilterForm` controls field order, GET submission and retained network parameters. |
+
+Controls repeated in multiple places keep the same action name. Use the enclosing component or form to distinguish instances. Record IDs remain in the destination URL. Changing a label does not change a pointer.
+
+## Change map
+
+| Change | Owner |
+| --- | --- |
+| Palette, light and dark theme, font families, Bootstrap configuration, graph color and viewport dimensions | [Theme](../apps/web/ui/theme.scss) |
+| Spacing and layout slots, responsive columns, current navigation state, component variants | [Appearance slots and options](../apps/web/ui/appearance.ts) |
+| Document landmarks, navigation, demonstration banner and footer | [AtlasShell](../apps/web/ui/templates/AtlasShell.tsx) |
+| Page title, section label, description, summary and reading width | [ResearchPage](../apps/web/ui/templates/ResearchPage.tsx) |
+| Unavailable record, database error and retry | [StatusPage](../apps/web/ui/templates/StatusPage.tsx) |
+| Links, section headers, empty states, record lists, metadata and metrics | [Content primitives](../apps/web/ui/primitives/ResearchContent.tsx) |
+| Search input, filter value, geographic role, date bounds or submit action | [Research forms](../apps/web/ui/patterns/ResearchForms.tsx) |
+| Relationship columns, amount display and evidence links | [Relationship table](../apps/web/ui/patterns/RelationshipTable.tsx) |
+| Network depth links | [Depth navigation](../apps/web/ui/patterns/NetworkDepthNavigation.tsx) |
+| Graph layout, node sizing and zoom limits | [Graph settings](../apps/web/ui/patterns/graphSettings.ts) |
+| Directed edges, labels and their allowed record destinations | [Graph renderer](../apps/web/ui/patterns/RelationshipGraph.tsx) |
+| Pan, zoom controls and graph viewport | [Graph viewport](../apps/web/ui/patterns/RelationshipGraphViewport.tsx) |
+| URL builders and preserved query fields | [Navigation](../apps/web/ui/navigation.ts) |
+| Product name, tagline and description | [Brand](../apps/web/ui/brand.ts) |
+
+React Bootstrap supplies form fields, buttons, responsive tables, alerts and containers. Bootstrap supplies its theme and utility scales. Native GET forms and hyperlinks retain keyboard and server-rendered navigation. Graphviz computes layout and SVG on the server. The renderer filters that SVG to drawing elements and local record links before rendering it. React Zoom Pan Pinch handles viewport interaction. See the [Bootstrap components](https://react-bootstrap.github.io/), [Viz.js API](https://viz-js.com/api/) and [viewport library](https://github.com/BetterTyped/react-zoom-pan-pinch).
+
+## Contribution contract
+
+Route modules load records and compose registered templates, patterns and primitives. Define a new domain pattern only when existing components cannot express its behavior. Bind presentation to a named appearance slot. Put the behavior name and owning file in the [control registry](../apps/web/ui/control-owners.json) and register reusable regions in the [component registry](../apps/web/ui/component-owners.json).
+
+Run `make test-ui` for the ownership check and component interaction tests. The check resolves TypeScript symbols and rejects route-local markup, unregistered components, local stylesheets, inline style overrides, hand-built form controls and broken ownership pointers. The HTTP suite checks the interactive elements it encounters against the same registry. Use `make test` for the full hosted check.
+
+Browser accessibility and navigation checks run against the production build with each database reader.
+
+## From a rendered value to its owner
+
+| Pointer type | Example lookup | What changes there |
+| --- | --- | --- |
+| Component | `npm run ui:where -- RecordProfile` | Profile composition and evidence panels. Entity and campaign routes supply its typed data. |
+| Control | `npm run ui:where -- filter-geographic-role` | The geographic-role select and its submitted field. |
+| Layout slot | `npm run ui:where -- filterFieldColumn` | The shared spacing and maintained grid option for filter fields. |
+| Copy | `npm run ui:where -- financialMetricLabels.gross_known` | The gross-transfer label. Publisher text is attributed record data. |
+| Query | `npm run ui:where -- getCampaignFinancialTotals` | The reader query for campaign totals. Its ledger reads the same SQL membership and transfer basis. |
+| Citation | `npm run ui:where -- sourceCitation` | A source version and optional assertion locators. Use `calculationCitation` for the underlying ledger and versioned method. |
+
+The adapter exports Next Link and React Bootstrap form controls, navigation, lists, stacks, cards, rows, columns, alerts, buttons and tables. Next Link preserves real anchor destinations and disables speculative prefetch. Project-owned primitives have these responsibilities:
+
+- ResearchLink binds the maintained link to an action pointer. SourceMarker opens a full citation or calculation ledger. CitedValue pairs the marker with the value and its evidence class or uncertainty.
+- ResearchSection, BodyText and SupportingText own semantic section headings and paragraphs. RecordFields and MetricGroup use native definition lists for label/value associations. RelationshipTable owns column headers and cell scope inside the maintained table. React Bootstrap has no equivalent domain semantics.
+- RecordList and DiscoveryColumns compose maintained lists and responsive grids. AtlasShell and ResearchPage own document landmarks, headings and reading order. RecordProfile owns the campaign boundary and the placement of record evidence.
+- RelationshipGraph admits only known record destinations and drawing attributes from Graphviz. Its SVG and accessible table share record identities. See the [graph decision](decisions/2026-12-03-bounded-graph-rendering.md).
+
+## Enforcement and review
+
+`npm run check:ui` runs stock ESLint syntax and import restrictions, then resolves TypeScript symbols against the configured owners. It checks route composition, component/control ownership, query and citation registrations, and undefined or unused appearance slots. Owner files, vendor boundaries and adapter paths are in [the shared configuration](../ui-governance.config.mjs). Source identifiers belong to the reader projection. Aggregate audit links enumerate the contributing records in deterministic pages with the same filters and membership boundary. The database login permission check is infrastructure metadata.
+
+Playwright runs the built site at 390 × 844 and 1440 × 900. It checks axe rules, horizontal overflow, keyboard forms, graph zoom, source locators, pagination and financial evidence. Human review still covers reading order and announcements with a screen reader, legibility of dense graphs, physical touch and pinch comfort, and whether an original document supports the interpretation attributed to it.

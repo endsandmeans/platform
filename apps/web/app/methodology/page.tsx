@@ -1,0 +1,118 @@
+import { getCalculationRecords } from "../../lib/queries/getCalculationRecords";
+import { param, type Params } from "../../lib/research";
+import { copy } from "../../ui/copy";
+import { sourceCitation, calculationCitation } from "../../ui/citations";
+import { getImportCoverage } from "../../lib/queries/getImportCoverage";
+import { ResearchPage } from "../../ui/templates/ResearchPage";
+import {
+  ResearchSection,
+  ResearchLink,
+  RecordList,
+  BodyText,
+} from "../../ui/primitives/ResearchContent";
+import { routes } from "../../ui/navigation";
+import { demo } from "../../lib/dataset";
+export default async function Methodology({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  const p = await searchParams,
+    metric = param(p, "metric");
+  const [coverage, records] = await Promise.all([
+    getImportCoverage(),
+    metric ? getCalculationRecords(metric, p) : Promise.resolve([]),
+  ]);
+  const next = new URLSearchParams();
+  for (const [k, v] of Object.entries(p))
+    if (typeof v === "string") next.set(k, v);
+  if (records.length > 50) next.set("after", records[49].id);
+  return (
+    <ResearchPage
+      reading
+      section={copy.methodologySection}
+      title={copy.methodologyTitle}
+    >
+      <ResearchSection id="calculation-method" title={copy.countingHeading}>
+        {metric && (
+          <>
+            <BodyText>
+              {Object.hasOwn(copy.calculationDescriptions, metric)
+                ? copy.calculationDescriptions[
+                    metric as keyof typeof copy.calculationDescriptions
+                  ]
+                : copy.calculationUnavailable}
+            </BodyText>
+            <RecordList
+              control="open-calculation-record"
+              entries={records.slice(0, 50).map((r) => ({
+                id: r.id,
+                title: r.title,
+                href: r.href,
+                label: copy.calculationBasisLabels[r.basis],
+                citation: sourceCitation(r),
+                description: r.currency
+                  ? copy.calculationAmount(r.amount, r.currency)
+                  : undefined,
+              }))}
+            />
+            {!records.length && (
+              <BodyText>{copy.noCalculationRecords}</BodyText>
+            )}
+            {records.length > 50 && (
+              <ResearchLink
+                control="next-calculation-records"
+                href={routes.methodology + "?" + next}
+              >
+                {copy.nextCalculationRecords}
+              </ResearchLink>
+            )}
+          </>
+        )}
+        <BodyText>{copy.countingDescription}</BodyText>
+        <BodyText>{copy.displayedCountsMethod}</BodyText>
+      </ResearchSection>
+      <ResearchSection title={copy.evidenceStandardsHeading}>
+        <BodyText>{copy.evidenceStandardsDescription}</BodyText>
+      </ResearchSection>
+      <ResearchSection title={copy.accountingHeading}>
+        <BodyText>{copy.accountingDescription}</BodyText>
+      </ResearchSection>
+      <ResearchSection title={copy.coverageHeading}>
+        {demo ? (
+          <BodyText>{copy.syntheticCoverageDescription}</BodyText>
+        ) : coverage.length ? (
+          <RecordList
+            entries={coverage.map((c) => ({
+              id: c.archive_sha256,
+              citation: calculationCitation("import", {
+                archive: c.archive_sha256,
+              }),
+              title: c.source.toUpperCase() + copy.separator + c.period,
+              label:
+                c.sample_rule +
+                copy.importedPrefix +
+                c.imported_at.toISOString(),
+              description:
+                c.selected_count +
+                copy.sampleSelectedFrom +
+                c.eligible_count +
+                copy.sampleEligibleCoverage +
+                c.jurisdiction +
+                ".",
+            }))}
+          />
+        ) : (
+          <BodyText>{copy.noImportsDescription}</BodyText>
+        )}
+        <BodyText>{copy.registrationCoverageLimit}</BodyText>
+        <ResearchLink
+          control="open-project-methodology"
+          href={routes.repository}
+        >
+          {copy.projectMethodologyLink}
+        </ResearchLink>
+      </ResearchSection>
+    </ResearchPage>
+  );
+}

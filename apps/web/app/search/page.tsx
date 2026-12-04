@@ -1,0 +1,69 @@
+import { copy } from "../../ui/copy";
+import { CitedValue } from "../../ui/primitives/Citations";
+import { sourceCitation, displayedRecordsCitation } from "../../ui/citations";
+import { searchRecords } from "../../lib/queries/searchRecords";
+import { getFilterOptions } from "../../lib/queries/getFilterOptions";
+import { ResearchPage } from "../../ui/templates/ResearchPage";
+import {
+  ResearchSection,
+  RecordList,
+  EmptyState,
+} from "../../ui/primitives/ResearchContent";
+import { routes } from "../../ui/navigation";
+import {
+  AtlasSearchForm,
+  RelationshipFilterForm,
+} from "../../ui/patterns/ResearchForms";
+import { type Params } from "../../lib/research";
+
+export default async function Search({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  const p = await searchParams;
+  const [hits, options] = await Promise.all([
+    searchRecords(p),
+    getFilterOptions(),
+  ]);
+  return (
+    <ResearchPage
+      section={copy.searchIndexSection}
+      title={copy.searchPageTitle}
+    >
+      <AtlasSearchForm placement="results" params={p} />
+      <RelationshipFilterForm
+        params={p}
+        options={options}
+        action={routes.search}
+      />
+      <ResearchSection
+        id="search-results"
+        title={
+          <CitedValue
+            value={copy.searchResultsCount(hits.length)}
+            citation={displayedRecordsCitation(
+              "search-results",
+              hits.length === 60,
+            )}
+          />
+        }
+      >
+        {hits.length ? (
+          <RecordList
+            control="open-search-result"
+            entries={hits.map((h) => ({
+              id: h.href,
+              citation: sourceCitation(h),
+              title: h.title,
+              href: h.href,
+              label: h.kind,
+            }))}
+          />
+        ) : (
+          <EmptyState>{copy.noSearchResults}</EmptyState>
+        )}
+      </ResearchSection>
+    </ResearchPage>
+  );
+}

@@ -1,0 +1,14 @@
+{
+  "layout": "app/layout.tsx",
+  "error": "app/error.tsx",
+  "home": "app/page.tsx",
+  "not-found": "app/not-found.tsx",
+  "methodology": "app/methodology/page.tsx",
+  "network": "app/network/page.tsx",
+  "search": "app/search/page.tsx",
+  "campaign/[id]": "app/campaign/[id]/page.tsx",
+  "source/[id]": "app/source/[id]/page.tsx",
+  "entity/[id]": "app/entity/[id]/page.tsx",
+  "evidence/[id]": "app/evidence/[id]/page.tsx",
+  "network-export-v1": "app/api/v1/network/route.ts"
+}

@@ -1,0 +1,412 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const id = (n) =>
+  n
+    .toString(16)
+    .padStart(32, "0")
+    .replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-$3-$4-$5");
+const demo = process.env.ATLAS_TEST_MODE === "demo";
+const unavailable = process.env.ATLAS_TEST_MODE === "unavailable";
+const paths = unavailable
+  ? []
+  : ["/", "/search?q=Relay", "/methodology", "/entity/unavailable"];
+if (demo)
+  paths.push(
+    "/entity/" + id(2),
+    "/campaign/" + id(5),
+    "/network?focus=" + id(2),
+    "/evidence/" + id(202),
+    "/source/" + id(102) + "?assertion=" + id(202),
+    "/methodology?metric=gross_known&campaign=" + id(5) + "&currency=USD",
+  );
+
+for (const path of paths)
+  test("route accessibility " + path, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const response = await page.goto(path);
+    expect(response.status()).toBe(path.endsWith("/unavailable") ? 404 : 200);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const audit = await new AxeBuilder({ page }).analyze();
+    expect(
+      audit.violations.map((v) => ({
+        rule: v.id,
+        nodes: v.nodes.map((n) => n.target),
+      })),
+    ).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBeTruthy();
+    expect(errors).toEqual([]);
+  });
+
+if (demo)
+  test("keyboard search, filters, graph zoom and full source citation", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const control = (name) =>
+      page.locator('[data-control="' + name + '"]').first();
+    await page.keyboard.press("Tab");
+    await expect(control("skip-to-research")).toBeFocused();
+    await control("search-query").focus();
+    await page.keyboard.type("Relay");
+    await page.keyboard.press("Tab");
+    await expect(control("submit-atlas-search")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/search\?q=Relay/);
+    await page.goto("/network?focus=" + id(2));
+    await control("filter-relationship-type").focus();
+    await page.keyboard.press("f");
+    await expect(control("filter-relationship-type")).toHaveValue("funds");
+    for (const name of [
+      "filter-geography",
+      "filter-geographic-role",
+      "filter-start-date",
+    ]) {
+      await page.keyboard.press("Tab");
+      await expect(control(name)).toBeFocused();
+    }
+    await control("apply-relationship-filters").focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/category=funds/);
+    await control("zoom-network-in").focus();
+    await page.keyboard.press("Space");
+    await expect(control("zoom-network-out")).toBeEnabled();
+    await page.keyboard.press("Shift+Tab");
+    await expect(control("zoom-network-out")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(control("zoom-network-out")).toBeDisabled();
+    const table = page.locator('[data-ui="RelationshipTable"]');
+    await table
+      .locator('[data-control="open-relationship-subject"]')
+      .first()
+      .focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(
+      table.locator('[data-control="inspect-value-source"]').first(),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/source\/.*assertion=/);
+    await expect(
+      page.getByText("Page, section or record locator"),
+    ).toBeVisible();
+    await expect(page.getByText(/^Line \d+(; Line \d+)+$/)).toBeVisible();
+  });
+
+if (demo)
+  test("calculation marker opens the exact financial basis", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/campaign/" + id(5));
+    const gross = page
+      .locator("dt")
+      .filter({ hasText: "Gross transfers" })
+      .locator("..")
+      .filter({ hasText: "205.25" });
+    await expect(gross).toContainText("Partial");
+    const link = gross.getByRole("link", { name: "Underlying records" });
+    if (testInfo.project.name === "mobile") await link.tap();
+    else await link.click();
+    await expect(
+      page.getByText(/Sum known amounts for current transactions/),
+    ).toBeVisible();
+    await expect(page.getByText("100.00 USD", { exact: true })).toHaveCount(2);
+    await expect(page.getByText("5.25 USD", { exact: true })).toHaveCount(1);
+  });
+
+if (!unavailable)
+  test("coverage count reconciles with its paginated records and versioned method", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const metric = page
+      .locator("dt")
+      .filter({ hasText: /^records$/ })
+      .locator("..");
+    const value = await metric.locator("dd").innerText();
+    const count = Number.parseInt(value);
+    await metric.getByRole("link", { name: "Underlying records" }).click();
+    await expect(
+      page.getByText(
+        "Count of published, redistributable source versions visible to this reader.",
+      ),
+    ).toBeVisible();
+    let actual = 0;
+    for (;;) {
+      const records = page.locator('[data-control="open-calculation-record"]');
+      actual += await records.count();
+      const next = page.locator('[data-control="next-calculation-records"]');
+      if (!(await next.count())) break;
+      const destination = new URL(await next.getAttribute("href"), page.url())
+        .href;
+      await Promise.all([page.waitForURL(destination), next.click()]);
+      await expect(
+        page.locator('[data-control="open-calculation-record"]').first(),
+      ).toBeVisible();
+    }
+    expect(actual).toBe(count);
+  });
+if (!demo && !unavailable)
+  test("public reader can inspect each available source and evidence view", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const evidence = page
+      .locator('[data-control="inspect-relationship-evidence"]')
+      .first();
+    if (!(await evidence.count())) {
+      await expect(
+        page.getByText("No published relationships match this view."),
+      ).toBeVisible();
+      return;
+    }
+    const entity = await page
+      .locator('[data-control="open-relationship-subject"]')
+      .first()
+      .getAttribute("href");
+    await evidence.click();
+    await expect(page.locator('[data-ui="RecordFields"]')).toBeVisible();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    await page.locator('[data-control="inspect-value-source"]').first().click();
+    await expect(page.getByText("Open original source file")).toBeVisible();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    await page.goto(entity);
+    await page.locator('[data-control="explore-profile-network"]').click();
+    await expect(page).toHaveURL(/\/network\?focus=/);
+    await expect(
+      page.locator('[data-ui="NetworkDepthNavigation"]'),
+    ).toBeVisible();
+    await expect(page).toHaveTitle("Ends & Means | Research atlas");
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+  });
+
+if (unavailable)
+  test("database error boundary offers a keyboard-operable retry", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Research data unavailable" }),
+    ).toBeVisible();
+    const retry = page.locator('[data-control="retry-research-request"]');
+    await retry.focus();
+    await page.keyboard.press("Enter");
+    await expect(retry).toBeVisible();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+  });
+
+if (demo)
+  test("unrecognized metric renders the registered fallback", async ({
+    page,
+  }) => {
+    await page.goto("/methodology?metric=__proto__");
+    await expect(page.getByText("Calculation unavailable")).toBeVisible();
+  });
+
+if (demo)
+  test("inspect graph evidence, reopen a shared URL and close with the keyboard", async ({
+    page,
+  }) => {
+    const base = "/network?focus=" + id(2) + "&depth=2&category=funds";
+    await page.goto(base);
+    const edge = page.locator('[data-control="inspect-network-edge"]').first();
+    const destination = await edge.getAttribute("href");
+    await edge.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(new URL(destination, page.url()).href);
+    const panel = page.locator('[data-ui="NetworkInspector"]');
+    await expect(
+      panel.getByRole("link", { name: "Open full evidence record" }),
+    ).toBeVisible();
+    await expect(
+      panel.locator('[data-control="inspect-value-source"]'),
+    ).toHaveCount(1);
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    await page.reload();
+    await expect(panel.getByText("Claim", { exact: true })).toBeVisible();
+    const select = panel.locator("select");
+    await select.selectOption("entity." + id(2));
+    await select.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(
+      panel.getByRole("link", { name: "Open full profile" }),
+    ).toBeVisible();
+    await panel.getByRole("link", { name: "Close inspection" }).click();
+    await expect(select).toBeFocused();
+    await expect(page).toHaveURL(
+      /category=funds.*focus=.*depth=2#network-inspector-select/,
+    );
+    await page.goBack();
+    await expect(
+      panel.getByRole("link", { name: "Open full profile" }),
+    ).toBeVisible();
+    await page.goto(base + "&inspect=claim." + id(999));
+    await expect(
+      panel.getByText("This record is outside the current network view."),
+    ).toBeVisible();
+    await expect(panel.locator('[data-ui="RecordFields"]')).toHaveCount(0);
+  });
+
+if (demo)
+  test("expand a filtered branch, reload it and collapse back to the original records", async ({
+    page,
+  }) => {
+    const base =
+      "/network?focus=" +
+      id(2) +
+      "&depth=1&category=funds&inspect=entity." +
+      id(1);
+    await page.goto(base);
+    const table = page.locator('[data-ui="RelationshipTable"]');
+    const members = table.locator(
+      '[data-control="inspect-relationship-evidence"]',
+    );
+    const before = await members.evaluateAll((items) =>
+      items.map((a) => a.getAttribute("href")),
+    );
+    const extra = "/evidence/" + id(205);
+    expect(before).not.toContain(extra);
+    await page.locator('[data-control="expand-network-branch"]').click();
+    await expect(table.locator('a[href="' + extra + '"]')).toBeVisible();
+    await page.reload();
+    await expect(table.locator('a[href="' + extra + '"]')).toBeVisible();
+    await expect(table.getByText("member of", { exact: true })).toHaveCount(0);
+    await page.locator('[data-control="collapse-network-branch"]').click();
+    await expect(table.locator('a[href="' + extra + '"]')).toHaveCount(0);
+    expect(
+      await members.evaluateAll((items) =>
+        items.map((a) => a.getAttribute("href")),
+      ),
+    ).toEqual(before);
+  });
+
+if (demo)
+  test("trace two documented transfers, inspect their evidence and clear the highlight", async ({
+    page,
+  }) => {
+    await page.goto("/network?focus=" + id(1) + "&depth=2&category=funds");
+    const trace = page.locator('[data-ui="NetworkPathTrace"]');
+    await trace
+      .getByLabel("Trace from the focus entity to")
+      .selectOption(id(3));
+    await trace
+      .getByLabel("Relationships to follow")
+      .selectOption("outgoing-transfers");
+    await trace.getByRole("button", { name: "Find path" }).click();
+    const steps = trace.locator('[data-control="inspect-network-path-step"]');
+    await expect(steps).toHaveCount(2);
+    const drawing = page.locator('[data-ui="RelationshipGraph"]');
+    await expect(drawing.locator("g.network-path-edge")).toHaveCount(2);
+    await expect(
+      trace.locator('[data-control="inspect-value-source"]'),
+    ).toHaveCount(2);
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    await steps.first().click();
+    await expect(
+      page
+        .locator('[data-ui="NetworkInspector"]')
+        .getByRole("link", { name: "Open full evidence record" }),
+    ).toHaveAttribute("href", "/evidence/" + id(202));
+    await expect(steps).toHaveCount(2);
+    await trace.getByRole("link", { name: "Clear path" }).click();
+    await expect(steps).toHaveCount(0);
+    await expect(drawing.locator("g.network-path-edge")).toHaveCount(0);
+    await page.goto(
+      "/network?focus=" +
+        id(1) +
+        "&depth=2&category=funds&traceTo=" +
+        id(3) +
+        "&traceMode=incoming-transfers",
+    );
+    await expect(trace.getByText(/No path in this direction/)).toBeVisible();
+  });
+
+if (!unavailable)
+  test("network export uses the reader's filtered table and includes only cited public fields", async ({
+    page,
+    request,
+  }) => {
+    const restricted = id(214),
+      withheldSource = id(104);
+    if (!demo) {
+      const hidden = await request.get("/api/v1/network?focus=" + id(2));
+      expect(hidden.status()).toBe(404);
+      await page.goto("/");
+      const first = page
+        .locator('[data-control="open-directory-entity"]')
+        .first();
+      if (!(await first.count())) return;
+      await first.click();
+      await page.locator('[data-control="explore-profile-network"]').click();
+    } else
+      await page.goto(
+        "/network?focus=" +
+          id(2) +
+          "&category=funds&depth=2&traceMode=incoming-transfers&traceTo=" +
+          id(1),
+      );
+    const control = page.locator('[data-control="download-network-records"]');
+    await expect(control).toBeVisible();
+    const rows = page.locator(
+      '[data-ui="RelationshipTable"] [data-control="inspect-relationship-evidence"]',
+    );
+    const expected = await rows.evaluateAll((items) =>
+      items.map((a) => a.getAttribute("href").split("/").at(-1)),
+    );
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      control.click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("ends-and-means-network-v1.json");
+    const response = await request.get(await control.getAttribute("href"));
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    const data = await response.json();
+    expect(data.dataset).toBe(demo ? "synthetic" : "public_record");
+    expect(data.schema_version).toBe(1);
+    expect(data.view.partial).toBe(true);
+    expect(data.methodology.version).toBe("1");
+    expect(data.relationships.map((r) => r.id)).toEqual(expected);
+    const sources = new Set(data.sources.map((s) => s.source_id));
+    for (const r of data.relationships) {
+      expect(sources.has(r.source_id)).toBeTruthy();
+      expect(r.citations.length).toBeGreaterThan(0);
+      for (const c of r.citations) {
+        expect(sources.has(c.source_id)).toBeTruthy();
+        expect(c.locator).toBeTruthy();
+      }
+    }
+    for (const s of data.sources) {
+      expect(s.license).toBeTruthy();
+      expect(s).not.toHaveProperty("original");
+      if (demo) expect(s.original_url).toBeNull();
+    }
+    expect(JSON.stringify(data)).not.toContain(restricted);
+    expect(sources.has(withheldSource)).toBeFalsy();
+    if (demo) {
+      expect(data.view.trace.assertion_ids).toEqual([id(202)]);
+      expect(
+        data.relationships.find((r) => r.id === id(205)).amount,
+      ).toBeNull();
+      expect(data.relationships.find((r) => r.id === id(202)).amount).toBe(
+        "100.00",
+      );
+    }
+  });

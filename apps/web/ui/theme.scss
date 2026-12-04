@@ -1,0 +1,68 @@
+// Bootstrap owns both palettes, component styles, spacing scale and breakpoints.
+$primary: #07685d;
+$link-color-dark: #88dfc8;
+$font-family-sans-serif: "Inter", system-ui, sans-serif;
+$headings-font-family: "Iowan Old Style", Georgia, serif;
+$color-mode-type: media-query;
+@import "bootstrap/scss/bootstrap";
+
+// Renderer-specific presentation. Graphviz owns geometry and native SVG links.
+[data-ui="RelationshipGraphViewport"] {
+  --graph-viewport-min-height: 14rem;
+  --graph-viewport-max-height: 32rem;
+  --graph-node-fill: var(--bs-tertiary-bg);
+  --graph-node-border: var(--bs-primary-text-emphasis);
+  --graph-edge-stroke: var(--bs-secondary-color);
+  --graph-label-color: var(--bs-body-color);
+  .graph-zoom-frame,
+  .graph-zoom-content {
+    width: 100%;
+  }
+  .graph-drawing {
+    width: 100%;
+  }
+  svg {
+    width: 100%;
+    height: clamp(
+      var(--graph-viewport-min-height),
+      40vw,
+      var(--graph-viewport-max-height)
+    );
+  }
+  .node polygon,
+  .node ellipse {
+    fill: var(--graph-node-fill);
+    stroke: var(--graph-node-border);
+  }
+  .edge path {
+    stroke: var(--graph-edge-stroke);
+  }
+  .edge polygon {
+    fill: var(--graph-edge-stroke);
+    stroke: var(--graph-edge-stroke);
+  }
+  text {
+    fill: var(--graph-label-color);
+  }
+  a:focus-visible,
+  a:hover {
+    outline: 2px solid var(--graph-node-border);
+  }
+}
+
+.citation-marker a {
+  display: inline-block;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+}
+
+[data-ui="RelationshipGraphViewport"] .network-path-edge {
+  path {
+    stroke: var(--bs-link-color);
+    stroke-width: 3;
+  }
+  polygon {
+    fill: var(--bs-link-color);
+    stroke: var(--bs-link-color);
+  }
+}

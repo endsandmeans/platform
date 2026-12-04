@@ -1,0 +1,39 @@
+import type { SourcePointer } from "./queries/types";
+import { queryValue as param, routes } from "../ui/navigation";
+export { param };
+
+export type Params = Record<string, string | string[] | undefined>;
+export const uuid = (v: string) =>
+  /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
+export function date(v: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v.startsWith("0000")) return null;
+  const parsed = new Date(v + "T00:00:00Z");
+  return Number.isFinite(+parsed) && parsed.toISOString().startsWith(v)
+    ? v
+    : null;
+}
+export type Entity = SourcePointer & { id: string; name: string; kind: string };
+export type Edge = SourcePointer & {
+  id: string;
+  subject: string;
+  object: string;
+  src: string;
+  dst: string;
+  predicate: string;
+  classification: string;
+  challenged: boolean;
+  amount: string | null;
+  currency: string | null;
+};
+export const human = (s: string) => s.replaceAll("_", " ");
+export const profile = (e: Entity) =>
+  e.kind === "campaign" ? routes.campaign(e.id) : routes.entity(e.id);
+export function filterArgs(p: Params) {
+  return [
+    param(p, "category") || null,
+    date(param(p, "from")),
+    date(param(p, "to")),
+    param(p, "place") || null,
+    param(p, "role") || null,
+  ];
+}

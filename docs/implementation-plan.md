@@ -1,0 +1,86 @@
+# Working application plan
+
+[Specification §41](spec.md#41-first-implementation-session) now defines one sequence through the interface and ingestion. The deliverable is a locally runnable, evidence-backed research path. Review and merge are separate decisions.
+
+| Checkpoint | Acceptance evidence | Status |
+| --- | --- | --- |
+| Baseline (§41.1–3) | Inspect upstream, preserve license, compare revised specification byte for byte. | Verified at main 88135a1 (SHA-1, AGPL-3.0). |
+| Foundations (§41.4–11) | Install from documented pins, replay SQL on a fresh database, exercise the reader roles, record methodology and fixtures. | Native PostgreSQL 16.16 runs over a private socket; migrations applied and demonstration records loaded. Native 16.16 migration/replay, role isolation, fixture, evidence and accounting tests passed. |
+| Discovery (§41.12–15) | Arrive without a query, see ranked database results and their metric, search across record types and change geography, role, category or dates. | Local HTTP checks passed for discovery, multi-type search, category, date and geographic role. |
+| Investigation (§41.16–19) | Open a campaign and entity, expand a network, inspect a claim and follow its citation to a versioned source. Show synthetic status at every step. | Synthetic campaign and multi-hop graph checks passed. Public organization, claim and source checks passed. |
+| Ingestion (§41.20–21) | Establish FEC and IRS manifests, test idempotence, attempt a bounded, neutrally selected organization-level sample under the source terms. Record provenance and coverage. | Both pinned official archives imported. FEC selected 30 of 20,937 registration rows; IRS selected 30 of 363,100 eligible Form 990 index rows. Duplicate import and source-version checks passed. |
+| Verification and review (§41.22–23) | Exercise the user path over local HTTP and PostgreSQL, run applicable §33 regression checks, document gaps, submit a feature-branch PR. | Integrated native build, both reader HTTP paths and secret scan passed. [PR #1](https://github.com/endsandmeans/platform/pull/1) is open for review. [Hosted Compose CI](https://github.com/endsandmeans/platform/actions/runs/47251258376) passed, including the production build and both HTTP research paths. |
+
+## Scope beyond the first vertical slice
+
+Use §38 to assess the full MVP. §37 sequences deeper financial tracing, automated discovery, additional source families, contributions and global expansion. Document which pieces actually run in the roadmap. Production hosting, public deployment and ingestion of individual contributor records require separate decisions.
+
+## Verification record
+
+| Command | Local result |
+| --- | --- |
+| `make DB=native setup` | Installed the lockfile and applied PostgreSQL 16.16 migrations. Repeat setup preserved the data. |
+| `make DB=native import-fec` and `make DB=native import-irs` (same Python module entry points) | 60 source records, 60 current organization-to-record claims. Each archive matched the manifest checksum. |
+| `make DB=native test` | Ten database and connector integration tests passed in a disposable database. Production Next.js build and HTTP checks passed with both reader logins. |
+| `python3 tests/http_flow.py http://127.0.0.1:4381 --demo` | Campaign, multi-hop graph, evidence locator, source version, search, filters and canonical profile redirect passed. |
+| `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-imports` | Real homepage-to-evidence-to-source navigation and exclusion of synthetic records passed. |
+| `npm audit --audit-level=high` | Zero reported vulnerabilities. |
+
+The §33 data checks cover shared donors (1), external versus gross flows (2), similar names (3), null amounts (4), geographic roles (5), filing history (6), synthetic isolation (7), mandatory citations (8), separate cluster identity (9), restricted projections (10), cycles (11), filters (12), operation without AI (13), reader permissions (14), and duplicate imports (15). Public export endpoints and an automated cluster-discovery algorithm remain future work; their guardrails are tested at the data boundary.
+
+At the first delivery, verification used HTTP and database checks. The governance checkpoint below adds isolated headless browser coverage. Responsive styles, semantic HTML, native forms and accessible graph tables are implemented; visual layout, pointer zoom and screen-reader behavior await interactive review. The pull-request workflow exercised Docker Compose on Ubuntu. Local verification used native PostgreSQL.
+
+## UI governance checkpoint
+
+1. Inventory the routes, duplicate controls and rendering dependencies. Preserve GET form fields, stable URLs, evidence links, responsive layouts, both color modes and no-JavaScript reading.
+2. Wire the application to named page templates, reusable research patterns, maintained control and graph libraries, and one theme. Give rendered controls stable inspection pointers and document their owners.
+3. Gate changes in CI. Verify architecture boundaries, rendered controls, graph links, both reader modes and existing database checks before review.
+
+All three UI checkpoints passed locally on the open feature branch. Every research route uses the shared page template. The [ownership index](ui-governance.md) covers 19 named UI components and regions and 36 interaction pointers. `make DB=native test` passed the ownership check, three DOM interaction tests, ten database/connector tests, the production build and both HTTP flows. The real imported sample also passed `tests/http_flow.py --expect-imports` on the refreshed public preview. A temporary route-local button with a local class and unregistered action was rejected by the gate. Desktop visual and assistive-technology review remain open.
+
+## Governed queries, copy and citations
+
+On the existing feature branch, first isolate query functions and retire the profile exception. Then move visible copy and component behavior behind registered owners and expose source and calculation citations. Last, verify the registries, desktop/mobile accessibility, keyboard paths and both reader datasets on the built application. Keep release and merge separate.
+
+| Checkpoint | Acceptance | State |
+| --- | --- | --- |
+| Owners | Resolve profile, route, text, query, slot, action and citation owners. Enforce the boundaries in CI. | Implemented. |
+| Provenance | Open a value’s document or a total’s contributing records and versioned method. Preserve distinct assertion locators when sharing a citation. | Implemented. The shared SQL transfer basis preserves the previous accounting boundary. |
+| Verification | Exercise both readers, all route families, mobile/desktop axe, keyboard and citation navigation. Publish the checkpoint on PR #1. | Passed locally on the production build. The PR workflow runs the same checks in Compose. |
+
+The graph decision records how to add branch expansion, evidence panels and highlighted paths within the existing pattern. Those features remain future work under §13.
+
+### Verification for PR #1
+
+| Command | Result |
+| --- | --- |
+| `source .scratch/session-1/native.sh` then `PLAYWRIGHT_BROWSERS_PATH="$PWD/.scratch/governance-tightening/browsers" make DB=native test` | Registry gate passed, nine UI and governance tests passed, ten database/connector tests passed, Next production build passed. Both reader HTTP flows passed. All 42 Playwright tests passed, including 12 public-reader checks, 28 demonstration checks and two isolated unavailable-database checks. |
+| `npx --no-install tsc -p apps/web --noEmit --noUnusedLocals` | No diagnostics. |
+| `npm audit --audit-level=high --cache .scratch/governance-tightening/npm` | Zero reported vulnerabilities. |
+| `python3 tests/http_flow.py http://127.0.0.1:4381 --demo` and `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-imports` | Both refreshed localhost previews passed, including imported records and source navigation. |
+| `npm run ui:where -- NAME` | Resolved RecordProfile, filter-geographic-role, slot.filterFieldColumn, financialMetricLabels.gross_known, getCampaignFinancialTotals and sourceCitation to source lines. |
+| `npm run test:ui` | Includes negative cases for route DOM, styling, copy, SQL, imports and stale/undefined slots. An additional temporary unregistered component was rejected. |
+
+The imported-record audit caught an accessible-name mismatch on truncated graph nodes. The graph now includes the visible short label in its full accessible name, with a regression test. The pagination and keyboard tests wait for the destination and enter the shared table citation through its caption. A stale-slot probe caught the slot factory counting its own declaration as usage. The fixture test now requires a consuming component.
+
+Human review remains for screen-reader announcements, dense graph legibility, physical touch/pinch comfort and interpretation of original documents. The [ownership index](ui-governance.md) and [graph decision](decisions/2026-12-03-bounded-graph-rendering.md) identify the implementation owner and outstanding graph work.
+
+## Network investigation
+
+The bounded graph decision defines the next investigation checkpoints on PR #1. In the explorer, a reader should be able to select an entity or relationship, inspect its evidence, and share or close the selection while retaining the network filters. Profile and evidence pages remain available through ordinary links.
+
+1. Deliver in-place node and assertion inspection with a keyboard-equivalent selector. Admit only selections present in the current reader's bounded result. Verify share, close, back, source navigation and reader isolation.
+2. Extend the same network view with branch-specific expansion and bounded traversal. Validate shared descendants, deterministic limits and filter changes before recording availability in the roadmap.
+3. Add bounded directed path inspection with ordered, cited steps. Verify that unsupported direction, missing amounts and truncated views retain their uncertainty.
+
+The inspector checkpoint passed `make DB=native test` on the production build: nine UI/governance tests, ten database tests and 44 browser checks. The inspector accepts only records in the filtered network. Desktop and mobile tests opened an SVG edge by keyboard, reopened the shared selection, followed the entity selector, closed it with focus restored and revisited it through browser history.
+
+Branch expansion now loads adjacent records in deterministic eight-record pages. The URL stores each expanded parent path. Removing a path rebuilds the view from the baseline and remaining branches. Direct requests are limited to visible parents, four branches, three pages per branch, three degrees and fifty displayed relationships. The production-build suite passed 11 UI/governance/branch tests, ten database tests and 46 browser checks. The branch regression tests cover overlapping paths, cycles, invalid requests, page sizes, global limits and a reload/collapse against PostgreSQL.
+
+The path checkpoint passed `make DB=native test`: 12 UI/governance/network tests, ten database tests and 48 browser checks on the production build. From the focus entity, a reader can trace outgoing or incoming records, limit the path to current documented and unchallenged transfers, inspect each cited step, reload the URL or clear the highlight. The search is restricted to the current filtered table and three steps. An empty result discloses this coverage limit.
+
+## Network export
+
+Deliver the §13/§32 export for one bounded network view. Reuse the explorer’s actual filters, reader, branch budgets and path ordering. Export a versioned JSON representation with source references, locators, methodology, uncertainty and per-source reuse conditions. Exercise the HTTP download in both reader modes, compare its relationships to the visible table, and verify excluded records and original source bodies stay absent.
+
+The v1 JSON download passed the native production-build suite with 12 UI/governance/network tests, ten database tests and 52 browser checks. The export test downloads the file, reconciles assertion IDs with the table, follows source IDs, preserves an undisclosed amount as null, and checks that private sources and unpublished assertions stay excluded. The public reader rejects a demonstration focus. Local public tests exercised the actual FEC/IRS records.
