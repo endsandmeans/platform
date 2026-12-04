@@ -7,13 +7,13 @@ import io
 import json
 from pathlib import Path
 import re
-import subprocess
 import tempfile
 from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
 from scripts.db import ROOT, psql
 from ingestion.source_terms import require
+from ingestion.source_http import download
 
 MANIFEST = json.loads((Path(__file__).with_name("manifests.json")).read_text())
 SAMPLE_RULE = "v1: first 30 by SHA-256(source:record-id), then record ID"
@@ -130,9 +130,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         path=args.file or Path(tmp)/"archive"
         if not args.file:
-            subprocess.run(["curl","--fail","--silent","--show-error","--location","--proto","=https",
-                            "--max-time","180","--max-filesize","120000000","--output",str(path),
-                            MANIFEST[args.source]["url"]],check=True)
+            download(MANIFEST[args.source]["url"], path)
         n,total=ingest(args.source,path)
         print(f"{args.source}: {n} selected from {total} eligible records")
 

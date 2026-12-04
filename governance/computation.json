@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "allowed_methods": [
+    "rule-based parsing",
+    "exact and normalized string matching",
+    "SQL",
+    "deterministic graph algorithms",
+    "deterministic classical statistics"
+  ],
+  "methods": [
+    {
+      "id": "source-record-selection",
+      "version": 1,
+      "owner": "ingestion/import_records.py",
+      "rule": "Read the declared fields and select the first 30 rows by stable SHA-256 and source ID. Verify the archive checksum."
+    },
+    {
+      "id": "committee-transfer-reconciliation",
+      "version": 1,
+      "owner": "ingestion/fec_transfers.py",
+      "rule": "Select unique organization-level identities, reconcile exact filing, item, endpoints and date, and retain the original decimal amount."
+    },
+    {
+      "id": "objective-evidence",
+      "version": 1,
+      "owner": "migrations/023_objective_source_versions.sql",
+      "rule": "Read only the named subject and permitted source fields. Keep the original text or publisher code and definition."
+    },
+    {
+      "id": "official-event-and-beneficiary-evidence",
+      "version": 1,
+      "owner": "migrations/024_official_events_and_beneficiaries.sql",
+      "rule": "Require official issuer, date, event type and exact subject or an explicit source statement with named endpoints."
+    },
+    {
+      "id": "network-discovery-and-accounting",
+      "version": 1,
+      "owner": "migrations/019_network_boundaries.sql",
+      "rule": "Count distinct qualifying relationships or transfers at the anchor. Sum signed decimals once per identity in the stated boundary and original currency."
+    },
+    {
+      "id": "network-graph-walk",
+      "version": 1,
+      "owner": "apps/web/lib/queries/getNetworkRelationships.ts",
+      "rule": "Order edges by stable ID, cap neighbors at eight, and traverse up to the configured depth."
+    },
+    {
+      "id": "visible-path",
+      "version": 1,
+      "owner": "apps/web/lib/networkPath.ts",
+      "rule": "Trace a directed path through the displayed records using a bounded deterministic breadth-first search."
+    },
+    {
+      "id": "search",
+      "version": 1,
+      "owner": "apps/web/lib/queries/searchRecords.ts",
+      "rule": "Literal case-insensitive text and exact identifiers, with stable title, kind and ID tie breakers."
+    }
+  ],
+  "reviewed_runtime_packages": [
+    "@viz-js/viz",
+    "bootstrap",
+    "next",
+    "pg",
+    "react",
+    "react-bootstrap",
+    "react-dom",
+    "react-zoom-pan-pinch",
+    "sanitize-html"
+  ],
+  "python_packages": [],
+  "publisher_origins": {
+    "www.fec.gov": [
+      "/files/bulk-downloads/",
+      "/updates/sale-or-use-contributor-information/",
+      "/about/privacy-and-security-policy/"
+    ],
+    "cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com": [
+      "/bulk-downloads/"
+    ],
+    "api.open.fec.gov": [
+      "/v1/filings/",
+      "/v1/schedules/schedule_b/"
+    ],
+    "apps.irs.gov": [
+      "/pub/epostcard/990/"
+    ],
+    "www.irs.gov": [
+      "/about-irs/use-of-content-from-irsgov"
+    ],
+    "raw.githubusercontent.com": [
+      "/fecgov/FEC/master/"
+    ]
+  }
+}

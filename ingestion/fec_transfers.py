@@ -9,13 +9,13 @@ import hashlib
 import json
 from pathlib import Path
 import re
-import subprocess
 import tempfile
 from urllib.parse import urlencode
 from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
 from ingestion.source_terms import require
+from ingestion.source_http import download, fetch_bytes
 from ingestion.import_records import literal
 from scripts.db import ROOT, psql
 
@@ -162,24 +162,7 @@ FILING_FIELDS = (
 
 
 def api_page(endpoint, query):
-    response = subprocess.run(
-        [
-            "curl",
-            "--fail",
-            "--silent",
-            "--show-error",
-            "--proto",
-            "=https",
-            "--max-time",
-            "30",
-            "--max-filesize",
-            "3000000",
-            endpoint + "?" + query,
-        ],
-        check=True,
-        capture_output=True,
-    )
-    return json.loads(response.stdout, parse_float=Decimal)
+    return json.loads(fetch_bytes(endpoint + "?" + query), parse_float=Decimal)
 
 
 def filing_snapshot(selected):
@@ -499,25 +482,7 @@ def main():
             path = getattr(args, key)
             if path is None:
                 path = Path(temporary) / (key + ".zip")
-                subprocess.run(
-                    [
-                        "curl",
-                        "--fail",
-                        "--silent",
-                        "--show-error",
-                        "--location",
-                        "--proto",
-                        "=https",
-                        "--max-time",
-                        "180",
-                        "--max-filesize",
-                        "120000000",
-                        "--output",
-                        str(path),
-                        MANIFEST[key]["url"],
-                    ],
-                    check=True,
-                )
+                download(MANIFEST[key]["url"], path)
             paths.append(path)
         snapshots = [
             json.loads(path.read_text()) if path else None

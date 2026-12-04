@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urljoin
 
 from scripts.db import ROOT, psql
+from ingestion.source_http import fetch_bytes
 
 TERMS = ROOT / "ingestion" / "terms"
 
@@ -62,29 +63,10 @@ class Article(HTMLParser):
 
 
 def fetch(url):
-    response = subprocess.run(
-        [
-            "curl",
-            "--fail",
-            "--silent",
-            "--show-error",
-            "--location",
-            "--proto",
-            "=https",
-            "--proto-redir",
-            "=https",
-            "--max-time",
-            "30",
-            "--max-filesize",
-            "3000000",
-            url,
-        ],
-        capture_output=True,
-        check=True,
-    )
+    response = fetch_bytes(url)
     if url.endswith(".md"):
-        return normalize_markdown(response.stdout)
-    return Article(url).snapshot(response.stdout.decode("utf-8"))
+        return normalize_markdown(response)
+    return Article(url).snapshot(response.decode("utf-8"))
 
 
 def normalize_markdown(data):

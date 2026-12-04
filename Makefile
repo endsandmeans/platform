@@ -14,7 +14,13 @@ dev:
 demo:
 	$(PYTHON) scripts/db.py demo
 
-test: test-ui test-data test-http
+test: test-computation test-ui test-data test-http
+
+.PHONY: test-computation
+test-computation:
+	$(PYTHON) -m scripts.check_computation
+	node scripts/check-computation.mjs
+	node --test tests/computation.mjs
 
 .PHONY: test-ui
 test-ui:

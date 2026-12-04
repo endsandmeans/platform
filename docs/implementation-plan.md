@@ -14,7 +14,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 4.1 Computed networks | Verified | Homepage ranks documented connections without a campaign. The network ledger uses its displayed endpoints, filters and currency. Campaign pages require a source declaration. |
 | 4.2 Objectives | Verified | Exact quotations, publisher codes and distinct disclosure states share one governed profile/source component. Search links a literal match to its source entry. |
 | 4.3 Outcomes and beneficiaries | Verified | Profiles show dated official events with a timing notice and source-classified beneficiary statements. Historical source entries retain their citations. |
-| 4.4 Computation boundary | Pending | Register deterministic methods and block model dependencies and service calls in application and ingestion CI. |
+| 4.4 Computation boundary | Verified locally | The required computation gate checks runtime dependency declarations, lockfile entries, product code and registered publisher paths. Every HTTP redirect is checked before it is followed. |
 | Addendum 1 §§5.2–5.16 | Pending | Resume the individual foundation items below after 4.4. |
 | 5.1 Source selection | Pending | Publish provisional criteria and show weaker, absent and excluded coverage. |
 | 5.2 Reconciliation | Pending | Store publisher controls and tolerance, compare counts and financials, label mismatches. The first transaction import already exists. |
@@ -35,6 +35,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | A local review login could be reused for a hosted service | Before restoring any prepared source | Separate the local database grant and reject the local credential without an explicit loopback startup context. |
 | An objectives extractor could display a code definition from another publisher, publish a paraphrase or turn an empty field into a statement of nondisclosure | Before exposing an objective field | Read the source version’s exact permitted fields, require the publisher’s complete code definition and verify both missing and explicit nondisclosure. |
 | A dated event beside payments can imply causal success, and a third party’s statement can be mistaken for an official finding | Before showing events or beneficiaries | Restrict events to the issuing authority, disclose timing on every mixed profile, and carry the original publisher’s source type on each beneficiary statement. |
+| A model SDK or configurable HTTP client can enter through a new dependency, and an official file URL can redirect to another host | Before the next release check | Inspect locked and declared packages, restrict product network calls, verify all publisher redirects and run negative fixtures. |
 | A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
 | Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
 | A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
@@ -61,6 +62,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Computation verification
+
+`make test-computation` passed the application and connector gates and their negative examples. `python3 -m unittest tests.test_computation` verified a blocked unregistered redirect without contacting its destination. `make DB=native test` passed the computation gate, 12 UI tests, 22 database/connector/policy tests, the production build, both HTTP flows and 64 browser cases. `python3 -m ingestion.source_terms check` matched all five saved policy inputs. Downloading the pinned registration archive through the official FEC redirect reproduced its manifest checksum. The temporary download was removed. The active workflow invokes this gate through `make test`; the hosted feature-branch run still requires a pull request or workflow-dispatch access.
 
 ### Official event and beneficiary verification
 

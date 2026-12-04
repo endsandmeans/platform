@@ -4,6 +4,12 @@ The FEC and IRS counts below describe the historical import into private storage
 
 The nineteen principles in [§6 of the specification](spec.md#6-foundational-project-principles) govern every dataset and the platform itself. Discovery uses published records in the selected dataset. No organization, donor, cause or topic receives preferential inclusion or placement. A filing, a financial transfer and an analytical hypothesis express different claims.
 
+## Computation boundary
+
+The [versioned method registry](../governance/computation.json) identifies reproducible parsing, matching, SQL, graph and statistical methods and their owners. The same source snapshot and method version must produce the same facts, matches, classifications and summaries. The application and ingestion use deterministic methods. Generative models, learned embeddings and trained classifiers are outside the product boundary. OCR has a separate decision trigger. AI assistance is permitted in software development, testing and documentation.
+
+`make test-computation` checks declared and locked runtime dependencies, product network calls, connector imports and publisher destinations. Connector downloads validate the HTTPS publisher path at each redirect. The public web application has no model service dependency. The [provisional decision](decisions/2026-12-04-computation-boundary.md) records the alternatives and change trigger.
+
 ## Evidence and corrections
 
 An assertion records a subject, predicate, object, classification, attribution, limitations, methodology version, source version and locator. Publication requires a reviewed claim, two publishable endpoints and a redistributable source. A documented assertion requires a primary source. Additional citations can support or challenge it. Researchers must assess whether each record specifically supports control, coordination or intent. Shared directors, common donors and geography establish none of these claims by themselves.
