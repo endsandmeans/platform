@@ -55,3 +55,14 @@ $color-mode-type: media-query;
   min-block-size: 24px;
   min-inline-size: 24px;
 }
+
+[data-ui="RelationshipGraphViewport"] .network-path-edge {
+  path {
+    stroke: var(--bs-link-color);
+    stroke-width: 3;
+  }
+  polygon {
+    fill: var(--bs-link-color);
+    stroke: var(--bs-link-color);
+  }
+}

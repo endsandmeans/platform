@@ -24,6 +24,8 @@ export const queryFields = [
   "focus",
   "depth",
   "branches",
+  "traceTo",
+  "traceMode",
   "after",
 ] as const;
 export function queryValue(p: Params, key: string) {

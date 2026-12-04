@@ -294,3 +294,46 @@ if (demo)
       ),
     ).toEqual(before);
   });
+
+if (demo)
+  test("trace two documented transfers, inspect their evidence and clear the highlight", async ({
+    page,
+  }) => {
+    await page.goto("/network?focus=" + id(1) + "&depth=2&category=funds");
+    const trace = page.locator('[data-ui="NetworkPathTrace"]');
+    await trace
+      .getByLabel("Trace from the focus entity to")
+      .selectOption(id(3));
+    await trace
+      .getByLabel("Relationships to follow")
+      .selectOption("outgoing-transfers");
+    await trace.getByRole("button", { name: "Find path" }).click();
+    const steps = trace.locator('[data-control="inspect-network-path-step"]');
+    await expect(steps).toHaveCount(2);
+    const drawing = page.locator('[data-ui="RelationshipGraph"]');
+    await expect(drawing.locator("g.network-path-edge")).toHaveCount(2);
+    await expect(
+      trace.locator('[data-control="inspect-value-source"]'),
+    ).toHaveCount(2);
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    await steps.first().click();
+    await expect(
+      page
+        .locator('[data-ui="NetworkInspector"]')
+        .getByRole("link", { name: "Open full evidence record" }),
+    ).toHaveAttribute("href", "/evidence/" + id(202));
+    await expect(steps).toHaveCount(2);
+    await trace.getByRole("link", { name: "Clear path" }).click();
+    await expect(steps).toHaveCount(0);
+    await expect(drawing.locator("g.network-path-edge")).toHaveCount(0);
+    await page.goto(
+      "/network?focus=" +
+        id(1) +
+        "&depth=2&category=funds&traceTo=" +
+        id(3) +
+        "&traceMode=incoming-transfers",
+    );
+    await expect(trace.getByText(/No path in this direction/)).toBeVisible();
+  });

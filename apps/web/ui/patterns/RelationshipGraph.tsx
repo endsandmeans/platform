@@ -1,3 +1,4 @@
+import { appearance } from "../appearance";
 import { copy } from "../copy";
 import { instance, type Graph } from "@viz-js/viz";
 import sanitizeHtml from "sanitize-html";
@@ -9,9 +10,11 @@ let engine: ReturnType<typeof instance> | undefined;
 export async function RelationshipGraph({
   edges,
   networkParams,
+  highlighted = [],
 }: {
   edges: Edge[];
   networkParams?: Params;
+  highlighted?: string[];
 }) {
   if (!edges.length) return null;
   const nodeHref = (id: string) =>
@@ -77,6 +80,7 @@ export async function RelationshipGraph({
       head: e.object,
       attributes: {
         URL: edgeHref(e.id),
+        class: highlighted.includes(e.id) ? appearance.networkPathEdge : "",
         style: e.predicate === "funds" ? "solid" : "dashed",
       },
     })),

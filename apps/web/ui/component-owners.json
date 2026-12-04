@@ -23,5 +23,6 @@
   "SourceMarker": "ui/primitives/Citations.tsx",
   "PreservedFields": "ui/patterns/ResearchForms.tsx",
   "NetworkInspector": "ui/patterns/NetworkInspector.tsx",
-  "NetworkBranchNavigation": "ui/patterns/NetworkBranchNavigation.tsx"
+  "NetworkBranchNavigation": "ui/patterns/NetworkBranchNavigation.tsx",
+  "NetworkPathTrace": "ui/patterns/NetworkPathTrace.tsx"
 }

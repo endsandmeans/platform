@@ -1,3 +1,9 @@
+import { NetworkPathTrace } from "../../ui/patterns/NetworkPathTrace";
+import {
+  traceMode,
+  findVisiblePath,
+  networkDrawing,
+} from "../../lib/networkPath";
 import { NetworkBranchNavigation } from "../../ui/patterns/NetworkBranchNavigation";
 import { readBranches, expandNetwork } from "../../lib/networkBranches";
 import { getNetworkBranchRelationships } from "../../lib/queries/getNetworkBranchRelationships";
@@ -43,6 +49,9 @@ export default async function Network({
     readBranches(param(p, "branches")),
     (root, limit) => getNetworkBranchRelationships(p, root, limit),
   );
+  const target = param(p, "traceTo"),
+    mode = traceMode(param(p, "traceMode"));
+  const path = mode ? findVisiblePath(edges, id, target, mode) : [];
   const selected = param(p, "inspect");
   const selectedEdge = edges.find((e) => selected === "claim." + e.id);
   const nodeId = selected.startsWith("entity.") ? selected.slice(7) : "";
@@ -70,7 +79,11 @@ export default async function Network({
         action={routes.network}
       />
       <NetworkDepthNavigation params={p} depth={depth} />
-      <RelationshipGraph edges={edges.slice(0, 16)} networkParams={p} />
+      <RelationshipGraph
+        edges={networkDrawing(edges, path, 16)}
+        highlighted={path.map((e) => e.id)}
+        networkParams={p}
+      />
       <NetworkInspector
         params={p}
         edges={edges}
@@ -88,6 +101,14 @@ export default async function Network({
             ? [...origins.get(nodeId)!, nodeId]
             : undefined
         }
+      />
+      <NetworkPathTrace
+        params={p}
+        focus={id}
+        edges={edges}
+        target={target}
+        mode={mode}
+        path={path}
       />
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
       <RelationshipTable edges={edges} />

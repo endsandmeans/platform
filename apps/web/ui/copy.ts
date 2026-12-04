@@ -1,5 +1,21 @@
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  networkPathHeading: "Trace a path",
+  networkPathTarget: "Trace from the focus entity to",
+  networkPathDirection: "Relationships to follow",
+  networkPathModes: {
+    outgoing: "Outgoing relationships",
+    incoming: "Incoming relationships",
+    "outgoing-transfers": "Outgoing documented transfers",
+    "incoming-transfers": "Incoming documented transfers",
+  },
+  traceNetworkPath: "Find path",
+  clearNetworkPath: "Clear path",
+  networkPathMethod:
+    "Method v1. Find one shortest path of up to three steps in the filtered table. Assertion ID breaks ties. Transfer paths use current, documented and unchallenged transactions in their original currencies. A path cannot establish the origin of particular funds.",
+  networkPathUnavailable:
+    "No path in this direction appears in the current bounded view. Other records may exist outside it.",
+
   networkBranchesHeading: "Network branches",
   expandNetworkBranch: "Expand this entity’s connections",
   collapseNetworkBranch: (name: string) => "Collapse connections for " + name,

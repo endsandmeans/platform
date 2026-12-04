@@ -68,3 +68,52 @@ test("branches admit visible parents only and bound distances, page sizes and re
   assert.equal(capped.edges.length, 50);
   assert.equal(capped.limited, true);
 });
+
+import {
+  findVisiblePath,
+  networkDrawing,
+} from "../apps/web/lib/networkPath.ts";
+test("directed paths retain order, deterministic ties and original transfer evidence", () => {
+  const amount = {
+    classification: "documented",
+    currency: "USD",
+    amount: null,
+    challenged: false,
+  };
+  const a = { ...edge(1, 2), ...amount },
+    b = { ...edge(2, 4), ...amount },
+    c = { ...edge(1, 3), ...amount },
+    d = { ...edge(3, 4), ...amount };
+  const graph = [
+    c,
+    d,
+    b,
+    a,
+    edge(4, 1),
+    { ...edge(1, 4), ...amount, challenged: true },
+  ];
+  assert.deepEqual(findVisiblePath(graph, id(1), id(4), "outgoing-transfers"), [
+    a,
+    b,
+  ]);
+  assert.deepEqual(findVisiblePath(graph, id(4), id(1), "incoming-transfers"), [
+    b,
+    a,
+  ]);
+  assert.deepEqual(
+    findVisiblePath(graph, id(4), id(1), "outgoing-transfers"),
+    [],
+  );
+  assert.equal(findVisiblePath(graph, id(1), id(4), "outgoing").length, 1);
+  assert.equal(
+    findVisiblePath(
+      [edge(1, 2), edge(2, 3), edge(3, 4), edge(4, 5)],
+      id(1),
+      id(5),
+      "outgoing",
+    ).length,
+    0,
+  );
+  assert.deepEqual(networkDrawing(graph, [a, b], 3), [a, b, c]);
+  assert.deepEqual(networkDrawing(graph, [], 2), graph.slice(0, 2));
+});

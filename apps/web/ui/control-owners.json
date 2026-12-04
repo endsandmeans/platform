@@ -49,5 +49,10 @@
   "inspect-network-edge": "ui/patterns/RelationshipGraph.tsx",
   "expand-network-branch": "ui/patterns/NetworkBranchNavigation.tsx",
   "collapse-network-branch": "ui/patterns/NetworkBranchNavigation.tsx",
-  "load-more-network-neighbors": "ui/patterns/NetworkBranchNavigation.tsx"
+  "load-more-network-neighbors": "ui/patterns/NetworkBranchNavigation.tsx",
+  "choose-network-path-target": "ui/patterns/NetworkPathTrace.tsx",
+  "choose-network-path-direction": "ui/patterns/NetworkPathTrace.tsx",
+  "trace-network-path": "ui/patterns/NetworkPathTrace.tsx",
+  "inspect-network-path-step": "ui/patterns/NetworkPathTrace.tsx",
+  "clear-network-path": "ui/patterns/NetworkPathTrace.tsx"
 }
