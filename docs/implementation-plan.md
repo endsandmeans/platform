@@ -40,6 +40,7 @@ The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| The development database contains the retained sample of an unavailable publisher edition and was initialized under a scratch directory subject to expiry. | Before leaving the review environment idle | Stop the dedicated local services, relocate the existing private cluster within the same filesystem, then compare the cluster identity, source and review counts, both reader editions and both HTTP paths. |
 | A synthetic download can admit a different evidence class when reopened from its own address. | Before relying on a saved or downloaded view | Reopen the download of a documented-only mixed-evidence network, compare every record, and retain only validated context that can be redistributed. |
 | The printed graph can misstate its evidence scope or reach after a reader expands a branch. | Before handing off a printable view | Compare a ranked graph, a mixed-evidence profile and an expanded network against the underlying records. Derive caption text from the admitted branches and filter, then test reopening and printing. |
 | A source-code license or an old API manual can be mistaken for current data rights or live service access. | Before classifying an outside project | Read official project documentation and label historical access, current licensing and unverified details separately. |
@@ -96,6 +97,10 @@ The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit
 | 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Retained local database
+
+The native cluster was relocated by same-filesystem rename after a clean stop. Its data and Unix socket are owner-only under the Git-ignored `.local/native-review/`. It accepts no TCP connections. The cluster system identifier, source, entity, assertion, transfer, review and assessment counts, and both reader editions matched before and after. The official and synthetic HTTP paths passed again. The corrected synthetic download reopened with the same two documented relationships. Temporary full archives and comparison extracts from the verification were discarded. This local retention check supplies no evidence of off-device recovery. Launch backup and restore gates remain open.
 
 ### Existing-project review verification
 

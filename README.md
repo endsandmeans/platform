@@ -31,7 +31,7 @@ Setup creates a local .env, private logins, a Compose volume and the database on
 
 ### Native PostgreSQL alternative
 
-Use a dedicated PostgreSQL 16.16 cluster. Set PGHOST, PGPORT, PGDATABASE and PGUSER for the local database owner. The database must already exist and the setup user needs role creation and database ownership. Tests also need permission to create disposable databases. The web uses a separate generated login. Configure scram-sha-256 authentication for the reader groups when using a Unix socket with peer authentication for the owner.
+Use a dedicated PostgreSQL 16.16 cluster. Keep its data directory on private storage outside temporary and scratch directories. A retained publisher edition may be unavailable for a fresh download. Set PGHOST, PGPORT, PGDATABASE and PGUSER for the local database owner. The database must already exist and the setup user needs role creation and database ownership. Tests also need permission to create disposable databases. The web uses a separate generated login. Configure scram-sha-256 authentication for the reader groups when using a Unix socket with peer authentication for the owner.
 
 ```sh
 make DB=native setup

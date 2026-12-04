@@ -88,6 +88,8 @@ These are times to HTTP 500. Successful latency is unknown at this scale. Repeat
 
 All 30 retained FEC registrations correspond to 30 stored registration assertions. The current archive differs from the pinned digest. A fresh machine needs the original file to reproduce that historical full-file count. The connector rejects the changed edition. The matching IRS index and FEC transfer sources were independently recounted. Of 30 sampled transfer candidates, 29 matched current items. The 28 whole-filing disbursement totals refer to broader populations and cannot validate a sampled transfer-class sum. Two historical FEC filing-image links previously returned 403; the verified itemized source link and document locator remain available. [Publisher receipts](data-sources.md#publisher-control-results).
 
+The historical sample now lives in an owner-only local PostgreSQL directory outside the scratch cleanup. Aggregate receipts and both reader editions matched before and after relocation. Both loopback HTTP paths passed. This preserves the available local evidence. The missing historical full archive and off-device disaster recovery remain separate issues.
+
 ## MVP and governance evidence
 
 The operating path is to open the local atlas, choose a ranked network, change its scope, select a relationship, compare a transfer with its ledger, open its exact source locator and reopen the same edition from a shared link. Use demonstration mode for fictional campaigns, multi-hop paths and the local download. The official reader contains only the bounded, permitted sources.
