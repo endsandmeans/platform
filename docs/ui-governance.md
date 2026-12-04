@@ -49,9 +49,9 @@ Browser accessibility and navigation checks run against the production build wit
 | --- | --- | --- |
 | Component | `npm run ui:where -- RecordProfile` | Profile composition and evidence panels. Entity and campaign routes supply its typed data. |
 | Control | `npm run ui:where -- filter-geographic-role` | The geographic-role select and its submitted field. |
-| Layout slot | `npm run ui:where -- filterFieldColumn` | The shared spacing and maintained grid option for filter fields. |
+| Layout slot | `npm run ui:where -- slot.filterFieldColumn` | The shared spacing and maintained grid option for filter fields. |
 | Claim statement | `npm run ui:where -- claim-template.relationship.funds` | Versioned tokens in `apps/web/ui/claim-templates.json` govern relationship, attribute, declaration, objective, event and beneficiary statements. Setup installs the same version in the database for search, display and export. |
-| Copy | `npm run ui:where -- financialMetricLabels.gross_known` | The gross-transfer label. Publisher text is attributed record data. |
+| Copy | `npm run ui:where -- copy.lastDocumented` | The label for a relationship’s latest supporting source date. Publisher text is attributed record data. |
 | Query | `npm run ui:where -- getCampaignFinancialTotals` | The reader query for campaign totals. Its ledger reads the same SQL membership and transfer basis. |
 | Citation | `npm run ui:where -- sourceCitation` | A source version and optional assertion locators. Use `calculationCitation` for the underlying ledger and versioned method. |
 
@@ -74,7 +74,7 @@ Every research page uses `lib/publishedPage.tsx` to read the figures, attributio
 
 ## Metric ownership
 
-Use `npm run ui:where -- metric.gross_known` to find a definition and its implementation owners. `RecordList` requires an ordering method. Calculation citations carry the metric ID, edition and separate links to the contributing rows and the named definition. Reader-query aggregate and ordering expressions, along with application sorts and reductions, carry a `/* metric:... */` pointer immediately before the operation. `npm run check:ui` rejects a missing pointer, an unknown edition or an operation outside its registered owner. The PostgreSQL install rejects edits to published editions.
+Use `npm run ui:where -- metric.gross_known` to find a definition and its implementation owners. `npm run ui:where -- metric.gross_known.labels.campaign` locates the current campaign label at its exact source line. The former `npm run ui:where -- financialMetricLabels.gross_known` command resolves to that same label. Earlier coverage labels and calculation descriptions also resolve to their current metric fields. `RecordList` requires an ordering method. Calculation citations carry the metric ID, edition and separate links to the contributing rows and the named definition. Reader-query aggregate and ordering expressions, along with application sorts and reductions, carry a `/* metric:... */` pointer immediately before the operation. `npm run check:ui` rejects a missing pointer, an unknown edition or an operation outside its registered owner. The PostgreSQL install rejects edits to published editions.
 
 The `format` pointers locate the display of counts and decimals, currency, partial periods, UTC timestamps and numeric tokens inside governed statements. Use `npm run ui:where -- format.currency` to find the owner. Presentation components pass typed record values to that module. The checks reject local `Intl` and date/number formatting calls. Native date controls and API/URL fields retain canonical input values. Original publisher fields and quotations retain their exact text.
 

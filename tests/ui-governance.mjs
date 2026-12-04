@@ -26,7 +26,7 @@ test("routes reject local markup, appearance, copy, SQL and database access", as
   }
 });
 
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { resolve, join } from "node:path";
 import { governance as g } from "../ui-governance.config.mjs";
@@ -67,4 +67,42 @@ test("a slot definition cannot count itself as a consumer", () => {
   } finally {
     rmSync(fixture, { recursive: true, force: true });
   }
+});
+
+test("documented and migrated lookups resolve to the source line controlling the value", () => {
+  function lookup(pointer) {
+    const args = ["scripts/ui-where.mjs"];
+    if (pointer) args.push(pointer);
+    const run = spawnSync(process.execPath, args, { encoding: "utf8" });
+    assert.equal(run.status, 0, run.stderr);
+    return run.stdout.trim().split("\n");
+  }
+
+  const catalog = new Map();
+  const files = new Map();
+  function sourceLine(path, number) {
+    if (!files.has(path)) files.set(path, readFileSync(path, "utf8").split("\n"));
+    return files.get(path)[Number(number) - 1];
+  }
+  for (const line of lookup()) {
+    const match = /^(\S+)  (\S+)  (.+):([1-9]\d*)$/.exec(line);
+    assert.ok(match, line);
+    const [, kind, name, path, number] = match;
+    catalog.set(kind + "." + name, line);
+    assert.ok(sourceLine(path, number)?.trim(), line);
+  }
+
+  const documented = new Set();
+  for (const file of ["README.md", "docs/ui-governance.md"]) {
+    for (const match of readFileSync(file, "utf8").matchAll(/npm run ui:where -- ([\w.-]+)/g))
+      if (match[1] !== "NAME") documented.add(match[1]);
+  }
+  for (const pointer of documented) assert.ok(lookup(pointer).length, pointer);
+  for (const [group, { field, ids }] of Object.entries(g.migratedMetricCopy)) {
+    for (const id of ids) assert.ok(catalog.has("metric." + id + "." + field), group + "." + id);
+    assert.deepEqual(lookup("copy." + group + "." + ids[0]), [catalog.get("metric." + ids[0] + "." + field)]);
+  }
+
+  const [path, number] = catalog.get("query.withReaderSnapshot").split("  ").at(-1).split(":");
+  assert.match(sourceLine(path, number), /function withReaderSnapshot</);
 });

@@ -18,6 +18,12 @@ export const governance = {
   graphSettings: "ui/patterns/graphSettings.ts",
   displayFormat: "ui/format.ts",
   metricRegistry: "ui/metric-registry.json",
+  // Copy lookups published before metric definitions acquired their own registry.
+  migratedMetricCopy: {
+    financialMetricLabels: { field: "labels.campaign", ids: ["gross_known", "external_known", "internal_known", "outgoing_known", "unknown_amounts"] },
+    coverageMetricLabels: { field: "name", ids: ["entities", "records", "claims"] },
+    calculationDescriptions: { field: "definition", ids: ["import", "entities", "records", "claims", "rank", "gross_known", "external_known", "internal_known", "outgoing_known", "unknown_amounts"] },
+  },
   claimTemplates: "ui/claim-templates.json",
   queryDirectory: "lib/queries/",
   theme: "ui/theme.scss",
