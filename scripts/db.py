@@ -84,12 +84,17 @@ INSERT INTO em_meta.migration(name, sha256) VALUES ('{name}', '{digest}');
     psql("\n".join([*steps, "COMMIT;"]), db)
     from ingestion.source_terms import mirror
     mirror(db)
-    psql((DEMO_SQL.parent/"declared_campaigns.sql").read_text(),db)
+    load_demo_supplements(db)
+
+
+def load_demo_supplements(db):
+    for name in ("declared_campaigns.sql", "stated_objectives.sql"):
+        psql((DEMO_SQL.parent / name).read_text(), db)
 
 
 def load_demo(db=None):
     psql(DEMO_SQL.read_text(), db)
-    psql((DEMO_SQL.parent/"declared_campaigns.sql").read_text(),db)
+    load_demo_supplements(db)
 
 
 def login(mode):

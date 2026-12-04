@@ -1,3 +1,5 @@
+import { StatedObjectives } from "../patterns/StatedObjectives";
+import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import type { CampaignDeclaration } from "../../lib/queries/getCampaignDeclarations";
 import { BoundaryFinancialMetrics } from "../patterns/BoundaryFinancialMetrics";
 import { copy } from "../copy";
@@ -29,6 +31,7 @@ export function RecordProfile({
   identifiers,
   sources,
   totals,
+  objectives,
   transferTotals = [],
   declarations = [],
 }: {
@@ -37,6 +40,7 @@ export function RecordProfile({
   identifiers: EntityIdentifier[];
   sources: SourceRecord[];
   totals: FinancialTotal[];
+  objectives: StatedObjective[];
   transferTotals?: EntityTransferTotal[];
   declarations?: CampaignDeclaration[];
 }) {
@@ -48,6 +52,7 @@ export function RecordProfile({
         section={human(e.kind) + copy.profileSectionSuffix}
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
       >
+        <StatedObjectives records={objectives} />
         {declarations.length > 0 && (
           <ResearchSection title={copy.campaignDeclarationHeading}>
             <RecordList

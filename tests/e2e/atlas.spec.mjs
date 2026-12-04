@@ -560,3 +560,33 @@ if (!demo && !unavailable)
         page.getByText("No anchor has a qualifying record in this scope."),
       ).toBeVisible();
   });
+
+if (demo)
+  test("literal objective search opens the quoted field and its versioned source", async ({
+    page,
+  }) => {
+    await page.goto("/search?q=tidal%20archive");
+    const result = page.locator('[data-control="open-search-result"]');
+    await expect(result).toHaveCount(1);
+    await result.click();
+    const objectives = page.locator('[data-ui="StatedObjectives"]');
+    await expect(objectives).toContainText(
+      "“We maintain the fictional tidal archive in its original order.”",
+    );
+    await objectives.locator('[data-control="inspect-value-source"]').click();
+    await expect(page).toHaveURL(/source\/.*#objective-entry-1$/);
+    await expect(page.locator("#objective-entry-1")).toContainText(
+      "objective_entries[0]",
+    );
+    await page.goto("/entity/" + id(2));
+    await expect(objectives).toContainText("SR-8 · Register access");
+    await expect(objectives).toContainText(
+      "The register assigns this code to projects that publish a finding aid.",
+    );
+    await page.goto("/entity/" + id(3));
+    await expect(objectives).toContainText("Not disclosed");
+    await page.goto("/entity/" + id(4));
+    await expect(objectives).toContainText("Not collected");
+    await page.goto("/search?q=oceanic%20repository");
+    await expect(result).toHaveCount(0);
+  });

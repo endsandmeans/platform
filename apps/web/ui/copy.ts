@@ -144,6 +144,11 @@ export const copy = {
     "Explore incoming and outgoing connections. Line direction follows each recorded claim.",
   networkExplorerLimits:
     "The initial view follows up to 8 relationships per step. Expand up to four branches in pages of eight, up to three pages per branch and three degrees from the focus. The view shows up to 50 table rows and 16 graph edges. Solid lines indicate funding. Select a line to inspect its evidence.",
+  statedObjectivesHeading: "Stated objectives",
+  objectiveNotCollected: "Not collected",
+  objectiveNotDisclosed: "Not disclosed",
+  sourceQuotation: (words: string) => "“" + words + "”",
+  publisherCode: (code: string, label: string) => code + " · " + label,
   campaignDeclarationHeading: "Source-declared effort",
   officialIdentifiersHeading: "Official identifiers",
   searchMatchedField: (field: string, value: string) => field + " · " + value,

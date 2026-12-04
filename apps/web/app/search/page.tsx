@@ -59,8 +59,9 @@ export default async function Search({
               title: h.title,
               href: h.href,
               label: h.kind,
-              description:
-                h.matched_field && h.matched_value
+              description: h.objective_ordinal
+                ? h.matched_value
+                : h.matched_field && h.matched_value
                   ? copy.searchMatchedField(h.matched_field, h.matched_value)
                   : undefined,
             }))}

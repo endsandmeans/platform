@@ -1,4 +1,10 @@
-import { routes, filterFields, queryValue, type Params } from "./navigation";
+import {
+  routes,
+  objectiveEntryId,
+  filterFields,
+  queryValue,
+  type Params,
+} from "./navigation";
 import type { SourcePointer } from "../lib/queries/types";
 export type Citation =
   | { kind: "source"; sourceId: string; href: string; classification: string }
@@ -13,6 +19,9 @@ export function sourceCitation(row: SourcePointer): Citation | null {
       routes.source(row.source_id) +
       (row.assertion_id
         ? "?assertion=" + encodeURIComponent(row.assertion_id)
+        : "") +
+      (row.objective_ordinal
+        ? "#" + objectiveEntryId(row.objective_ordinal)
         : ""),
   };
 }
@@ -60,6 +69,7 @@ export function sharedSourceCitation(
   for (const citation of citations) {
     if (citation?.kind !== "source" || citation.sourceId !== first.sourceId)
       return null;
+    if (citation.href.includes("#") || first.href.includes("#")) return null;
     classes.add(citation.classification);
     const search = citation.href.split("?")[1];
     const assertion = new URLSearchParams(search).get("assertion");

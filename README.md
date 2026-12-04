@@ -11,7 +11,7 @@ make setup
 make demo
 ```
 
-Open <http://127.0.0.1:3000>. Choose a ranked network, change its metric or depth, then follow its financial total to the contributing records. Source-declared campaigns are available through search and the entity directory. Every demonstration page is labeled synthetic. Stop the server with Ctrl-C.
+Open <http://127.0.0.1:3000>. Choose a ranked network, change its metric or depth, then follow its financial total to the contributing records. Source-declared campaigns are available through search and the entity directory. Search the demonstration for “tidal archive” to open a verbatim objective and its source entry. Every demonstration page is labeled synthetic. Stop the server with Ctrl-C.
 
 Run `make dev` for the local public reader. Prepared official FEC and IRS terms permit up to 30 candidates per pinned local sample. The dedicated local reader can inspect these records. The generic deployment reader and real-data export route remain closed. Use `make demo` for the working investigation, search and transfer-ledger examples.
 

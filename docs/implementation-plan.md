@@ -12,7 +12,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | --- | --- | --- |
 | Revised local terms gate | Done | Distinguish prepared government samples from public deployment and distribution. Preserve the sampled rows and drift flags. |
 | 4.1 Computed networks | Verified | Homepage ranks documented connections without a campaign. The network ledger uses its displayed endpoints, filters and currency. Campaign pages require a source declaration. |
-| 4.2 Objectives | Pending | Constrain objectives to exact quoted evidence or published codes with source definitions. Test search and empty states. |
+| 4.2 Objectives | Verified | Exact quotations, publisher codes and distinct disclosure states share one governed profile/source component. Search links a literal match to its source entry. |
 | 4.3 Outcomes and beneficiaries | Pending | Require sourced official events and explicit beneficiary statements. Apply the standing timing note. |
 | 4.4 Computation boundary | Pending | Register deterministic methods and block model dependencies and service calls in application and ingestion CI. |
 | Addendum 1 §§5.2–5.16 | Pending | Resume the individual foundation items below after 4.4. |
@@ -33,6 +33,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
 | A local review login could be reused for a hosted service | Before restoring any prepared source | Separate the local database grant and reject the local credential without an explicit loopback startup context. |
+| An objectives extractor could display a code definition from another publisher, publish a paraphrase or turn an empty field into a statement of nondisclosure | Before exposing an objective field | Read the source version’s exact permitted fields, require the publisher’s complete code definition and verify both missing and explicit nondisclosure. |
 | A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
 | Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
 | A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
@@ -59,6 +60,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Objective verification
+
+`make DB=native test` passed 12 UI tests, 17 database and connector tests, the production build, both HTTP research paths and 62 browser cases. Tests reject unsourced objective nodes and generic assertions, missing definitions, withdrawn field permissions and cross-reader publication. A superseding source closes earlier values on profiles while the cited historic version retains its own text. Browser checks follow a literal search through the profile to the exact source entry and distinguish absent evidence from a published nondisclosure. Objective text is kept separate from evidence of an entity's name. No real objective source was imported.
 
 ### Computed network verification
 

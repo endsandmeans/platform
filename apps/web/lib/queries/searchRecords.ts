@@ -35,29 +35,36 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
       SELECT DISTINCT ON (source_id) source_id,field,value FROM api.filing_field
       WHERE $6 <> '' AND field IN ('FILE_NUM','TRAN_ID','SCHEDULE_B_SUB_ID','SUB_ID','OBJECT_ID','IMAGE_NUM')
         AND lower(value)=lower($6) ORDER BY source_id,field
+    ), objective_matches AS (
+      SELECT DISTINCT ON(entity_id) entity_id,source_id,ordinal::text AS objective_ordinal,
+        coalesce(quotation,code||' · '||label||' · '||definition) AS words
+      FROM api.stated_objective WHERE $6<>'' AND form IN ('quotation','code')
+        AND strpos(lower(coalesce(quotation,code||' · '||label||' · '||definition)),lower($6))>0
+      ORDER BY entity_id,source_id,ordinal
     ), hits AS (
       SELECT e.id,e.kind,e.name title,CASE WHEN e.kind='campaign' THEN 'campaign' ELSE 'entity' END destination,
-        coalesce(i.source_id,${entitySource}) AS source_id,NULL::uuid AS assertion_id,'documented' AS classification,
-        i.namespace matched_field,i.identifier matched_value,
+        coalesce(i.source_id,o.source_id,${entitySource}) AS source_id,NULL::uuid AS assertion_id,'documented' AS classification,
+        i.namespace matched_field,coalesce(i.identifier,o.words) matched_value,
+        CASE WHEN i.entity_id IS NULL THEN o.objective_ordinal END AS objective_ordinal,
         CASE WHEN i.entity_id IS NOT NULL THEN 0 WHEN lower(e.name)=lower($6) THEN 1 ELSE 2 END priority
-      FROM api.entity e LEFT JOIN identity_matches i ON i.entity_id=e.id
+      FROM api.entity e LEFT JOIN identity_matches i ON i.entity_id=e.id LEFT JOIN objective_matches o ON o.entity_id=e.id
       WHERE (NOT $7::bool OR EXISTS(SELECT FROM selected WHERE e.id IN(subject,object)))
-        AND (i.entity_id IS NOT NULL OR strpos(lower(e.name),lower($6))>0
+        AND (i.entity_id IS NOT NULL OR o.entity_id IS NOT NULL OR strpos(lower(e.name),lower($6))>0
           OR EXISTS(SELECT FROM api.alias a WHERE a.entity_id=e.id AND strpos(lower(a.name),lower($6))>0))
       UNION ALL
       SELECT r.id,'relationship',r.statement,'evidence',r.source_id,r.id,r.classification,
-        coalesce(f.field,t.namespace),coalesce(f.value,t.transaction_key),
+        coalesce(f.field,t.namespace),coalesce(f.value,t.transaction_key),NULL::text,
         CASE WHEN f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL THEN 1 ELSE 2 END
       FROM selected r LEFT JOIN filing_matches f ON f.source_id=r.source_id
       LEFT JOIN api.transfer t ON t.assertion_id=r.id AND $6<>'' AND lower(t.transaction_key)=lower($6)
       WHERE f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL OR strpos(lower(r.statement||' '||r.predicate),lower($6))>0
       UNION ALL
       SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,'source',s.id,NULL::uuid,'documented',
-        f.field,f.value,CASE WHEN f.source_id IS NOT NULL OR lower(s.source_key)=lower($6) THEN 1 ELSE 2 END
+        f.field,f.value,NULL::text,CASE WHEN f.source_id IS NOT NULL OR lower(s.source_key)=lower($6) THEN 1 ELSE 2 END
       FROM api.source s LEFT JOIN filing_matches f ON f.source_id=s.id
       WHERE (f.source_id IS NOT NULL OR strpos(lower(s.publisher||' '||s.source_key),lower($6))>0)
         AND (NOT $7 OR EXISTS(SELECT FROM api.evidence ev JOIN selected r ON r.id=ev.assertion_id WHERE ev.source_id=s.id))
-    ) SELECT id,kind,title,destination,source_id,assertion_id,classification,matched_field,matched_value
+    ) SELECT id,kind,title,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal
       FROM hits h WHERE $8='' OR (priority,title,kind,id,destination) > (
         SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8
       ) ORDER BY priority,title,kind,id,destination LIMIT $10`,
@@ -75,7 +82,7 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
   return {
     hits: page.map((hit) => ({
       ...hit,
-      href: routes[hit.destination](hit.id),
+      href: routes[hit.destination](hit.id) + (hit.objective_ordinal ? "#stated-objectives" : ""),
     })),
     next:
       hits.length > pageSize && last ? last.destination + ":" + last.id : null,

@@ -58,3 +58,5 @@ export function networkInspectionLink(params: Params, selection?: string) {
     ? base + "&inspect=" + encodeURIComponent(selection) + "#network-inspector"
     : base + "#network-inspector-select";
 }
+
+export const objectiveEntryId = (ordinal: string) => "objective-entry-" + ordinal;

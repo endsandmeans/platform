@@ -1,3 +1,5 @@
+import { StatedObjectives } from "../../../ui/patterns/StatedObjectives";
+import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
 import { getSourceLocators } from "../../../lib/queries/getSourceLocators";
 import { type Params } from "../../../lib/research";
 import { sourceCitation } from "../../../ui/citations";
@@ -27,9 +29,10 @@ export default async function Page({
   if (!uuid(id)) notFound();
   const [s] = await getSourceRecord(id);
   if (!s) notFound();
-  const [history, details] = await Promise.all([
+  const [history, details, objectives] = await Promise.all([
     getSourceVersions(s.publisher, s.source_key),
     getFilingFields(id),
+    getStatedObjectives("source", id),
   ]);
   const raw = (await searchParams).assertion;
   const assertion = typeof raw === "string" && raw.length <= 60 * 37 ? raw : "";
@@ -87,6 +90,7 @@ export default async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      <StatedObjectives records={objectives} source />
       {s.publisher_item_url && (
         <ResearchSection title={copy.publisherRecordsHeading}>
           <ResearchLink

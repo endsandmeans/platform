@@ -18,5 +18,15 @@
   "reviewer": "Addendum 1 §5.1",
   "review_date": null,
   "requires_legal_review": false,
-  "open_questions": null
+  "open_questions": null,
+  "objective_fields": {
+    "entries": "objective_entries",
+    "subject": "subject_uuid",
+    "quote": "statement",
+    "code": "assigned_code",
+    "label": "code_label",
+    "definition": "code_definition",
+    "status": "disclosure",
+    "undisclosed_value": "Not disclosed"
+  }
 }

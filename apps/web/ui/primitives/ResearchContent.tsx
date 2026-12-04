@@ -165,6 +165,7 @@ export function MetricGroup({
   );
 }
 export type ListEntry = {
+  anchor?: string;
   id: string;
   title: ReactNode;
   titleCitation?: Citation | null;
@@ -207,6 +208,7 @@ export function RecordList({
         {entries.map((e) => (
           <Item
             as="li"
+            id={e.anchor}
             {...slot(directory ? "directoryEntry" : "recordRow")}
             key={e.id}
           >

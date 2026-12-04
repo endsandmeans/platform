@@ -1,3 +1,4 @@
+import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
 import { notFound, redirect } from "next/navigation";
 import { RecordProfile } from "../../../ui/templates/RecordProfile";
 import { getEntity } from "../../../lib/queries/getEntity";
@@ -18,16 +19,19 @@ export default async function Page({
   const [e] = await getEntity(id);
   if (!e) notFound();
   if (e.kind === "campaign") redirect(routes.campaign(id));
-  const [edges, identifiers, sources, transferTotals] = await Promise.all([
-    getEntityRelationships(id),
-    getEntityIdentifiers(id),
-    getEntitySources(id),
-    e.kind === "organization"
-      ? getEntityTransferTotals(id)
-      : Promise.resolve([]),
-  ]);
+  const [objectives, edges, identifiers, sources, transferTotals] =
+    await Promise.all([
+      getStatedObjectives("entity", id),
+      getEntityRelationships(id),
+      getEntityIdentifiers(id),
+      getEntitySources(id),
+      e.kind === "organization"
+        ? getEntityTransferTotals(id)
+        : Promise.resolve([]),
+    ]);
   return (
     <RecordProfile
+      objectives={objectives}
       e={e}
       edges={edges}
       identifiers={identifiers}

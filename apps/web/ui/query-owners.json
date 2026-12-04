@@ -25,5 +25,6 @@
   "getSourceAttributions": "lib/queries/getSourceAttributions.ts",
   "getRankedNetworkAnchors": "lib/queries/getRankedNetworkAnchors.ts",
   "getNetworkFinancialTotals": "lib/queries/getNetworkFinancialTotals.ts",
-  "getCampaignDeclarations": "lib/queries/getCampaignDeclarations.ts"
+  "getCampaignDeclarations": "lib/queries/getCampaignDeclarations.ts",
+  "getStatedObjectives": "lib/queries/getStatedObjectives.ts"
 }

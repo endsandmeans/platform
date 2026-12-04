@@ -1,5 +1,6 @@
 export type SourcePointer = {
   source_id: string | null;
+  objective_ordinal?: string;
   assertion_id?: string | null;
   classification?: string;
 };

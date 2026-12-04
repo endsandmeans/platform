@@ -156,7 +156,7 @@ However, it must distinguish between:
 - Demonstrated outcomes
 - Unknown motivations
 
-A difference between a donor's stated interests and a recipient's public messaging does not, by itself, establish deception.
+Show a funder’s exact stated objective and a recipient’s documented activity as separate cited facts. The reader can compare the records. The platform draws no conclusion from any difference.
 
 A shared donor does not establish coordination.
 
@@ -1108,7 +1108,7 @@ Potential automated discoveries include:
 - Geographic concentrations
 - Temporal correlations
 - Previously unrecognized organizational clusters
-- Documented differences between public objectives and funded activities
+- Separately cited source quotations or publisher codes for objectives, and separately cited activity records
 
 These discoveries are investigative leads unless the underlying evidence independently establishes a stronger conclusion.
 
