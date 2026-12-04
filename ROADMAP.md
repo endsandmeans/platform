@@ -63,6 +63,8 @@ These gates govern new work. Prepared government terms permit bounded samples on
 
 ## Pre-launch gate
 
+The required repository checks include a [Git artifact scan](docs/operations/repository-artifacts.md) for research records, dumps and oversized data. Once merged, the hosted workflow scans committed history before project setup.
+
 No public deployment with real data until all of these are true.
 
 - Every ingested source has a terms record at legal review.

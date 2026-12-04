@@ -21,7 +21,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.3 Last documented | Verified locally | All relationship surfaces share source precision, the comparison day and the registered 730-day threshold. See the verification below. |
 | 5.4 Shared views | Verified locally | Canonical links pin the available edition, source-age day and destination scope. Captions retain context in print. Withdrawals invalidate old shares and synthetic downloads. |
 | 5.5 Independent review preparation | Prepared and tested locally; independent review open | [Worked ledger, schema and template review](review/accounting-schema-and-claims.md), generated accounting checks and a private draft disclosure. |
-| 6.1 Repository artifacts | Pending | Reject real raw files, dumps and oversized data in CI. |
+| 6.1 Repository artifacts | Verified locally; hosted activation awaits merge | [Staged and historical object checks](operations/repository-artifacts.md) detect research data and dumps. The required workflow runs the historical check. |
 | 6.2 Continuity | Pending | Add CODEOWNERS and the continuity procedure. Account settings stay with the founder. |
 | 6.3 Cost | Pending | Measure sample and volume storage and document estimates against publisher figures. |
 | 6.4 Election publishing | Deferred by design | Keep methods uniform. Record counsel and charitable-status triggers in the founder action register. |
@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| Removing an accidental dump from a later commit can leave it downloadable from repository history. Renaming a file can hide its extension. | Before checking public repository artifacts | Scan staged Git blobs and committed trees, recognize dump and archive signatures, and exercise a file deleted before the PR tip. |
 | Fixed examples can miss a boundary that counts an amendment twice or treats an unknown amount as zero. | Before preparing independent review | Generate fictional ledgers, compute expectations outside SQL, compare published rows and sums, and record the human review as open. |
 | A copied graph can lose its filters, or an old URL can silently display a different release after withdrawal. | Before publishing shared links | Pin reader edition and comparison day, refuse unavailable editions, and check printed captions and neutral previews. |
 | A recently retrieved copy, a challenge, or a future filing period can make stale evidence look current. | Before labeling relationship age | Derive the most recent supporting source date at its stated precision. Disclose the comparison day, warn in words and exercise every relationship surface. |
@@ -82,6 +83,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Repository artifact verification
+
+`make test-repository-artifacts` inspected 287 distinct staged Git blobs. `.local/python/bin/python -m scripts.check_repository_artifacts --history` inspected the 1,056 distinct blobs reachable before this checkpoint. Two regression tests passed. One staged a fictional dump disguised as Markdown, replaced its working copy, committed the staged bytes, and removed the file in a later commit. The staged scan and historical scan both found it. The clean tip alone did not. Negative cases also exercised a renamed archive, publisher row/header, XML return, external data path, PDF, malformed lock and the 64 KiB limit. The detector reports Git object IDs and reasons. Visual and narrative content still require review.
 
 ### Independent review preparation verification
 
