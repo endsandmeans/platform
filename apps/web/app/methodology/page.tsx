@@ -1,3 +1,5 @@
+import { publishedPage } from "../../lib/publishedPage";
+import { PublishedDataVersion } from "../../ui/primitives/PublishedDataVersion";
 import { getCalculationRecords } from "../../lib/queries/getCalculationRecords";
 import { param, type Params } from "../../lib/research";
 import { copy } from "../../ui/copy";
@@ -12,7 +14,7 @@ import {
 } from "../../ui/primitives/ResearchContent";
 import { routes } from "../../ui/navigation";
 import { demo } from "../../lib/dataset";
-export default async function Methodology({
+async function Methodology({
   searchParams,
 }: {
   searchParams: Promise<Params>;
@@ -80,6 +82,7 @@ export default async function Methodology({
         <BodyText>{copy.accountingDescription}</BodyText>
       </ResearchSection>
       <ResearchSection title={copy.coverageHeading}>
+        <PublishedDataVersion />
         {demo ? (
           <BodyText>{copy.syntheticCoverageDescription}</BodyText>
         ) : coverage.length ? (
@@ -117,3 +120,5 @@ export default async function Methodology({
     </ResearchPage>
   );
 }
+
+export default publishedPage(Methodology);

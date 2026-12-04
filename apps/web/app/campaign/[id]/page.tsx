@@ -1,3 +1,4 @@
+import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
 import { getEntityAttributes } from "../../../lib/queries/getEntityAttributes";
 import { getRecordedOutcomes } from "../../../lib/queries/getRecordedOutcomes";
@@ -13,7 +14,7 @@ import { getEntityRelationships } from "../../../lib/queries/getEntityRelationsh
 import { getCampaignFinancialTotals } from "../../../lib/queries/getCampaignFinancialTotals";
 import { uuid } from "../../../lib/research";
 
-export default async function Page({
+async function Page({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -59,3 +60,5 @@ export default async function Page({
     />
   );
 }
+
+export default publishedPage(Page);

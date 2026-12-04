@@ -57,7 +57,7 @@ export async function GET(request: Request) {
       schema_version: 1,
       dataset: demo ? "synthetic" : "public_record",
       methodology: {
-        version: "1",
+        version: records.methodology_version,
         href: routes.methodology,
         scope: copy.networkExplorerLimits,
         path_selection: copy.networkPathMethod,

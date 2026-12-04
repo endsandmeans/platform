@@ -60,5 +60,6 @@
   "first-search-results": "app/search/page.tsx",
   "open-ranked-network": "app/page.tsx",
   "select-network-ranking": "ui/patterns/NetworkDiscoveryControls.tsx",
-  "open-geographic-reference": "ui/patterns/ResearchForms.tsx"
+  "open-geographic-reference": "ui/patterns/ResearchForms.tsx",
+  "open-footer-methodology": "ui/templates/PublishedDataFrame.tsx"
 }

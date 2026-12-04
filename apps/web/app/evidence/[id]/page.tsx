@@ -1,3 +1,4 @@
+import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
 import { copy } from "../../../ui/copy";
 import { sourceCitation } from "../../../ui/citations";
@@ -16,7 +17,7 @@ import {
 import { notFound } from "next/navigation";
 
 import { uuid, human } from "../../../lib/research";
-export default async function Page({
+async function Page({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -129,3 +130,5 @@ export default async function Page({
     </ResearchPage>
   );
 }
+
+export default publishedPage(Page);

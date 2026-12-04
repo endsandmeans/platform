@@ -1,3 +1,4 @@
+import { PublishedDataVersion } from "./PublishedDataVersion";
 import type { ReactNode } from "react";
 import type { Citation } from "../citations";
 import { ResearchLink } from "./ResearchContent";
@@ -40,6 +41,7 @@ export function SourceMarker({ citation }: { citation: Citation | null }) {
       ) : (
         copy.valueUnverified
       )}
+      {citation && <PublishedDataVersion />}
     </small>
   );
 }

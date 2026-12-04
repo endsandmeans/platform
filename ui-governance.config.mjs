@@ -19,6 +19,7 @@ export const governance = {
   queryDirectory: "lib/queries/",
   theme: "ui/theme.scss",
   document: "app/layout.tsx",
+  publishedPage: "lib/publishedPage.tsx",
   vendors: {
     "react-bootstrap": "ui/primitives/bootstrap.ts",
     "next/link": "ui/primitives/bootstrap.ts",

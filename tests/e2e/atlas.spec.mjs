@@ -21,6 +21,18 @@ if (demo)
     "/methodology?metric=gross_known&campaign=" + id(5) + "&currency=USD",
   );
 
+if (demo) test("source and calculation citations carry the footer release across navigation", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.locator("footer [data-version]").last();
+  const version = await footer.getAttribute("data-version");
+  expect(version).toMatch(/^em1-[0-9a-f]{24}$/);
+  for (const marker of await page.locator('main [data-ui="SourceMarker"]:has(a)').all())
+    await expect(marker.locator("[data-version]")).toHaveAttribute("data-version",version);
+  await page.locator('[data-control="open-footer-methodology"]').click();
+  await expect(page.locator('main [data-ui="PublishedDataVersion"]').last()).toHaveAttribute("data-version",version);
+  await expect(footer).toHaveAttribute("data-version",version);
+});
+
 for (const path of paths)
   test("route accessibility " + path, async ({ page }) => {
     const errors = [];

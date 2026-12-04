@@ -31,5 +31,7 @@
   "getStatedObjectives": "lib/queries/getStatedObjectives.ts",
   "getRecordedOutcomes": "lib/queries/getRecordedOutcomes.ts",
   "getBeneficiaryStatements": "lib/queries/getBeneficiaryStatements.ts",
-  "getEntityAttributes": "lib/queries/getEntityAttributes.ts"
+  "getEntityAttributes": "lib/queries/getEntityAttributes.ts",
+  "withReaderSnapshot": "lib/queries/withReaderSnapshot.ts",
+  "getPublishedDataVersion": "lib/queries/getPublishedDataVersion.ts"
 }

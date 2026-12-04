@@ -1,3 +1,4 @@
+import { publishedPage } from "../../lib/publishedPage";
 import { copy } from "../../ui/copy";
 import { CitedValue } from "../../ui/primitives/Citations";
 import { sourceCitation, displayedRecordsCitation } from "../../ui/citations";
@@ -17,7 +18,7 @@ import {
 } from "../../ui/patterns/ResearchForms";
 import { param, type Params } from "../../lib/research";
 
-export default async function Search({
+async function Search({
   searchParams,
 }: {
   searchParams: Promise<Params>;
@@ -94,3 +95,5 @@ export default async function Search({
     </ResearchPage>
   );
 }
+
+export default publishedPage(Search);

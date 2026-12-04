@@ -1,5 +1,6 @@
 import { getReaderPermissions } from "./getReaderPermissions";
-import { Pool, type QueryResultRow } from "pg";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 import { demo } from "../dataset";
 const pool = new Pool({
@@ -25,14 +26,47 @@ async function checkReader() {
     throw new Error("A matching dedicated read-only login is required");
 }
 
+type Snapshot = { connection: PoolClient; pending: Promise<unknown> };
+const snapshots = new AsyncLocalStorage<Snapshot>();
+
+export async function inSnapshot<T>(work: () => Promise<T>): Promise<T> {
+  if (snapshots.getStore()) return work();
+  await validate();
+  const connection = await pool.connect();
+  const snapshot: Snapshot = { connection, pending: Promise.resolve() };
+  try {
+    await connection.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    return await snapshots.run(snapshot, work);
+  } finally {
+    try {
+      await snapshot.pending.catch(() => undefined);
+      await connection.query("ROLLBACK");
+      connection.release();
+    } catch {
+      connection.release(true);
+    }
+  }
+}
+
+function validate() {
+  return (validated ??= checkReader().catch((error) => {
+    validated = undefined;
+    throw error;
+  }));
+}
+
 export async function rows<T extends QueryResultRow>(
   sql: string,
   params: unknown[] = [],
 ): Promise<T[]> {
-  validated ??= checkReader().catch((error) => {
-    validated = undefined;
-    throw error;
-  });
-  await validated;
+  const snapshot = snapshots.getStore();
+  if (snapshot) {
+    const result = snapshot.pending.then(() =>
+      snapshot.connection.query<T>(sql, params),
+    );
+    snapshot.pending = result;
+    return (await result).rows;
+  }
+  await validate();
   return (await pool.query<T>(sql, params)).rows;
 }

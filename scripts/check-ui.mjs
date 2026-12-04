@@ -78,6 +78,24 @@ for (const source of program.getSourceFiles()) {
     )
       return true;
     if (routes.has(file)) return false;
+    // A React context provider has no DOM or controls of its own. Its JSX children
+    // still pass through these ownership checks.
+    if (
+      origin &&
+      ts.isVariableDeclaration(origin) &&
+      origin.initializer &&
+      ts.isCallExpression(origin.initializer)
+    ) {
+      const factory = checker.getSymbolAtLocation(origin.initializer.expression)
+        ?.declarations?.[0];
+      if (
+        factory &&
+        ts.isImportSpecifier(factory) &&
+        (factory.propertyName ?? factory.name).text === "createContext" &&
+        factory.parent.parent.parent.moduleSpecifier.text === "react"
+      )
+        return true;
+    }
     const decl = checker.getSymbolAtLocation(expr)?.declarations?.[0];
     if (decl && ts.isImportSpecifier(decl)) {
       const module = decl.parent.parent.parent.moduleSpecifier;
@@ -221,6 +239,27 @@ for (const source of program.getSourceFiles()) {
     !routes.has(file)
   )
     fail(source, "unregistered route");
+  if (routes.has(file) && file.endsWith("/page.tsx")) {
+    const framed = source.statements.some((statement) => {
+      if (
+        !ts.isExportAssignment(statement) ||
+        !ts.isCallExpression(statement.expression)
+      )
+        return false;
+      const frame = symbol(statement.expression.expression);
+      return (
+        frame?.name === "publishedPage" &&
+        frame.valueDeclaration &&
+        relative(root, frame.valueDeclaration.getSourceFile().fileName) ===
+          g.publishedPage
+      );
+    });
+    if (!framed)
+      fail(
+        source,
+        "Research pages require the shared publication snapshot and citation frame",
+      );
+  }
   if (routes.has(file))
     used.add(
       pointer(

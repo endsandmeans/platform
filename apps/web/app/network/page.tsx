@@ -1,3 +1,4 @@
+import { publishedPage } from "../../lib/publishedPage";
 import { BoundaryFinancialMetrics } from "../../ui/patterns/BoundaryFinancialMetrics";
 import { getNetworkFinancialTotals } from "../../lib/queries/getNetworkFinancialTotals";
 import { NetworkPathTrace } from "../../ui/patterns/NetworkPathTrace";
@@ -26,7 +27,7 @@ import { demo } from "../../lib/dataset";
 import { notFound } from "next/navigation";
 
 import { param, type Params } from "../../lib/research";
-export default async function Network({
+async function Network({
   searchParams,
 }: {
   searchParams: Promise<Params>;
@@ -138,3 +139,5 @@ export default async function Network({
     </ResearchPage>
   );
 }
+
+export default publishedPage(Network);

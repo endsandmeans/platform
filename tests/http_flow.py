@@ -22,6 +22,7 @@ class Page(HTMLParser):
         self.parts=[]
         self.skip=0
         self.components=set()
+        self.data_versions=set()
         with urlopen(url,timeout=15) as response:
             assert response.status==200, response.status
             self.feed(response.read().decode())
@@ -32,6 +33,7 @@ class Page(HTMLParser):
 
     def handle_starttag(self,tag,attrs):
         attributes=dict(attrs)
+        if "data-version" in attributes: self.data_versions.add(attributes["data-version"])
         if component := attributes.get("data-ui"):
             assert component in COMPONENT_OWNERS, component
             self.components.add(component)
@@ -57,7 +59,10 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
     def get(path): return Page(base+path,demo)
     home=get("/")
     assert "See how influence works." in home.text
-    get("/methodology")
+    coverage=get("/methodology")
+    assert len(home.data_versions)==1 and coverage.data_versions==home.data_versions
+    version=next(iter(home.data_versions))
+    assert re.fullmatch(r"em1-[0-9a-f]{24}",version)
     if demo:
         campaign=get(home.first("/campaign/"))
         assert "205.25" in campaign.text and "100.00" in campaign.text
@@ -69,7 +74,9 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
         source=get(claim.first("/source/"))
         assert "Fixture register" in source.text and "Available versions" in source.text
         with urlopen(base+"/api/v1/network?focus=00000000-0000-0000-0000-000000000002",timeout=15) as response:
-            exported=json.load(response)["relationships"][0]
+            packet=json.load(response)
+            assert packet["data_version"]==version
+            exported=packet["relationships"][0]
         claim_url="/evidence/"+exported["id"]
         assert exported["statement_version"]==1 and exported["statement"] in get(claim_url).text
         assert claim_url in get("/search?"+urlencode({"q":exported["statement"]})).links

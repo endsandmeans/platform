@@ -92,3 +92,9 @@ The FEC filing image and processed item have distinct links. Each assertion cite
 ## Exact organization identifiers
 
 Two independently cited registration fields must contain the identical identifier in the same publisher namespace before a match becomes a candidate. The current namespaces are FEC committee ID and IRS EIN. The fictional register supplies a test namespace. Matching names and digit sequences across namespaces cannot create candidates. An explicit, recorded decision chooses the surviving organization and states the evidence. A merge changes discovery, profile links and accounting while preserving every original endpoint and field citation. A transfer between merged identities becomes a self-transfer and counts once. A split restores both profiles and their accounting. Withheld evidence or subjects cannot expose a redirect.
+
+## Citing a published data version
+
+Copy the data version beside the cited source or calculation. The footer and coverage section give the same identifier. It begins with `em1-` and identifies the reader's admitted release and methodology. A download takes its version from the same final query that rechecks every selected source. If an input is withdrawn during traversal, that query reads the newer publication state.
+
+The database hashes the admitted import receipts, immutable source-version contents, source-specific review receipts, terms, active methodology, claim templates, geographic versions, authorized identity redirects and relevant suppression history. Replaying an identical import leaves the version stable. An operator can compare the identifier on a retained database snapshot with `SELECT * FROM api.data_version` under the corresponding reader role. The identifier does not grant access to withheld evidence or provide a historical lookup service.

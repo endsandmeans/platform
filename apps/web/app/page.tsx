@@ -1,3 +1,4 @@
+import { publishedPage } from "../lib/publishedPage";
 import { copy } from "../ui/copy";
 import { sourceCitation, calculationCitation } from "../ui/citations";
 import { getRelationshipRegister } from "../lib/queries/getRelationshipRegister";
@@ -25,7 +26,7 @@ import { RelationshipTable } from "../ui/patterns/RelationshipTable";
 import { RelationshipFilterForm } from "../ui/patterns/ResearchForms";
 import { param, profile, type Params } from "../lib/research";
 import { demo } from "../lib/dataset";
-export default async function Home({
+async function Home({
   searchParams,
 }: {
   searchParams: Promise<Params>;
@@ -166,3 +167,5 @@ export default async function Home({
     </ResearchPage>
   );
 }
+
+export default publishedPage(Home);

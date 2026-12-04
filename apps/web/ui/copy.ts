@@ -1,5 +1,6 @@
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  publishedDataVersion: (version: string) => "Data version " + version,
   sourceTermsScopeLabel: "Reviewed data scope",
   personalDataConditionsLabel: "Personal-data conditions",
   commercialUseConditionsLabel: "Commercial-use conditions",

@@ -32,5 +32,8 @@
   "StatedObjectives": "ui/patterns/StatedObjectives.tsx",
   "OfficialEventTimeline": "ui/patterns/OutcomeEvidence.tsx",
   "BeneficiaryStatements": "ui/patterns/OutcomeEvidence.tsx",
-  "EntityAttributes": "ui/patterns/EntityAttributes.tsx"
+  "EntityAttributes": "ui/patterns/EntityAttributes.tsx",
+  "PublishedDataFrame": "ui/templates/PublishedDataFrame.tsx",
+  "PublishedDataScope": "ui/primitives/PublishedDataVersion.tsx",
+  "PublishedDataVersion": "ui/primitives/PublishedDataVersion.tsx"
 }

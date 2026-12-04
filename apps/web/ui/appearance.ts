@@ -1,5 +1,6 @@
 // Semantic presentation slots. Values come from Bootstrap or the graph theme.
 export const appearance = {
+  publicationVersion: "ms-1 text-body-secondary text-break",
   networkPathEdge: "network-path-edge",
   networkInspectForm: "d-flex flex-wrap align-items-center gap-2 mb-3",
   citationMarker: "citation-marker",

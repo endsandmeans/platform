@@ -8,6 +8,8 @@ Open a network, set its filters and branches, then choose **Download this networ
 
 | Field | Meaning |
 | --- | --- |
+| `data_version` | Reader-scoped release identifier from the same database snapshot as the exported sources, relationships and citations. |
+| `methodology_version` | Active methodology version used to identify the release. |
 | `dataset` | `synthetic` for the local demonstration login. |
 | `view` | Focus ID, effective depth, active filters, admitted branches, partial-coverage label, limits and ordered assertion IDs for the selected path. |
 | `methodology` | Version, link and bounded traversal/path rules. |

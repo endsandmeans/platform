@@ -189,7 +189,7 @@ COMMIT;""")
     return data
 
 
-def serve(mode, command="dev"):
+def reader_environment(mode):
     data = json.loads((ROOT / ".local" / f"{mode}-login.json").read_text())
     # The web process receives only its own database credential.
     env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR", "LANG", "PORT", "CI") if k in os.environ}
@@ -197,6 +197,11 @@ def serve(mode, command="dev"):
                PGHOST="127.0.0.1" if compose() else os.environ.get("PGHOST", "localhost"),
                PGPORT=os.environ.get("EM_DB_PORT","55432") if compose() else os.environ.get("PGPORT","5432"),
                EM_MODE=mode, EM_LOCAL_SAMPLE_CONTEXT="loopback", NEXT_TELEMETRY_DISABLED="1")
+    return env
+
+
+def serve(mode, command="dev"):
+    env = reader_environment(mode)
     os.chdir(ROOT)
     os.execvpe("npm", ["npm","run",command],env)
 

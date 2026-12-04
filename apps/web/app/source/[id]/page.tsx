@@ -1,3 +1,4 @@
+import { publishedPage } from "../../../lib/publishedPage";
 import {
   MissingResearchRecord,
   AttributeSuppressionNotice,
@@ -30,7 +31,7 @@ import {
 import { notFound } from "next/navigation";
 import { demo } from "../../../lib/dataset";
 import { uuid } from "../../../lib/research";
-export default async function Page({
+async function Page({
   params,
   searchParams,
 }: {
@@ -138,3 +139,5 @@ export default async function Page({
     </ResearchPage>
   );
 }
+
+export default publishedPage(Page);
