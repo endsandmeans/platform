@@ -13,10 +13,10 @@ SELECT 'synthetic',pg_temp.fixture_id(n),'Fixture register',key,ver,'https://exa
 FROM (VALUES (101,'ledger',1,true),(102,'ledger',2,true),(103,'challenge',1,true),
     (104,'sealed',1,false)) AS v(n,key,ver,allowed) ON CONFLICT DO NOTHING;
 
-INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,
-    reviewed,statement,attribution,limitations,effective_from,methodology,source_id,locator)
+WITH added AS (INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,
+    statement,attribution,limitations,effective_from,methodology,source_id,locator)
 SELECT 'synthetic',pg_temp.fixture_id(n),pg_temp.fixture_id(key),ver,pg_temp.fixture_id(src),pred,
-    pg_temp.fixture_id(dst),class::core.claim_class,true,claim,'Fixture register',
+    pg_temp.fixture_id(dst),class::core.claim_class,claim,'Fixture register',
     'Fictional demonstration. Objectives and original funding intent are unknown.',
     '2025-04-01','1',pg_temp.fixture_id(doc),'Line '||n
 FROM (VALUES
@@ -34,7 +34,8 @@ FROM (VALUES
     (212,212,1,9,'contracts_with',3,'documented','Fictional public research contract.',102),
     (213,213,1,4,'participates_in',6,'reported','Participation in the event was reported and challenged.',102),
     (214,214,1,1,'funds',9,'documented','Restricted fictional transfer.',104)
-) AS v(n,key,ver,src,pred,dst,class,claim,doc) ON CONFLICT DO NOTHING;
+) AS v(n,key,ver,src,pred,dst,class,claim,doc) ON CONFLICT DO NOTHING RETURNING dataset,id)
+SELECT core.record_review(dataset,id,NULL,'accept','synthetic-fixture',1) FROM added;
 
 INSERT INTO core.citation VALUES ('synthetic',pg_temp.fixture_id(213),pg_temp.fixture_id(103),
     'challenges','Paragraph 2') ON CONFLICT DO NOTHING;

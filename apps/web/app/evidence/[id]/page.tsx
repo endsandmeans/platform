@@ -8,6 +8,7 @@ import { routes } from "../../../ui/navigation";
 import {
   ResearchSection,
   ResearchLink,
+  SupportingText,
   RecordFields,
   RecordList,
 } from "../../../ui/primitives/ResearchContent";
@@ -67,6 +68,21 @@ export default async function Page({
           [copy.limitationsLabel, claim.limitations],
         ]}
       />
+      <ResearchSection title={copy.claimReviewHeading}>
+        <SupportingText>
+          {claim.review_rule && claim.review_rule_version
+            ? copy.automatedClaimReview(
+                claim.review_rule,
+                claim.review_rule_version,
+              )
+            : copy.humanClaimReview}
+          {copy.separator}
+          {claim.review_time.toISOString()}
+        </SupportingText>
+        {claim.review_rule_basis && (
+          <SupportingText>{claim.review_rule_basis}</SupportingText>
+        )}
+      </ResearchSection>
       {claim.currency && (
         <ResearchSection title={copy.transferRecordHeading}>
           <RecordFields

@@ -39,6 +39,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | Replaying an older committee cycle can replace a newer name, or a withheld revision can reveal an obsolete name | Before changing the entity projection | Rank revisions by source period, preserve every cited name and test replay and withdrawal against all readers. |
 | An old place name can describe more than one jurisdiction or boundary, and a filing location can be mistaken for activity | Before converting the existing associations | Retain the reported role, bind each association to its reference version and consult the existing publisher’s country-code documentation for the sole real filing jurisdiction. |
 | A filing year or tax-period ending month can be mistaken for a transaction day or a full fiscal year | Before revising date queries | Preserve precision and distinguish filing dates, transaction dates and reporting boundaries. Test overlap on both sides of a period. |
+| A replay could grant publication after a later review withheld a claim | Before replacing review flags | Record the initial rule only on insertion, order subsequent decisions for the same target, and verify that a replay preserves a hold. |
 | A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
 | Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
 | A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
@@ -51,7 +52,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.2 Sourced attributes | Verified | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
 | 5.3 Reference geography | Verified | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
 | 5.4 Source date precision | Verified | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
-| 5.5 Review records | Pending | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
+| 5.5 Review records | Verified | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
 | 5.6 Reversible suppression | Pending | entity, attribute, source, relationship, totals, graph and exports | Integrate append-only suppression and release into publication views and routes. |
 | 5.7 Entity resolution decisions | Pending | core.external_id, duplicate handling, profiles and profile links | Add evidenced exact-identifier decisions, reversible redirects and name-only negative cases. |
 | 5.8 Governed claim templates | Pending | free text in both importers and fixture, search, export and evidence | Use structured fields and shared registry templates for every rendered statement. |
@@ -65,6 +66,12 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Claim review verification
+
+The assertion and attribute tables no longer contain a review flag. The evidence page shows the accepting rule, version, basis and timestamp. Existing records received a provenance-preserving backfill. The prior flag did not identify an original reviewer or decision time. New imports write named decisions only when inserting a new revision. Withholding a later revision never republishes its predecessor. Source quotations, objective codes, official events, beneficiary statements and campaign declarations also require a decision for their exact entry.
+
+The backfill covered 89 official assertions and 504 official attribute revisions. The synthetic dataset has 14 assertion decisions, 20 attribute decisions and eight typed entry or declaration decisions. No assertion or attribute lacked a review after migration. The local reader retained 89 relationships and 29 transfers. The generic reader saw zero relationships. `make DB=native test` passed the computation gate, 12 UI tests, 28 database/connector/policy tests, the production build, both HTTP flows and 66 isolated browser cases. The HTTP evidence route displayed the accepting review. The regression suite rejects edits to decision history, verifies a hold removes a transfer from totals and confirms that readmission is a new decision.
 
 ### Source date precision verification
 

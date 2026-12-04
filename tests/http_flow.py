@@ -65,6 +65,7 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
         graph=get(profile.first("/network?"))
         deeper=get(next(h for h in graph.links if h.startswith("/network?") and "depth=2" in h))
         claim=get(deeper.first("/evidence/"))
+        assert "Publication review" in claim.text and ("synthetic-fixture" in claim.text or "legacy-review-state" in claim.text)
         source=get(claim.first("/source/"))
         assert "Fixture register" in source.text and "Available versions" in source.text
         assert "Trelluvo Loom" in get("/search?q=trelluvo").text

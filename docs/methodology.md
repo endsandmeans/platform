@@ -18,9 +18,24 @@ Date filters include an assertion when its effective interval overlaps the selec
 
 ## Evidence and corrections
 
-An assertion records a subject, predicate, object, classification, attribution, limitations, methodology version, source version and locator. Publication requires a reviewed claim, two publishable endpoints and a redistributable source. A documented assertion requires a primary source. Additional citations can support or challenge it. Researchers must assess whether each record specifically supports control, coordination or intent. Shared directors, common donors and geography establish none of these claims by themselves.
+An assertion records a subject, predicate, object, classification, attribution, limitations, methodology version, source version and locator. Publication requires an accepted review for the current claim revision, two visible endpoints and applicable source display rights. A documented assertion requires a primary source. Additional citations can support or challenge it. Researchers must assess whether each record specifically supports control, coordination or intent. Shared directors, common donors and geography establish none of these claims by themselves.
 
 Append a new assertion revision under the same claim key to correct or withdraw it. Only the highest revision can appear, including when that revision removes a claim from publication. Source versions and historical assertions remain in private tables. Published source pages link available versions. There is no external submission workflow. Contributors can propose a correction with a record identifier, version, locator and explanation through the repository. Send private material only through an agreed private channel.
+
+### Publication review
+
+A review records the exact assertion, attribute or source-entry version, decision, basis, time and reviewer. A human decision names the reviewer in private storage. Automated reviews name an immutable rule and version. The latest decision on a revision controls eligibility. An unreviewed, held or rejected revision stays private. Replaying the same file cannot overwrite a subsequent review or restore an earlier revision. The evidence page shows the accepting rule, version, basis and decision time for automated reviews. Source rights and publication scope apply independently.
+
+| Rule, version 1 | What the decision covers |
+| --- | --- |
+| `organization-register` | A sampled organization register or filing index matched the expected row type and identifier in a pinned archive. |
+| `committee-transfer-match` | The bulk candidate matched its current filing and itemized disbursement. |
+| `committee-transfer-retirement` | The claim left the checked release. Its successor is held. |
+| `cited-attribute-extraction` | A single publisher field was mapped to a versioned attribute with its locator. |
+| `typed-source-entry` | A specific objective, official event or beneficiary entry was found in a permitted source field. Its display also requires the field, issuer and attribution checks. |
+| `explicit-campaign-declaration` | A declaration identifies a campaign and its primary source locator. |
+| `synthetic-fixture` | A versioned fictional relationship was loaded from the demonstration fixture. |
+| `legacy-review-state` | A migration preserved a previous immutable review flag. The recorded time is the backfill time. The original reviewer's identity and decision time are unknown. |
 
 ## Discovery
 

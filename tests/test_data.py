@@ -83,14 +83,14 @@ class DataLayer(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,"Append a new version"):
             psql(f"UPDATE core.entity SET name='Replacement' WHERE id='{entity}'",self.db)
         with self.assertRaisesRegex(RuntimeError,"requires a primary source"):
-            psql(f"SELECT core.record_entity_attribute('synthetic','{entity}','name','','A report','{uid(110)}','Bulletin',2,'documented',true)",self.db)
+            psql(f"SELECT core.record_entity_attribute('synthetic','{entity}','name','','A report','{uid(110)}','Bulletin',2,'documented','accept')",self.db)
         self.assertEqual(psql(f"""BEGIN;
-            SELECT core.record_entity_attribute('synthetic','{entity}','name','','Reported label','{uid(110)}','Bulletin',2,'reported',true) IS NOT NULL;
+            SELECT core.record_entity_attribute('synthetic','{entity}','name','','Reported label','{uid(110)}','Bulletin',2,'reported','accept') IS NOT NULL;
             SET LOCAL ROLE em_demo_reader;
             SELECT name,name_classification FROM api.entity WHERE id='{entity}'; ROLLBACK""",self.db).stdout.strip(),"t\nReported label|reported")
         # An unreviewed successor removes the identity and its published declaration; no older revision returns.
         self.assertEqual(psql(f"""BEGIN;
-            SELECT core.record_entity_attribute('synthetic','{uid(5)}','name','','Held revision','{uid(113)}','withheld test field',999999,'unknown',false) IS NOT NULL;
+            SELECT core.record_entity_attribute('synthetic','{uid(5)}','name','','Held revision','{uid(113)}','withheld test field',999999,'unknown','hold') IS NOT NULL;
             SET LOCAL ROLE em_demo_reader;
             SELECT count(*) FROM api.entity WHERE id='{uid(5)}';
             SELECT count(*) FROM api.campaign_declaration WHERE entity_id='{uid(5)}';
@@ -115,6 +115,7 @@ class DataLayer(unittest.TestCase):
           INSERT INTO core.assertion SELECT (jsonb_populate_record(NULL::core.assertion,to_jsonb(a)||
             jsonb_build_object('id','{uid(299)}','claim_key','{uid(299)}','object',a.subject))).*
             FROM core.assertion a WHERE a.id='{uid(203)}';
+          DO $$ BEGIN PERFORM core.record_review('synthetic','{uid(299)}',NULL,'accept','synthetic-fixture',1); END $$;
           INSERT INTO core.transfer SELECT dataset,'{uid(299)}',namespace,'self-correction',1,-2.50,currency,category,booked_on
             FROM core.transfer WHERE assertion_id='{uid(203)}';
           INSERT INTO core.citation VALUES('synthetic','{uid(203)}','{uid(103)}','challenges','Test challenge');
@@ -193,6 +194,7 @@ class DataLayer(unittest.TestCase):
         INSERT INTO core.assertion SELECT (jsonb_populate_record(NULL::core.assertion,
             to_jsonb(a)||jsonb_build_object('id','{uid(840)}','claim_key','{uid(840)}',
             'effective_from',NULL,'effective_to',NULL))).* FROM core.assertion a WHERE id='{uid(203)}';
+        DO $$ BEGIN PERFORM core.record_review('synthetic','{uid(840)}',NULL,'accept','synthetic-fixture',1); END $$;
         INSERT INTO core.transfer(dataset,assertion_id,namespace,transaction_key,version,amount,currency,category,booked_period)
             VALUES('synthetic','{uid(840)}','fixture','quarter-only',1,55,'USD','grant','2031-Q2');
         SET LOCAL ROLE em_demo_reader;
@@ -212,6 +214,54 @@ class DataLayer(unittest.TestCase):
         ])
         with self.assertRaisesRegex(RuntimeError,"source_period"):
             psql("SELECT '2025-02-30'::core.source_period",self.db)
+
+    def test_review_history_controls_every_claim_kind_and_survives_replay(self):
+        # A held current revision cannot fall back to an earlier accepted revision.
+        result=psql(f"""BEGIN;
+          DO $$ BEGIN
+            PERFORM core.record_review('synthetic','{uid(202)}',NULL,'hold',NULL,NULL,'Fixture examiner','Check the amendment');
+            PERFORM core.record_review('synthetic',NULL,NULL,'hold',NULL,NULL,'Fixture examiner','Check the quotation',
+                  '{uid(106)}','objective','objective_entries[0]');
+            PERFORM core.record_review('synthetic',NULL,NULL,'reject',NULL,NULL,'Fixture examiner','Check the issuing notice',
+                  '{uid(109)}','event','official_events[0]');
+            PERFORM core.record_review('synthetic',NULL,NULL,'hold',NULL,NULL,'Fixture examiner','Check the attributed words',
+                  '{uid(110)}','beneficiary','beneficiary_statements[0]');
+          END $$;
+          SET LOCAL ROLE em_demo_reader;
+          SELECT count(*) FROM api.relationship WHERE claim_key='{uid(201)}';
+          SELECT count(*) FROM api.transfer WHERE transaction_key='G1';
+          SELECT count(*) FROM api.stated_objective WHERE form='quotation';
+          SELECT count(DISTINCT ordinal) FROM api.recorded_outcome WHERE source_id='{uid(109)}';
+          SELECT count(*) FROM api.beneficiary_statement;
+          RESET ROLE;
+          DO $$ BEGIN PERFORM core.record_review('synthetic','{uid(202)}',NULL,'accept',NULL,NULL,'Fixture examiner','Amendment confirmed'); END $$;
+          SELECT string_agg(decision,',' ORDER BY id) FROM core.claim_review WHERE assertion_id='{uid(202)}';
+          SET LOCAL ROLE em_demo_reader;
+          SELECT amount FROM api.transfer WHERE transaction_key='G1';
+          ROLLBACK;""",self.db).stdout.strip()
+        self.assertEqual(result.splitlines(),["0","0","0","1","0","accept,hold,accept","100.00"])
+        before=psql("SELECT count(*) FROM core.claim_review",self.db).stdout
+        load_demo(self.db)
+        self.assertEqual(psql("SELECT count(*) FROM core.claim_review",self.db).stdout,before)
+        with self.assertRaisesRegex(RuntimeError,"Append a new version"):
+            psql(f"UPDATE core.claim_review SET decision='hold' WHERE assertion_id='{uid(202)}'",self.db)
+        with self.assertRaisesRegex(RuntimeError,"permission denied"):
+            self.query("SELECT * FROM core.claim_review")
+
+    def test_claim_without_decision_is_held_and_attribute_revocation_reaches_edges(self):
+        result=psql(f"""BEGIN;
+          INSERT INTO core.assertion SELECT (jsonb_populate_record(NULL::core.assertion,to_jsonb(a)||
+            jsonb_build_object('id','{uid(841)}','claim_key','{uid(841)}'))).* FROM core.assertion a WHERE a.id='{uid(205)}';
+          DO $$ DECLARE current_name uuid; BEGIN
+            SELECT id INTO STRICT current_name FROM core.ranked_attributes WHERE entity_id='{uid(2)}' AND attribute='name' AND position=1;
+            PERFORM core.record_review('synthetic',NULL,current_name,'hold',NULL,NULL,'Fixture examiner','Check the name field');
+          END $$;
+          SET LOCAL ROLE em_demo_reader;
+          SELECT count(*) FROM api.relationship WHERE id='{uid(841)}';
+          SELECT count(*) FROM api.entity WHERE id='{uid(2)}';
+          SELECT count(*) FROM api.relationship WHERE subject='{uid(2)}' OR object='{uid(2)}';
+          ROLLBACK;""",self.db).stdout.strip()
+        self.assertEqual(result.splitlines(),["0","0","0"])
 
     def test_fixtures_idempotent(self):
         before=self.query("SELECT count(*) FROM api.transfer")

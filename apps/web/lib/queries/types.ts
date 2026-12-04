@@ -64,6 +64,10 @@ export type Claim = SourcePointer & {
   effective_from: Date | null;
   effective_start_period: string | null;
   effective_end_period: string | null;
+  review_rule: string | null;
+  review_rule_version: number | null;
+  review_rule_basis: string | null;
+  review_time: Date;
   locator: string;
 };
 export type CitationRecord = SourceRecord & { locator: string; stance: string };
