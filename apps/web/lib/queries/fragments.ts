@@ -1,3 +1,9 @@
+// Exact current identity fields from the published entity projection (alias e).
+export const currentNameEvidence = `jsonb_build_object('source_id',e.name_source_id,
+  'attribute_id',e.name_attribute_id,'classification',e.name_classification)`;
+export const currentTypeEvidence = `jsonb_build_object('source_id',e.type_source_id,
+  'attribute_id',e.type_attribute_id,'classification',e.type_classification)`;
+
 export const edgeSelect = `SELECT r.id,r.subject,r.object,r.src,r.dst,r.src_source_id,r.src_classification,r.src_attribute_id,
   r.dst_source_id,r.dst_classification,r.dst_attribute_id,r.predicate,r.source_id,r.assertion_id,
   r.classification,r.challenged,r.amount,r.currency,d.documentation FROM api.edge_record r

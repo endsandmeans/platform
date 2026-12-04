@@ -68,7 +68,7 @@ export function RecordProfile({
   return (
     <section data-ui="RecordProfile">
       <ResearchPage
-        section={human(e.kind) + copy.profileSectionSuffix}
+        section={<CitedValue value={human(e.kind) + copy.profileSectionSuffix} citation={sourceCitation(e.type_evidence)} />}
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
       >
         <AttributeSuppressionNotice kind="entity" id={e.id} />

@@ -27,7 +27,7 @@ Existing migration files retain their checksums. Each change to applied schema o
 | Addendum 1 | Revision | Verification |
 | --- | --- | --- |
 | 5.1 · Terms | Prepared FEC and IRS policies, source eligibility and attribution, persistent drift holds, human-review command | Exercised denied and permitted reads, export, missing terms, drift, replay and sample cap. [Terms and command](data-sources.md#source-review-packet). |
-| 5.2 · Attributes | Cited entity names and kinds, versioned aliases and source fields | Original and updated fields resolve to their respective sources. Replaying an unchanged import preserves history. |
+| 5.2 · Attributes | Cited entity names and kinds, versioned aliases and source fields | Search independently cites the current display name, matched historical field and entity type. Both viewport tests follow all three locators. Replaying an unchanged import preserves history. |
 | 5.3 · Geography | Versioned places with time-aware names and boundaries. Migrated text associations and preserved legacy filter links. | Ambiguous names, geographic roles, bounds and old filters are exercised. |
 | 5.4 · Dates | Source, transfer, period and reference precision survive import, storage and display | Day, month, year, unknown, overlap and out-of-range cases run through database and HTTP paths. |
 | 5.5 · Reviews | Append-only decisions and rule provenance replace publication based on a frozen boolean | A later hold survives replay. Missing decisions and a held name reach dependent edges. |

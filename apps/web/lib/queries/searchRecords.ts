@@ -1,13 +1,15 @@
 import { rows } from "./client";
 import { filterArgs, param, type Params } from "../research";
 import { routes } from "../../ui/navigation";
-import { filtered } from "./fragments";
+import { currentNameEvidence, currentTypeEvidence, filtered } from "./fragments";
 import type { Documentation, SourcePointer } from "./types";
 
 type SearchRow = SourcePointer & {
   id: string;
   kind: string;
   title: string;
+  title_evidence: SourcePointer | null;
+  type_evidence: SourcePointer | null;
   title_parts: import("../../ui/format").DisplayPart[] | null;
   historical_name: string | null;
   documentation: Documentation | null;
@@ -57,7 +59,9 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
         CASE WHEN i.entity_id IS NULL THEN o.objective_ordinal END AS objective_ordinal,
         CASE WHEN i.entity_id IS NULL AND o.entity_id IS NULL THEN coalesce(h.id,e.name_attribute_id) END AS attribute_id,
         CASE WHEN i.entity_id IS NULL AND o.entity_id IS NULL THEN h.value END AS historical_name,
-        CASE WHEN i.entity_id IS NOT NULL THEN 0 WHEN lower(e.name)=lower($6) THEN 1 ELSE 2 END priority
+        CASE WHEN i.entity_id IS NOT NULL THEN 0 WHEN lower(e.name)=lower($6) THEN 1 ELSE 2 END priority,
+        CASE WHEN i.entity_id IS NOT NULL OR o.entity_id IS NOT NULL OR h.entity_id IS NOT NULL
+          THEN ${currentNameEvidence} END AS title_evidence, ${currentTypeEvidence} AS type_evidence
       FROM api.entity e LEFT JOIN identity_matches i ON i.entity_id=e.id LEFT JOIN objective_matches o ON o.entity_id=e.id LEFT JOIN historical_names h ON h.entity_id=e.id AND strpos(lower(e.name),lower($6))=0
       WHERE (NOT $7::bool OR EXISTS(SELECT FROM selected WHERE e.id IN(subject,object)))
         AND (i.entity_id IS NOT NULL OR o.entity_id IS NOT NULL OR strpos(lower(e.name),lower($6))>0
@@ -65,17 +69,17 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
       UNION ALL
       SELECT r.id,'relationship',r.statement,r.statement_parts,'evidence',r.source_id,r.id,r.classification,
         coalesce(f.field,t.namespace),coalesce(f.value,t.transaction_key),NULL::text,NULL::uuid,NULL::text,
-        CASE WHEN f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL THEN 1 ELSE 2 END
+        CASE WHEN f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL THEN 1 ELSE 2 END,NULL::jsonb,NULL::jsonb
       FROM selected r LEFT JOIN filing_matches f ON f.source_id=r.source_id
       LEFT JOIN transfer_matches t ON t.assertion_id=r.id
       WHERE f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL OR strpos(lower(r.statement||' '||r.predicate),lower($6))>0
       UNION ALL
       SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,jsonb_build_array(s.publisher||' · '||s.source_key||' v',jsonb_build_object('integer',s.version)),'source',s.id,NULL::uuid,'documented',
-        f.field,f.value,NULL::text,NULL::uuid,NULL::text,CASE WHEN f.source_id IS NOT NULL OR lower(s.source_key)=lower($6) THEN 1 ELSE 2 END
+        f.field,f.value,NULL::text,NULL::uuid,NULL::text,CASE WHEN f.source_id IS NOT NULL OR lower(s.source_key)=lower($6) THEN 1 ELSE 2 END,NULL::jsonb,NULL::jsonb
       FROM api.source s LEFT JOIN filing_matches f ON f.source_id=s.id
       WHERE (f.source_id IS NOT NULL OR strpos(lower(s.publisher||' '||s.source_key),lower($6))>0)
         AND (NOT $7 OR EXISTS(SELECT FROM api.evidence ev JOIN selected r ON r.id=ev.assertion_id WHERE ev.source_id=s.id))
-    ) SELECT id,kind,title,title_parts,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal,attribute_id,historical_name,
+    ) SELECT id,kind,title,title_parts,title_evidence,type_evidence,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal,attribute_id,historical_name,
         (SELECT d.documentation FROM dates d WHERE d.assertion_id=h.assertion_id) documentation
       FROM hits h WHERE $8='' OR (priority,title,kind,id,destination) > (
         SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8

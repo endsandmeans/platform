@@ -703,6 +703,19 @@ if (demo)
     await expect(
       page.getByText("Historical name · Orvindle Reading Room"),
     ).toBeVisible();
+    const row = page.getByRole("listitem").filter({ has: result });
+    const currentName = row.locator('[data-control="open-search-result"] + [data-ui="CitedValue"] a');
+    const oldName = row.locator('[data-slot="recordDescription"] + [data-ui="CitedValue"] a');
+    const entityType = row.locator('[data-slot="recordLabel"] [data-control="inspect-value-source"]');
+    const currentHref = await currentName.getAttribute("href");
+    expect(currentHref).not.toBe(await oldName.getAttribute("href"));
+    for (const [marker, expected] of [[currentName, "Orvindle Relay"], [oldName, "Orvindle Reading Room"], [entityType, "organization"]]) {
+      await marker.click();
+      await expect(page).toHaveURL(/#attribute-entry-/);
+      const field = page.locator(new URL(page.url()).hash);
+      await expect(field).toContainText(expected);
+      await page.goBack();
+    }
     await result.click();
     const historical = page
       .locator('[data-ui="EntityAttributes"] li')

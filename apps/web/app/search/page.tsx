@@ -62,8 +62,13 @@ async function Search({
               id: h.href,
               citation: sourceCitation(h),
               title: display.statement(h.title_parts, h.title),
+              titleCitation: h.title_evidence ? sourceCitation(h.title_evidence) : undefined,
               href: h.href,
-              label: h.documentation ? <>{h.kind}{copy.separator}<LastDocumented date={h.documentation} citedSourceId={h.source_id} assertionId={h.assertion_id} /></> : h.kind,
+              label: h.type_evidence ? (
+                <CitedValue value={h.kind} citation={sourceCitation(h.type_evidence)} />
+              ) : h.documentation ? (
+                <>{h.kind}{copy.separator}<LastDocumented date={h.documentation} citedSourceId={h.source_id} assertionId={h.assertion_id} /></>
+              ) : h.kind,
               description: h.historical_name
                 ? copy.searchMatchedField(
                     copy.historicalNameMatch,

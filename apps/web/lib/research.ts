@@ -12,7 +12,7 @@ export function date(v: string) {
     ? v
     : null;
 }
-export type Entity = SourcePointer & { id: string; name: string; kind: string };
+export type Entity = SourcePointer & { id: string; name: string; kind: string; type_evidence: SourcePointer };
 export type Edge = SourcePointer & {
   documentation: Documentation;
   id: string;

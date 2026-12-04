@@ -155,7 +155,8 @@ async function Home({
               control="open-directory-entity"
               entries={entities.map((e) => ({
                 id: e.id,
-                citation: sourceCitation(e),
+                titleCitation: sourceCitation(e),
+                citation: sourceCitation(e.type_evidence),
                 title: e.name,
                 href: profile(e),
                 description: e.kind,
