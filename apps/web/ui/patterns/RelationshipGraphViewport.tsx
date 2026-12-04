@@ -13,11 +13,15 @@ export function RelationshipGraphViewport({
   entities,
   summary,
   relationships,
+  highlighted = false,
+  focus = false,
 }: {
   children: ReactNode;
   summary: string;
   entities: number;
   relationships: number;
+  highlighted?: boolean;
+  focus?: boolean;
 }) {
   const [scale, setScale] = useState<number>(graphZoom.minimum);
   return (
@@ -42,6 +46,16 @@ export function RelationshipGraphViewport({
                 <SourceMarker
                   citation={displayedRecordsCitation("drawn_graph_counts","network-records", true)}
                 />
+              </span>
+              <span {...slot("graphLegend")}>
+                {focus && (
+                  <span {...slot("graphLegendFocus")}>{copy.graphLegendFocus}</span>
+                )}
+                <span {...slot("graphLegendFunding")}>{copy.graphLegendFunding}</span>
+                <span {...slot("graphLegendOther")}>{copy.graphLegendOther}</span>
+                {highlighted && (
+                  <span {...slot("graphLegendPath")}>{copy.graphLegendPath}</span>
+                )}
               </span>
               <ButtonGroup
                 {...slot("networkZoomControls")}

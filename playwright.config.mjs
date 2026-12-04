@@ -22,5 +22,8 @@ export default defineConfig({
         hasTouch: true,
       },
     },
-  ],
+  ].flatMap(project => ["light", "dark"].map(colorScheme => ({
+    name: colorScheme === "light" ? project.name : project.name + "-dark",
+    use: { ...project.use, colorScheme },
+  }))),
 });

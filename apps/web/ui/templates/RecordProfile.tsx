@@ -1,3 +1,4 @@
+import { slot } from "../appearance";
 import { LastDocumented } from "../patterns/LastDocumented";
 import { display } from "../format";
 import { metricName } from "../../lib/metrics";
@@ -65,11 +66,40 @@ export function RecordProfile({
 }) {
   const campaign = e.kind === "campaign",
     id = e.id;
+  const entityFigures = (metrics: readonly ("entity_total" | "entity_count" | "entity_unknown")[], headline = false) =>
+    transferTotals.map((group) => (
+      <MetricGroup
+        headline={headline}
+        key={group.direction + group.currency}
+        unreconciled={group.unreconciled}
+        title={
+          copy.entityTransferDirections[group.direction] +
+          copy.separator +
+          group.currency
+        }
+        entries={metrics.map((metric) => [
+          metricName(metric),
+          metric === "entity_total"
+            ? display.currency(group[metric], group.currency, copy.noKnownAmount)
+            : display.number(group[metric]),
+          calculationCitation(metric, {
+            entity: id,
+            direction: group.direction,
+            currency: group.currency,
+          }),
+        ])}
+      />
+    ));
   return (
     <section data-ui="RecordProfile">
       <ResearchPage
         section={<CitedValue value={human(e.kind) + copy.profileSectionSuffix} citation={sourceCitation(e.type_evidence)} />}
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
+        summary={campaign ? (
+          <BoundaryFinancialMetrics headline totals={totals} boundary="campaign" params={{ campaign: id }} />
+        ) : transferTotals.length ? (
+          <div {...slot("headlineFigures")}>{entityFigures(["entity_total"], true)}</div>
+        ) : undefined}
       >
         <AttributeSuppressionNotice kind="entity" id={e.id} />
         <EntityAttributes attributes={attributes} />
@@ -107,34 +137,7 @@ export function RecordProfile({
               <>
                 <SupportingText>{copy.entityTransferScope}</SupportingText>
                 {transferTotals.length > 1 && <MetricMethodLink metric="financial_group_order" />}
-                {transferTotals.map((group) => (
-                  <MetricGroup
-                    key={group.direction + group.currency}
-                    unreconciled={group.unreconciled}
-                    title={
-                      copy.entityTransferDirections[group.direction] +
-                      copy.separator +
-                      group.currency
-                    }
-                    entries={(
-                      [
-                        "entity_total",
-                        "entity_count",
-                        "entity_unknown",
-                      ] as const
-                    ).map((metric) => [
-                      metricName(metric),
-                      metric === "entity_total"
-                        ? display.currency(group[metric], group.currency, copy.noKnownAmount)
-                        : display.number(group[metric]),
-                      calculationCitation(metric, {
-                        entity: id,
-                        direction: group.direction,
-                        currency: group.currency,
-                      }),
-                    ])}
-                  />
-                ))}
+                {entityFigures(["entity_total", "entity_count", "entity_unknown"])}
               </>
             ) : (
               <EmptyState>{copy.noEntityTransfers}</EmptyState>
@@ -161,7 +164,7 @@ export function RecordProfile({
             )
           }
         >
-          <RelationshipGraph anchorLabel={e.name} edges={edges.slice(0, 12)} />
+          <RelationshipGraph anchorLabel={e.name} anchorId={e.id} edges={edges.slice(0, 12)} />
           <RelationshipTable edges={edges} />
         </ResearchSection>
         <ResearchSection title={copy.profileSourcesHeading}>

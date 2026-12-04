@@ -129,13 +129,13 @@ if (demo)
   }, testInfo) => {
     await page.goto("/campaign/" + id(5));
     const gross = page
-      .locator("dt")
+      .locator('[data-ui="BoundaryFinancialMetrics"]:not([data-slot="headlineFigures"]) dt')
       .filter({ hasText: "Gross transfers" })
       .locator("..")
       .filter({ hasText: "205.25" });
     await expect(gross).toContainText("Partial");
     const link = gross.getByRole("link", { name: "Underlying records" });
-    if (testInfo.project.name === "mobile") await link.tap();
+    if (testInfo.project.use.hasTouch) await link.tap();
     else await link.click();
     await expect(
       page.getByText("Sum the known signed decimal amounts once per current transfer identity where either endpoint is inside.", {exact:true}),
@@ -512,9 +512,11 @@ if (demo)
     page,
   }) => {
     await page.goto("/entity/" + id(2));
+    const direction = { has: page.getByRole("heading", { name: "Received · USD" }) };
+    const headline = page.locator('[data-slot="headlineFigures"] [data-ui="MetricGroup"]').filter(direction);
     const received = page
-      .locator('[data-ui="MetricGroup"]')
-      .filter({ has: page.getByRole("heading", { name: "Received · USD" }) });
+      .locator('[data-slot="researchSection"] [data-ui="MetricGroup"]').filter(direction);
+    await expect(headline).toContainText("105.25");
     await expect(received).toContainText("105.25");
     await received
       .locator('[data-control="inspect-calculation-records"]')
@@ -536,10 +538,7 @@ if (demo)
     await detail.locator('[data-control="inspect-value-source"]').click();
     await expect(page.getByText("Line 202", { exact: true })).toBeVisible();
     await page.goto("/entity/" + id(4));
-    const unknown = page
-      .locator('[data-ui="MetricGroup"]')
-      .filter({ has: page.getByRole("heading", { name: "Received · USD" }) });
-    await unknown
+    await received
       .locator('[data-control="inspect-calculation-records"]')
       .last()
       .click();

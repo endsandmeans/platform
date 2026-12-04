@@ -5,7 +5,7 @@ import { ScaleSVG } from "@visx/responsive";
 import { LinePath, Bar } from "@visx/shape";
 import { MarkerArrow } from "@visx/marker";
 import { Text } from "@visx/text";
-import { curveBasis } from "@visx/curve";
+import { curveLinear } from "@visx/curve";
 import { slot, componentOptions } from "../appearance";
 import { ResearchLink } from "../primitives/ResearchContent";
 import { graphLayout } from "./graphSettings";
@@ -15,6 +15,7 @@ type Destination = { href: string; accessibleName: string };
 export type DrawingNode = Destination &
   Point & {
     label: string;
+    anchor: boolean;
     control: "inspect-network-node" | "open-graph-node";
   };
 export type DrawingLink = Destination & {
@@ -29,19 +30,21 @@ export type DrawingLink = Destination & {
 
 function renderNode({ node }: { node: DrawingNode }) {
   return (
-    <ResearchLink
-      control={node.control}
-      href={node.href}
-      accessibleName={node.accessibleName}
-    >
-      <Bar
-        x={-graphLayout.nodeWidth / 2}
-        y={-graphLayout.nodeHeight / 2}
-        width={graphLayout.nodeWidth}
-        height={graphLayout.nodeHeight}
-      />
-      <Text {...componentOptions.graphNodeLabel}>{node.label}</Text>
-    </ResearchLink>
+    <g {...(node.anchor ? slot("graphAnchorNode") : undefined)}>
+      <ResearchLink
+        control={node.control}
+        href={node.href}
+        accessibleName={node.accessibleName}
+      >
+        <Bar
+          x={-graphLayout.nodeWidth / 2}
+          y={-graphLayout.nodeHeight / 2}
+          width={graphLayout.nodeWidth}
+          height={graphLayout.nodeHeight}
+        />
+        <Text {...componentOptions.graphNodeLabel}>{node.label}</Text>
+      </ResearchLink>
+    </g>
   );
 }
 
@@ -69,7 +72,7 @@ export function RelationshipGraphDrawing({
             data={link.points}
             x={(point) => point.x}
             y={(point) => point.y}
-            curve={curveBasis}
+            curve={curveLinear}
             markerEnd={"url(#" + marker + ")"}
             strokeDasharray={
               link.funding ? undefined : graphLayout.nonfinancialDashes

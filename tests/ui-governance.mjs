@@ -52,6 +52,7 @@ test("a slot definition cannot count itself as a consumer", () => {
         include: ["ui"],
       }),
     );
+    write(g.theme, "");
     write(g.copy, "export const copy={}");
     write(
       g.slots,
@@ -105,4 +106,13 @@ test("documented and migrated lookups resolve to the source line controlling the
 
   const [path, number] = catalog.get("query.withReaderSnapshot").split("  ").at(-1).split(":");
   assert.match(sourceLine(path, number), /function withReaderSnapshot</);
+});
+
+
+import { themeIssues } from "../scripts/theme-policy.mjs";
+test("theme roles and both shape tokens own component presentation", () => {
+  assert.deepEqual(themeIssues('$em-light: ("ink": #485266);\n$em-dark: ("ink": #eef0f4);\na {border-radius: 0 var(--em-radius-sm); color: var(--em-ink)}'), []);
+  for (const rule of ["color: #fff", "fill: url('a%23485266')", "box-shadow: 0 0 rgba(0,0,0,.4)",
+    "border-radius: 999px", "border-top-left-radius: 2em", "rx: 5px"])
+    assert.ok(themeIssues("a { " + rule + " }").length, rule);
 });

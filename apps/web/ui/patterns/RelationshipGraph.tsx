@@ -16,12 +16,64 @@ import {
 } from "./RelationshipGraphDrawing";
 import { RelationshipGraphViewport } from "./RelationshipGraphViewport";
 
+type Point = { x: number; y: number };
+// Route each assertion with right-angle turns through the slot Dagre reserved for its label.
+// Ports keep Dagre's vertical spread so parallel assertions stay separate.
+function elbowRoute(
+  points: Point[],
+  source: Point,
+  target: Point,
+  labelX: number,
+): Point[] {
+  const direction = Math.sign(target.x - source.x);
+  if (points.length < 2) return points;
+  if (!direction) {
+    // Dagre routes loops around their node. Keep the lane but square its diagonal legs.
+    return points.flatMap((point, index) => index === 0 ? [point] :
+      [{ x: point.x, y: points[index - 1].y }, point]);
+  }
+  const half = graphLayout.nodeHeight / 2 - graphLayout.portInset;
+  const port = (node: Point, y: number, side: number) => ({
+    x: node.x + side * (graphLayout.nodeWidth / 2),
+    y: Math.min(node.y + half, Math.max(node.y - half, y)),
+  });
+  const start = port(source, points[0].y, direction);
+  const end = port(target, points[points.length - 1].y, -direction);
+  const inner = points.slice(1, -1);
+  if (inner.length === 1) {
+    const trunk = inner[0].y;
+    const reach = graphLayout.evidenceLabel.width / 2;
+    const near = labelX - direction * reach;
+    const far = labelX + direction * reach;
+    const clamp = (x: number) =>
+      direction > 0
+        ? Math.min(end.x - graphLayout.stub, Math.max(start.x + graphLayout.stub, x))
+        : Math.max(end.x + graphLayout.stub, Math.min(start.x - graphLayout.stub, x));
+    return [
+      start,
+      { x: clamp(near), y: start.y },
+      { x: clamp(near), y: trunk },
+      { x: clamp(far), y: trunk },
+      { x: clamp(far), y: end.y },
+      end,
+    ];
+  }
+  const route = [start, ...inner, end];
+  return route.flatMap((point, i) => {
+    if (i === 0) return [point];
+    const previous = route[i - 1];
+    const turn = (previous.x + point.x) / 2;
+    return [{ x: turn, y: previous.y }, { x: turn, y: point.y }, point];
+  });
+}
+
 export function RelationshipGraph({
   edges,
   networkParams,
   graphParams = networkParams ?? {},
   placeLabel,
   anchorLabel,
+  anchorId,
   highlighted = [],
   openBranches = [],
 }: {
@@ -30,6 +82,7 @@ export function RelationshipGraph({
   graphParams?: Params;
   placeLabel?: string;
   anchorLabel?: string;
+  anchorId?: string;
   highlighted?: string[];
   openBranches?: OpenBranch[];
 }) {
@@ -64,6 +117,7 @@ export function RelationshipGraph({
       x,
       y,
       label,
+      anchor: id === anchorId,
       accessibleName:
         label === name ? name : copy.graphAccessibleName(label, name),
       control: networkParams ? "inspect-network-node" : "open-graph-node",
@@ -76,7 +130,12 @@ export function RelationshipGraph({
     const route = graph.edge(edge.subject, edge.object, edge.id);
     const ageLabel = copy.documentationLabel(edge.documentation, true);
     return {
-      points: route.points,
+      points: elbowRoute(
+        route.points,
+        graph.node(edge.subject),
+        graph.node(edge.object),
+        route.x,
+      ),
       label: [edge.classification + (edge.challenged ? copy.relationshipChallengeSuffix : ""), ageLabel].filter(Boolean).join(copy.separator),
       labelX: route.x,
       labelY: route.y,
@@ -118,6 +177,8 @@ export function RelationshipGraph({
         summary={details.join(copy.separator)}
         entities={nodes.length}
         relationships={links.length}
+        highlighted={links.some((link) => link.highlighted)}
+        focus={nodes.some((node) => node.anchor)}
       >
         <RelationshipGraphDrawing
           nodes={nodes}
