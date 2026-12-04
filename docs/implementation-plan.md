@@ -22,7 +22,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.4 Shared views | Verified locally | Canonical links pin the available edition, source-age day and destination scope. Captions retain context in print. Withdrawals invalidate old shares and synthetic downloads. |
 | 5.5 Independent review preparation | Prepared and tested locally; independent review open | [Worked ledger, schema and template review](review/accounting-schema-and-claims.md), generated accounting checks and a private draft disclosure. |
 | 6.1 Repository artifacts | Verified locally; hosted activation awaits merge | [Staged and historical object checks](operations/repository-artifacts.md) detect research data and dumps. The required workflow runs the historical check. |
-| 6.2 Continuity | In progress | Add CODEOWNERS and the continuity procedure. Account settings stay with the founder. |
+| 6.2 Continuity | Repository work verified; private account controls open | [Ownership and recovery](operations/continuity.md) and [exact owner steps](founder-actions.md#account-continuity-procedure). GitHub reported zero CODEOWNERS errors. |
 | 6.3 Cost | Pending | Measure sample and volume storage and document estimates against publisher figures. |
 | 6.4 Election publishing | Deferred by design | Keep methods uniform. Record counsel and charitable-status triggers in the founder action register. |
 | 7.1 First user | Deferred by design | Keep the audience-neutral plan. Draft options only at the next-phase decision. |
@@ -84,6 +84,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Continuity verification
+
+The public repository reports `main` as its default branch. Its PR #1 merge record identifies the designated code owner. GitHub’s `GET /repos/endsandmeans/platform/codeowners/errors?ref=feat%2Fsession-1-data-foundation` returned an empty errors array after the ownership file was pushed at `f48171c`. The hosted active-rules endpoint returned empty rules and required checks. The integration could not read the collaborator ACL or classic status-check protection (HTTP 403). The local installation lacked GPG for independent signature verification. The public merge record and GitHub’s validation establish the repository evidence. Private account settings and future review notification delivery remain unverified. No account setting or invitation was changed.
 
 ### Repository artifact verification
 
