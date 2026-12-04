@@ -12,9 +12,9 @@ export function getNetworkRelationships(
       UNION ALL SELECT step.next,w.path||step.next,step.id,w.depth+1 FROM walk w CROSS JOIN LATERAL (
         SELECT r.id,CASE WHEN r.subject=r.object THEN NULL WHEN r.subject=w.node THEN r.object ELSE r.subject END AS next FROM selected r
         WHERE w.node IN (r.subject,r.object) AND (r.subject=r.object OR NOT (CASE WHEN r.subject=w.node THEN r.object ELSE r.subject END)=ANY(w.path))
-        ORDER BY r.id LIMIT 8
+        /* metric:record_order */ ORDER BY r.id LIMIT 8
       ) step WHERE w.depth<$7::int
-    ) SELECT r.* FROM selected r JOIN (SELECT DISTINCT edge FROM walk WHERE edge IS NOT NULL) x ON x.edge=r.id ORDER BY r.id LIMIT 50`,
+    ) SELECT r.* FROM selected r JOIN (SELECT DISTINCT edge FROM walk WHERE edge IS NOT NULL) x ON x.edge=r.id /* metric:record_order */ ORDER BY r.id LIMIT 50`,
     [...filterArgs(p), id, depth, param(p, "basis") === "documented"],
   );
 }

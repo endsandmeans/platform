@@ -65,10 +65,6 @@ export const copy = {
   geographicCode: (scheme: string, code: string) =>
     scheme + " · " + code + " · ",
   networkRankingLabel: "Order network anchors",
-  networkRankLabels: {
-    documented_links: "Documented relationships",
-    documented_transfers: "Documented transfers",
-  },
   networkRankDescription:
     "Each score counts distinct records directly touching its anchor. A connection alone does not establish coordination, control or intent.",
   networkScopeSummary: (
@@ -103,13 +99,6 @@ export const copy = {
     "Transfers across the displayed network boundary",
   networkFinancialBoundaryDescription:
     "The boundary contains the anchor and every endpoint in this filtered network table. Each eligible transfer touching that boundary counts once in its original currency. Incoming and outgoing include transfers that cross its edge.",
-  networkFinancialMetricLabels: {
-    gross_known: "Gross transfers",
-    external_known: "Incoming external funding",
-    internal_known: "Within the boundary",
-    outgoing_known: "Leaving the boundary",
-    unknown_amounts: "Records with unknown amounts",
-  },
   noNetworkTransfers:
     "No eligible transfers touch this network boundary in the selected scope.",
   rankingMethodLink: "How results are ordered",
@@ -227,11 +216,6 @@ export const copy = {
     outgoing: "Sent",
     self: "Self-transfers",
   },
-  entityTransferMetricLabels: {
-    entity_total: "Sum of known amounts",
-    entity_count: "Transfer records",
-    entity_unknown: "Records with undisclosed amounts",
-  },
   transferRecordHeading: "Documented transfer",
   transferIdentifierLabel: "Ledger transaction key",
   filingTransactionIdentifierLabel: "Filing transaction identifier",
@@ -306,19 +290,11 @@ export const copy = {
   filingDateLabel: "Filing date",
   noCalculationRecords: "No contributing records in this view.",
   nextCalculationRecords: "Next contributing records",
-  financialMetricLabels: {
-    gross_known: "Gross transfers",
-    external_known: "Incoming external funding",
-    internal_known: "Internal transfers",
-    outgoing_known: "Leaving the campaign",
-    unknown_amounts: "Records with unknown amounts",
-  },
-  coverageMetricLabels: {
-    entities: "entities",
-    records: "records",
-    claims: "claims",
-  },
-  calculationMethodVersion: (version: string) => "Method v" + version,
+  namedMetricVersion: (name: string, version: string) => name + " · Method v" + version,
+  metricFormula: (value: string) => "Formula · " + value,
+  metricInclusion: (value: string) => "Included records · " + value,
+  metricLimitations: (value: string) => "Limitations · " + value,
+  metricMethodologyVersion: (value: string) => "Methodology v" + value,
   searchResultsCount: (n: number) =>
     n + (n === 1 ? " result on this page" : " results on this page"),
   calculationAmount: (amount: string | null, currency: string) =>
@@ -333,33 +309,4 @@ export const copy = {
     entity: "Entity",
   },
   calculationUnavailable: "Calculation unavailable",
-  calculationDescriptions: {
-    entity_total:
-      "Method v1. Sum the known signed amounts for this organization, direction and currency. The ledger also lists any contributing records with an undisclosed amount.",
-    entity_count:
-      "Method v1. Count each current, documented transfer once within the organization, direction and currency shown on the profile. Self-transfers have their own group.",
-    entity_unknown:
-      "Method v1. Count current transactions with an undisclosed amount in the selected organization, direction and currency. An undisclosed amount has no numeric value.",
-    import:
-      "Method v1. The import manifest records the eligible rows in the original archive and its selection rule. These are the selected source records from the same archive checksum.",
-    entities: "Count of published entity IDs visible to this reader.",
-    records: "Count of source versions permitted for display to this reader.",
-    claims:
-      "Count of current published relationship IDs visible to this reader.",
-    documented_links:
-      "Method v1. Count distinct documented, unchallenged relationships incident to the anchor within the selected period, geography and category. A self-link counts once. Ties use the stable anchor identifier.",
-    documented_transfers:
-      "Method v1. Count distinct eligible transfer records incident to the anchor within the selected period, geography and category. Each transaction counts once. Ties use the stable anchor identifier.",
-    rank: "Count distinct matching relationships touching at least one documented, unchallenged campaign member.",
-    gross_known:
-      "Sum known amounts for current transactions touching the stated boundary, once per identity and currency.",
-    external_known:
-      "Sum known amounts entering from a non-member to a member, in the reported currency.",
-    internal_known:
-      "Sum known amounts for transfers between two members, in the reported currency.",
-    outgoing_known:
-      "Sum known amounts leaving a member for a non-member, in the reported currency.",
-    unknown_amounts:
-      "Count transactions with undisclosed amounts touching the stated boundary, by currency.",
-  },
 } as const;

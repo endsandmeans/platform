@@ -18,7 +18,7 @@ export function getBeneficiaryStatements(
       : "source_id=$1";
   return rows(
     `SELECT source_id,ordinal::text,locator,api.entry_statement('beneficiary',jsonb_build_object('quotation',statement)) AS statement,predicate,publisher,source_kind,classification
-    FROM api.beneficiary_statement WHERE ${where} ORDER BY source_id,ordinal`,
+    FROM api.beneficiary_statement WHERE ${where} /* metric:source_entry_order */ ORDER BY source_id,ordinal`,
     [id],
   );
 }

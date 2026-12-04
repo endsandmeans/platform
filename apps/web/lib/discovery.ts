@@ -1,25 +1,15 @@
+import { metricIdsFor, type MetricId } from "./metrics";
 import { param, type Params } from "./research";
 import { branchLimits } from "./networkBranches";
 
-// These two versioned definitions share their contributing rows with the audit ledger.
-export const anchorMetrics = {
-  documented_links: {
-    version: "1",
-    basis: "api.anchor_metric_records",
-    population: "documented, unchallenged relationships",
-  },
-  documented_transfers: {
-    version: "1",
-    basis: "api.anchor_metric_records",
-    population: "current, documented transfers",
-  },
-} as const;
-export type AnchorMetric = keyof typeof anchorMetrics;
+export const anchorMetrics = metricIdsFor("getRankedNetworkAnchors", "ranking");
+export type AnchorMetric = MetricId;
+export function isAnchorMetric(value: string): value is AnchorMetric {
+  return anchorMetrics.some((key) => key === value);
+}
 export function anchorMetric(params: Params): AnchorMetric {
   const key = param(params, "order");
-  return Object.hasOwn(anchorMetrics, key)
-    ? (key as AnchorMetric)
-    : "documented_links";
+  return isAnchorMetric(key) ? key : "documented_links";
 }
 export function networkDepth(params: Params) {
   return Math.max(

@@ -112,6 +112,7 @@ async function Page({
       )}
       <ResearchSection title={copy.relatedCitationsHeading}>
         <RecordList
+          order="citation_order"
           control="open-cited-source"
           entries={citations.map((c) => ({
             id: c.id + c.stance,

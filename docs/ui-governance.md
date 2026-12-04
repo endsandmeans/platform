@@ -71,3 +71,7 @@ Playwright runs the built site at 390 × 844 and 1440 × 900. It checks axe rule
 ## Published page and citation version
 
 Every research page uses `lib/publishedPage.tsx` to read the figures, attributions and release identifier from one read-only transaction. The named page frame owns the main content and footer together, including on client navigation. The citation primitive, footer and coverage section use the same version component. Locate it with `npm run ui:where -- component.PublishedDataVersion`. The page registry check rejects an unframed research route.
+
+## Metric ownership
+
+Use `npm run ui:where -- metric.gross_known` to find a definition and its implementation owners. `RecordList` requires an ordering method. Calculation citations carry the metric ID, edition and separate links to the contributing rows and the named definition. Reader-query aggregate and ordering expressions, along with application sorts and reductions, carry a `/* metric:... */` pointer immediately before the operation. `npm run check:ui` rejects a missing pointer, an unknown edition or an operation outside its registered owner. The PostgreSQL install rejects edits to published editions.

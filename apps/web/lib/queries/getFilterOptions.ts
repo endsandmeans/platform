@@ -18,6 +18,6 @@ export function getFilterOptions(): Promise<FilterOption[]> {
         FROM allowed p JOIN api.geographic_reference g ON g.version_id=p.place_version_id AND g.dataset=p.dataset
       UNION ALL SELECT 'role',role,role,NULL,NULL,NULL,NULL,NULL FROM allowed
     ), distinct_options AS (
-      SELECT DISTINCT ON (key,value) * FROM options ORDER BY key,value,valid_from DESC NULLS LAST,label
-    ) SELECT key,value,label,code,code_scheme,reference_url,locator FROM distinct_options ORDER BY key,label,value`);
+      SELECT DISTINCT ON (key,value) * FROM options /* metric:filter_order */ ORDER BY key,value,valid_from DESC NULLS LAST,label
+    ) SELECT key,value,label,code,code_scheme,reference_url,locator FROM distinct_options /* metric:filter_order */ ORDER BY key,label,value`);
 }

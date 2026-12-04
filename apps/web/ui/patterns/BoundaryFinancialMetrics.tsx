@@ -1,7 +1,9 @@
+import { metricLabel } from "../../lib/metrics";
 import { copy } from "../copy";
 import { calculationCitation } from "../citations";
 import {
   MetricGroup,
+  MetricMethodLink,
   ResearchSection,
   SupportingText,
   EmptyState,
@@ -33,6 +35,9 @@ export function BoundaryFinancialMetrics({
             ? copy.networkFinancialBoundaryDescription
             : copy.financialBoundaryDescription}
         </SupportingText>
+        {totals.length > 1 && (
+          <MetricMethodLink metric="financial_group_order" />
+        )}
         {totals.map((t) => (
           <MetricGroup
             key={t.currency}
@@ -46,9 +51,7 @@ export function BoundaryFinancialMetrics({
                 "unknown_amounts",
               ] as const
             ).map((key) => [
-              (network
-                ? copy.networkFinancialMetricLabels
-                : copy.financialMetricLabels)[key],
+              metricLabel(key, boundary),
               t[key] ?? copy.noKnownAmount,
               calculationCitation(key, { ...params, currency: t.currency }),
             ])}

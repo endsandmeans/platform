@@ -1,10 +1,6 @@
+import { metricName } from "../../lib/metrics";
 import type { FilterOption } from "../../lib/queries/getFilterOptions";
-import {
-  anchorMetric,
-  anchorMetrics,
-  networkDepth,
-  type AnchorMetric,
-} from "../../lib/discovery";
+import { anchorMetric, anchorMetrics, networkDepth } from "../../lib/discovery";
 import { copy } from "../copy";
 import { date, param, type Params } from "../../lib/research";
 import { researchLink, routes } from "../navigation";
@@ -35,21 +31,21 @@ export function NetworkDiscoveryControls({
         aria-label={copy.networkRankingLabel}
         {...slot("networkDepthChoices")}
       >
-        {(Object.keys(anchorMetrics) as AnchorMetric[]).map((key) => (
+        {anchorMetrics.map((key) => (
           <ResearchLink
             key={key}
             control="select-network-ranking"
             current={key === metric}
             href={researchLink(routes.atlas, params, { order: key, after: "" })}
           >
-            {copy.networkRankLabels[key]}
+            {metricName(key)}
           </ResearchLink>
         ))}
       </Nav>
       <NetworkDepthNavigation params={params} depth={depth} action={action} />
       <SupportingText>
         {copy.networkScopeSummary(
-          copy.networkRankLabels[metric],
+          metricName(metric),
           depth,
           from || to
             ? copy.networkPeriodRange(

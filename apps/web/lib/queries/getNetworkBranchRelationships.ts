@@ -8,7 +8,7 @@ export function getNetworkBranchRelationships(
 ): Promise<Edge[]> {
   return rows<Edge>(
     `${edgeSelect} WHERE ${relationshipFilter} AND (NOT $8::bool OR (r.classification='documented' AND NOT r.challenged)) AND $6::uuid IN(r.subject,r.object)
- ORDER BY r.id LIMIT $7`,
+ /* metric:record_order */ ORDER BY r.id LIMIT $7`,
     [
       ...filterArgs(params),
       root,

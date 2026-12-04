@@ -35,17 +35,17 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
     ), filing_matches AS MATERIALIZED (
       SELECT DISTINCT ON (source_id) source_id,field,value FROM api.filing_field
       WHERE $6 <> '' AND field IN ('FILE_NUM','TRAN_ID','SCHEDULE_B_SUB_ID','SUB_ID','OBJECT_ID','IMAGE_NUM')
-        AND lower(value)=lower($6) ORDER BY source_id,field
+        AND lower(value)=lower($6) /* metric:search_order */ ORDER BY source_id,field
     ), historical_names AS MATERIALIZED (
       SELECT DISTINCT ON (a.entity_id) a.entity_id,a.value,a.source_id,a.id,a.classification FROM api.entity_attribute a
       WHERE $6<>'' AND a.attribute='name' AND NOT a.is_current AND strpos(lower(a.value),lower($6))>0
-      ORDER BY a.entity_id,a.revision DESC,a.id
+      /* metric:search_order */ ORDER BY a.entity_id,a.revision DESC,a.id
     ), objective_matches AS MATERIALIZED (
       SELECT DISTINCT ON(entity_id) entity_id,source_id,ordinal::text AS objective_ordinal,
         coalesce(quotation,code||' · '||label||' · '||definition) AS words
       FROM api.stated_objective WHERE $6<>'' AND form IN ('quotation','code')
         AND strpos(lower(coalesce(quotation,code||' · '||label||' · '||definition)),lower($6))>0
-      ORDER BY entity_id,source_id,ordinal
+      /* metric:search_order */ ORDER BY entity_id,source_id,ordinal
     ), transfer_matches AS MATERIALIZED (
       SELECT assertion_id,namespace,transaction_key FROM api.transfer WHERE $6<>'' AND lower(transaction_key)=lower($6)
     ), hits AS (
@@ -76,7 +76,7 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
     ) SELECT id,kind,title,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal,attribute_id,historical_name
       FROM hits h WHERE $8='' OR (priority,title,kind,id,destination) > (
         SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8
-      ) ORDER BY priority,title,kind,id,destination LIMIT $10`,
+      ) /* metric:search_order */ ORDER BY priority,title,kind,id,destination LIMIT $10`,
     [
       ...args,
       query,

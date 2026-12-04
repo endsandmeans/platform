@@ -1,7 +1,7 @@
 import { rows } from "./client";
 import { filtered } from "./fragments";
 import { filterArgs, type Params, uuid } from "../research";
-import { anchorMetrics } from "../discovery";
+import { isAnchorMetric } from "../discovery";
 import { routes } from "../../ui/navigation";
 import type { SourcePointer } from "./types";
 
@@ -23,6 +23,7 @@ const coverage = {
 };
 const buckets = {
   gross_known: "true",
+  transaction_count: "true",
   external_known: "NOT b.payer_in AND b.payee_in",
   internal_known: "b.payer_in AND b.payee_in",
   outgoing_known: "b.payer_in AND NOT b.payee_in",
@@ -48,7 +49,7 @@ export async function getCalculationRecords(
       "SELECT id,publisher||' · '||source_key title,'source' destination,id source_id,NULL::uuid assertion_id,'documented' classification,'source' basis,NULL::text amount,NULL::text currency FROM api.source WHERE checksum_sha256=$1";
     args = [params.archive];
   } else if (
-    Object.hasOwn(anchorMetrics, metric) &&
+    isAnchorMetric(metric) &&
     typeof params.anchor === "string" &&
     uuid(params.anchor)
   ) {
@@ -107,7 +108,7 @@ export async function getCalculationRecords(
   } else return [];
   args.push(after || null);
   const result = await rows<BasisRow>(
-    `SELECT * FROM (${sql}) contributions WHERE ($${args.length}::uuid IS NULL OR id > $${args.length}) ORDER BY id LIMIT 51`,
+    `SELECT * FROM (${sql}) contributions WHERE ($${args.length}::uuid IS NULL OR id > $${args.length}) /* metric:ledger_order */ ORDER BY id LIMIT 51`,
     args,
   );
   return result.map((r) => ({ ...r, href: routes[r.destination](r.id) }));

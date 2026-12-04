@@ -5,15 +5,15 @@ import { routes } from "../navigation";
 import { SourceMarker } from "../primitives/Citations";
 import { sourceCitation, sharedSourceCitation } from "../citations";
 import { Table } from "../primitives/bootstrap";
-import { EmptyState, ResearchLink } from "../primitives/ResearchContent";
+import { EmptyState, ResearchLink, MetricMethodLink } from "../primitives/ResearchContent";
 export function RelationshipTable({ edges }: { edges: Edge[] }) {
   if (!edges.length)
     return <EmptyState>{copy.emptyRelationshipTable}</EmptyState>;
   const shared = sharedSourceCitation(edges.map(sourceCitation));
   return (
     <Table data-ui="RelationshipTable" {...componentOptions.relationshipTable}>
-      <caption {...(shared ? undefined : slot("accessibleTableCaption"))}>
-        {copy.relationshipTableCaption}
+      <caption>
+        {copy.relationshipTableCaption} <MetricMethodLink metric="record_order" />
         {shared && <SourceMarker citation={shared} />}
       </caption>
       <thead>

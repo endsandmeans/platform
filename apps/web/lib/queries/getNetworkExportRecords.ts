@@ -98,11 +98,11 @@ export function getNetworkExportRecords(
      s.reporting_start,s.reporting_start_precision,s.reporting_end,s.reporting_end_precision,s.fiscal_year,s.calendar_year,s.retrieved_at,s.license,s.attribution,s.terms_url,to_jsonb(p) - 'source_id' AS reuse_conditions,s.checksum_sha256,s.extraction,s.transformation
    FROM api.source s JOIN api.source_conditions p ON p.source_id=s.id WHERE s.export_allowed AND s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes UNION SELECT type_source_id FROM nodes)
  ) SELECT publication.data_version,publication.methodology_version,
-   (SELECT jsonb_agg(to_jsonb(n)||jsonb_build_object('evidence_status',coalesce(n.name_classification,'unverified')) ORDER BY n.id) FROM nodes n) nodes,
+   (SELECT jsonb_agg(to_jsonb(n)||jsonb_build_object('evidence_status',coalesce(n.name_classification,'unverified')) /* metric:export_order */ ORDER BY n.id) FROM nodes n) nodes,
    COALESCE((SELECT jsonb_agg((to_jsonb(s)-'ordinality')||jsonb_build_object('citations',(
-      SELECT jsonb_agg(to_jsonb(c)-'assertion_id' ORDER BY c.stance,c.source_id,c.locator) FROM citations c WHERE c.assertion_id=s.id
-   )) ORDER BY s.ordinality) FROM selected s),'[]') relationships,
-   COALESCE((SELECT jsonb_agg(to_jsonb(v) ORDER BY v.source_id) FROM sources v),'[]') sources
+      SELECT jsonb_agg(to_jsonb(c)-'assertion_id' /* metric:export_order */ ORDER BY c.stance,c.source_id,c.locator) FROM citations c WHERE c.assertion_id=s.id
+   )) /* metric:export_order */ ORDER BY s.ordinality) FROM selected s),'[]') relationships,
+   COALESCE((SELECT jsonb_agg(to_jsonb(v) /* metric:export_order */ ORDER BY v.source_id) FROM sources v),'[]') sources
  FROM api.entity CROSS JOIN api.data_version publication WHERE id=$1 AND api.entity.dataset='synthetic'
  AND EXISTS(SELECT FROM api.source WHERE export_allowed)
  AND NOT EXISTS(SELECT FROM api.source s WHERE NOT s.export_allowed AND

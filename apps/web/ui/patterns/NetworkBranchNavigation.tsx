@@ -8,6 +8,7 @@ import { copy } from "../copy";
 import {
   BodyText,
   ResearchLink,
+  MetricMethodLink,
   ResearchSection,
   SupportingText,
 } from "../primitives/ResearchContent";
@@ -41,6 +42,7 @@ export function NetworkBranchNavigation({
   return (
     <section data-ui="NetworkBranchNavigation">
       <ResearchSection title={copy.networkBranchesHeading}>
+        <MetricMethodLink metric="branch_order" />
         {nextPath && hasSpace && (
           <BodyText>
             <ResearchLink

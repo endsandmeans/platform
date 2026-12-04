@@ -24,6 +24,7 @@ export function StatedObjectives({
       >
         {records.length ? (
           <RecordList
+            order="source_entry_order"
             entries={records.map((record) => ({
               id: record.source_id + ":" + record.objective_ordinal,
               anchor: source

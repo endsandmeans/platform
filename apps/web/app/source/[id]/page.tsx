@@ -1,3 +1,4 @@
+import { MetricMethodLink } from "../../../ui/primitives/ResearchContent";
 import { publishedPage } from "../../../lib/publishedPage";
 import {
   MissingResearchRecord,
@@ -105,6 +106,8 @@ async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      {details.length > 1 && <MetricMethodLink metric="field_order" />}
+      {references.length > 1 && <MetricMethodLink metric="citation_order" />}
       <AttributeSuppressionNotice kind="source" id={id} />
       <EntityAttributes attributes={attributes} source />
       <OfficialEventTimeline events={events} source />
@@ -127,6 +130,7 @@ async function Page({
       )}
       <ResearchSection title={copy.availableVersionsHeading}>
         <RecordList
+          order="version_order"
           control="open-source-version"
           entries={history.map((h) => ({
             id: h.id,

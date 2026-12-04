@@ -24,7 +24,7 @@ export function getStatedObjectives(
     `SELECT o.*,o.ordinal::text AS objective_ordinal,e.name,
       api.entry_statement('objective_'||o.form,jsonb_build_object('quotation',o.quotation,'code',o.code,'label',o.label)) AS statement
     FROM ${view} o JOIN api.entity e ON (e.dataset,e.id)=(o.dataset,o.entity_id)
-    WHERE ${column}=$1 ORDER BY o.source_id,o.ordinal`,
+    WHERE ${column}=$1 /* metric:source_entry_order */ ORDER BY o.source_id,o.ordinal`,
     [id],
   );
 }

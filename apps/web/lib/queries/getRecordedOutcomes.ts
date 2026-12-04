@@ -16,7 +16,7 @@ export function getRecordedOutcomes(
     scope === "entity" ? "entity_id=$1 AND is_current" : "source_id=$1";
   return rows(
     `SELECT DISTINCT source_id,ordinal::text,locator,event_period,api.period_start(event_period) AS sort_start,event_type,api.entry_statement('official_event',jsonb_build_object('description',description)) AS statement,publisher
-    FROM api.recorded_outcome WHERE ${where} ORDER BY sort_start DESC,source_id,ordinal`,
+    FROM api.recorded_outcome WHERE ${where} /* metric:event_order */ ORDER BY sort_start DESC,source_id,ordinal`,
     [id],
   );
 }

@@ -136,6 +136,8 @@ def migrate(db=None):
         connection.execute(
             "SELECT core.install_claim_templates(%s)", (Jsonb(templates),)
         )
+        metrics = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
+        connection.execute("SELECT core.install_metric_definitions(%s)", (Jsonb(metrics),))
     from ingestion.source_terms import mirror
 
     mirror(db)

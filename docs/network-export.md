@@ -12,7 +12,7 @@ Open a network, set its filters and branches, then choose **Download this networ
 | `methodology_version` | Active methodology version used to identify the release. |
 | `dataset` | `synthetic` for the local demonstration login. |
 | `view` | Focus ID, effective depth, active filters, admitted branches, partial-coverage label, limits and ordered assertion IDs for the selected path. |
-| `methodology` | Version, link and bounded traversal/path rules. |
+| `methodology` | Version, link, bounded traversal and path rules, and registered orderings with their definition links. |
 | `nodes` | Published entity IDs, names and types. An absent direct source is labeled unverified. |
 | `relationships` | Current assertion IDs, stable claim keys, revisions, endpoints, statement, evidence class, challenge status, attribution, dates, limitations and cited source locators. Amounts are decimal strings in the reported currency. An undisclosed amount is null. |
 | `sources` | Referenced version IDs, publisher, document identifier, dates, checksum, extraction, transformation, reuse conditions and permitted original link. |

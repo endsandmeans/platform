@@ -33,6 +33,20 @@ if (demo) test("source and calculation citations carry the footer release across
   await expect(footer).toHaveAttribute("data-version",version);
 });
 
+if (demo) test("a directory order and network ranking open their registered definitions", async ({page}) => {
+  await page.goto("/");
+  const order=page.locator('[data-control="open-metric-definition"][href*="metric=name_order"]');
+  await order.click();
+  await expect(page.locator('[data-ui="MetricDefinitionFields"]')).toContainText("Entity name order");
+  await expect(page.locator('[data-ui="MetricDefinitionFields"]')).toContainText("Limitations");
+  await page.goto("/?order=documented_transfers");
+  await page.locator('[data-control="open-ranking-methodology"]').click();
+  await expect(page.locator('[data-ui="MetricDefinitionFields"]')).toContainText("Documented transfers");
+  await expect(page.locator('[data-ui="MetricDefinitionFields"]')).toContainText("Method v1");
+  await page.goto("/methodology?metric=documented_transfers&metric_version=999");
+  await expect(page.getByText("Calculation unavailable")).toBeVisible();
+});
+
 for (const path of paths)
   test("route accessibility " + path, async ({ page }) => {
     const errors = [];
@@ -124,7 +138,7 @@ if (demo)
     if (testInfo.project.name === "mobile") await link.tap();
     else await link.click();
     await expect(
-      page.getByText(/Sum known amounts for current transactions/),
+      page.getByText("Sum the known signed decimal amounts once per current transfer identity where either endpoint is inside.", {exact:true}),
     ).toBeVisible();
     await expect(page.getByText("100.00 USD", { exact: true })).toHaveCount(2);
     await expect(page.getByText("5.25 USD", { exact: true })).toHaveCount(1);
@@ -397,6 +411,7 @@ if (!unavailable)
     expect(data.schema_version).toBe(1);
     expect(data.view.partial).toBe(true);
     expect(data.methodology.version).toBe("1");
+    expect(data.methodology.ordering).toContainEqual({metric:"export_order",version:"1",href:"/methodology?metric=export_order&metric_version=1#calculation-method"});
     expect(data.relationships.map((r) => r.id)).toEqual(expected);
     const sources = new Set(data.sources.map((s) => s.source_id));
     for (const r of data.relationships) {

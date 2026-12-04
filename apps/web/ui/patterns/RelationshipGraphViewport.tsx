@@ -34,7 +34,7 @@ export function RelationshipGraphViewport({
               <span>
                 {copy.graphCounts(entities, relationships)}
                 <SourceMarker
-                  citation={displayedRecordsCitation("network-records", true)}
+                  citation={displayedRecordsCitation("drawn_graph_counts","network-records", true)}
                 />
               </span>
               <ButtonGroup

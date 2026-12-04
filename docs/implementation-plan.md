@@ -34,6 +34,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | --- | --- | --- |
 | Migrating an applied database can rewrite checksums or silently replay DDL | Before changing the migration entry point | Compare maintained SQL runners against the existing transaction and ledger. Test fresh setup, replay, drift and rollback. |
 | A citation can carry a different release from its figures, or a withheld source can identify itself through a version | Before attaching the stamp | Fingerprint only the reader’s admitted release and test replay, role isolation, publication changes and consistency between HTML and JSON. |
+| A new ordering or formula can change what looks important without changing its citation | Before changing ranking or accounting | Register the version, eligible rows, formula and limitations. Link every user-facing ordered collection and computed figure to its definition and check the implementing queries. |
 | A local review login could be reused for a hosted service | Before restoring any prepared source | Separate the local database grant and reject the local credential without an explicit loopback startup context. |
 | An objectives extractor could display a code definition from another publisher, publish a paraphrase or turn an empty field into a statement of nondisclosure | Before exposing an objective field | Read the source version’s exact permitted fields, require the publisher’s complete code definition and verify both missing and explicit nondisclosure. |
 | A dated event beside payments can imply causal success, and a third party’s statement can be mistaken for an official finding | Before showing events or beneficiaries | Restrict events to the issuing authority, disclose timing on every mixed profile, and carry the original publisher’s source type on each beneficiary statement. |
@@ -65,13 +66,17 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.9 Bulk loading and volume budgets | Measured; four scale budgets failed | import_records.py, fec_transfers.py, fec_transfer_import.sql, profile/search/graph | Both connectors use transactional COPY with replay and rollback tests. [All four measurements and tuning trials](operations/volume-test.md) are recorded. Larger changes await review before scale. |
 | 5.10 Maintained database tooling | Verified on native PostgreSQL | scripts/db.py migration ledger and ingestion plumbing | [Database tooling decision](decisions/2026-12-04-database-tooling.md). Use Psycopg for parameters and COPY. Keep the atomic migration ledger and its file checksums. |
 | 5.11 Published data stamp | Verified locally | reader dataset, citations, footer, coverage and export | Footer, coverage and citations use one reader snapshot. The export returns its final rechecked release. Replay, changed inputs, reader isolation and a concurrent withdrawal are exercised. |
-| 5.12 Metric registry | Pending | queries, copy.calculationDescriptions, homepage, profiles and methodology | Register every ranking and total with formula, scope and limitations. Enforce ownership. |
+| 5.12 Metric registry | Verified locally | queries, copy.calculationDescriptions, homepage, profiles and methodology | The registry owns computations and presentation ordering. Method links retain the ledger scope and edition. Static and database checks enforce ownership and immutable versions. |
 | 5.13 Versioned data contract | Pending | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
 | 5.14 Central formatting | Pending | date and currency formatting in routes, components and copy | Centralize locale and precision handling. Enforce through UI checks. |
 | 5.15 Publication rules for people | Pending | core.entity, fixture director, search/graph/export | Require sourced public capacity. Exclude people from bulk exports. |
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Metric registry verification
+
+The [metric and ordering registry](../apps/web/ui/metric-registry.json) defines 39 methods. Both ranking choices derive from their registered owner. Each ordered record list names its method. Amount and count citations retain their contributing rows and link to a versioned definition. The synthetic export identifies its order and path methods. New unregistered aggregations and sorts failed the static gate. PostgreSQL rejected a changed definition under its original version, retained both editions of a test successor and advanced the release identifier. The local gate passed 39 Python and database tests, 13 UI and metric tests and 70 headless cases.
 
 ### Published data version verification
 

@@ -1,3 +1,4 @@
+import { metricHref, metricVersion, type MetricId } from "../lib/metrics";
 import {
   routes,
   sourceEntryId,
@@ -8,7 +9,14 @@ import {
 import type { SourcePointer } from "../lib/queries/types";
 export type Citation =
   | { kind: "source"; sourceId: string; href: string; classification: string }
-  | { kind: "calculation"; href: string; partial: boolean; version: "1" };
+  | {
+      kind: "calculation";
+      href: string;
+      partial: boolean;
+      metric: MetricId;
+      version: string;
+      methodHref: string;
+    };
 export function sourceCitation(row: SourcePointer): Citation | null {
   if (!row.source_id) return null;
   const anchor =
@@ -30,11 +38,12 @@ export function sourceCitation(row: SourcePointer): Citation | null {
   };
 }
 export function calculationCitation(
-  metric: string,
+  metric: MetricId,
   p: Params = {},
   partial = true,
 ): Citation {
   const query = new URLSearchParams({ metric });
+  const version = metricVersion(metric);
   for (const key of [
     "archive",
     "members",
@@ -51,15 +60,25 @@ export function calculationCitation(
   return {
     kind: "calculation",
     href: routes.methodology + "?" + query,
-    version: "1",
+    metric,
+    version,
+    methodHref: metricHref(metric, version, query),
     partial,
   };
 }
 export function displayedRecordsCitation(
+  metric: MetricId,
   anchor: string,
   partial: boolean,
 ): Citation {
-  return { kind: "calculation", href: "#" + anchor, partial, version: "1" };
+  return {
+    kind: "calculation",
+    href: "#" + anchor,
+    partial,
+    metric,
+    version: metricVersion(metric),
+    methodHref: metricHref(metric),
+  };
 }
 
 // Keep every assertion locator when several values share a document version.

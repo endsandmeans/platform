@@ -52,7 +52,7 @@ async function Network({
   } = view;
   const members = Array.from(
     new Set([id, ...edges.flatMap((e) => [e.subject, e.object])]),
-  ).sort();
+  ) /* metric:member_order */.sort();
   const totals = await getNetworkFinancialTotals(members, p);
   const selected = param(p, "inspect");
   const selectedEdge = edges.find((e) => selected === "claim." + e.id);

@@ -29,7 +29,7 @@ export function readBranches(value: string): Branch[] {
       continue;
     result.set(chain, { path, pages: Number(count) });
   }
-  return [...result.values()].sort(
+  return [...result.values()] /* metric:branch_order */.sort(
     (a, b) =>
       a.path.length - b.path.length ||
       a.path.join(".").localeCompare(b.path.join(".")),

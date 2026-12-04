@@ -1,3 +1,9 @@
+import {
+  metricHref,
+  metricName,
+  metricVersion,
+  type MetricId,
+} from "../../lib/metrics";
 import { copy } from "../copy";
 import { CitedValue } from "./Citations";
 import { sharedSourceCitation, type Citation } from "../citations";
@@ -175,11 +181,13 @@ export type ListEntry = {
   href?: string;
 };
 export function RecordList({
+  order,
   entries,
   control,
   ranked = false,
   directory = false,
 }: {
+  order: MetricId;
   entries: ListEntry[];
   control?: ControlName;
   ranked?: boolean;
@@ -190,6 +198,7 @@ export function RecordList({
   const Item = directory ? Col : ListGroupItem;
   return (
     <div data-ui="RecordList">
+      <MetricMethodLink metric={order} />
       {shared && <CitedValue value={null} citation={shared} markerOnly />}
       <List
         as={ranked ? "ol" : "ul"}
@@ -257,5 +266,15 @@ export function DiscoveryColumns({
         {anchors}
       </Col>
     </Row>
+  );
+}
+
+export function MetricMethodLink({ metric }: { metric: MetricId }) {
+  return (
+    <small data-ui="MetricMethodLink" {...slot("metricMethodLink")}>
+      <ResearchLink control="open-metric-definition" href={metricHref(metric)}>
+        {copy.namedMetricVersion(metricName(metric), metricVersion(metric))}
+      </ResearchLink>
+    </small>
   );
 }

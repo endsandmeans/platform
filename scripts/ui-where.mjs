@@ -43,6 +43,11 @@ for (const group of templates.statements[0].expression.properties) {
     });
   }
 }
+const metrics = ts.parseJsonText(g.metricRegistry, readFileSync(join(root,g.metricRegistry),"utf8"));
+for (const item of metrics.statements[0].expression.properties) {
+  entries.push({kind:"metric",name:item.name.text,file:g.metricRegistry,
+    line:metrics.getLineAndCharacterOfPosition(item.name.getStart(metrics)).line+1});
+}
 const matches = entries.filter(
   (e) =>
     !requested || requested === e.name || requested === e.kind + "." + e.name,

@@ -1,3 +1,4 @@
+import { metricName } from "../../lib/metrics";
 import { AttributeSuppressionNotice } from "../patterns/SuppressionNotice";
 import { EntityAttributes } from "../patterns/EntityAttributes";
 import type { EntityAttribute } from "../../lib/queries/getEntityAttributes";
@@ -22,6 +23,7 @@ import {
   MetricGroup,
   SupportingText,
   EmptyState,
+  MetricMethodLink,
   RecordFields,
   RecordList,
 } from "../primitives/ResearchContent";
@@ -75,6 +77,7 @@ export function RecordProfile({
         {declarations.length > 0 && (
           <ResearchSection title={copy.campaignDeclarationHeading}>
             <RecordList
+              order="declaration_order"
               entries={declarations.map((d) => ({
                 id: d.source_id!,
                 title: d.declaration,
@@ -86,6 +89,7 @@ export function RecordProfile({
         )}
         {identifiers.length > 0 && (
           <ResearchSection title={copy.officialIdentifiersHeading}>
+            <MetricMethodLink metric="identifier_order" />
             <RecordFields
               entries={identifiers.map((item) => [
                 item.namespace,
@@ -100,6 +104,7 @@ export function RecordProfile({
             {transferTotals.length ? (
               <>
                 <SupportingText>{copy.entityTransferScope}</SupportingText>
+                {transferTotals.length > 1 && <MetricMethodLink metric="financial_group_order" />}
                 {transferTotals.map((group) => (
                   <MetricGroup
                     key={group.direction + group.currency}
@@ -115,7 +120,7 @@ export function RecordProfile({
                         "entity_unknown",
                       ] as const
                     ).map((metric) => [
-                      copy.entityTransferMetricLabels[metric],
+                      metricName(metric),
                       group[metric] ?? copy.noKnownAmount,
                       calculationCitation(metric, {
                         entity: id,
@@ -157,6 +162,7 @@ export function RecordProfile({
         <ResearchSection title={copy.profileSourcesHeading}>
           {sources.length ? (
             <RecordList
+              order="document_order"
               control="open-profile-source"
               entries={sources.map((s) => ({
                 id: s.id,

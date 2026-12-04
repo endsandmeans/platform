@@ -24,7 +24,7 @@ export function findVisiblePath(
   const incoming = mode.startsWith("incoming"),
     money = mode.endsWith("-transfers");
   const adjacent = new Map<string, Edge[]>();
-  for (const edge of [...edges].sort((a, b) => a.id.localeCompare(b.id))) {
+  for (const edge of [...edges] /* metric:path_order */.sort((a, b) => a.id.localeCompare(b.id))) {
     if (
       money &&
       (!edge.currency ||

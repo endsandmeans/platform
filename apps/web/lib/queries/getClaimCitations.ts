@@ -5,7 +5,7 @@ export function getClaimCitations(id: string): Promise<CitationRecord[]> {
     `WITH cited AS MATERIALIZED (
        SELECT stance,locator,assertion_id,source_id FROM api.evidence WHERE assertion_id=$1
      ), documents AS MATERIALIZED (SELECT * FROM api.source WHERE id IN (SELECT source_id FROM cited))
-     SELECT e.stance,e.locator,e.assertion_id,e.source_id,s.* FROM cited e JOIN documents s ON s.id=e.source_id ORDER BY e.stance,s.id`,
+     SELECT e.stance,e.locator,e.assertion_id,e.source_id,s.* FROM cited e JOIN documents s ON s.id=e.source_id /* metric:citation_order */ ORDER BY e.stance,s.id`,
     [id],
   );
 }

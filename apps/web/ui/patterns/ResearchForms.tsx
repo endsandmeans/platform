@@ -1,3 +1,4 @@
+import { MetricMethodLink } from "../primitives/ResearchContent";
 import type { FilterOption } from "../../lib/queries/getFilterOptions";
 import { ResearchLink, SupportingText } from "../primitives/ResearchContent";
 import { copy } from "../copy";
@@ -115,6 +116,7 @@ export function RelationshipFilterForm({
       action={action}
       {...slot("filterForm")}
     >
+      {options.length > 1 && <MetricMethodLink metric="filter_order" />}
       <PreservedFields
         params={params}
         names={["q", "focus", "depth", "order", "basis"]}

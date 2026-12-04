@@ -20,6 +20,7 @@ import {
   ListGroupItem,
 } from "../primitives/bootstrap";
 import {
+  MetricMethodLink,
   ResearchSection,
   ResearchLink,
   SupportingText,
@@ -52,6 +53,7 @@ export function NetworkPathTrace({
   return (
     <section data-ui="NetworkPathTrace" id="network-path" tabIndex={-1}>
       <ResearchSection title={copy.networkPathHeading}>
+        <MetricMethodLink metric="path_order"/>
         <Form
           method="get"
           action={routes.network + "#network-path"}

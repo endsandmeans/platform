@@ -6,10 +6,10 @@ export function getRankedNetworkAnchors(
 ): Promise<(Entity & { score: number })[]> {
   return rows(
     `WITH ranked AS (
-      SELECT anchor_id,count(*)::integer score FROM api.anchor_metric_records($1,$2,$3,$4,$5,$6)
-      GROUP BY anchor_id ORDER BY score DESC,anchor_id LIMIT 8
+      SELECT anchor_id,/* metric:documented_links,documented_transfers */ count(*)::integer score FROM api.anchor_metric_records($1,$2,$3,$4,$5,$6)
+      GROUP BY anchor_id /* metric:documented_links,documented_transfers */ ORDER BY score DESC,anchor_id LIMIT 8
     ) SELECT e.id,e.name,e.kind,e.name_source_id source_id,e.name_classification classification,e.name_attribute_id attribute_id,ranked.score
-    FROM ranked JOIN api.entity e ON e.id=ranked.anchor_id ORDER BY ranked.score DESC,e.id`,
+    FROM ranked JOIN api.entity e ON e.id=ranked.anchor_id /* metric:documented_links,documented_transfers */ ORDER BY ranked.score DESC,e.id`,
     [...filterArgs(params), anchorMetric(params)],
   );
 }

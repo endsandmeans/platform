@@ -174,7 +174,7 @@ test("every independent value has its source or an explicit uncertainty label", 
   for (const tree of [
     createElement(MetricGroup, { entries }),
     createElement(RecordFields, { entries }),
-    createElement(RecordList, {
+    createElement(RecordList, { order: "record_order",
       entries: entries.map(([id, title, citation]) => ({
         id,
         title,
@@ -217,7 +217,7 @@ test("a shared document marker preserves every contributing assertion locator", 
   for (const tree of [
     createElement(MetricGroup, { entries }),
     createElement(RecordFields, { entries }),
-    createElement(RecordList, {
+    createElement(RecordList, { order: "record_order",
       entries: entries.map(([id, title, citation]) => ({
         id,
         title,
@@ -260,7 +260,7 @@ test("a partial total exposes the matching records and versioned method", () => 
     w.document
       .querySelector('[data-control="inspect-calculation-method"]')
       .getAttribute("href"),
-    records + "#calculation-method",
+    records + "&metric_version=1#calculation-method",
   );
   assert.match(w.document.body.textContent, /Method v1.*Partial/);
   w.close();

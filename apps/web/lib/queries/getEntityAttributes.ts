@@ -18,7 +18,7 @@ export function getEntityAttributes(
   const column = scope === "entity" ? "entity_id" : "source_id";
   return rows(
     `SELECT id AS attribute_id,entity_id,attribute,series,revision,value,statement,source_id,locator,classification,is_current
-    FROM api.entity_attribute WHERE ${column}=$1 ORDER BY entity_id,attribute,series,is_current DESC,revision DESC`,
+    FROM api.entity_attribute WHERE ${column}=$1 /* metric:attribute_order */ ORDER BY entity_id,attribute,series,is_current DESC,revision DESC`,
     [id],
   );
 }

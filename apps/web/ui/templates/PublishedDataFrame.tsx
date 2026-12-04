@@ -6,7 +6,7 @@ import {
   PublishedDataScope,
   PublishedDataVersion,
 } from "../primitives/PublishedDataVersion";
-import { ResearchLink } from "../primitives/ResearchContent";
+import { ResearchLink, MetricMethodLink } from "../primitives/ResearchContent";
 import { Container } from "../primitives/bootstrap";
 import { atlasBrand } from "../brand";
 import { copy } from "../copy";
@@ -34,6 +34,7 @@ export function PublishedDataFrame({
       </Container>
       <footer {...slot("footer")}>
         <Container {...slot("footerContents")}>
+          {credits.length > 1 && <MetricMethodLink metric="attribution_order" />}
           {credits.map((c) => (
             <CitedValue
               key={c.attribution}

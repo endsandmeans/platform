@@ -23,6 +23,7 @@ export function OfficialEventTimeline({
       <ResearchSection title={copy.officialEventTimelineHeading}>
         <SupportingText>{copy.eventTimingLimitation}</SupportingText>
         <RecordList
+          order="event_order"
           entries={events.map((event) => {
             const anchor = sourceEntryId("event", event.ordinal);
             return {
@@ -53,6 +54,7 @@ export function BeneficiaryStatements({
     <div data-ui="BeneficiaryStatements">
       <ResearchSection title={copy.beneficiaryStatementsHeading}>
         <RecordList
+          order="source_entry_order"
           entries={statements.map((record) => {
             const anchor = sourceEntryId("beneficiary", record.ordinal);
             return {

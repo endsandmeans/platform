@@ -8,7 +8,7 @@ export function getCampaignDeclarations(
   id: string,
 ): Promise<CampaignDeclaration[]> {
   return rows(
-    `SELECT source_id,api.entry_statement('campaign_declaration',jsonb_build_object('declaration',declaration)) AS declaration,locator FROM api.campaign_declaration WHERE entity_id=$1 ORDER BY source_id`,
+    `SELECT source_id,api.entry_statement('campaign_declaration',jsonb_build_object('declaration',declaration)) AS declaration,locator FROM api.campaign_declaration WHERE entity_id=$1 /* metric:declaration_order */ ORDER BY source_id`,
     [id],
   );
 }

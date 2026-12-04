@@ -1,3 +1,8 @@
+import {
+  metricHref,
+  metricVersion,
+  type MetricId,
+} from "../../../../lib/metrics";
 import { loadNetworkView } from "../../../../lib/networkView";
 import { getNetworkExportRecords } from "../../../../lib/queries/getNetworkExportRecords";
 import { demo } from "../../../../lib/dataset";
@@ -61,6 +66,18 @@ export async function GET(request: Request) {
         href: routes.methodology,
         scope: copy.networkExplorerLimits,
         path_selection: copy.networkPathMethod,
+        ordering: (
+          [
+            "export_order",
+            "record_order",
+            "branch_order",
+            "path_order",
+          ] satisfies MetricId[]
+        ).map((metric) => ({
+          metric,
+          version: metricVersion(metric),
+          href: metricHref(metric),
+        })),
       },
       view: {
         focus: view.id,

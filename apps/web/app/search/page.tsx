@@ -45,6 +45,7 @@ async function Search({
           <CitedValue
             value={copy.searchResultsCount(hits.length)}
             citation={displayedRecordsCitation(
+              "search_page_count",
               "search-results",
               Boolean(next || param(p, "after")),
             )}
@@ -53,6 +54,7 @@ async function Search({
       >
         {hits.length ? (
           <RecordList
+            order="search_order"
             control="open-search-result"
             entries={hits.map((h) => ({
               id: h.href,

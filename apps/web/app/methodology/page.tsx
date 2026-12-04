@@ -1,3 +1,5 @@
+import { isMetric, metricDefinition, metricVersion } from "../../lib/metrics";
+import { MetricDefinitionFields } from "../../ui/patterns/MetricDefinitionFields";
 import { publishedPage } from "../../lib/publishedPage";
 import { PublishedDataVersion } from "../../ui/primitives/PublishedDataVersion";
 import { getCalculationRecords } from "../../lib/queries/getCalculationRecords";
@@ -21,9 +23,23 @@ async function Methodology({
 }) {
   const p = await searchParams,
     metric = param(p, "metric");
+  const requestedVersion = param(p, "metric_version");
+  const version = isMetric(metric)
+    ? requestedVersion || metricVersion(metric)
+    : "";
+  const definition = isMetric(metric)
+    ? metricDefinition(metric, version)
+    : undefined;
+  const showLedger = Boolean(
+    definition &&
+    isMetric(metric) &&
+    version === metricVersion(metric) &&
+    definition.kind !== "order" &&
+    !["drawn_graph_counts", "search_page_count"].includes(metric),
+  );
   const [coverage, records] = await Promise.all([
     getImportCoverage(),
-    metric ? getCalculationRecords(metric, p) : Promise.resolve([]),
+    showLedger ? getCalculationRecords(metric, p) : Promise.resolve([]),
   ]);
   const next = new URLSearchParams();
   for (const [k, v] of Object.entries(p))
@@ -38,36 +54,42 @@ async function Methodology({
       <ResearchSection id="calculation-method" title={copy.countingHeading}>
         {metric && (
           <>
-            <BodyText>
-              {Object.hasOwn(copy.calculationDescriptions, metric)
-                ? copy.calculationDescriptions[
-                    metric as keyof typeof copy.calculationDescriptions
-                  ]
-                : copy.calculationUnavailable}
-            </BodyText>
-            <RecordList
-              control="open-calculation-record"
-              entries={records.slice(0, 50).map((r) => ({
-                id: r.id,
-                title: r.title,
-                href: r.href,
-                label: copy.calculationBasisLabels[r.basis],
-                citation: sourceCitation(r),
-                description: r.currency
-                  ? copy.calculationAmount(r.amount, r.currency)
-                  : undefined,
-              }))}
-            />
-            {!records.length && (
-              <BodyText>{copy.noCalculationRecords}</BodyText>
+            {definition ? (
+              <MetricDefinitionFields
+                definition={definition}
+                version={version}
+              />
+            ) : (
+              <BodyText>{copy.calculationUnavailable}</BodyText>
             )}
-            {records.length > 50 && (
-              <ResearchLink
-                control="next-calculation-records"
-                href={routes.methodology + "?" + next}
-              >
-                {copy.nextCalculationRecords}
-              </ResearchLink>
+            {showLedger && (
+              <>
+                <RecordList
+                  order="ledger_order"
+                  control="open-calculation-record"
+                  entries={records.slice(0, 50).map((r) => ({
+                    id: r.id,
+                    title: r.title,
+                    href: r.href,
+                    label: copy.calculationBasisLabels[r.basis],
+                    citation: sourceCitation(r),
+                    description: r.currency
+                      ? copy.calculationAmount(r.amount, r.currency)
+                      : undefined,
+                  }))}
+                />
+                {!records.length && (
+                  <BodyText>{copy.noCalculationRecords}</BodyText>
+                )}
+                {records.length > 50 && (
+                  <ResearchLink
+                    control="next-calculation-records"
+                    href={routes.methodology + "?" + next}
+                  >
+                    {copy.nextCalculationRecords}
+                  </ResearchLink>
+                )}
+              </>
             )}
           </>
         )}
@@ -87,6 +109,7 @@ async function Methodology({
           <BodyText>{copy.syntheticCoverageDescription}</BodyText>
         ) : coverage.length ? (
           <RecordList
+            order="import_order"
             entries={coverage.map((c) => ({
               id: c.archive_sha256,
               citation: calculationCitation("import", {

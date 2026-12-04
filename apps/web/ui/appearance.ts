@@ -1,5 +1,6 @@
 // Semantic presentation slots. Values come from Bootstrap or the graph theme.
 export const appearance = {
+  metricMethodLink: "d-block text-body-secondary mb-1",
   publicationVersion: "ms-1 text-body-secondary text-break",
   networkPathEdge: "network-path-edge",
   networkInspectForm: "d-flex flex-wrap align-items-center gap-2 mb-3",
@@ -25,7 +26,6 @@ export const appearance = {
   filterForm: "g-2 align-items-end border-top border-bottom py-3 mb-4",
   filterFieldColumn: "",
   filterSubmitColumn: "",
-  accessibleTableCaption: "visually-hidden",
   relationshipAmount: "d-block",
   networkCard: "mb-2",
   networkToolbar: "d-flex gap-2 align-items-center justify-content-between",

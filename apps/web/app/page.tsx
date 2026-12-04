@@ -1,3 +1,4 @@
+import { metricName, metricHref } from "../lib/metrics";
 import { publishedPage } from "../lib/publishedPage";
 import { copy } from "../ui/copy";
 import { sourceCitation, calculationCitation } from "../ui/citations";
@@ -59,7 +60,7 @@ async function Home({
       summary={
         <MetricGroup
           entries={coverage.map((row) => [
-            copy.coverageMetricLabels[row.metric],
+            metricName(row.metric),
             row.value,
             calculationCitation(row.metric),
           ])}
@@ -101,6 +102,7 @@ async function Home({
             <SupportingText>{copy.networkRankDescription}</SupportingText>
             {anchors.length ? (
               <RecordList
+                order={metric}
                 ranked
                 control="open-ranked-network"
                 entries={anchors.map((a) => ({
@@ -114,7 +116,7 @@ async function Home({
                   }),
                   description: copy.networkRankScore(
                     a.score,
-                    copy.networkRankLabels[metric],
+                    metricName(metric),
                   ),
                 }))}
               />
@@ -123,7 +125,7 @@ async function Home({
             )}
             <ResearchLink
               control="open-ranking-methodology"
-              href={routes.methodology}
+              href={metricHref(metric)}
             >
               {copy.rankingMethodLink}
             </ResearchLink>
@@ -149,6 +151,7 @@ async function Home({
           </SupportingText>
           {entities.length ? (
             <RecordList
+              order="name_order"
               directory
               control="open-directory-entity"
               entries={entities.map((e) => ({

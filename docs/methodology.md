@@ -98,3 +98,9 @@ Two independently cited registration fields must contain the identical identifie
 Copy the data version beside the cited source or calculation. The footer and coverage section give the same identifier. It begins with `em1-` and identifies the reader's admitted release and methodology. A download takes its version from the same final query that rechecks every selected source. If an input is withdrawn during traversal, that query reads the newer publication state.
 
 The database hashes the admitted import receipts, immutable source-version contents, source-specific review receipts, terms, active methodology, claim templates, geographic versions, authorized identity redirects and relevant suppression history. Replaying an identical import leaves the version stable. An operator can compare the identifier on a retained database snapshot with `SELECT * FROM api.data_version` under the corresponding reader role. The identifier does not grant access to withheld evidence or provide a historical lookup service.
+
+## Ranking, counts and presentation order
+
+Each quantitative label links to the specific metric edition used for that figure. The definition names its eligible records, formula, methodology and limitations. Ordered lists link to their ordering rule. An alphabetical directory and a publisher's entry order have no interpretation as rankings of influence. Use **Underlying records** to inspect the population behind a count or amount. The network download lists its ordering methods and versions.
+
+The [metric registry](../apps/web/ui/metric-registry.json) owns the definitions. PostgreSQL preserves each installed edition and incorporates it into the data version. A change to the method requires an additional edition. An old definition can still be read by specifying its metric and version. Current contributing records belong to the currently installed edition and current data version.

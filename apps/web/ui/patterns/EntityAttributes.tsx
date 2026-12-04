@@ -21,6 +21,7 @@ export function EntityAttributes({
         }
       >
         <RecordList
+          order="attribute_order"
           entries={attributes.map((a) => ({
             id: a.attribute_id,
             anchor: source
