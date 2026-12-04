@@ -31,6 +31,7 @@ import {
 } from "../primitives/ResearchContent";
 import { CitedValue } from "../primitives/Citations";
 
+// A traced path reads in the direction of each recorded relationship, from payer to recipient.
 export function NetworkPathTrace({
   params,
   focus,
@@ -38,6 +39,7 @@ export function NetworkPathTrace({
   target,
   mode,
   path,
+  featured = false,
 }: {
   params: Params;
   focus: string;
@@ -45,6 +47,7 @@ export function NetworkPathTrace({
   target: string;
   mode: TraceMode | null;
   path: Edge[];
+  featured?: boolean;
 }) {
   const entities = new Map<string, string>();
   for (const e of edges) {
@@ -53,96 +56,122 @@ export function NetworkPathTrace({
   }
   entities.delete(focus);
   if (!entities.size && !target) return null;
+  const ordered = mode?.startsWith("incoming") ? [...path].reverse() : path;
+  const chained = ordered.every(
+    (e, i) => i === 0 || ordered[i - 1].object === e.subject,
+  );
+  const form = (
+    <Form
+      method="get"
+      action={routes.network + "#network-path"}
+      {...slot("networkInspectForm")}
+    >
+      <PreservedFields
+        params={params}
+        names={queryFields.filter(
+          (key) => key !== "traceTo" && key !== "traceMode",
+        )}
+      />
+      <FormLabel htmlFor="network-path-target">
+        {copy.networkPathTarget}
+      </FormLabel>
+      <FormSelect
+        name="traceTo"
+        id="network-path-target"
+        required
+        defaultValue={target}
+        key={target}
+        data-control="choose-network-path-target"
+      >
+        <option value="">{copy.chooseNetworkRecord}</option>
+        {[...entities].map(([id, name]) => (
+          <option value={id} key={id}>
+            {name}
+          </option>
+        ))}
+      </FormSelect>
+      <FormLabel htmlFor="network-path-direction">
+        {copy.networkPathDirection}
+      </FormLabel>
+      <FormSelect
+        name="traceMode"
+        id="network-path-direction"
+        defaultValue={mode ?? traceModes[0]}
+        key={mode}
+        data-control="choose-network-path-direction"
+      >
+        {traceModes.map((m) => (
+          <option value={m} key={m}>
+            {copy.networkPathModes[m]}
+          </option>
+        ))}
+      </FormSelect>
+      <Button type="submit" data-control="trace-network-path">
+        {copy.traceNetworkPath}
+      </Button>
+    </Form>
+  );
   return (
-    <section data-ui="NetworkPathTrace" id="network-path" tabIndex={-1}>
+    <section
+      data-ui="NetworkPathTrace"
+      id="network-path"
+      tabIndex={-1}
+      {...slot(featured ? "networkPathFeatured" : "networkPathPanel")}
+    >
       <ResearchSection title={copy.networkPathHeading}>
-        <MetricMethodLink metric="path_order"/>
-        <Form
-          method="get"
-          action={routes.network + "#network-path"}
-          {...slot("networkInspectForm")}
-        >
-          <PreservedFields
-            params={params}
-            names={queryFields.filter(
-              (key) => key !== "traceTo" && key !== "traceMode",
-            )}
-          />
-          <FormLabel htmlFor="network-path-target">
-            {copy.networkPathTarget}
-          </FormLabel>
-          <FormSelect
-            name="traceTo"
-            id="network-path-target"
-            required
-            defaultValue={target}
-            key={target}
-            data-control="choose-network-path-target"
-          >
-            <option value="">{copy.chooseNetworkRecord}</option>
-            {[...entities].map(([id, name]) => (
-              <option value={id} key={id}>
-                {name}
-              </option>
-            ))}
-          </FormSelect>
-          <FormLabel htmlFor="network-path-direction">
-            {copy.networkPathDirection}
-          </FormLabel>
-          <FormSelect
-            name="traceMode"
-            id="network-path-direction"
-            defaultValue={mode ?? traceModes[0]}
-            key={mode}
-            data-control="choose-network-path-direction"
-          >
-            {traceModes.map((m) => (
-              <option value={m} key={m}>
-                {copy.networkPathModes[m]}
-              </option>
-            ))}
-          </FormSelect>
-          <Button type="submit" data-control="trace-network-path">
-            {copy.traceNetworkPath}
-          </Button>
-        </Form>
-        <SupportingText>{copy.networkPathMethod}</SupportingText>
-        {demo && <PublicChainSummary path={path} incoming={Boolean(mode?.startsWith("incoming"))} />}
         {target && (
           <>
             {path.length > 0 ? (
-              <ListGroup as="ol" numbered>
-                {path.map((e) => (
-                  <ListGroupItem as="li" key={e.id}>
-                    <CitedValue
-                      citation={sourceCitation(e)}
-                      value={
-                        <ResearchLink
-                          control="inspect-network-path-step"
-                          href={networkInspectionLink(params, "claim." + e.id)}
-                        >
-                          {copy.networkEdgeLabel(
-                            e.src,
-                            e.predicate.replaceAll("_", " "),
-                            e.dst,
-                          )}
-                        </ResearchLink>
-                      }
-                    />
-                    <SupportingText><LastDocumented date={e.documentation} citedSourceId={e.source_id} assertionId={e.id} /></SupportingText>
-                    {e.currency && (
-                      <SupportingText>
-                        {copy.calculationAmount(e.amount, e.currency)}
-                      </SupportingText>
+              <ListGroup as="ol" {...slot("pathFlow")}>
+                {ordered.map((e, i) => (
+                  <ListGroupItem as="li" key={e.id} {...slot("pathStep")}>
+                    {(i === 0 || !chained) && (
+                      <span {...slot("pathNode")}>{e.src}</span>
                     )}
-                    {e.challenged && (
-                      <SupportingText>{copy.publishedChallenge}</SupportingText>
-                    )}
+                    <span {...slot("pathEdge")}>
+                      <ResearchLink
+                        control="inspect-network-path-step"
+                        href={networkInspectionLink(params, "claim." + e.id)}
+                        accessibleName={(e.currency ? copy.calculationAmount(e.amount, e.currency) + copy.separator : "") + copy.networkEdgeLabel(
+                          e.src,
+                          e.predicate.replaceAll("_", " "),
+                          e.dst,
+                        )}
+                      >
+                        {e.currency
+                          ? copy.calculationAmount(e.amount, e.currency)
+                          : e.predicate.replaceAll("_", " ")}
+                      </ResearchLink>
+                      <span {...slot("pathEdgeMeta")}>
+                        <LastDocumented
+                          date={e.documentation}
+                          citedSourceId={e.source_id}
+                          assertionId={e.id}
+                        />
+                        <CitedValue
+                          value={null}
+                          citation={sourceCitation(e)}
+                          markerOnly
+                        />
+                      </span>
+                      {e.challenged && (
+                        <span {...slot("pathEdgeMeta")}>
+                          {copy.publishedChallenge}
+                        </span>
+                      )}
+                    </span>
+                    <span {...slot("pathNode")}>{e.dst}</span>
                   </ListGroupItem>
                 ))}
               </ListGroup>
             ) : (
               <BodyText>{copy.networkPathUnavailable}</BodyText>
+            )}
+            {demo && (
+              <PublicChainSummary
+                path={path}
+                incoming={Boolean(mode?.startsWith("incoming"))}
+              />
             )}
             <BodyText>
               <ResearchLink
@@ -159,6 +188,11 @@ export function NetworkPathTrace({
             </BodyText>
           </>
         )}
+        <div {...slot("pathControls")}>
+          <MetricMethodLink metric="path_order" />
+          {form}
+          <SupportingText>{copy.networkPathMethod}</SupportingText>
+        </div>
       </ResearchSection>
     </section>
   );

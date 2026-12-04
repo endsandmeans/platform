@@ -244,6 +244,10 @@ export const copy = {
   graphCounts: (entities: number, relationships: number) =>
     display.number(entities) + " entities · " + display.number(relationships) + " relationships",
   graphZoomGroup: "Network zoom",
+  graphLegendFunding: "Funding",
+  graphLegendOther: "Other relationship",
+  graphLegendPath: "Traced path",
+  graphLegendFocus: "Focus entity",
   zoomOutLabel: "Zoom out",
   zoomOutSymbol: "−",
   zoomInLabel: "Zoom in",

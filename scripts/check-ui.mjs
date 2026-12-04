@@ -1,5 +1,6 @@
 // ESLint enforces syntax and import policy. This check resolves actual registry owners.
-import { readdirSync } from "node:fs";
+import { themeIssues } from "./theme-policy.mjs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import ts from "typescript";
 import { governance as g } from "../ui-governance.config.mjs";
@@ -8,7 +9,7 @@ const parsed = ts.readConfigFile(join(root, g.tsconfig), ts.sys.readFile);
 const config = ts.parseJsonConfigFileContent(parsed.config, ts.sys, root);
 const program = ts.createProgram(config.fileNames, config.options);
 const checker = program.getTypeChecker();
-const issues = [];
+const issues = themeIssues(readFileSync(join(root, g.theme), "utf8"));
 const used = new Set();
 const routes = new Set(Object.values(owners.route));
 const rendered = new Set(),

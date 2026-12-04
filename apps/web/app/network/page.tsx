@@ -75,12 +75,31 @@ async function Network({
         <CitedValue value={entity.name} citation={sourceCitation(entity)} />
       }
       description={copy.networkExplorerDescription}
+      summary={
+        <BoundaryFinancialMetrics
+          headline
+          totals={totals}
+          params={{ ...p, members: members.join(",") }}
+          boundary="network"
+        />
+      }
     >
       <RelationshipFilterForm
         params={p}
         options={options}
         action={routes.network}
       />
+      {target && (
+        <NetworkPathTrace
+          featured
+          params={p}
+          focus={id}
+          edges={edges}
+          target={target}
+          mode={mode}
+          path={path}
+        />
+      )}
       {usesDocumentedEvidence(p) ? (
         <NetworkDiscoveryControls
           params={p}
@@ -92,6 +111,7 @@ async function Network({
       )}
       <RelationshipGraph
         anchorLabel={entity.name}
+        anchorId={id}
         openBranches={open}
         edges={networkDrawing(edges, path, 16)}
         highlighted={path.map((e) => e.id)}
@@ -116,14 +136,16 @@ async function Network({
             : undefined
         }
       />
-      <NetworkPathTrace
-        params={p}
-        focus={id}
-        edges={edges}
-        target={target}
-        mode={mode}
-        path={path}
-      />
+      {!target && (
+        <NetworkPathTrace
+          params={p}
+          focus={id}
+          edges={edges}
+          target={target}
+          mode={mode}
+          path={path}
+        />
+      )}
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
       <RelationshipTable params={p} edges={edges} />
       <BoundaryFinancialMetrics

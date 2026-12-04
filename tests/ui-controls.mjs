@@ -302,7 +302,10 @@ test("parallel relationships and self-transfers have distinct directed evidence 
     const paths = edges.map(edge => w.document.querySelector('[href="/evidence/' + edge.id + '"] path'));
     assert.equal(new Set(paths.map(path => path.getAttribute("d"))).size, 3);
     for (const path of paths) {
-      assert.ok(path.getAttribute("d").length > 25);
+      const points = [...path.getAttribute("d").matchAll(/[ML]([-\d.]+),([-\d.]+)/g)].map(m => m.slice(1).map(Number));
+      assert.ok(points.length >= 2);
+      assert.ok(points.every(([x, y], i) => !i || x === points[i - 1][0] || y === points[i - 1][1]),
+        "All connector segments, including self-transfers, must follow an axis");
       assert.ok(w.document.getElementById(path.getAttribute("marker-end").slice(5, -1)));
     }
     for (const path of paths) {

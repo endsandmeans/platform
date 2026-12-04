@@ -81,3 +81,20 @@ Use `npm run ui:where -- metric.gross_known` to find a definition and its implem
 The `format` pointers locate the display of counts and decimals, currency, partial periods, UTC timestamps and numeric tokens inside governed statements. Use `npm run ui:where -- format.currency` to find the owner. Presentation components pass typed record values to that module. The checks reject local `Intl` and date/number formatting calls. Native date controls and API/URL fields retain canonical input values. Original publisher fields and quotations retain their exact text.
 
 Shared research links resolve through the [ResearchLink primitive](../apps/web/ui/primitives/ResearchLink.tsx) and the [destination scope rules](../apps/web/ui/sharedView.ts). The publication frame owns the share control and the [graph viewport](../apps/web/ui/patterns/RelationshipGraphViewport.tsx) owns its printable caption.
+
+## Design system
+
+The `$em-light` and `$em-dark` maps in `apps/web/ui/theme.scss` define the same roles.
+
+| Role | Tokens |
+| --- | --- |
+| Page, cards and header band | `--em-page`, `--em-paper`, `--em-band`, `--em-band-accent` |
+| Slate text, links, masthead and current selection | `--em-ink`, `--em-muted`, `--em-blue`, `--em-masthead`, `--em-masthead-text`, `--em-masthead-muted`, `--em-focus-node`, `--em-focus-label` |
+| Money, primary actions and their legible labels | `--em-funds`, `--em-funds-ink`, `--em-action`, `--em-action-text` |
+| Traced path, logo mark and demonstration banner | `--em-path`, `--em-highlight`, `--em-highlight-ink`, `--em-notice-bg`, `--em-notice-ink` |
+
+The header motif, shadows and Bootstrap overrides derive from those maps.
+
+Use the shared `ResearchPage` header band, `ResearchSection` panel, `RecordFields`, `RecordList`, `MetricGroup`, citation primitives and forms. Bind layout to named slots in `ui/appearance.ts`, including `readingColumn`, `headlineFigures`, `filterForm`, `fieldsList` and `evidenceClassification`. Panels use `--em-radius` (6 px). Controls and chips use `--em-radius-sm` (4 px). A headline metric has a level-two heading. Ledger groups inside a titled section have level-three headings. Citation markers retain the edition for assistive technology. The graph caption and footer display it.
+
+New pages compose registered components and queries. Add presentation to the shared owner and test the affected routes in both color modes and viewport sizes. The UI gate checks palette literals, shape tokens, component and control pointers, and unused slots and options.

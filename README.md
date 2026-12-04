@@ -56,7 +56,7 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 
 ## Project records
 
-* [UI ownership and change map](docs/ui-governance.md) · `npm run ui:where -- filter-geographic-role` locates a named control.
+* [UI ownership and change map](docs/ui-governance.md) · [Design system](docs/ui-governance.md#design-system) · `npm run ui:where -- filter-geographic-role` locates a named control.
 * [Implementation plan and checkpoint evidence](docs/implementation-plan.md) · [December 4 addenda review](docs/addenda-review-2026-12-04.md)
 * [Roadmap and limitations](ROADMAP.md)
 * [Architecture and local recovery](docs/architecture.md) · [Stack decision](docs/decisions/2026-12-03-local-research-stack.md)

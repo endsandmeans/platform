@@ -56,7 +56,9 @@ export function CitedValue({
   return (
     <span data-ui="CitedValue">
       {!markerOnly && (value ?? copy.valueUnknown)}{" "}
-      {citation?.kind === "source" && <small>{citation.classification}</small>}
+      {citation?.kind === "source" && (
+        <small {...slot("evidenceClassification")}>{citation.classification}</small>
+      )}
       <SourceMarker citation={citation} />
     </span>
   );

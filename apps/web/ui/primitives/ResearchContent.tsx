@@ -111,10 +111,12 @@ export function RecordFields({
 }
 export function MetricGroup({
   title,
+  headline = false,
   unreconciled = false,
   entries,
 }: {
   title?: string;
+  headline?: boolean;
   unreconciled?: boolean;
   entries: ReadonlyArray<readonly [string, ReactNode, Citation | null]>;
 }) {
@@ -122,7 +124,7 @@ export function MetricGroup({
   return (
     <div data-ui="MetricGroup">
       {shared && <CitedValue value={null} citation={shared} markerOnly />}
-      {title && <h3 {...slot("metricHeading")}>{title}</h3>}
+      {title && (headline ? <h2 {...slot("metricHeading")}>{title}</h2> : <h3 {...slot("metricHeading")}>{title}</h3>)}
       {unreconciled && <SupportingText>{copy.unreconciledTotals}</SupportingText>}
       <dl {...slot("metricList")}>
         {entries.map(([label, value, citation]) => (
@@ -148,6 +150,8 @@ export type ListEntry = {
   titleCitation?: Citation | null;
   citation: Citation | null;
   description?: ReactNode;
+  // A ranked score drawn relative to the first entry. The description states the value.
+  measure?: { value: number; max: number };
   label?: ReactNode;
   href?: string;
 };
@@ -206,6 +210,14 @@ export function RecordList({
             {e.description && (
               <div {...slot("recordDescription")}>{e.description}</div>
             )}
+            {e.measure && (
+              <meter
+                {...slot("recordMeasure")}
+                aria-hidden="true"
+                value={e.measure.value}
+                max={e.measure.max}
+              />
+            )}
             {!shared && (
               <CitedValue value={null} citation={e.citation} markerOnly />
             )}
@@ -225,16 +237,16 @@ export function DiscoveryColumns({
   return (
     <Row data-ui="DiscoveryColumns" {...slot("discoveryColumns")}>
       <Col
-        {...componentOptions.featuredNetworkColumn}
-        {...slot("featuredNetworkColumn")}
-      >
-        {network}
-      </Col>
-      <Col
         {...componentOptions.rankedNetworkAnchorsColumn}
         {...slot("rankedNetworkAnchorsColumn")}
       >
         {anchors}
+      </Col>
+      <Col
+        {...componentOptions.featuredNetworkColumn}
+        {...slot("featuredNetworkColumn")}
+      >
+        {network}
       </Col>
     </Row>
   );
