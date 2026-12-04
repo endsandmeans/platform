@@ -14,6 +14,22 @@ Addenda 1 and 2 were present. The working tree was clean and incremental F2 was 
 | 4.6 Race pages | Pending | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
 | 4.7 Public entry point | Pending | Race selection, cited chains, counts, explainers and direct access to the research view. |
 
+### Audit of existing surfaces
+
+The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.
+
+| Component | Conflict with Addendum 3 | Revision or implementation checkpoint |
+| --- | --- | --- |
+| Homepage and discovery | The current route opens on ranked networks. | Revised spec §§7–8. Checkpoint 4.7 moves the default entry and preserves the research view. |
+| Claim templates | Version 1 renders individual relationships. | At 4.1 extend the registry through a forward migration and verify each cited token. Retain version 1. |
+| Fixtures | The volume corpus has transfers and organizations, but no contest, candidate position or focus code. | Extend synthetic fixtures at 4.2 and 4.6. Keep real sources bounded. |
+| Entity profile and ledger | The profile already loads stated objectives and entity transfer totals independently. | At 4.4 reuse the ledger and citation queries for the tree and reconcile each level. |
+| Landscape | Expanded entries have a lower verification standard. | No expanded entry supports the four new decisions. Verify a primary source before relying on one. |
+| Volume checks | The current harness covers home, profile, search and graph. | Add each new public route and its budget as it is implemented. |
+| Publication governance | Earlier product documents deferred the first user and did not define the focus comparison. | Decisions, roadmap, founder actions, spec, methodology and standing instructions updated. |
+
+**Raised in advance.** When implementing 4.3, an expenditure might fall inside the windows of several receipts. Define the eligible denominator and count each expenditure once before testing the threshold. At 4.4, keep different currencies separate when calculating a share. At 4.6, distinguish an undisclosed funder from a contest with no filing in the edition.
+
 ## F2 incremental publication experiment
 
 **Paused on 2026-12-04.** Resume here on `feat/session-1-data-foundation`. The completed [full-refresh prototype](decisions/2026-12-04-published-record-access.md) is at `33a5702`. Its four route budgets passed, but a withdrawal forced a 250.83-second rebuild and the live total exceeded the five-second statement limit. The [landscape review](landscape.md#expanded-scan) is also on this branch.

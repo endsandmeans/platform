@@ -136,3 +136,20 @@ Opening a bare record address selects the available edition. When a shared editi
 The graph caption identifies the evidence classes, arrow conventions, displayed scope, period and data edition in the graph itself, including in print. The preview text is shared across records and never repeats a query, claim or name. Connections do not establish coordination, control or intent.
 
 The printable graph caption states the evidence selection. Ranked discovery includes only documented, unchallenged records and names the anchor metric. A profile or unrestricted explorer admits all eligible evidence classes. When a reader expands a branch, the caption names the admitted expansion and distinguishes the initial depth from the branch traversal limit.
+
+## Public layer specification
+
+The following methods govern Addendum 3 implementation. The [checkpoint register](implementation-plan.md#addendum-3-public-layer) records which methods a reader can use.
+
+| Method | Rule and evidence |
+| --- | --- |
+| Chain summaries | Render a versioned token sequence. Each name, amount and date resolves to a published value and source locator. Link the method. Timing arithmetic about a dated official event carries the timing notice. |
+| Focus comparison | Map publisher-assigned codes through a single versioned crosswalk, initially NTEE major groups. Report “same stated focus”, “different stated focus” or “no stated focus”. Missing or unmapped codes yield “no stated focus”. Names, quotes and descriptions never supply a category. |
+| Base rate | Count documented transfers linking different stated focuses and divide by all documented transfers in the same edition and scope, including those lacking a code. Display scope and date. Below the registered minimum count, display “not enough records to compare”. |
+| Single-source committee | One source supplied at least 80% of the committee’s period receipts. |
+| Pass-through spending | One source supplied at least 80% of period receipts and the intermediary reported independent expenditures of at least 50% of receipts within 60 days of receipt. |
+| Multi-step chain | At least three documented steps connect the origin to an expenditure. Publish the applicable thresholds, matching case count, scope, edition and explainer with each label. |
+| Funding tree | Follow outgoing documented transfers to a default depth of three, using the existing ledger’s currency and period boundaries. Show the share of recipient receipts and funder outflows. Resolve repeat nodes by reference, mark cycles, preserve undisclosed sources and allow expansion below the registered small-edge share. Pooled receipts establish concentration only. Attribution requires a documented earmark. |
+| Mechanism explainers | Cite published guidance, legislation, rulings or established research for general reasons. Use synthetic examples. Each version has a review record. Legal review is required before public deployment. |
+
+Shared views and exports of these features carry the edition, crosswalk and label versions and the base-rate scope.

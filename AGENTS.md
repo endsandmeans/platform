@@ -21,3 +21,5 @@ Networks are anchored sets of documented connections with stated metric, depth, 
 Register each deterministic product method, version and owner in `governance/computation.json`. Run `make test-computation` when changing application or ingestion dependencies or network calls. Learned methods never decide facts, matches, classifications or summaries. Reserve OCR for its founder trigger. Run `make test-licenses` on dependency changes. Inspect bundled code and native libraries as well as package license declarations.
 
 Before committing changes, run `make test-repository-artifacts` on the staged index. Keep original downloads and database dumps in private local storage. Only authored synthetic examples belong in `tests/fixtures/`. CI checks all commits reachable from the checkout, including files removed in a later commit.
+
+The first user is a member of the general public with no research background. Public-layer copy uses versioned, cited templates and the Addendum 3 §5 wording rules. Never state or score a specific entity’s motive or cause. Compare focus only from publisher-assigned codes through a versioned crosswalk.

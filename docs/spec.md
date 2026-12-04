@@ -142,6 +142,8 @@ The original organization's documented strategic interest may concern the candid
 
 The platform should be capable of documenting and exploring the complete chain:
 
+The funding tree and computed pattern labels present this multilayered example. Each step links to its source. Unless the filing records an earmark, show the intermediary’s receipts and spending separately. No path or focus comparison establishes motive or cause.
+
 Trace source-documented transfers and activities through their named participants. Show an official dated event separately on a timeline. A financial or activity path never ends in an assertion that it caused an outcome.
 
 However, it must distinguish between:
@@ -249,21 +251,15 @@ Build an evidence-based public research instrument.
 
 # 7. DISCOVERY-FIRST USER EXPERIENCE
 
-The homepage is the central product experience.
+The first reader is a member of the public with no research background. The homepage opens with a state and district race selector, recent large documented chains, pattern counts and mechanism explainers. Universal search and the research view remain available. Every public statement has a “Show the records” path to its evidence.
 
-Most existing databases require users to proactively enter search terms.
+A race page groups reported independent expenditures by spender and candidate, using the publisher’s candidate ID and support or oppose field. A reader can follow a spender’s funding tree, inspect its sources and reopen the research view. Use the same methods and ordering throughout the year.
 
-Ends & Means must instead present important, extensive and emerging influence networks immediately when users arrive.
+The funding tree follows documented transfers, shows receipt concentration and handles repeated nodes, cycles, undisclosed sources and small edges. Provide the equivalent accessible list. Compare focus using publisher-assigned codes and show the edition- and scope-specific base rate beside every different-focus marker. Pattern labels describe registered financial mechanics and link to versioned, cited explainers. Addendum 3 §§4–5 defines the accounting, wording and accessibility requirements.
 
-Users should not need prior knowledge of an organization, individual, donor or campaign to begin exploring.
+## Research view requirements
 
-The homepage should function as a continuously updated intelligence dashboard.
-
-Universal search must remain prominently available, but searching must not be a prerequisite for discovering information.
-
-## Homepage requirements
-
-The landing page should prominently display:
+The research view should prominently display:
 
 - Computed networks of documented connections
 - Interactive network visualizations showing actual connected entities
@@ -286,9 +282,9 @@ Users should immediately see the interconnected tendrils of influence.
 
 Every prominent visualization should lead to deeper exploration.
 
-## Homepage information hierarchy
+## Research view information hierarchy
 
-Design the homepage approximately as follows:
+Organize the research view as follows:
 
 1. Global navigation and universal search.
 2. Global data overview and coverage indicators.
@@ -310,7 +306,7 @@ The product should feel like an interactive atlas of influence rather than a con
 
 # 8. NETWORK DISCOVERY AND HOMEPAGE ORDERING
 
-The prominence of a homepage network must be based on transparent, measurable criteria.
+The public homepage orders chains and patterns by disclosed, registered metrics. Contest spending uses documented spending within the selected contest. The research view retains its network rankings and scope controls. Show the applicable edition, coverage and metric beside each ranking.
 
 Support ordering by:
 
