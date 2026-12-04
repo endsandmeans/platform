@@ -81,14 +81,21 @@ export function getNetworkExportRecords(
 ): Promise<ExportRecords[]> {
   return rows<ExportRecords>(
     `
- WITH selected AS (
+ WITH RECURSIVE people AS MATERIALIZED (SELECT id FROM api.entity WHERE kind='person'), candidates AS MATERIALIZED (
    SELECT r.id,r.claim_key,r.revision,r.subject,r.predicate,r.object,r.statement,r.statement_version,r.classification,r.challenged,r.attribution,r.limitations,
           r.methodology,r.effective_from,r.effective_to,r.effective_start_period,r.effective_start_precision,r.effective_end_period,r.effective_end_precision,t.booking_period,t.booking_period_precision,r.source_id,t.amount::text,t.currency,w.ordinality
    FROM unnest($2::uuid[]) WITH ORDINALITY AS w(id,ordinality)
    JOIN api.relationship r ON r.id=w.id LEFT JOIN api.transfer t ON t.assertion_id=r.id
+   WHERE r.subject NOT IN (SELECT id FROM people) AND r.object NOT IN (SELECT id FROM people)
+ ), reachable(id) AS (
+   SELECT e.id FROM api.entity e WHERE e.id=$1 AND e.kind<>'person'
+   UNION SELECT CASE WHEN c.subject=r.id THEN c.object ELSE c.subject END
+     FROM reachable r JOIN candidates c ON r.id IN (c.subject,c.object)
+ ), selected AS (
+   SELECT c.* FROM candidates c WHERE c.subject IN (SELECT id FROM reachable)
  ), nodes AS (
    SELECT e.id,e.kind,e.name,e.name_source_id source_id,e.name_attribute_id,e.type_source_id,e.type_attribute_id,e.type_classification,e.name_classification FROM api.entity e
-   WHERE e.id=$1 OR e.id IN(SELECT subject FROM selected UNION SELECT object FROM selected)
+   WHERE e.id IN (SELECT id FROM reachable)
  ), citations AS (
    SELECT ev.assertion_id,ev.source_id,ev.stance,ev.locator FROM api.evidence ev JOIN selected s ON s.id=ev.assertion_id
  ), sources AS (
@@ -103,7 +110,7 @@ export function getNetworkExportRecords(
       SELECT jsonb_agg(to_jsonb(c)-'assertion_id' /* metric:export_order */ ORDER BY c.stance,c.source_id,c.locator) FROM citations c WHERE c.assertion_id=s.id
    )) /* metric:export_order */ ORDER BY s.ordinality) FROM selected s),'[]') relationships,
    COALESCE((SELECT jsonb_agg(to_jsonb(v) /* metric:export_order */ ORDER BY v.source_id) FROM sources v),'[]') sources
- FROM api.entity CROSS JOIN api.data_version publication WHERE id=$1 AND api.entity.dataset='synthetic'
+ FROM api.entity CROSS JOIN api.data_version publication WHERE id=$1 AND api.entity.dataset='synthetic' AND kind<>'person'
  AND EXISTS(SELECT FROM api.source WHERE export_allowed)
  AND NOT EXISTS(SELECT FROM api.source s WHERE NOT s.export_allowed AND
    (s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes UNION SELECT type_source_id FROM nodes)

@@ -14,6 +14,7 @@ from scripts.db import ROOT, load_demo, migrate, psql
 from tests.http_flow import check
 from tests.suppression_flow import check_suppression
 from tests.resolution_flow import check_resolution
+from tests.person_flow import check_people
 
 
 def run(mode, db=None):
@@ -54,6 +55,7 @@ def run(mode, db=None):
             if mode=="demo" and db:
                 check_suppression(base,db)
                 check_resolution(base,db)
+                check_people(base,db)
         finally:
             if server.poll() is None:
                 os.killpg(server.pid,signal.SIGTERM)

@@ -72,3 +72,5 @@ Run the [million-transfer volume test](docs/operations/volume-test.md) with `mak
 The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.
 
 Use `npm run ui:where -- format.currency` for monetary display and `format.period` for partial dates. The same formatter serves research pages, tables and metrics.
+
+A synthetic person profile requires a cited institutional role. Downloads exclude people and their incident relationships. The [people policy](docs/privacy.md#people-and-institutional-capacity) documents correction and withdrawal.

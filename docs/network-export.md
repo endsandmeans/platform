@@ -2,9 +2,9 @@
 
 This download is available for local synthetic demonstrations only. The public-record server returns HTTP 404 before querying a network. Real public API and bulk export access require legal review and the pre-launch gate.
 
-Open a network, set its filters and branches, then choose **Download this network and its citations (JSON)**. The file contains the bounded table, including rows beyond the drawing’s sixteen-edge limit. The reader grants and publication views govern the download.
+Open a network, set its filters and branches, then choose **Download eligible network records and citations (JSON)**. The file contains the eligible part of the bounded table, including rows beyond the drawing’s sixteen-edge limit. It excludes people, edges touching them, and branches that lose their connection to the focus after those edges are removed. The reader grants and publication views govern the download.
 
-`GET /api/v1/network?focus=<entity-uuid>` accepts the same depth, category, geography, geographic role, date, branch and path parameters as the explorer. The endpoint returns a JSON attachment with schema version 1. An invalid or unpublished focus returns HTTP 404. Responses specify private, no-store caching. There is no cross-reader dataset switch.
+`GET /api/v1/network?focus=<entity-uuid>` accepts the same depth, category, geography, geographic role, date, branch and path parameters as the explorer. The endpoint returns a JSON attachment with schema version 1. An invalid, person or unpublished focus returns HTTP 404. Unrecognized filter values return HTTP 400 and are never echoed into the file. Responses specify private, no-store caching. There is no cross-reader dataset switch.
 
 | Field | Meaning |
 | --- | --- |

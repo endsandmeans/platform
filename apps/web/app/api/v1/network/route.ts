@@ -5,6 +5,8 @@ import {
 } from "../../../../lib/metrics";
 import { loadNetworkView } from "../../../../lib/networkView";
 import { getNetworkExportRecords } from "../../../../lib/queries/getNetworkExportRecords";
+import { getFilterOptions } from "../../../../lib/queries/getFilterOptions";
+import { date } from "../../../../lib/research";
 import { demo } from "../../../../lib/dataset";
 import { branchLimits, formatBranches } from "../../../../lib/networkBranches";
 import {
@@ -27,11 +29,23 @@ export async function GET(request: Request) {
     const values = input.getAll(key);
     params[key] = values.length === 1 ? values[0] : values;
   }
-  const view = await loadNetworkView(params);
   const headers = {
     "Cache-Control": "private, no-store",
     "X-Content-Type-Options": "nosniff",
   };
+  const filters: Record<string, string> = {};
+  for (const field of filterFields) {
+    const value = queryValue(params, field);
+    if (value) filters[field] = value;
+  }
+  const options = Object.keys(filters).some(k => k !== "from" && k !== "to")
+    ? await getFilterOptions() : [];
+  const invalid = Object.entries(filters).some(([key, value]) =>
+    key === "from" || key === "to" ? !date(value) :
+      !options.some(o => o.key === key && (o.value === value || (key === "place" && o.label === value)))
+  );
+  if (invalid) return Response.json({ error: copy.exportFilterUnavailable }, { status: 400, headers });
+  const view = await loadNetworkView(params);
   if (!view)
     return Response.json(
       { error: copy.recordUnavailableHeading },
@@ -50,9 +64,6 @@ export async function GET(request: Request) {
   const visibleNodes = new Set(records.nodes.map((n) => n.id));
   const branches = view.open.filter((b) =>
     b.path.every((id) => visibleNodes.has(id)),
-  );
-  const filters = Object.fromEntries(
-    filterFields.map((k) => [k, queryValue(params, k)]).filter(([, v]) => v),
   );
   const path = view.path.every((e) => available.has(e.id))
     ? view.path.map((e) => e.id)

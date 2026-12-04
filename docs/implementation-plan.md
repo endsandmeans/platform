@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| A person withheld at the profile can still be reconstructed from shared citations, person-linked edges, URL parameters or exports | Before any demonstration of a person profile | Bind institutional capacity to a current reviewed primary source. Exercise source withdrawal, dependent reads, mixed networks and person-focused downloads. |
 | Formatting money as binary floats can change a cited amount, and local time can move a reported day | Before changing presentation | Exercise exact decimal strings, incomplete periods and two locales. Keep publisher quotations and machine-readable values intact. |
 | An internal schema change can silently change the public row shape or remove a reader grant | Before changing a published view or routine | Freeze the v1 columns, types, function signatures and read permissions. Exercise both reader roles after forward migrations. |
 | Migrating an applied database can rewrite checksums or silently replay DDL | Before changing the migration entry point | Compare maintained SQL runners against the existing transaction and ledger. Test fresh setup, replay, drift and rollback. |
@@ -71,10 +72,16 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.12 Metric registry | Verified locally | queries, copy.calculationDescriptions, homepage, profiles and methodology | The registry owns computations and presentation ordering. Method links retain the ledger scope and edition. Static and database checks enforce ownership and immutable versions. |
 | 5.13 Versioned data contract | Verified locally | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
 | 5.14 Central formatting | Verified locally | date and currency formatting in routes, components and copy | Centralize locale and precision handling. Enforce through UI checks. |
-| 5.15 Publication rules for people | Pending | core.entity, fixture director, search/graph/export | Require sourced public capacity. Exclude people from bulk exports. |
+| 5.15 Publication rules for people | Verified locally | core.entity, fixture director, search/graph/export | Require sourced public capacity. Exclude people from bulk exports. |
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Person publication verification
+
+Open the fictional director's profile and follow the leadership-role citation to the exact appointment field. A withdrawn role or superseding source removes the profile, its search matches, incident relationships and private appointment source. The fictional institution retains its profile. Person-focused downloads return 404. Mixed-network files retain only connected eligible records, omit person-specific citations and remove person trace targets. Unrecognized filter text cannot be echoed into the download.
+
+The native checks passed 44 database/connector/policy tests, 17 UI/contract tests, 70 headless cases and the built public, synthetic, suppression, resolution and person HTTP flows. The local official reader retained 168 entities, 89 relationships, 504 attributes and 166 sources. Its person count was zero. [Current policy and withdrawal procedure](privacy.md#people-and-institutional-capacity).
 
 ### Display formatting verification
 

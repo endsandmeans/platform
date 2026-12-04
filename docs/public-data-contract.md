@@ -7,6 +7,7 @@ The web application connects with a dedicated login using the PostgreSQL catalog
 | Workflow | Entry points |
 | --- | --- |
 | Find an entity and trace its names | `entity`, `alias`, `entity_identifier`, `entity_attribute`, `entity_redirect` |
+| Inspect institutional capacity | `person_capacity` identifies the admitted person, institution, exact source field and reviewed role. |
 | Inspect an assertion and its source | `relationship`, `edge_record`, `evidence`, `entity_source`, `source`, `filing_field`, `source_conditions` |
 | Explore a network or calculate totals | `anchor_metric_records`, `walk`, `boundary_transfer_basis`, `boundary_totals`, `entity_transfer_basis` |
 | Identify a release and method | `data_version`, `metric_definition`, `coverage`, `contract_version` |

@@ -123,7 +123,8 @@
       "recorded_at timestamp with time zone",
       "is_current boolean",
       "statement text",
-      "statement_version integer"
+      "statement_version integer",
+      "institution_name text"
     ],
     "entity_identifier": [
       "dataset text",
@@ -196,6 +197,17 @@
       "dataset text",
       "origin uuid",
       "survivor uuid"
+    ],
+    "person_capacity": [
+      "dataset text",
+      "entity_id uuid",
+      "institution_id uuid",
+      "institution_name text",
+      "role text",
+      "source_id uuid",
+      "locator text",
+      "revision integer",
+      "id uuid"
     ],
     "place": [
       "dataset text",

@@ -127,7 +127,8 @@ async function Network({
         params={{ ...p, members: members.join(",") }}
         boundary="network"
       />
-      {demo && (
+      {demo && <SupportingText>{copy.personExportLimit}</SupportingText>}
+      {demo && entity.kind !== "person" && (
         <ResearchLink
           control="download-network-records"
           download
