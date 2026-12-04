@@ -1,24 +1,31 @@
 PYTHON ?= python3
+PROJECT_PYTHON := .local/python/bin/python
 DB ?= compose
 export EM_DB_BACKEND := $(DB)
 export NEXT_TELEMETRY_DISABLED := 1
 
 .PHONY: setup dev demo test test-data test-http import-fec import-irs stop
-setup:
+setup: setup-python
 	npm ci --cache .scratch/npm
-	$(PYTHON) scripts/db.py setup
+	$(PROJECT_PYTHON) scripts/db.py setup
+
+.PHONY: setup-python
+setup-python:
+	install -d -m 700 .local
+	$(PYTHON) -m venv .local/python
+	$(PROJECT_PYTHON) -m pip --disable-pip-version-check --cache-dir .scratch/pip install --only-binary=:all: -r requirements.txt
 
 dev:
-	$(PYTHON) scripts/db.py web
+	$(PROJECT_PYTHON) scripts/db.py web
 
 demo:
-	$(PYTHON) scripts/db.py demo
+	$(PROJECT_PYTHON) scripts/db.py demo
 
 test: test-computation test-ui test-data test-http
 
 .PHONY: test-computation
 test-computation:
-	$(PYTHON) -m scripts.check_computation
+	$(PROJECT_PYTHON) -m scripts.check_computation
 	node scripts/check-computation.mjs
 	node --test tests/computation.mjs
 
@@ -28,26 +35,26 @@ test-ui:
 	npm run test:ui
 
 test-data:
-	$(PYTHON) -m unittest discover -s tests -v
+	$(PROJECT_PYTHON) -m unittest discover -s tests -v
 
 test-http:
 	npm run build
-	$(PYTHON) -m scripts.check_http
+	$(PROJECT_PYTHON) -m scripts.check_http
 
 import-fec:
-	$(PYTHON) -m ingestion.import_records fec
+	$(PROJECT_PYTHON) -m ingestion.import_records fec
 
 import-irs:
-	$(PYTHON) -m ingestion.import_records irs
+	$(PROJECT_PYTHON) -m ingestion.import_records irs
 
 stop:
 	docker compose stop db
 
 .PHONY: import-fec-transfers
 import-fec-transfers:
-	$(PYTHON) -m ingestion.fec_transfers
+	$(PROJECT_PYTHON) -m ingestion.fec_transfers
 
 .PHONY: test-volume
 test-volume:
 	npm run build
-	$(PYTHON) -m scripts.volume run
+	$(PROJECT_PYTHON) -m scripts.volume run

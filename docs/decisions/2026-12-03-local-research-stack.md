@@ -1,5 +1,7 @@
 # Local research stack
 
+Historical first-slice decision. The [database tooling decision](2026-12-04-database-tooling.md) supersedes the original migration and ingestion plumbing.
+
 Accepted for the first working slice. PostgreSQL 16.16 runs in Compose or a dedicated native cluster. Plain SQL in migrations/ defines the data model. The v1 migration runner in scripts/db.py uses psql, a transaction, an advisory lock and SHA-256 checksums. A failed batch rolls back. Changing an applied migration fails setup. Add a numbered successor for schema changes.
 
 Node 24.14.0, npm 11.9.0, Python 3.13.13 and PostgreSQL 16.16 are the reproducibility baseline. Runtime pins live in .node-version, .python-version, package.json, package-lock.json and compose.yaml. PostgreSQL uses its permissive PostgreSQL License. The JavaScript dependency tree is locked; Next.js, React and node-postgres use MIT licenses. Python ingestion and unittest use the standard library.

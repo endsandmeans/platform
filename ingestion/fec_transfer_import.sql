@@ -1,10 +1,4 @@
-SELECT pg_advisory_xact_lock(21873005);
 CREATE TEMP VIEW incoming AS SELECT data FROM import_stage WHERE section='release';
-SELECT core.require_source_terms(data->>'terms_key') FROM incoming;
-SELECT EXISTS(SELECT FROM core.connector_snapshot s,incoming i WHERE
-  (s.source,s.period,s.digest)=(i.data->>'source',i.data->>'period',i.data->>'digest')) AS seen \gset
-\if :seen
-\else
 CREATE TEMP TABLE documents ON COMMIT DROP AS SELECT x.* FROM import_stage s
 CROSS JOIN LATERAL jsonb_to_record(s.data) x(
   id uuid,source_key text,url text,filed_on date,original jsonb,checksum text,extraction text,transformation text) WHERE s.section='documents';
@@ -67,4 +61,3 @@ SELECT 'public_record',data->>'source',data->>'period',data->>'jurisdiction',dat
  (data->>'eligible')::integer,(SELECT count(*) FROM transfers),data->>'terms_key' FROM incoming
 ON CONFLICT(dataset,source,archive_sha256,sample_rule) DO UPDATE SET
  eligible_count=excluded.eligible_count,selected_count=excluded.selected_count,imported_at=now();
-\endif

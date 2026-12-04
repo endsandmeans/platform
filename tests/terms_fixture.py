@@ -1,9 +1,9 @@
 """Policy for generated records in a disposable database. Never approve real sources."""
 
-import json
 import re
-from ingestion.source_terms import policy_from_file, sql_text
-from scripts.db import psql
+from ingestion.source_terms import policy_from_file
+from psycopg.types.json import Jsonb
+from scripts.db import writer
 
 
 def install(db, source):
@@ -21,8 +21,9 @@ def install(db, source):
         allow_export=False,
         allow_redistribution=False,
     )
-    psql(
-        f"INSERT INTO core.source_terms(terms_key,policy) VALUES ({sql_text(key)},{sql_text(json.dumps(policy))}::jsonb) ON CONFLICT DO NOTHING",
-        db,
-    )
+    with writer(db) as connection:
+        connection.execute(
+            "INSERT INTO core.source_terms(terms_key,policy) VALUES (%s,%s) ON CONFLICT DO NOTHING",
+            (key, Jsonb(policy)),
+        )
     return key

@@ -17,7 +17,7 @@ import zipfile
 from ingestion.source_terms import require
 from ingestion.source_http import download, fetch_bytes
 from ingestion.staging import copy_batch
-from scripts.db import ROOT
+from scripts.db import writer, ROOT
 
 MANIFEST = json.loads(
     Path(__file__).with_name("fec_transfers_manifest.json").read_text()
@@ -439,7 +439,7 @@ def build_payload(register, eligible, selected, filings, details, config):
 
 def ingest(transactions, master, filings=None, details=None, db=None, config=None):
     config = MANIFEST if config is None else config
-    require(config["terms_key"],db,limit=SAMPLE_SIZE)
+    require(config["terms_key"], db, limit=SAMPLE_SIZE)
     verify_file(transactions, config["transactions"]["sha256"])
     verify_file(master, config["committees"]["sha256"])
     register = committees(master)
@@ -452,9 +452,24 @@ def ingest(transactions, master, filings=None, details=None, db=None, config=Non
                 f"FEC {key} snapshot changed. Review the new version before importing."
             )
     payload = build_payload(register, eligible, selected, filing_rows, items, config)
-    groups = {key:payload[key] for key in ("documents","organizations","transfers")}
-    groups["release"] = [{key:value for key,value in payload.items() if key not in groups}]
-    copy_batch(groups, Path(__file__).with_name("fec_transfer_import.sql"), db)
+    groups = {key: payload[key] for key in ("documents", "organizations", "transfers")}
+    groups["release"] = [
+        {key: value for key, value in payload.items() if key not in groups}
+    ]
+    with writer(db) as connection:
+        connection.execute("SELECT pg_advisory_xact_lock(21873005)")
+        connection.execute(
+            "SELECT core.require_import_scope(%s,%s,true)",
+            (config["terms_key"], SAMPLE_SIZE),
+        )
+        previous = connection.execute(
+            "SELECT 1 FROM core.connector_snapshot WHERE (source,period,digest)=(%s,%s,%s)",
+            (payload["source"], payload["period"], payload["digest"]),
+        ).fetchone()
+        if previous is None:
+            copy_batch(
+                connection, groups, Path(__file__).with_name("fec_transfer_import.sql")
+            )
     return eligible, len(selected), len(payload["transfers"])
 
 

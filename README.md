@@ -11,6 +11,8 @@ make setup
 make demo
 ```
 
+Setup installs the pinned database driver into `.local/python`. Make targets use that environment. For direct Python commands, activate it with `source .local/python/bin/activate`. See the [database tooling decision](docs/decisions/2026-12-04-database-tooling.md).
+
 Open <http://127.0.0.1:3000>. Choose a ranked network, change its metric or depth, then follow its financial total to the contributing records. Source-declared campaigns are available through search and the entity directory. Search for “Orvindle Reading Room” to follow a historical name to its source field. Search the demonstration for “tidal archive” to open a verbatim objective and its source entry. Geographic filters display a reference code and keep the place ID in shared links. The Orvindle Relay demonstration profile has a dated official event timeline and a separately attributed beneficiary statement. Every demonstration page is labeled synthetic. Stop the server with Ctrl-C.
 
 Use `npm run ui:where -- claim-template.relationship.funds` to locate the wording shared by search, evidence and the synthetic export.

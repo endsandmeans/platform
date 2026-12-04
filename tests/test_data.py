@@ -1,5 +1,6 @@
 import csv
 import hashlib
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -10,7 +11,7 @@ import zipfile
 from ingestion.import_records import MANIFEST, ingest
 from ingestion import source_terms
 from tests.terms_fixture import install
-from scripts.db import ROOT, load_demo, migrate, psql, start
+from scripts.db import ROOT, compose_connection, load_demo, migrate, psql, start
 
 
 def uid(number):
@@ -46,6 +47,36 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
         self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|9")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
+
+    def test_compose_writer_uses_published_loopback_port(self):
+        port = {"target":5432, "published":"54327", "host_ip":"127.0.0.1"}
+        service = {"ports":[port], "environment":{"POSTGRES_PASSWORD":"fictional-local-password"}}
+        with patch("scripts.db.subprocess.run") as config:
+            self.addCleanup(compose_connection.cache_clear)
+            compose_connection.cache_clear()
+            config.return_value.stdout = json.dumps({"services":{"db":service}})
+            self.assertEqual(compose_connection(),{"user":"postgres","host":"127.0.0.1","port":"54327","password":"fictional-local-password"})
+            compose_connection.cache_clear()
+            port["host_ip"] = "0.0.0.0"
+            config.return_value.stdout = json.dumps({"services":{"db":service}})
+            with self.assertRaisesRegex(RuntimeError,"loopback"):
+                compose_connection()
+
+    def test_failed_migration_batch_rolls_back_ddl_and_ledger(self):
+        db = "em_test_" + uuid4().hex
+        psql("CREATE DATABASE " + db, "postgres")
+        try:
+            with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as directory:
+                root = Path(directory)
+                migrations = root / "migrations"
+                migrations.mkdir()
+                (migrations / "001_create.sql").write_text("CREATE TABLE batch_marker(id int);")
+                (migrations / "002_fail.sql").write_text("SELECT 1/0;")
+                with patch("scripts.db.ROOT",root), self.assertRaisesRegex(RuntimeError,"division by zero"):
+                    migrate(db)
+                self.assertEqual(psql("SELECT to_regclass('batch_marker') IS NULL, to_regclass('em_meta.migration') IS NULL",db).stdout.strip(),"t|t")
+        finally:
+            psql("DROP DATABASE " + db,"postgres")
 
     def test_migrations_repeat_and_reject_drift(self):
         migrate(self.db)

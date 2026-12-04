@@ -15,7 +15,7 @@ from urllib.request import urlopen
 from uuid import UUID, uuid4
 
 from ingestion.staging import copy_batch
-from scripts.db import ROOT, login, migrate, psql
+from scripts.db import writer, ROOT, login, migrate, psql
 from tests.http_flow import Page
 
 WORK = ROOT / ".scratch/volume"
@@ -62,11 +62,12 @@ def prepare():
         psql((FIXTURES / "organizations.sql").read_text(), db)
         for first in range(1, 1_000_001, 25_000):
             last = first + 24_999
-            copy_batch(
-                {"range": [{"first": first, "last": last}]},
-                FIXTURES / "transfers.sql",
-                db,
-            )
+            with writer(db) as connection:
+                copy_batch(
+                    connection,
+                    {"range": [{"first": first, "last": last}]},
+                    FIXTURES / "transfers.sql",
+                )
             print(f"Generated {last:,} of 1,000,000 transfers", flush=True)
         psql("ANALYZE", db)
         counts = psql(

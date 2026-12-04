@@ -11,7 +11,7 @@ import tempfile
 from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
-from scripts.db import ROOT
+from scripts.db import writer, ROOT
 from ingestion.staging import copy_batch
 from ingestion.source_terms import require
 from ingestion.source_http import download
@@ -74,17 +74,32 @@ def normalized(source, cfg, selected, digest):
 
 def ingest(source, file, db=None):
     cfg = MANIFEST[source]
-    terms=cfg["terms_key"]
-    require(terms,db,limit=LIMIT)
+    terms = cfg["terms_key"]
+    require(terms, db, limit=LIMIT)
     with file.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if digest != cfg["sha256"]:
-        raise ValueError("Archive checksum changed. Review the source revision and update its manifest.")
-    count, selected = sample(source,file)
-    metadata = {**cfg, "source":source, "digest":digest, "eligible":count, "rule":SAMPLE_RULE}
-    copy_batch({"release":[metadata], "records":normalized(source,cfg,selected,digest)},
-               Path(__file__).with_name("register_import.sql"),db)
-    return len(selected),count
+        raise ValueError(
+            "Archive checksum changed. Review the source revision and update its manifest."
+        )
+    count, selected = sample(source, file)
+    metadata = {
+        **cfg,
+        "source": source,
+        "digest": digest,
+        "eligible": count,
+        "rule": SAMPLE_RULE,
+    }
+    with writer(db) as connection:
+        copy_batch(
+            connection,
+            {
+                "release": [metadata],
+                "records": normalized(source, cfg, selected, digest),
+            },
+            Path(__file__).with_name("register_import.sql"),
+        )
+    return len(selected), count
 
 
 def main():

@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| Migrating an applied database can rewrite checksums or silently replay DDL | Before changing the migration entry point | Compare maintained SQL runners against the existing transaction and ledger. Test fresh setup, replay, drift and rollback. |
 | A local review login could be reused for a hosted service | Before restoring any prepared source | Separate the local database grant and reject the local credential without an explicit loopback startup context. |
 | An objectives extractor could display a code definition from another publisher, publish a paraphrase or turn an empty field into a statement of nondisclosure | Before exposing an objective field | Read the source version’s exact permitted fields, require the publisher’s complete code definition and verify both missing and explicit nondisclosure. |
 | A dated event beside payments can imply causal success, and a third party’s statement can be mistaken for an official finding | Before showing events or beneficiaries | Restrict events to the issuing authority, disclose timing on every mixed profile, and carry the original publisher’s source type on each beneficiary statement. |
@@ -61,7 +62,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.7 Entity resolution decisions | Verified | core.external_id, duplicate handling, profiles and profile links | Add evidenced exact-identifier decisions, reversible redirects and name-only negative cases. |
 | 5.8 Governed claim templates | Verified | free text in both importers and fixture, search, export and evidence | Use structured fields and shared registry templates for every rendered statement. |
 | 5.9 Bulk loading and volume budgets | Measured; four scale budgets failed | import_records.py, fec_transfers.py, fec_transfer_import.sql, profile/search/graph | Both connectors use transactional COPY with replay and rollback tests. [All four measurements and tuning trials](operations/volume-test.md) are recorded. Larger changes await review before scale. |
-| 5.10 Maintained database tooling | Pending | scripts/db.py migration ledger and ingestion plumbing | Evaluate, select and document tools while preserving applied checksums. |
+| 5.10 Maintained database tooling | Verified on native PostgreSQL | scripts/db.py migration ledger and ingestion plumbing | [Database tooling decision](decisions/2026-12-04-database-tooling.md). Use Psycopg for parameters and COPY. Keep the atomic migration ledger and its file checksums. |
 | 5.11 Published data stamp | Pending | reader dataset, citations, footer, coverage and export | Derive a reproducible version, display it and test changes and isolation. |
 | 5.12 Metric registry | Pending | queries, copy.calculationDescriptions, homepage, profiles and methodology | Register every ranking and total with formula, scope and limitations. Enforce ownership. |
 | 5.13 Versioned data contract | Pending | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
@@ -70,6 +71,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Database tooling verification
+
+The local database had 49 applied migration names, checksums and original timestamps. Their combined digest was identical before and after the driver switch. A fresh batch with a failure in its second file rolled back the first table and the ledger. Both connector replays, partial-failure rollback and the million-transfer generator passed through the driver. The normal production build and 66 headless cases passed. All 37 final Python and database tests passed, including loopback-only Compose port selection. Docker is unavailable on this host, so the actual container startup and connection await the hosted gate. [Tool evaluation](decisions/2026-12-04-database-tooling.md)
 
 ### Bulk-loading and volume checkpoint
 

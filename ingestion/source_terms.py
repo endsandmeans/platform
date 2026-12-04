@@ -10,7 +10,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
 
-from scripts.db import ROOT, psql
+from psycopg.types.json import Jsonb
+from scripts.db import ROOT, writer
 from ingestion.source_http import fetch_bytes
 
 TERMS = ROOT / "ingestion" / "terms"
@@ -18,10 +19,6 @@ TERMS = ROOT / "ingestion" / "terms"
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
-
-
-def sql_text(value):
-    return "convert_from(decode('" + value.encode().hex() + "','hex'),'UTF8')"
 
 
 class Article(HTMLParser):
@@ -105,16 +102,15 @@ def policy_from_file(key):
 
 
 def mirror(db=None):
-    statements = ["BEGIN;"]
-    for path in sorted(TERMS.glob("*.json")):
-        policy = policy_from_file(path.stem)
-        value = sql_text(json.dumps(policy, sort_keys=True))
-        statements.append(
-            f"""INSERT INTO core.source_terms(terms_key,policy)
-          VALUES ({sql_text(path.stem)},{value}::jsonb) ON CONFLICT(terms_key)
-          DO UPDATE SET policy=excluded.policy WHERE core.source_terms.policy IS DISTINCT FROM excluded.policy;"""
-        )
-    psql("\n".join(statements + ["COMMIT;"]), db)
+    with writer(db) as connection:
+        for path in sorted(TERMS.glob("*.json")):
+            policy = policy_from_file(path.stem)
+            connection.execute(
+                """INSERT INTO core.source_terms(terms_key,policy) VALUES (%s,%s)
+                ON CONFLICT(terms_key) DO UPDATE SET policy=excluded.policy
+                WHERE core.source_terms.policy IS DISTINCT FROM excluded.policy""",
+                (path.stem, Jsonb(policy)),
+            )
 
 
 def require(key, db=None, *, limit=30, local_sample=True):
@@ -124,19 +120,22 @@ def require(key, db=None, *, limit=30, local_sample=True):
         except (ValueError, OSError):
             flag(key, "manifest unavailable or changed", db)
             raise
-        matches = psql(
-            "SELECT policy="
-            + sql_text(json.dumps(policy))
-            + "::jsonb FROM core.source_terms WHERE terms_key="
-            + sql_text(key),
-            db,
-        )
-        if matches.stdout.strip() != "t":
+        with writer(db) as connection:
+            matches = connection.execute(
+                "SELECT policy=%s FROM core.source_terms WHERE terms_key=%s",
+                (Jsonb(policy), key),
+            ).fetchone()
+        if matches != (True,):
             flag(key, "manifest differs from database", db)
             raise ValueError(f"{key}: source terms mirror requires review")
     if type(limit) is not int or limit < 1 or type(local_sample) is not bool:
-        raise ValueError("A positive sample bound and explicit local scope are required")
-    psql(f"SELECT core.require_import_scope({sql_text(key)},{limit},{str(local_sample).lower()})", db)
+        raise ValueError(
+            "A positive sample bound and explicit local scope are required"
+        )
+    with writer(db) as connection:
+        connection.execute(
+            "SELECT core.require_import_scope(%s,%s,%s)", (key, limit, local_sample)
+        )
 
 
 def check(key, db=None, fetcher=fetch):
@@ -155,13 +154,11 @@ def check(key, db=None, fetcher=fetch):
 
 
 def flag(key, observed, db):
-    psql(
-        "UPDATE core.source_terms SET flagged=true,observed_digest="
-        + sql_text(observed)
-        + " WHERE terms_key="
-        + sql_text(key),
-        db,
-    )
+    with writer(db) as connection:
+        connection.execute(
+            "UPDATE core.source_terms SET flagged=true,observed_digest=%s WHERE terms_key=%s",
+            (observed, key),
+        )
 
 
 def approve(key, reviewer):
@@ -184,12 +181,11 @@ def approve(key, reviewer):
         stream.write(json.dumps(policy, indent=2, ensure_ascii=False) + "\n")
     new.replace(path)
     mirror()
-    psql(
-        "UPDATE core.source_terms SET flagged=false,observed_digest=NULL WHERE terms_key="
-        + sql_text(key)
-        + " AND policy->>'sha256'="
-        + sql_text(actual)
-    )
+    with writer() as connection:
+        connection.execute(
+            "UPDATE core.source_terms SET flagged=false,observed_digest=NULL WHERE terms_key=%s AND policy->>'sha256'=%s",
+            (key, actual),
+        )
     print(
         f"{key}: founder decision recorded. Commit the updated manifest to retain this decision."
     )

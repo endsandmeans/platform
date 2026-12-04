@@ -30,11 +30,11 @@ Both official government records are prepared for bounded local use. No founder 
 For either source, the founder reads the saved terms and records their own decision from the repository root. Replace `fec` with `irs` for the IRS. Use the same database environment as setup.
 
 ```sh
-python3 -m ingestion.source_terms approve fec --reviewer "Your full name"
+.local/python/bin/python -m ingestion.source_terms approve fec --reviewer "Your full name"
 ```
 
 The command verifies the saved copies against the live policies, records the reviewer's name, UTC timestamp and decision fingerprint, and updates the database mirror. Commit the changed policy manifest. Run the approval command only at its decide-by trigger. A founder decision cannot grant rights the provider withholds or supply a qualified legal review. The current prepared policy already permits the bounded local sample.
 
-Run `python3 -m ingestion.source_terms check` to compare both live terms sets with the saved versions. The checker compares normalized article text and outbound links for HTML, and normalized Markdown for the API policies. A change, unreadable article or failed fetch flags the affected database policy. Setup preserves the flag. Re-review the new terms and preserve the replacement snapshots and decision in Git before clearing it.
+Run `.local/python/bin/python -m ingestion.source_terms check` to compare both live terms sets with the saved versions. The checker compares normalized article text and outbound links for HTML, and normalized Markdown for the API policies. A change, unreadable article or failed fetch flags the affected database policy. Setup preserves the flag. Re-review the new terms and preserve the replacement snapshots and decision in Git before clearing it.
 
 The [synthetic record](../ingestion/terms/synthetic.json) authorizes only project-authored demonstration data. Reader credentials cannot modify terms. Every displayed source supplies its required credit. The real-data export route is closed under the pre-launch gate.

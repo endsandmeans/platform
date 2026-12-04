@@ -8,7 +8,7 @@ The fixture generates 20,000 fictional organizations, a separate identity source
 
 The reader runs with a maximum of six database connections, a three-second connection wait and a five-second statement limit. Each normal HTML page gets one warmup followed by three complete requests. Timing includes HTML parsing. Success requires a synthetic page with the expected research controls, record links and a matching name on the profile and search pages. An error page fails even when it returns HTTP 200. The slowest timed request must meet the budget set before loading the fixture.
 
-For query work, build once, then run `python3 -m scripts.volume prepare`, `python3 -m scripts.volume measure` and `python3 -m scripts.volume cleanup` in order. Measurement can be repeated. Results live under `.scratch/volume/`. A receipt identifies the disposable database. A second prepare refuses to overwrite the receipt. Setup, measurement and cleanup use the same cluster configuration. The single-command run cleans up after either a passing or failing benchmark.
+For query work, build once, then run `.local/python/bin/python -m scripts.volume prepare`, `.local/python/bin/python -m scripts.volume measure` and `.local/python/bin/python -m scripts.volume cleanup` in order. Measurement can be repeated. Results live under `.scratch/volume/`. A receipt identifies the disposable database. A second prepare refuses to overwrite the receipt. Setup, measurement and cleanup use the same cluster configuration. The single-command run cleans up after either a passing or failing benchmark.
 
 ## December 4 measurements
 

@@ -74,7 +74,7 @@
     "react-zoom-pan-pinch",
     "sanitize-html"
   ],
-  "python_packages": [],
+  "python_packages": ["psycopg", "psycopg-binary"],
   "publisher_origins": {
     "www.fec.gov": [
       "/files/bulk-downloads/",
