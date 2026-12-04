@@ -1,3 +1,5 @@
+import { EntityAttributes } from "../../../ui/patterns/EntityAttributes";
+import { getEntityAttributes } from "../../../lib/queries/getEntityAttributes";
 import {
   OfficialEventTimeline,
   BeneficiaryStatements,
@@ -35,10 +37,11 @@ export default async function Page({
   if (!uuid(id)) notFound();
   const [s] = await getSourceRecord(id);
   if (!s) notFound();
-  const [history, details, events, beneficiaries, objectives] =
+  const [history, details, attributes, events, beneficiaries, objectives] =
     await Promise.all([
       getSourceVersions(s.publisher, s.source_key),
       getFilingFields(id),
+      getEntityAttributes("source", id),
       getRecordedOutcomes("source", id),
       getBeneficiaryStatements("source", id),
       getStatedObjectives("source", id),
@@ -99,6 +102,7 @@ export default async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      <EntityAttributes attributes={attributes} source />
       <OfficialEventTimeline events={events} source />
       <BeneficiaryStatements statements={beneficiaries} source />
       <StatedObjectives records={objectives} source />

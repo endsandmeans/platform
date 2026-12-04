@@ -4,15 +4,6 @@ SELECT pg_advisory_xact_lock(21873003);
 CREATE OR REPLACE FUNCTION pg_temp.fixture_id(n integer) RETURNS uuid LANGUAGE sql IMMUTABLE AS
 $$ SELECT lpad(to_hex(n),32,'0')::uuid $$;
 
-INSERT INTO core.entity(dataset,id,kind,name,publishable)
-SELECT 'synthetic',pg_temp.fixture_id(n),kind,name,true FROM (VALUES
-    (1,'organization','Vellquoin Seedworks'),(2,'organization','Orvindle Relay'),
-    (3,'organization','Orvindle Relays'),(4,'organization','Kelmivane Forum'),
-    (5,'campaign','Trelluvo Loom'),(6,'campaign','Fenvoro Coil'),
-    (7,'person','Quelluvo Fenwickle'),(8,'cluster','Orvindle Pattern'),
-    (9,'organization','Trevvilo Bureau')
-) AS v(n,kind,name) ON CONFLICT DO NOTHING;
-
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,
     published_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
 SELECT 'synthetic',pg_temp.fixture_id(n),'Fixture register',key,ver,'https://example.invalid/'||n,

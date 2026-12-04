@@ -28,5 +28,6 @@
   "getCampaignDeclarations": "lib/queries/getCampaignDeclarations.ts",
   "getStatedObjectives": "lib/queries/getStatedObjectives.ts",
   "getRecordedOutcomes": "lib/queries/getRecordedOutcomes.ts",
-  "getBeneficiaryStatements": "lib/queries/getBeneficiaryStatements.ts"
+  "getBeneficiaryStatements": "lib/queries/getBeneficiaryStatements.ts",
+  "getEntityAttributes": "lib/queries/getEntityAttributes.ts"
 }

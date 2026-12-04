@@ -1,3 +1,5 @@
+import { EntityAttributes } from "../patterns/EntityAttributes";
+import type { EntityAttribute } from "../../lib/queries/getEntityAttributes";
 import {
   OfficialEventTimeline,
   BeneficiaryStatements,
@@ -37,6 +39,7 @@ export function RecordProfile({
   identifiers,
   sources,
   totals,
+  attributes,
   objectives,
   events,
   beneficiaries,
@@ -48,6 +51,7 @@ export function RecordProfile({
   identifiers: EntityIdentifier[];
   sources: SourceRecord[];
   totals: FinancialTotal[];
+  attributes: EntityAttribute[];
   objectives: StatedObjective[];
   events: RecordedOutcome[];
   beneficiaries: BeneficiaryStatement[];
@@ -62,6 +66,7 @@ export function RecordProfile({
         section={human(e.kind) + copy.profileSectionSuffix}
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
       >
+        <EntityAttributes attributes={attributes} />
         <StatedObjectives records={objectives} />
         <OfficialEventTimeline events={events} />
         <BeneficiaryStatements statements={beneficiaries} />

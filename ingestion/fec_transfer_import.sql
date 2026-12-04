@@ -22,10 +22,6 @@ CREATE TEMP TABLE organizations ON COMMIT DROP AS SELECT x.* FROM incoming i
 CROSS JOIN LATERAL jsonb_to_recordset(i.data->'organizations') x(id uuid,identifier text,name text,source_id uuid);
 INSERT INTO core.entity(dataset,id,kind,name,publishable)
 SELECT 'public_record',id,'organization',name,true FROM organizations ON CONFLICT DO NOTHING;
--- A historical committee name is searchable without replacing a newer published name.
-INSERT INTO core.alias(dataset,entity_id,name)
-SELECT 'public_record',o.id,o.name FROM organizations o JOIN core.entity e ON e.dataset='public_record'
-AND e.id=o.id WHERE e.name<>o.name ON CONFLICT DO NOTHING;
 INSERT INTO core.external_id SELECT 'public_record','FEC committee ID',identifier,id FROM organizations ON CONFLICT DO NOTHING;
 INSERT INTO core.entity_source SELECT 'public_record',id,source_id FROM organizations ON CONFLICT DO NOTHING;
 

@@ -1,5 +1,4 @@
 import { rows } from "./client";
-import { entitySource } from "./fragments";
 
 type ExportCitation = { source_id: string; stance: string; locator: string };
 type ExportRelationship = {
@@ -28,6 +27,9 @@ type ExportNode = {
   name: string;
   source_id: string | null;
   evidence_status: string;
+  name_attribute_id: string;
+  type_source_id: string;
+  type_attribute_id: string;
 };
 type ExportSource = {
   source_id: string;
@@ -66,7 +68,7 @@ export function getNetworkExportRecords(
    FROM unnest($2::uuid[]) WITH ORDINALITY AS w(id,ordinality)
    JOIN api.relationship r ON r.id=w.id LEFT JOIN api.transfer t ON t.assertion_id=r.id
  ), nodes AS (
-   SELECT e.id,e.kind,e.name,${entitySource} source_id FROM api.entity e
+   SELECT e.id,e.kind,e.name,e.name_source_id source_id,e.name_attribute_id,e.type_source_id,e.type_attribute_id,e.type_classification,e.name_classification FROM api.entity e
    WHERE e.id=$1 OR e.id IN(SELECT subject FROM selected UNION SELECT object FROM selected)
  ), citations AS (
    SELECT ev.assertion_id,ev.source_id,ev.stance,ev.locator FROM api.evidence ev JOIN selected s ON s.id=ev.assertion_id
@@ -74,9 +76,9 @@ export function getNetworkExportRecords(
    SELECT s.id source_id,s.publisher,s.source_key,s.version,s.source_kind,
      CASE WHEN s.dataset='public_record' AND s.original_url ~ '^https?://' THEN s.original_url END original_url,
      s.publisher_item_url,s.published_on,s.filed_on,s.retrieved_at,s.license,s.attribution,s.terms_url,to_jsonb(p) - 'source_id' AS reuse_conditions,s.checksum_sha256,s.extraction,s.transformation
-   FROM api.source s JOIN api.source_conditions p ON p.source_id=s.id WHERE s.export_allowed AND s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes)
+   FROM api.source s JOIN api.source_conditions p ON p.source_id=s.id WHERE s.export_allowed AND s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes UNION SELECT type_source_id FROM nodes)
  ) SELECT
-   (SELECT jsonb_agg(to_jsonb(n)||jsonb_build_object('evidence_status',CASE WHEN n.source_id IS NULL THEN 'unverified' ELSE 'documented' END) ORDER BY n.id) FROM nodes n) nodes,
+   (SELECT jsonb_agg(to_jsonb(n)||jsonb_build_object('evidence_status',coalesce(n.name_classification,'unverified')) ORDER BY n.id) FROM nodes n) nodes,
    COALESCE((SELECT jsonb_agg((to_jsonb(s)-'ordinality')||jsonb_build_object('citations',(
       SELECT jsonb_agg(to_jsonb(c)-'assertion_id' ORDER BY c.stance,c.source_id,c.locator) FROM citations c WHERE c.assertion_id=s.id
    )) ORDER BY s.ordinality) FROM selected s),'[]') relationships,
@@ -84,7 +86,7 @@ export function getNetworkExportRecords(
  FROM api.entity WHERE id=$1 AND dataset='synthetic'
  AND EXISTS(SELECT FROM api.source WHERE export_allowed)
  AND NOT EXISTS(SELECT FROM api.source s WHERE NOT s.export_allowed AND
-   (s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes)
+   (s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes UNION SELECT type_source_id FROM nodes)
     OR EXISTS(SELECT FROM api.entity_source x WHERE x.source_id=s.id AND x.entity_id IN(SELECT id FROM nodes))))`,
     [focus, ids],
   );

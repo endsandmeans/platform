@@ -44,7 +44,7 @@ class DataLayer(unittest.TestCase):
             source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
         source_terms.mirror(self.db)
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
-        self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|7")
+        self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|9")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
     def test_migrations_repeat_and_reject_drift(self):
@@ -71,6 +71,30 @@ class DataLayer(unittest.TestCase):
               VALUES('synthetic','{uid(399)}','campaign','Undeclared fixture',true);
             SET LOCAL ROLE em_demo_reader; SELECT count(*) FROM api.entity WHERE id='{uid(399)}'; ROLLBACK;""",self.db)
         self.assertEqual(probe.stdout.strip(),"0")
+
+    def test_attribute_history_and_unchanged_source_replay(self):
+        entity=uid(2)
+        before=self.query(f"SELECT id FROM api.entity_attribute WHERE entity_id='{entity}' AND attribute='name' ORDER BY revision")
+        load_demo(self.db)
+        self.assertEqual(self.query(f"SELECT id FROM api.entity_attribute WHERE entity_id='{entity}' AND attribute='name' ORDER BY revision"),before)
+        self.assertEqual(self.query(f"SELECT value,is_current FROM api.entity_attribute WHERE entity_id='{entity}' AND attribute='name' ORDER BY revision"),
+                         "Orvindle Reading Room|f\nOrvindle Relay|t")
+        self.assertEqual(self.query("SELECT count(*) FROM api.entity e WHERE NOT EXISTS(SELECT FROM api.entity_attribute a WHERE a.id=e.name_attribute_id AND a.source_id=e.name_source_id AND a.value=e.name AND a.is_current)"),"0")
+        with self.assertRaisesRegex(RuntimeError,"Append a new version"):
+            psql(f"UPDATE core.entity SET name='Replacement' WHERE id='{entity}'",self.db)
+        with self.assertRaisesRegex(RuntimeError,"requires a primary source"):
+            psql(f"SELECT core.record_entity_attribute('synthetic','{entity}','name','','A report','{uid(110)}','Bulletin',2,'documented',true)",self.db)
+        self.assertEqual(psql(f"""BEGIN;
+            SELECT core.record_entity_attribute('synthetic','{entity}','name','','Reported label','{uid(110)}','Bulletin',2,'reported',true) IS NOT NULL;
+            SET LOCAL ROLE em_demo_reader;
+            SELECT name,name_classification FROM api.entity WHERE id='{entity}'; ROLLBACK""",self.db).stdout.strip(),"t\nReported label|reported")
+        # An unreviewed successor removes the identity and its published declaration; no older revision returns.
+        self.assertEqual(psql(f"""BEGIN;
+            SELECT core.record_entity_attribute('synthetic','{uid(5)}','name','','Held revision','{uid(113)}','withheld test field',999999,'unknown',false) IS NOT NULL;
+            SET LOCAL ROLE em_demo_reader;
+            SELECT count(*) FROM api.entity WHERE id='{uid(5)}';
+            SELECT count(*) FROM api.campaign_declaration WHERE entity_id='{uid(5)}';
+            SELECT count(*) FROM api.relationship WHERE object='{uid(5)}'; ROLLBACK""",self.db).stdout.strip(),"t\n0\n0\n0")
 
     def test_financial_boundary_and_currency(self):
         self.assertEqual(self.query(f"SELECT * FROM api.campaign_totals('{uid(5)}')"),

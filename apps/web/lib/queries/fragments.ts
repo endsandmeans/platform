@@ -1,4 +1,5 @@
-export const edgeSelect = `SELECT r.id,r.subject,r.object,a.name src,b.name dst,r.predicate,
+export const edgeSelect = `SELECT r.id,r.subject,r.object,a.name src,b.name dst,a.name_source_id src_source_id,a.name_classification src_classification,a.name_attribute_id src_attribute_id,
+  b.name_source_id dst_source_id,b.name_classification dst_classification,b.name_attribute_id dst_attribute_id,r.predicate,
   r.source_id,r.id AS assertion_id,r.classification,r.challenged,t.amount::text,t.currency FROM api.relationship r
   JOIN api.entity a ON a.id=r.subject JOIN api.entity b ON b.id=r.object
   LEFT JOIN api.transfer t ON t.assertion_id=r.id`;
@@ -11,9 +12,3 @@ export const filtered = `SELECT r.* FROM api.relationship r WHERE
   AND (($4::text IS NULL AND $5::text IS NULL) OR EXISTS
    (SELECT FROM api.place p WHERE p.assertion_id=r.id AND ($4 IS NULL OR p.place=$4)
    AND ($5 IS NULL OR p.role=$5)))`;
-
-// Only direct entity-to-source associations support the published identity.
-export const entitySource = `(SELECT x.source_id FROM api.entity_source x JOIN api.source s ON s.id=x.source_id WHERE x.entity_id=e.id
- ORDER BY EXISTS(SELECT FROM api.filing_field f WHERE f.source_id=x.source_id
-   AND f.field IN ('CMTE_NM','TAXPAYER_NAME') AND f.value=e.name) DESC,
-   s.retrieved_at DESC,s.version DESC,x.source_id LIMIT 1)`;

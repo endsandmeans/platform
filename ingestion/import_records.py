@@ -81,14 +81,8 @@ def ingest(source, file, db=None):
         predicate = "identified_in_filing" if is_return else "listed_in_register"
         statement = f"{name} is identified in {title}."
         statements.append(f"""
-INSERT INTO core.alias(dataset,entity_id,name)
- SELECT dataset,id,name FROM core.entity WHERE dataset='public_record' AND id='{entity_id}' AND name<>{literal(name)}
- AND NOT EXISTS (SELECT FROM core.source_record WHERE dataset='public_record' AND id='{record_id}')
- ON CONFLICT DO NOTHING;
 INSERT INTO core.entity(dataset,id,kind,name,publishable) VALUES
- ('public_record','{entity_id}','organization',{literal(name)},true)
- ON CONFLICT (dataset,id) DO UPDATE SET name=excluded.name WHERE core.entity.name<>excluded.name
- AND NOT EXISTS (SELECT FROM core.source_record WHERE dataset='public_record' AND id='{record_id}');
+ ('public_record','{entity_id}','organization',{literal(name)},true) ON CONFLICT DO NOTHING;
 INSERT INTO core.external_id VALUES ('public_record',{literal(cfg['namespace'])},{literal(identifier)},'{entity_id}')
  ON CONFLICT DO NOTHING;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,terms_key,

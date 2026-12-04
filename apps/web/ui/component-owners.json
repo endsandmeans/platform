@@ -29,5 +29,6 @@
   "BoundaryFinancialMetrics": "ui/patterns/BoundaryFinancialMetrics.tsx",
   "StatedObjectives": "ui/patterns/StatedObjectives.tsx",
   "OfficialEventTimeline": "ui/patterns/OutcomeEvidence.tsx",
-  "BeneficiaryStatements": "ui/patterns/OutcomeEvidence.tsx"
+  "BeneficiaryStatements": "ui/patterns/OutcomeEvidence.tsx",
+  "EntityAttributes": "ui/patterns/EntityAttributes.tsx"
 }

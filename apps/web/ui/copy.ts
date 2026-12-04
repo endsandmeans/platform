@@ -153,6 +153,20 @@ export const copy = {
   objectiveNotDisclosed: "Not disclosed",
   sourceQuotation: (words: string) => "“" + words + "”",
   publisherCode: (code: string, label: string) => code + " · " + label,
+  entityAttributeHeading: "Sourced attributes and name history",
+  sourceAttributeHeading: "Entity attributes recorded here",
+  attributeRevision: (
+    attribute: string,
+    series: string,
+    revision: number,
+    current: boolean,
+  ) =>
+    (attribute === "name" && !current ? "Historical name" : attribute) +
+    (series ? " · " + series : "") +
+    " · revision " +
+    revision +
+    (current ? " · current" : " · historical"),
+  historicalNameMatch: "Historical name",
   campaignDeclarationHeading: "Source-declared effort",
   officialIdentifiersHeading: "Official identifiers",
   searchMatchedField: (field: string, value: string) => field + " · " + value,

@@ -18,6 +18,12 @@ export type Edge = SourcePointer & {
   subject: string;
   object: string;
   src: string;
+  src_source_id?: string;
+  src_classification?: string;
+  dst_classification?: string;
+  src_attribute_id?: string;
+  dst_source_id?: string;
+  dst_attribute_id?: string;
   dst: string;
   predicate: string;
   classification: string;

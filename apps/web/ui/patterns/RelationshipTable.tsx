@@ -40,6 +40,15 @@ export function RelationshipTable({ edges }: { edges: Edge[] }) {
               >
                 {e.src}
               </ResearchLink>
+              {e.src_source_id && (
+                <SourceMarker
+                  citation={sourceCitation({
+                    source_id: e.src_source_id,
+                      classification: e.src_classification,
+                    attribute_id: e.src_attribute_id,
+                  })}
+                />
+              )}
             </td>
             <td>
               {e.predicate.replaceAll("_", " ")}
@@ -56,6 +65,15 @@ export function RelationshipTable({ edges }: { edges: Edge[] }) {
               >
                 {e.dst}
               </ResearchLink>
+              {e.dst_source_id && (
+                <SourceMarker
+                  citation={sourceCitation({
+                    source_id: e.dst_source_id,
+                      classification: e.dst_classification,
+                    attribute_id: e.dst_attribute_id,
+                  })}
+                />
+              )}
             </td>
             <td>
               <ResearchLink

@@ -1,3 +1,4 @@
+import { getEntityAttributes } from "../../../lib/queries/getEntityAttributes";
 import { getRecordedOutcomes } from "../../../lib/queries/getRecordedOutcomes";
 import { getBeneficiaryStatements } from "../../../lib/queries/getBeneficiaryStatements";
 import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
@@ -22,6 +23,7 @@ export default async function Page({
   if (!e) notFound();
   if (e.kind === "campaign") redirect(routes.campaign(id));
   const [
+    attributes,
     events,
     beneficiaries,
     objectives,
@@ -30,6 +32,7 @@ export default async function Page({
     sources,
     transferTotals,
   ] = await Promise.all([
+    getEntityAttributes("entity", id),
     getRecordedOutcomes("entity", id),
     getBeneficiaryStatements("entity", id),
     getStatedObjectives("entity", id),
@@ -42,6 +45,7 @@ export default async function Page({
   ]);
   return (
     <RecordProfile
+      attributes={attributes}
       events={events}
       beneficiaries={beneficiaries}
       objectives={objectives}

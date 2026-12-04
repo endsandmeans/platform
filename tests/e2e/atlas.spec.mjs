@@ -626,3 +626,28 @@ if (demo)
       "official_events[1]",
     );
   });
+
+if (demo)
+  test("a historical name opens the current profile and retains its original source field", async ({
+    page,
+  }) => {
+    await page.goto("/search?q=Orvindle%20Reading%20Room");
+    const result = page.locator('[data-control="open-search-result"]');
+    await expect(result).toHaveCount(1);
+    await expect(result).toHaveText("Orvindle Relay");
+    await expect(
+      page.getByText("Historical name · Orvindle Reading Room"),
+    ).toBeVisible();
+    await result.click();
+    const historical = page
+      .locator('[data-ui="EntityAttributes"] li')
+      .filter({ hasText: "Orvindle Reading Room" });
+    await expect(historical).toContainText("Historical name");
+    await historical.locator('[data-control="inspect-value-source"]').click();
+    await expect(page).toHaveURL(/source\/.*#attribute-entry-/);
+    const target = await page.evaluate(
+      () => document.querySelector(location.hash)?.textContent,
+    );
+    expect(target).toContain("Orvindle Reading Room");
+    expect(target).toContain(".name");
+  });

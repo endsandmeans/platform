@@ -60,6 +60,6 @@ export function networkInspectionLink(params: Params, selection?: string) {
 }
 
 export const sourceEntryId = (
-  kind: "objective" | "event" | "beneficiary",
+  kind: "objective" | "event" | "beneficiary" | "attribute",
   ordinal: string,
 ) => kind + "-entry-" + ordinal;

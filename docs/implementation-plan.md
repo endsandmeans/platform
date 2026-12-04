@@ -15,7 +15,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 4.2 Objectives | Verified | Exact quotations, publisher codes and distinct disclosure states share one governed profile/source component. Search links a literal match to its source entry. |
 | 4.3 Outcomes and beneficiaries | Verified | Profiles show dated official events with a timing notice and source-classified beneficiary statements. Historical source entries retain their citations. |
 | 4.4 Computation boundary | Verified locally | The required computation gate checks runtime dependency declarations, lockfile entries, product code and registered publisher paths. Every HTTP redirect is checked before it is followed. |
-| Addendum 1 §§5.2–5.16 | Pending | Resume the individual foundation items below after 4.4. |
+| Addendum 1 §§5.2–5.16 | In progress | Resume the individual foundation items below after 4.4. |
 | 5.1 Source selection | Pending | Publish provisional criteria and show weaker, absent and excluded coverage. |
 | 5.2 Reconciliation | Pending | Store publisher controls and tolerance, compare counts and financials, label mismatches. The first transaction import already exists. |
 | 5.3 Last documented | Pending | Show relationship date and age using the precision model and a registered threshold. |
@@ -36,6 +36,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | An objectives extractor could display a code definition from another publisher, publish a paraphrase or turn an empty field into a statement of nondisclosure | Before exposing an objective field | Read the source version’s exact permitted fields, require the publisher’s complete code definition and verify both missing and explicit nondisclosure. |
 | A dated event beside payments can imply causal success, and a third party’s statement can be mistaken for an official finding | Before showing events or beneficiaries | Restrict events to the issuing authority, disclose timing on every mixed profile, and carry the original publisher’s source type on each beneficiary statement. |
 | A model SDK or configurable HTTP client can enter through a new dependency, and an official file URL can redirect to another host | Before the next release check | Inspect locked and declared packages, restrict product network calls, verify all publisher redirects and run negative fixtures. |
+| Replaying an older committee cycle can replace a newer name, or a withheld revision can reveal an obsolete name | Before changing the entity projection | Rank revisions by source period, preserve every cited name and test replay and withdrawal against all readers. |
 | A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
 | Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
 | A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
@@ -45,7 +46,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | Item | Status | Existing component or conflict | Required revision and acceptance |
 | --- | --- | --- | --- |
 | 5.1 Structured source terms | Done | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Close import and publication until approved. Check drift, attribution and export restrictions. |
-| 5.2 Sourced attributes | Pending | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
+| 5.2 Sourced attributes | Verified | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
 | 5.3 Reference geography | Pending | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
 | 5.4 Source date precision | Pending | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
 | 5.5 Review records | Pending | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
@@ -62,6 +63,12 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Sourced attribute verification
+
+The registration importer previously replaced the stored name, and the graph inferred name provenance from a general source link. Names and types now come from separately classified, append-only field claims. Historical names remain searchable. Both source IDs and reproducible attribute locators accompany exported node identities. The source and profile routes share the attribute component.
+
+All 168 local sample entities and all nine fictional entities resolved both current fields to their matching evidence. The generic reader returned zero. Replaying the fixture kept both name-revision IDs. A reported name retained its class and a withheld successor removed its campaign declaration and incident relationships. A provisional query joined name and type rows repeatedly. Grouping current identity fields once reduced the measured local entity count from 21.3 ms to 3.2 ms and the relationship count from 21.5 ms to 3.8 ms. The reader required an explicit execute grant on the pure citation-ID function. The full `make DB=native test` then passed the computation gate, 12 UI tests, 23 database/connector/policy tests, the production build, both HTTP research paths and 66 browser cases. No real sample was expanded.
 
 ### Computation verification
 

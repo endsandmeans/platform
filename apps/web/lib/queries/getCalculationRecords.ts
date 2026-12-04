@@ -1,5 +1,5 @@
 import { rows } from "./client";
-import { entitySource, filtered } from "./fragments";
+import { filtered } from "./fragments";
 import { filterArgs, type Params, uuid } from "../research";
 import { anchorMetrics } from "../discovery";
 import { routes } from "../../ui/navigation";
@@ -15,7 +15,7 @@ type BasisRow = SourcePointer & {
 };
 export type CalculationRecord = BasisRow & { href: string };
 const coverage = {
-  entities: `SELECT e.id,e.name title,CASE WHEN e.kind='campaign' THEN 'campaign' ELSE 'entity' END destination,${entitySource} source_id,NULL::uuid assertion_id,'documented' classification,'entity' basis FROM api.entity e`,
+  entities: `SELECT e.id,e.name title,CASE WHEN e.kind='campaign' THEN 'campaign' ELSE 'entity' END destination,e.name_source_id source_id,NULL::uuid assertion_id,e.name_classification classification,'entity' basis FROM api.entity e`,
   records:
     "SELECT id,publisher||' · '||source_key title,'source' destination,id source_id,NULL::uuid assertion_id,'documented' classification,'source' basis FROM api.source",
   claims:

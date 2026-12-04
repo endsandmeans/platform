@@ -13,6 +13,7 @@ export function sourceCitation(row: SourcePointer): Citation | null {
   if (!row.source_id) return null;
   const anchor =
     row.source_anchor ??
+    (row.attribute_id ? sourceEntryId("attribute", row.attribute_id) : null) ??
     (row.objective_ordinal
       ? sourceEntryId("objective", row.objective_ordinal)
       : null);

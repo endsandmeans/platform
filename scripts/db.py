@@ -84,6 +84,8 @@ INSERT INTO em_meta.migration(name, sha256) VALUES ('{name}', '{digest}');
     psql("\n".join([*steps, "COMMIT;"]), db)
     from ingestion.source_terms import mirror
     mirror(db)
+    if psql("SELECT EXISTS (SELECT FROM core.entity WHERE dataset='synthetic')",db).stdout.strip()=="t":
+        psql((DEMO_SQL.parent / "entity_register.sql").read_text(), db)
     load_demo_supplements(db)
 
 
@@ -93,6 +95,7 @@ def load_demo_supplements(db):
 
 
 def load_demo(db=None):
+    psql((DEMO_SQL.parent / "entity_register.sql").read_text(), db)
     psql(DEMO_SQL.read_text(), db)
     load_demo_supplements(db)
 
