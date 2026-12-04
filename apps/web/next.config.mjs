@@ -1,4 +1,6 @@
 export default {
+  serverExternalPackages: ["@viz-js/viz"],
+  sassOptions: { quietDeps: true, silenceDeprecations: ["import"] },
   poweredByHeader: false,
   devIndicators: false,
   async headers() {

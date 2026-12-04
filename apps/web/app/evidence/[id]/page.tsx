@@ -1,3 +1,11 @@
+import { ResearchPage } from "../../../ui/templates/ResearchPage";
+import { routes } from "../../../ui/navigation";
+import {
+  ResearchSection,
+  ResearchLink,
+  RecordFields,
+  RecordList,
+} from "../../../ui/primitives/ResearchContent";
 import { notFound } from "next/navigation";
 import { rows } from "../../../lib/db";
 import { uuid, human } from "../../../lib/research";
@@ -20,18 +28,29 @@ export default async function Page({
     [id],
   );
   return (
-    <>
-      <p className="eyebrow">
-        Relationship evidence · revision {claim.revision}
-      </p>
-      <h1>{claim.statement}</h1>
-      <p>
-        <a href={"/entity/" + claim.subject}>{claim.src}</a> ·{" "}
-        {human(claim.predicate)} ·{" "}
-        <a href={"/entity/" + claim.object}>{claim.dst}</a>
-      </p>
-      <dl className="details">
-        {[
+    <ResearchPage
+      section={"Relationship evidence · revision " + claim.revision}
+      title={claim.statement}
+      description={
+        <>
+          <ResearchLink
+            control="open-claim-subject"
+            href={routes.entity(claim.subject)}
+          >
+            {claim.src}
+          </ResearchLink>{" "}
+          · {human(claim.predicate)} ·{" "}
+          <ResearchLink
+            control="open-claim-object"
+            href={routes.entity(claim.object)}
+          >
+            {claim.dst}
+          </ResearchLink>
+        </>
+      }
+    >
+      <RecordFields
+        entries={[
           ["Evidence class", claim.classification],
           [
             "Challenge",
@@ -44,26 +63,20 @@ export default async function Page({
           ],
           ["Methodology version", claim.methodology],
           ["Limitations", claim.limitations],
-        ].map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <h2>Supporting and challenging records</h2>
-      <ul className="results">
-        {citations.map((c) => (
-          <li key={c.id + c.stance}>
-            <small>
-              {c.stance} · {c.locator}
-            </small>
-            <a href={"/source/" + c.id}>
-              {c.publisher} · {c.source_key} · version {c.version}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </>
+        ]}
+      />
+      <ResearchSection title="Supporting and challenging records">
+        <RecordList
+          control="open-cited-source"
+          entries={citations.map((c) => ({
+            id: c.id + c.stance,
+            href: routes.source(c.id),
+            label: c.stance + " · " + c.locator,
+            title:
+              c.publisher + " · " + c.source_key + " · version " + c.version,
+          }))}
+        />
+      </ResearchSection>
+    </ResearchPage>
   );
 }

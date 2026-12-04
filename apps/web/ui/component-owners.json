@@ -1,0 +1,21 @@
+{
+  "AtlasShell": "ui/templates/AtlasShell.tsx",
+  "DemonstrationBanner": "ui/templates/AtlasShell.tsx",
+  "ResearchPage": "ui/templates/ResearchPage.tsx",
+  "StatusPage": "ui/templates/StatusPage.tsx",
+  "ResearchLink": "ui/primitives/ResearchContent.tsx",
+  "ResearchSection": "ui/primitives/ResearchContent.tsx",
+  "BodyText": "ui/primitives/ResearchContent.tsx",
+  "SupportingText": "ui/primitives/ResearchContent.tsx",
+  "EmptyState": "ui/primitives/ResearchContent.tsx",
+  "RecordFields": "ui/primitives/ResearchContent.tsx",
+  "MetricGroup": "ui/primitives/ResearchContent.tsx",
+  "RecordList": "ui/primitives/ResearchContent.tsx",
+  "DiscoveryColumns": "ui/primitives/ResearchContent.tsx",
+  "RelationshipFilterForm": "ui/patterns/ResearchForms.tsx",
+  "AtlasSearchForm": "ui/patterns/ResearchForms.tsx",
+  "RelationshipTable": "ui/patterns/RelationshipTable.tsx",
+  "NetworkDepthNavigation": "ui/patterns/NetworkDepthNavigation.tsx",
+  "RelationshipGraph": "ui/patterns/RelationshipGraph.tsx",
+  "RelationshipGraphViewport": "ui/patterns/RelationshipGraphViewport.tsx"
+}

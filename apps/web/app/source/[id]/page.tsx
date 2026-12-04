@@ -1,3 +1,11 @@
+import { ResearchPage } from "../../../ui/templates/ResearchPage";
+import { routes } from "../../../ui/navigation";
+import {
+  ResearchSection,
+  ResearchLink,
+  RecordFields,
+  RecordList,
+} from "../../../ui/primitives/ResearchContent";
 import { notFound } from "next/navigation";
 import { rows, demo } from "../../../lib/db";
 import { uuid } from "../../../lib/research";
@@ -19,12 +27,13 @@ export default async function Page({
     [id],
   );
   return (
-    <>
-      <p className="eyebrow">Source record · version {s.version}</p>
-      <h1>{s.publisher}</h1>
-      <p className="lead">{s.source_key}</p>
-      <dl className="details">
-        {[
+    <ResearchPage
+      section={"Source record · version " + s.version}
+      title={s.publisher}
+      description={s.source_key}
+    >
+      <RecordFields
+        entries={[
           ["Source type", s.source_kind],
           ["Retrieved", s.retrieved_at.toISOString()],
           [
@@ -35,25 +44,24 @@ export default async function Page({
           ["Transformation", s.transformation],
           ["Reuse conditions", s.license],
           ["Checksum (SHA-256)", s.checksum_sha256 ?? "Unavailable"],
-          ...details.map((d) => [d.field, d.value]),
-        ].map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
+          ...details.map((d) => [d.field, d.value] as const),
+        ]}
+      />
       {!demo && /^https?:\/\//.test(s.original_url) && (
-        <p>
-          <a href={s.original_url}>Open original source file</a>
-        </p>
+        <ResearchLink control="open-publisher-file" href={s.original_url}>
+          Open original source file
+        </ResearchLink>
       )}
-      <h2>Available versions</h2>
-      {history.map((h) => (
-        <p key={h.id}>
-          <a href={"/source/" + h.id}>Version {h.version}</a>
-        </p>
-      ))}
-    </>
+      <ResearchSection title="Available versions">
+        <RecordList
+          control="open-source-version"
+          entries={history.map((h) => ({
+            id: h.id,
+            title: "Version " + h.version,
+            href: routes.source(h.id),
+          }))}
+        />
+      </ResearchSection>
+    </ResearchPage>
   );
 }

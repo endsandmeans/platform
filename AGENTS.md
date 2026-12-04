@@ -8,3 +8,5 @@ Build an independent discovery-first public research instrument. Read [the perma
 * Use versioned SQL migrations for every schema change. Give the web process only reader credentials. Keep write operations in CLI jobs. Bound traversal, paginate results, validate input and escape imported text.
 * Run without AI, commercial APIs or a production domain. Preserve portability and the AGPL license. Never buy services or deploy publicly without approval.
 * Work on feature branches, preserve the original specification history, and open a PR. Test the actual data and HTTP paths. Keep documentation specific about coverage, verified results and gaps. See README for commands.
+
+For any UI change, start with [UI ownership](docs/ui-governance.md). Reuse registered components and templates. Give each control a descriptive stable pointer and bind presentation to a named slot. Run `make test-ui`; the same gate runs in CI through `make test`.

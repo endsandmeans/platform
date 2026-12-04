@@ -1,0 +1,112 @@
+import { instance, type Graph } from "@viz-js/viz";
+import sanitizeHtml from "sanitize-html";
+import type { Edge } from "../../lib/research";
+import { routes } from "../navigation";
+import { graphLayout } from "./graphSettings";
+import { RelationshipGraphViewport } from "./RelationshipGraphViewport";
+let engine: ReturnType<typeof instance> | undefined;
+export async function RelationshipGraph({ edges }: { edges: Edge[] }) {
+  if (!edges.length) return null;
+  const names = new Map<string, string>();
+  const links = new Map<
+    string,
+    { label: string; control: "open-graph-node" | "inspect-graph-edge" }
+  >();
+  for (const edge of edges) {
+    names.set(edge.subject, edge.src);
+    names.set(edge.object, edge.dst);
+    links.set(routes.evidence(edge.id), {
+      label: [edge.src, edge.predicate.replaceAll("_", " "), edge.dst].join(
+        " ",
+      ),
+      control: "inspect-graph-edge",
+    });
+  }
+  const graph: Graph = {
+    directed: true,
+    graphAttributes: {
+      bgcolor: "transparent",
+      mindist: graphLayout.circularSpacing,
+    },
+    nodeAttributes: {
+      shape: "box",
+      fixedsize: true,
+      width: graphLayout.nodeWidth,
+      height: graphLayout.nodeHeight,
+      fontname: "sans-serif",
+      fontsize: graphLayout.nodeFontSize,
+    },
+    nodes: [...names].map(([id, name]) => {
+      links.set(routes.entity(id), { label: name, control: "open-graph-node" });
+      const label =
+        name.length > graphLayout.labelCharacters
+          ? name.slice(0, graphLayout.labelCharacters - 1) + "…"
+          : name;
+      return {
+        name: id,
+        attributes: { label, URL: routes.entity(id), tooltip: name },
+      };
+    }),
+    edges: edges.map((e) => ({
+      tail: e.subject,
+      head: e.object,
+      attributes: {
+        URL: routes.evidence(e.id),
+        style: e.predicate === "funds" ? "solid" : "dashed",
+      },
+    })),
+  };
+  const renderer = await (engine ??= instance());
+  const output = renderer.renderString(graph, {
+    engine: graphLayout.engine,
+    format: "svg_inline",
+  });
+  // Admit only drawing elements and exact local record URLs from this result set.
+  const svg = sanitizeHtml(output, {
+    allowedTags: [
+      "svg",
+      "g",
+      "title",
+      "polygon",
+      "path",
+      "a",
+      "ellipse",
+      "text",
+      "polyline",
+    ],
+    allowedAttributes: {
+      svg: ["viewBox"],
+      g: ["class", "transform"],
+      a: ["href", "aria-label", "data-control"],
+      polygon: ["fill", "stroke", "points"],
+      path: ["d", "fill", "stroke", "stroke-dasharray"],
+      ellipse: ["cx", "cy", "rx", "ry"],
+      polyline: ["points", "stroke", "fill"],
+      text: ["text-anchor", "x", "y", "font-size", "font-family"],
+    },
+    parser: { lowerCaseAttributeNames: false },
+    transformTags: {
+      a: (_tag, attrs) => {
+        const href = attrs["xlink:href"],
+          target = links.get(href);
+        const attribs: Record<string, string> = {};
+        if (target)
+          Object.assign(attribs, {
+            href,
+            "aria-label": target.label,
+            "data-control": target.control,
+          });
+        return { tagName: "a", attribs };
+      },
+    },
+  });
+  return (
+    <div data-ui="RelationshipGraph">
+      <RelationshipGraphViewport
+        svg={svg}
+        entities={names.size}
+        relationships={edges.length}
+      />
+    </div>
+  );
+}

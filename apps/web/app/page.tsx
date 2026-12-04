@@ -1,3 +1,18 @@
+import { atlasBrand } from "../ui/brand";
+import { ResearchPage } from "../ui/templates/ResearchPage";
+import { routes, researchLink, filterFields } from "../ui/navigation";
+import {
+  ResearchSection,
+  ResearchLink,
+  MetricGroup,
+  SupportingText,
+  EmptyState,
+  DiscoveryColumns,
+  RecordList,
+} from "../ui/primitives/ResearchContent";
+import { RelationshipGraph } from "../ui/patterns/RelationshipGraph";
+import { RelationshipTable } from "../ui/patterns/RelationshipTable";
+import { RelationshipFilterForm } from "../ui/patterns/ResearchForms";
 import {
   discovery,
   param,
@@ -6,8 +21,6 @@ import {
   type Entity,
 } from "../lib/research";
 import { rows, demo } from "../lib/db";
-import { EdgeTable, Filters, link } from "./ui";
-import Chart from "./chart";
 export default async function Home({
   searchParams,
 }: {
@@ -38,102 +51,111 @@ export default async function Home({
   )[0]?.[0];
   const view = coverage[0];
   return (
-    <>
-      <section className="intro">
-        <div>
-          <p className="eyebrow">Discovery atlas</p>
-          <h1>See how influence works.</h1>
-          <p>
-            Explore documented relationships and trace each connection to its
-            source.
-          </p>
-        </div>
-        <dl className="stats">
-          {Object.entries(view).map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-      <Filters p={p} options={options} />
-      <div className="atlas">
-        <section>
-          <div className="sectionhead">
-            <h2>Network explorer</h2>
-            {featured.length > 0 && (
-              <a href={link("/network", p, { focus: commonNode, after: "" })}>
-                Explore network
-              </a>
+    <ResearchPage
+      section="Discovery atlas"
+      title={atlasBrand.tagline}
+      description="Explore documented relationships and trace each connection to its source."
+      summary={<MetricGroup entries={Object.entries(view)} />}
+    >
+      <RelationshipFilterForm params={p} options={options} />
+      <DiscoveryColumns
+        network={
+          <ResearchSection
+            title="Network explorer"
+            action={
+              featured.length > 0 && (
+                <ResearchLink
+                  control="explore-featured-network"
+                  href={researchLink(routes.network, p, {
+                    focus: commonNode,
+                    after: "",
+                  })}
+                >
+                  Explore network
+                </ResearchLink>
+              )
+            }
+          >
+            {featured.length ? (
+              <>
+                <RelationshipGraph edges={featured} />
+                <SupportingText>
+                  Centered on the entity with the most matching relationships.
+                  Up to 12 edges shown.
+                </SupportingText>
+              </>
+            ) : (
+              <EmptyState>
+                No relationships meet these filters. Organization filings can be
+                explored below.
+              </EmptyState>
             )}
-          </div>
-          {featured.length ? (
-            <>
-              <Chart edges={featured} />
-              <p className="meta">
-                Centered on the entity with the most matching relationships. Up
-                to 12 edges shown.
-              </p>
-            </>
-          ) : (
-            <p className="empty">
-              No relationships meet these filters. Organization filings can be
-              explored below.
-            </p>
-          )}
-        </section>
-        <section>
-          <h2>Campaigns</h2>
-          <p className="meta">
-            Ordered by distinct matching relationships touching documented
-            members.
-          </p>
-          <ol className="rank">
-            {campaigns.map((c) => (
-              <li key={c.id}>
-                <a href={profile(c)}>{c.name}</a>
-                <span>{c.links} links</span>
-              </li>
-            ))}
-          </ol>
-          {!campaigns.length && (
-            <p className="empty">No documented campaign memberships match.</p>
-          )}
-          <a href="/methodology">How results are ordered</a>
-        </section>
-      </div>
-      <section>
-        <h2>Relationship register</h2>
-        <EdgeTable edges={edges.slice(0, 24)} />
+          </ResearchSection>
+        }
+        campaigns={
+          <ResearchSection title="Campaigns">
+            <SupportingText>
+              Ordered by distinct matching relationships touching documented
+              members.
+            </SupportingText>
+            {campaigns.length ? (
+              <RecordList
+                ranked
+                control="open-ranked-campaign"
+                entries={campaigns.map((c) => ({
+                  id: c.id,
+                  title: c.name,
+                  href: profile(c),
+                  description: c.links + " links",
+                }))}
+              />
+            ) : (
+              <EmptyState>No documented campaign memberships match.</EmptyState>
+            )}
+            <ResearchLink
+              control="open-ranking-methodology"
+              href={routes.methodology}
+            >
+              How results are ordered
+            </ResearchLink>
+          </ResearchSection>
+        }
+      />
+      <ResearchSection title="Relationship register">
+        <RelationshipTable edges={edges.slice(0, 24)} />
         {edges.length === 25 && (
-          <a href={link("/", p, { after: edges[23].id })}>Next relationships</a>
+          <ResearchLink
+            control="next-relationships-page"
+            href={researchLink(routes.atlas, p, { after: edges[23].id })}
+          >
+            Next relationships
+          </ResearchLink>
         )}
-      </section>
-      {!["category", "place", "role", "from", "to"].some((k) =>
-        param(p, k),
-      ) && (
-        <section>
-          <h2>Entity directory</h2>
-          <p className="meta">
+      </ResearchSection>
+      {!filterFields.some((k) => param(p, k)) && (
+        <ResearchSection title="Entity directory">
+          <SupportingText>
             First 12 published names, alphabetically.{" "}
             {demo
               ? "Synthetic register."
               : "Coverage is limited to imported records."}
-          </p>
-          <div className="directory">
-            {entities.map((e) => (
-              <a key={e.id} href={profile(e)}>
-                {e.name}
-                <small>{e.kind}</small>
-              </a>
-            ))}
-          </div>
-          {!entities.length && (
-            <p className="empty">No organization records have been imported.</p>
+          </SupportingText>
+          {entities.length ? (
+            <RecordList
+              directory
+              control="open-directory-entity"
+              entries={entities.map((e) => ({
+                id: e.id,
+                title: e.name,
+                href: profile(e),
+                description: e.kind,
+              }))}
+            />
+          ) : (
+            <EmptyState>No organization records have been imported.</EmptyState>
           )}
-        </section>
+        </ResearchSection>
       )}
-    </>
+    </ResearchPage>
   );
 }

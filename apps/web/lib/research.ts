@@ -1,8 +1,8 @@
 import { rows } from "./db";
+import { queryValue as param, routes } from "../ui/navigation";
+export { param };
 
 export type Params = Record<string, string | string[] | undefined>;
-export const param = (p: Params, k: string) =>
-  typeof p[k] === "string" ? p[k].trim().slice(0, 150) : "";
 export const uuid = (v: string) =>
   /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 export function date(v: string) {
@@ -31,7 +31,7 @@ export const edgeSelect = `SELECT r.id,r.subject,r.object,a.name src,b.name dst,
   LEFT JOIN api.transfer t ON t.assertion_id=r.id`;
 export const human = (s: string) => s.replaceAll("_", " ");
 export const profile = (e: Entity) =>
-  "/" + (e.kind === "campaign" ? "campaign" : "entity") + "/" + e.id;
+  e.kind === "campaign" ? routes.campaign(e.id) : routes.entity(e.id);
 export function filterArgs(p: Params) {
   return [
     param(p, "category") || null,
@@ -88,22 +88,28 @@ export function discovery(p: Params) {
     ),
   ]);
 }
-export function search(p: Params) {
+export async function search(p: Params) {
   const args = filterArgs(p),
     active = args.some(Boolean);
   // strpos treats punctuation including % and _ literally.
-  return rows<{ id: string; kind: string; title: string; href: string }>(
+  const hits = await rows<{
+    id: string;
+    kind: string;
+    title: string;
+    destination: "entity" | "campaign" | "evidence" | "source";
+  }>(
     `
     WITH selected AS (${filtered}), hits AS (
-      SELECT e.id,e.kind,e.name title,CASE WHEN kind='campaign' THEN '/campaign/' ELSE '/entity/' END||e.id href
+      SELECT e.id,e.kind,e.name title,CASE WHEN kind='campaign' THEN 'campaign' ELSE 'entity' END destination
       FROM api.entity e WHERE (NOT $7::bool OR EXISTS(SELECT FROM selected WHERE e.id IN(subject,object)))
       AND (strpos(lower(e.name),lower($6))>0 OR EXISTS(SELECT FROM api.alias a WHERE a.entity_id=e.id AND strpos(lower(a.name),lower($6))>0))
-      UNION ALL SELECT id,'relationship',statement,'/evidence/'||id FROM selected
+      UNION ALL SELECT id,'relationship',statement,'evidence' FROM selected
         WHERE strpos(lower(statement||' '||predicate),lower($6))>0
-      UNION ALL SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,'/source/'||s.id FROM api.source s
+      UNION ALL SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,'source' FROM api.source s
         WHERE strpos(lower(s.publisher||' '||s.source_key),lower($6))>0
         AND (NOT $7 OR EXISTS(SELECT FROM api.evidence ev JOIN selected r ON r.id=ev.assertion_id WHERE ev.source_id=s.id))
     ) SELECT * FROM hits ORDER BY title,kind,id LIMIT 60`,
     [...args, param(p, "q"), active],
   );
+  return hits.map((hit) => ({ ...hit, href: routes[hit.destination](hit.id) }));
 }

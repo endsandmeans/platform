@@ -14,7 +14,12 @@ dev:
 demo:
 	$(PYTHON) scripts/db.py demo
 
-test: test-data test-http
+test: test-ui test-data test-http
+
+.PHONY: test-ui
+test-ui:
+	npm run check:ui
+	npm run test:ui
 
 test-data:
 	$(PYTHON) -m unittest discover -s tests -v

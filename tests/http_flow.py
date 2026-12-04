@@ -1,9 +1,16 @@
 """Exercise the published HTML and follow the same links a reader uses."""
 import argparse
+import json
+from pathlib import Path
 from html.parser import HTMLParser
 from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import urlopen
+
+
+UI = Path(__file__).resolve().parents[1] / "apps/web/ui"
+CONTROL_OWNERS = json.loads((UI / "control-owners.json").read_text())
+COMPONENT_OWNERS = json.loads((UI / "component-owners.json").read_text())
 
 
 class Page(HTMLParser):
@@ -12,14 +19,22 @@ class Page(HTMLParser):
         self.links=[]
         self.parts=[]
         self.skip=0
+        self.components=set()
         with urlopen(url,timeout=15) as response:
             assert response.status==200, response.status
             self.feed(response.read().decode())
+        assert {"AtlasShell", "ResearchPage"} <= self.components, url
         self.text=" ".join(self.parts)
         assert ("All records shown are synthetic." in self.text)==demo, url
         assert "Research data unavailable" not in self.text, url
 
     def handle_starttag(self,tag,attrs):
+        attributes=dict(attrs)
+        if component := attributes.get("data-ui"):
+            assert component in COMPONENT_OWNERS, component
+            self.components.add(component)
+        if tag in ("a", "button", "select", "textarea", "input") and attributes.get("type") != "hidden":
+            assert attributes.get("data-control") in CONTROL_OWNERS, (tag, attrs)
         if tag in ("script","style"): self.skip+=1
         if tag=="a":
             href=dict(attrs).get("href","")
