@@ -1,6 +1,8 @@
 # ENDS & MEANS
 ## Addendum 2: Product definition, trust and founder exposure
 
+See [Addendum 3](003-public-layer.md) for the first-user decision (§7.1) and the amendment to the objective evidence rule (§4.2).
+
 **Applies to:** endsandmeans/platform
 **Status:** Permanent. Commit this file unchanged as `docs/addenda/002-product-definition-trust-and-exposure.md`.
 **Relationship to earlier instructions:** This adds to `docs/spec.md`, the UI governance instructions and Addendum 1. Where they conflict, this addendum wins and you update the earlier documents to match.
