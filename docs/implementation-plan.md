@@ -22,7 +22,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.4 Shared views | Verified locally | Canonical links pin the available edition, source-age day and destination scope. Captions retain context in print. Withdrawals invalidate old shares and synthetic downloads. |
 | 5.5 Independent review preparation | Prepared and tested locally; independent review open | [Worked ledger, schema and template review](review/accounting-schema-and-claims.md), generated accounting checks and a private draft disclosure. |
 | 6.1 Repository artifacts | Verified locally; hosted activation awaits merge | [Staged and historical object checks](operations/repository-artifacts.md) detect research data and dumps. The required workflow runs the historical check. |
-| 6.2 Continuity | Pending | Add CODEOWNERS and the continuity procedure. Account settings stay with the founder. |
+| 6.2 Continuity | In progress | Add CODEOWNERS and the continuity procedure. Account settings stay with the founder. |
 | 6.3 Cost | Pending | Measure sample and volume storage and document estimates against publisher figures. |
 | 6.4 Election publishing | Deferred by design | Keep methods uniform. Record counsel and charitable-status triggers in the founder action register. |
 | 7.1 First user | Deferred by design | Keep the audience-neutral plan. Draft options only at the next-phase decision. |
@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| Requiring sole-owner approval of that same owner’s PR can block all merges. A CODEOWNERS entry can also silently lack write eligibility. | Before documenting account controls | Verify a real repository maintainer and the actual CI job. Configure PR and check requirements separately from future independent approvals. |
 | Removing an accidental dump from a later commit can leave it downloadable from repository history. Renaming a file can hide its extension. | Before checking public repository artifacts | Scan staged Git blobs and committed trees, recognize dump and archive signatures, and exercise a file deleted before the PR tip. |
 | Fixed examples can miss a boundary that counts an amendment twice or treats an unknown amount as zero. | Before preparing independent review | Generate fictional ledgers, compute expectations outside SQL, compare published rows and sums, and record the human review as open. |
 | A copied graph can lose its filters, or an old URL can silently display a different release after withdrawal. | Before publishing shared links | Pin reader edition and comparison day, refuse unavailable editions, and check printed captions and neutral previews. |
