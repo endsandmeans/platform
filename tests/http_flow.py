@@ -61,6 +61,11 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
     assert "See how influence works." in home.text
     coverage=get("/methodology")
     assert len(home.data_versions)==1 and coverage.data_versions==home.data_versions
+    assert "provisional criteria" in coverage.text and "viewpoint plays no part" in coverage.text
+    assert "State and local election filings" in coverage.text and "Form 990-N" in coverage.text
+    assert "absent connection does not establish inactivity" in coverage.text
+    assert coverage.controls["open-disclosure-guidance"][0].startswith("https://www.irs.gov/")
+    assert ("bounded local collection covers" in coverage.text) != demo
     version=next(iter(home.data_versions))
     assert re.fullmatch(r"em1-[0-9a-f]{24}",version)
     if demo:

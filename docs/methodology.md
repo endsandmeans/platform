@@ -1,5 +1,7 @@
 # Evidence, discovery and accounting
 
+The [provisional source-selection criteria](source-selection.md) explain why federal committee filings and nonprofit filing-index entries enter the local collection and which reporting gaps remain. Compare activity only within a stated source, period and boundary. Fewer published relationships can reflect narrower disclosure or sampling.
+
 The FEC and IRS counts below describe the historical import into private storage. The dedicated local sample reader may inspect these official records under [prepared terms](data-sources.md). The real-data public API and export remain closed. The synthetic reader remains available for investigation and verification.
 
 The nineteen principles in [§6 of the specification](spec.md#6-foundational-project-principles) govern every dataset and the platform itself. Discovery uses published records in the selected dataset. No organization, donor, cause or topic receives preferential inclusion or placement. A filing, a financial transfer and an analytical hypothesis express different claims.

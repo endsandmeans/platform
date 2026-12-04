@@ -133,6 +133,16 @@ export const copy = {
   sampleSelectedFrom: " selected from ",
   sampleEligibleCoverage: " eligible organization-level records in ",
   noImportsDescription: "No source imports have been recorded.",
+  sourceSelectionHeading: "How sources are chosen",
+  provisionalSourceSelection:
+    "The provisional criteria favor official, traceable records with machine-readable fields, terms that allow the intended use, and coverage that fills a gap across sectors or jurisdictions. A subject’s name, cause or viewpoint plays no part in selection.",
+  officialSourceScope:
+    "The bounded local collection covers federal committee registrations, one class of outgoing committee transfers, and nonprofit filing-index entries. The import receipts identify the periods and sample sizes available here.",
+  missingSourceCoverage:
+    "State and local election filings, individual contributions, nonprofit grants and complete tax-return schedules are outside these samples.",
+  unevenDisclosure:
+    "Disclosure differs across record types. Small organizations eligible for Form 990-N provide fewer details. Many nonprofit annual returns omit contributors’ identities from public inspection, with exceptions for private foundations and certain political organizations. An absent connection does not establish inactivity.",
+  disclosureGuidanceLink: "IRS guidance on public contributor information",
   registrationCoverageLimit:
     "Registration and filing-index records establish an organization’s presence in the source. Funding, outcomes and campaign participation require separate evidence.",
   projectMethodologyLink: "Project source and methodology",

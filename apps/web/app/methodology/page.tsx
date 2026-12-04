@@ -134,6 +134,17 @@ async function Methodology({
           <BodyText>{copy.noImportsDescription}</BodyText>
         )}
         <BodyText>{copy.registrationCoverageLimit}</BodyText>
+      </ResearchSection>
+      <ResearchSection title={copy.sourceSelectionHeading} id="source-selection">
+        <BodyText>{copy.provisionalSourceSelection}</BodyText>
+        {!demo && <BodyText>{copy.officialSourceScope}</BodyText>}
+        <BodyText>{copy.missingSourceCoverage}</BodyText>
+        <BodyText>{copy.unevenDisclosure}</BodyText>
+        <BodyText>
+          <ResearchLink control="open-disclosure-guidance" href={routes.contributorDisclosureGuidance}>
+            {copy.disclosureGuidanceLink}
+          </ResearchLink>
+        </BodyText>
         <ResearchLink
           control="open-project-methodology"
           href={routes.repository}

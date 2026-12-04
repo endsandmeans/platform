@@ -10,6 +10,7 @@ export const routes = {
   campaign: (id: string) => "/campaign/" + encodeURIComponent(id),
   evidence: (id: string) => "/evidence/" + encodeURIComponent(id),
   source: (id: string) => "/source/" + encodeURIComponent(id),
+  contributorDisclosureGuidance: "https://www.irs.gov/charities-non-profits/public-disclosure-and-availability-of-exempt-organizations-returns-and-applications-contributors-identities-not-subject-to-disclosure",
   repository: "https://github.com/endsandmeans/platform",
 } as const;
 export const filterFields = [

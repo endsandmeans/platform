@@ -16,7 +16,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 4.3 Outcomes and beneficiaries | Verified | Profiles show dated official events with a timing notice and source-classified beneficiary statements. Historical source entries retain their citations. |
 | 4.4 Computation boundary | Verified locally | The required computation gate checks runtime dependency declarations, lockfile entries, product code and registered publisher paths. Every HTTP redirect is checked before it is followed. |
 | Addendum 1 §§5.2–5.16 | Implemented and checked locally; scale budgets failed | See the individual results below. The publication projection requires its decision before scale. |
-| 5.1 Source selection | Pending | Publish provisional criteria and show weaker, absent and excluded coverage. |
+| 5.1 Source selection | Verified locally | [Provisional criteria and two source assessments](source-selection.md). Methods & coverage distinguishes collection limits, reporting differences and absent evidence in both readers. |
 | 5.2 Reconciliation | Pending | Store publisher controls and tolerance, compare counts and financials, label mismatches. The first transaction import already exists. |
 | 5.3 Last documented | Pending | Show relationship date and age using the precision model and a registered threshold. |
 | 5.4 Shared views | Pending | Bind filters, boundary, evidence, data version and limitations to links, captions, metadata and the existing demonstration download. |
@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| Sample visibility can be confused with activity across all sectors. Disclosure duties and the fields retained differ by source. | Before presenting source selection or coverage | Pair each source with its record type, periods, exclusions and publisher evidence. Keep the decision on a third source open. |
 | A permissively licensed wrapper can embed a renderer or native library under different terms | Before approving the dependency gate | Compare the lockfile, shipped notices and upstream licenses. Deny unknown components and record unresolved distribution decisions. |
 | A person withheld at the profile can still be reconstructed from shared citations, person-linked edges, URL parameters or exports | Before any demonstration of a person profile | Bind institutional capacity to a current reviewed primary source. Exercise source withdrawal, dependent reads, mixed networks and person-focused downloads. |
 | Formatting money as binary floats can change a cited amount, and local time can move a reported day | Before changing presentation | Exercise exact decimal strings, incomplete periods and two locales. Keep publisher quotations and machine-readable values intact. |
@@ -77,6 +78,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Source-selection verification
+
+From either reader, open **Methods & coverage** and read **How sources are chosen**. The local official reader also describes the bounded collection. Both modes link to the IRS disclosure exceptions. `npm run check:ui` verified 463 pointers. `make DB=native test-http` passed 70 headless cases and all five HTTP flows, including the new source-selection assertions. The [provisional decision](decisions/2026-12-04-source-selection.md) records the trigger before selecting a third source.
 
 ### Dependency gate verification
 
