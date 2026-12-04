@@ -22,5 +22,6 @@
   "CitedValue": "ui/primitives/Citations.tsx",
   "SourceMarker": "ui/primitives/Citations.tsx",
   "PreservedFields": "ui/patterns/ResearchForms.tsx",
-  "NetworkInspector": "ui/patterns/NetworkInspector.tsx"
+  "NetworkInspector": "ui/patterns/NetworkInspector.tsx",
+  "NetworkBranchNavigation": "ui/patterns/NetworkBranchNavigation.tsx"
 }

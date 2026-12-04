@@ -261,3 +261,36 @@ if (demo)
     ).toBeVisible();
     await expect(panel.locator('[data-ui="RecordFields"]')).toHaveCount(0);
   });
+
+if (demo)
+  test("expand a filtered branch, reload it and collapse back to the original records", async ({
+    page,
+  }) => {
+    const base =
+      "/network?focus=" +
+      id(2) +
+      "&depth=1&category=funds&inspect=entity." +
+      id(1);
+    await page.goto(base);
+    const table = page.locator('[data-ui="RelationshipTable"]');
+    const members = table.locator(
+      '[data-control="inspect-relationship-evidence"]',
+    );
+    const before = await members.evaluateAll((items) =>
+      items.map((a) => a.getAttribute("href")),
+    );
+    const extra = "/evidence/" + id(205);
+    expect(before).not.toContain(extra);
+    await page.locator('[data-control="expand-network-branch"]').click();
+    await expect(table.locator('a[href="' + extra + '"]')).toBeVisible();
+    await page.reload();
+    await expect(table.locator('a[href="' + extra + '"]')).toBeVisible();
+    await expect(table.getByText("member of", { exact: true })).toHaveCount(0);
+    await page.locator('[data-control="collapse-network-branch"]').click();
+    await expect(table.locator('a[href="' + extra + '"]')).toHaveCount(0);
+    expect(
+      await members.evaluateAll((items) =>
+        items.map((a) => a.getAttribute("href")),
+      ),
+    ).toEqual(before);
+  });

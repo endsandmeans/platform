@@ -46,5 +46,8 @@
   "open-inspected-network-claim": "ui/patterns/NetworkInspector.tsx",
   "clear-network-inspection": "ui/patterns/NetworkInspector.tsx",
   "inspect-network-node": "ui/patterns/RelationshipGraph.tsx",
-  "inspect-network-edge": "ui/patterns/RelationshipGraph.tsx"
+  "inspect-network-edge": "ui/patterns/RelationshipGraph.tsx",
+  "expand-network-branch": "ui/patterns/NetworkBranchNavigation.tsx",
+  "collapse-network-branch": "ui/patterns/NetworkBranchNavigation.tsx",
+  "load-more-network-neighbors": "ui/patterns/NetworkBranchNavigation.tsx"
 }

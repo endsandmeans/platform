@@ -1,5 +1,14 @@
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  networkBranchesHeading: "Network branches",
+  expandNetworkBranch: "Expand this entity’s connections",
+  collapseNetworkBranch: (name: string) => "Collapse connections for " + name,
+  moreNetworkNeighbors: (name: string) => "Load more connections for " + name,
+  networkBranchPageLimit:
+    "This branch reached its display limit. Narrow the filters to inspect other connections.",
+  networkBranchViewLimit:
+    "This view reached its branch or relationship limit. Collapse a branch or narrow the filters to explore more.",
+
   networkClaimStatement: "Claim",
   networkInspectorHeading: "Inspect this network",
   inspectNetworkRecordLabel: "Entity or relationship",
@@ -64,7 +73,7 @@ export const copy = {
   networkExplorerDescription:
     "Explore incoming and outgoing connections. Line direction follows each recorded claim.",
   networkExplorerLimits:
-    "Up to 8 adjacent relationships per step, 50 table rows and 16 graph edges. Solid lines indicate funding. Select a line to inspect its evidence.",
+    "The initial view follows up to 8 relationships per step. Expand up to four branches in pages of eight, up to three pages per branch and three degrees from the focus. The view shows up to 50 table rows and 16 graph edges. Solid lines indicate funding. Select a line to inspect its evidence.",
   searchIndexSection: "Research index",
   searchPageTitle: "Search the atlas",
   noSearchResults: "No published records match this search and its filters.",

@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef} from "react";
+import { useEffect, useRef } from "react";
 import { copy } from "../copy";
 import {
   routes,
@@ -34,17 +34,19 @@ export function NetworkInspector({
   entity?: Entity;
   claim?: Claim;
 }) {
-  const region=useRef<HTMLElement>(null);
-  const selector=useRef<HTMLSelectElement>(null);
-  useEffect(()=>{
-    function focusFragment(){
-      if(location.hash==="#network-inspector-select"&&!selected)selector.current?.focus();
-      if(location.hash==="#network-inspector"&&selected)region.current?.focus();
+  const region = useRef<HTMLElement>(null);
+  const selector = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    function focusFragment() {
+      if (location.hash === "#network-inspector-select" && !selected)
+        selector.current?.focus();
+      if (location.hash === "#network-inspector" && selected)
+        region.current?.focus();
     }
     focusFragment();
-    window.addEventListener("hashchange",focusFragment);
-    return ()=>window.removeEventListener("hashchange",focusFragment);
-  },[selected]);
+    window.addEventListener("hashchange", focusFragment);
+    return () => window.removeEventListener("hashchange", focusFragment);
+  }, [selected]);
   const names = new Map<string, string>();
   for (const edge of edges) {
     names.set(edge.subject, edge.src);

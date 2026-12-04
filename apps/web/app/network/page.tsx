@@ -1,3 +1,6 @@
+import { NetworkBranchNavigation } from "../../ui/patterns/NetworkBranchNavigation";
+import { readBranches, expandNetwork } from "../../lib/networkBranches";
+import { getNetworkBranchRelationships } from "../../lib/queries/getNetworkBranchRelationships";
 import { NetworkInspector } from "../../ui/patterns/NetworkInspector";
 import { getClaim } from "../../lib/queries/getClaim";
 import { copy } from "../../ui/copy";
@@ -28,12 +31,18 @@ export default async function Network({
     1,
     Math.min(3, Number.parseInt(param(p, "depth")) || 1),
   );
-  const [[entity], edges, options] = await Promise.all([
+  const [[entity], base, options] = await Promise.all([
     getEntity(id),
     getNetworkRelationships(p, id, depth),
     getFilterOptions(),
   ]);
   if (!entity) notFound();
+  const { edges, open, origins, limited } = await expandNetwork(
+    id,
+    base,
+    readBranches(param(p, "branches")),
+    (root, limit) => getNetworkBranchRelationships(p, root, limit),
+  );
   const selected = param(p, "inspect");
   const selectedEdge = edges.find((e) => selected === "claim." + e.id);
   const nodeId = selected.startsWith("entity.") ? selected.slice(7) : "";
@@ -68,6 +77,17 @@ export default async function Network({
         selected={selected}
         entity={selectedEntity}
         claim={claim}
+      />
+      <NetworkBranchNavigation
+        params={p}
+        selected={selected}
+        open={open}
+        limited={limited}
+        expansionPath={
+          selectedEntity && origins.has(nodeId)
+            ? [...origins.get(nodeId)!, nodeId]
+            : undefined
+        }
       />
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
       <RelationshipTable edges={edges} />
