@@ -28,6 +28,8 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 7.1 First user | Trigger deferred | The founder register, roadmap and audience-neutral plan agree. No first-user decision or options document exists. Draft it only after both foundations and MVP acceptance, when the next feature phase needs a choice. |
 | 7.2 Landscape | Reviewed | [Five projects](landscape.md) compared against official product, access and rights material opened on 2026-12-04. Availability and rights gaps are explicit. No integration or source selection. |
 
+The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit, §38 evidence, scale results, owner register and outstanding hosted check.
+
 ### Review checkpoints
 
 1. Verify the integrated feature branch with native PostgreSQL, the production build, both reader modes, and the staged and historical artifact checks. Exercise the retained official sample independently of generated test databases.
