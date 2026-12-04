@@ -3,6 +3,7 @@
 | Area | Working today | Remaining work |
 | --- | --- | --- |
 | Foundation | Checksummed migrations, PostgreSQL readers, provenance, immutable source and assertion versions, cited attribute revisions and searchable historical names, explicit dataset boundaries. | Production hardening, backup drills, review and correction tools. |
+| Public layer | First-user workflow and publication rules decided in [Addendum 3](docs/addenda/003-public-layer.md). | Synthetic public-layer checkpoints 4.1–4.7, beginning with cited chain summaries. |
 | Discovery | Database-driven network, anchor networks ordered by documented links or transfers, paginated name, alias, official identifier and transaction search, category, role, versioned geographic references and date filters, stable profiles and evidence links. Demonstration profiles and literal search expose exact objective quotations or publisher codes with definitions. | Fuzzy and structured queries, geographic map, additional rankings and presentation of broader coverage. |
 | Network and finance | Directed edges, date and age of supporting evidence, linked nodes, zoom, in-place evidence inspection, branch-specific expansion and collapse, bounded neighbor pages, cited directed paths, edition-pinned shared views, printable evidence captions and accessible table. Explicit network and source-declared campaign boundary totals and organization-level incoming, outgoing and self-transfer ledgers in original currency, with individual transaction evidence. Demonstration profiles show dated official events and sourced beneficiary statements. | Cross-view path searches, larger graph layouts, historical campaign boundaries, currency conversions and reconciliation across source systems. |
 | Real sources | FEC committee registrations, IRS Form 990 index filings, and 29 reconciled 2017–2018 committee transfers retained for bounded local research under prepared government terms. | Additional transfer cycles and types, Form 990 schedules, scheduled refreshes and review of new source versions. The public sample establishes no campaign memberships. |
@@ -44,9 +45,17 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Reconciliation of financial totals | Trigger met for the first bounded transaction import | Itemized counts and amounts are checked. The bounded sample cannot be compared with whole-filing disbursements. Repeat within the appropriate scope for any expanded import. |
 | Image and file export of graphs | When any export of a view is added | Caption, legend, data version and limitation embedded in the exported file |
 | Embeddable views | After the pre-launch gate | Embeds that carry the same caption and link back to the full evidence |
-| Audience-specific features | After the founder decides the first user | The first workflow for that audience |
+| Audience-specific features | Trigger met on 2026-12-04 | Serve general readers through a race page and funding tree. |
 | Integration of an outside project's data | After the [landscape review](docs/landscape.md) and a source-specific terms record at founder review | Connector manifest and terms record |
 | Measured accuracy of entity matching | When matching goes beyond exact identifiers | A labeled test set and a reported error rate |
+| Proportional attribution through pooled intermediaries | When a reader view needs to attribute downstream spending to an origin | Founder decision, then a registered method labelled as an allocation |
+| Ad topics on funding-tree leaves | When an ad-library source is proposed | Terms record at founder review, then a connector |
+| Address-to-race lookup | Before public deployment of race pages | Official boundary source with a terms record; privacy review before handling any user address |
+| Alerts on new filings | After public deployment | Founder decision and privacy review; no election-timed alerts (1.4) |
+| Deterministic "context for this selection" panel | After 4.1 to 4.4 are verified | Proposal using only timing arithmetic, shared participants, quoted objectives and coverage gaps, with fixed caveats |
+| "Copy as cited prompt" export | After the public API and export gate | Founder decision; exports the selected path with citations for use elsewhere; the platform runs no model |
+| FollowTheMoney schema mapping for exports | When a second export format is planned | Verify the landscape entry, then a decision record comparing its statement model with assertion versions |
+| Further focus-code systems (committees, ads) | When a publisher assigns such codes | Crosswalk extension with a version change |
 
 ## Founder decisions and when they are needed
 
@@ -58,8 +67,12 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Computation boundary (4.4) | The provisional default | Before any method outside the allowed list is needed, including text recognition |
 | Source-selection criteria (5.1) | The provisional draft | Before a third source is chosen |
 | Statement of how the software is built (5.5) | Drafted, unpublished | Before any public deployment |
-| First user (7.1) | The current audience-neutral plan | When the next feature phase has to be chosen |
+| First user (7.1) | [General public](docs/decisions/first-user.md) | Decided 2026-12-04 |
 | Legal entity or fiscal sponsor (6.1) | None | Before any public deployment with real data, or before accepting money |
+| Pattern-label definitions and thresholds (4.3) | The provisional defaults | Before any public deployment |
+| Focus crosswalk (4.2) | NTEE major groups, provisional | Before any public deployment |
+| Banned-term list (5) | The list in Section 5 | Before any public deployment |
+| Proportional attribution | Receipts-only | The deferred row above |
 
 ## Pre-launch gate
 
@@ -71,6 +84,7 @@ No public deployment with real data until all of these are true.
 
 - Every ingested source has a terms record at legal review.
 - A lawyer has reviewed the privacy policy, the corrections process, the site terms and the claim statement templates.
+- A lawyer has reviewed public-layer explainer text, summary templates, pattern-label names and focus comparison wording.
 - A lawyer has reviewed how inferred and disputed relationships are worded and displayed.
 - The people policy is approved and enforced.
 - The corrections, takedown and abuse procedures exist and have a working contact.

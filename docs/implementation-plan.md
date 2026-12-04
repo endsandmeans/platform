@@ -1,5 +1,19 @@
 # Working application plan
 
+## Addendum 3 public layer
+
+Addenda 1 and 2 were present. The working tree was clean and incremental F2 was paused at checkpoint 1. The four publication decisions are recorded in [first user](decisions/first-user.md), [motive and cause](decisions/entity-motive-and-cause.md), [focus comparison](decisions/published-focus-comparison.md) and [race scope](decisions/race-as-scope.md). Work on the public layer uses synthetic records. Incremental F2 remains required before larger real imports.
+
+| Checkpoint | State | Acceptance |
+| --- | --- | --- |
+| 4.1 Plain-language summaries | Pending | Deterministic tokens with evidence for each value and a method link. |
+| 4.2 Focus comparison | Pending | Versioned publisher-code crosswalk and scoped base rate with a minimum-count rule. |
+| 4.3 Pattern labels | Pending | Registered thresholds, edition counts and boundary tests. |
+| 4.4 Funding tree | Pending | Ledger reconciliation, repeats and cycles, equivalent accessible list and receipts-only treatment of pooled funds. |
+| 4.5 Mechanism explainers | Pending | Reviewed, sourced and versioned explanations for all six mechanisms. |
+| 4.6 Race pages | Pending | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
+| 4.7 Public entry point | Pending | Race selection, cited chains, counts, explainers and direct access to the research view. |
+
 ## F2 incremental publication experiment
 
 **Paused on 2026-12-04.** Resume here on `feat/session-1-data-foundation`. The completed [full-refresh prototype](decisions/2026-12-04-published-record-access.md) is at `33a5702`. Its four route budgets passed, but a withdrawal forced a 250.83-second rebuild and the live total exceeded the five-second statement limit. The [landscape review](landscape.md#expanded-scan) is also on this branch.
@@ -55,7 +69,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 6.2 Continuity | Repository work verified; private account controls open | [Ownership and recovery](operations/continuity.md) and [exact owner steps](founder-actions.md#account-continuity-procedure). GitHub reported zero CODEOWNERS errors. |
 | 6.3 Cost | Measured and estimated | [Cost estimate](operations/cost-estimate.md). The two scenarios need 15.33–62.41 GiB of relational storage plus publisher archives. The unprojected baseline missed all four budgets. The F2 checkpoint records the indexed reader and its additional storage. |
 | 6.4 Election publishing | Uniform methods documented; counsel open | The methods apply throughout the cycle. The founder register records counsel before any public deployment and before seeking charitable status. |
-| 7.1 First user | Trigger deferred | The founder register, roadmap and audience-neutral plan agree. No first-user decision or options document exists. Draft it only after both foundations and MVP acceptance, when the next feature phase needs a choice. |
+| 7.1 First user | Decided in Addendum 3 | The general public is the first audience. The race page and funding tree are its first workflow. |
 | 7.2 Landscape | Reviewed | [Five projects](landscape.md) compared against official product, access and rights material opened on 2026-12-04. An [expanded scan](landscape.md#expanded-scan) on the same date classifies about forty more at a lower verification standard. Availability and rights gaps are explicit. No integration or source selection. |
 
 The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit, §38 evidence, scale results, owner register and outstanding hosted check.

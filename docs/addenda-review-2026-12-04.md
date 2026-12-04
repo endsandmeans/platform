@@ -164,7 +164,8 @@ The active work uses reversible defaults. No founder decision is needed now. The
 | Offering a public API, bulk exports or community submissions | Obtain qualified review of redistribution and the submission, correction and suppression process for the proposed scope. Clear the applicable gates in the roadmap. | Only the bounded local demonstration download is available. |
 | Introducing donations or other funding | Choose the funding mechanism once a legal entity or sponsor exists. Obtain legal advice before accepting funds. | No fundraising. |
 | Seeking charitable status | With qualified counsel, revisit candidate-related publication and any limits charitable status would impose. Record the decision before filing or relying on that status. | Uniform methodology and no charitable status assumed. |
-| Choosing the next feature phase after both addenda and MVP acceptance | Talk to prospective users and choose the first audience from what the working system supports. | Audience-neutral foundation. The first-user options document waits for this trigger. |
+| Before any public deployment | Review the pattern definitions and thresholds, focus crosswalk and wording list. Obtain legal review of the explainers, summary templates, label names and focus wording. | Use the provisional rules in Addendum 3 on synthetic fixtures. |
+| Before attributing downstream spending to an origin through pooled funds | Decide whether to enable proportional attribution and approve a registered allocation method. | Show receipts and spending separately. |
 
 ## Account continuity procedure
 
