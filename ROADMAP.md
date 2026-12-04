@@ -18,7 +18,7 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | --- | --- | --- |
 | Raw source archive outside the database | Before the first import beyond bounded samples, or before the first scheduled sync | Content-addressed file storage with checksums, behind a storage interface |
 | Scheduled synchronization | When any source needs a second import | Job runner, incremental update and amended-filing handling for that source |
-| Full transaction ingestion | After Addendum 1 §§5.1, 5.4, 5.5 and 5.9 are complete and the expanded source scope has the required reviews | Committee-to-committee transactions for one cycle |
+| Full transaction ingestion | After Addendum 1 §§5.1, 5.4, 5.5 and 5.9 are complete and the expanded source scope has the required reviews | Review the [storage and hosting estimate](docs/operations/cost-estimate.md), then size committee-to-committee transactions for one cycle. |
 | Individual contributor records | After the people policy is approved and has had legal review | Source-specific publication policy |
 | Additional data sources | One at a time, after a terms record reaches founder review | Connector manifest and terms record |
 | Entity matching beyond exact identifiers | When two sources share entities with no common identifier | Candidate generation with manual review, using the 5.7 tables |
