@@ -1,5 +1,18 @@
 # Working application plan
 
+## F2 incremental publication experiment
+
+**Paused on 2026-12-04.** Resume here on `feat/session-1-data-foundation`. The completed [full-refresh prototype](decisions/2026-12-04-published-record-access.md) is at `33a5702`. Its four route budgets passed, but a withdrawal forced a 250.83-second rebuild and the live total exceeded the five-second statement limit. The [landscape review](landscape.md#expanded-scan) is also on this branch.
+
+The interrupted run generated and counted 1,000,000 transfers, 1,000,000 assertions, 1,000,000 accepted assertion reviews, 120,000 sources and 20,000 organizations. It stopped during initial projection construction. The disposable database and receipt were removed. Incremental maintenance is still at design stage. No concurrent workload ran, so there are no incremental availability, citation, writer-wait or disk measurements.
+
+**Resume at checkpoint 1.** Start in [the projection builder](../scripts/publication_projection/prototype.py). Its statement trigger invalidates every cached view after any core write, and its refresh takes shared locks on all core tables. Reuse [the fixture generator](../scripts/volume.py) and [the existing citation and amount controls](../scripts/publication_projection/volume_controls.py). The existing `make DB=native test-volume-projection` command exercises full refresh. Add a separate opt-in entry point for the incremental workload and start it with a fresh disposable database.
+
+1. Maintain affected filing and transfer rows in the writer transaction on a disposable synthetic database. Preserve the full reader for changes outside the supported write path.
+2. Overlap independent filing imports and withdrawals with continuous, snapshot-consistent reader checks. Compare the reader's count and decimal total with an independent fixture calculation, then verify individual citations and the complete surviving population.
+3. Record lock acquisition waits separately from transaction duration, sample database, temporary and WAL space during the run, and report any timeout, stale result or missing evidence before considering adoption.
+
+**Raised in advance.** A missed dependency could leave a withdrawn record visible. Limit the first experiment to isolated funding filings and fall back on other changes. Concurrent commits can make a two-query comparison invalid. Compare expected and observed results in one database snapshot.
 
 ## F2 publication projection prototype
 

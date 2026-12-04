@@ -73,6 +73,8 @@ Run `make test-computation` to check registered product methods, runtime depende
 
 Run the [million-transfer benchmark](docs/operations/volume-test.md) with `make test-volume`. To build the indexed publication prototype in a disposable database, time the same four routes and verify a withdrawal against every cited transfer, run `make test-volume-projection` (or `make DB=native test-volume-projection` on the native cluster). Normal setup uses the existing v1 reader. See the [prototype decision](docs/decisions/2026-12-04-published-record-access.md) before expanding imports.
 
+The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
+
 The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.
 
 Use `npm run ui:where -- format.currency` for monetary display and `format.period` for partial dates. The same formatter serves research pages, tables and metrics.
