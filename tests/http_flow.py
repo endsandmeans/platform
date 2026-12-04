@@ -68,6 +68,11 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
         assert "Publication review" in claim.text and ("synthetic-fixture" in claim.text or "legacy-review-state" in claim.text)
         source=get(claim.first("/source/"))
         assert "Fixture register" in source.text and "Available versions" in source.text
+        with urlopen(base+"/api/v1/network?focus=00000000-0000-0000-0000-000000000002",timeout=15) as response:
+            exported=json.load(response)["relationships"][0]
+        claim_url="/evidence/"+exported["id"]
+        assert exported["statement_version"]==1 and exported["statement"] in get(claim_url).text
+        assert claim_url in get("/search?"+urlencode({"q":exported["statement"]})).links
         assert "Trelluvo Loom" in get("/search?q=trelluvo").text
         for q,text in [("Fictional research grant","relationship"),("Fixture register","source")]:
             assert text in get("/search?"+urlencode({"q":q})).text
@@ -129,7 +134,7 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
         assert not demo
         transfers=get("/?category=funds")
         claim=get(transfers.first("/evidence/"))
-        assert "reported a" in claim.text and "USD transfer" in claim.text
+        assert "documented funding from" in claim.text and "FEC 24G" in claim.text
         assert "Documented transfer" in claim.text and "Filing transaction identifier" in claim.text
         payer=get(claim.controls["open-claim-subject"][0])
         sent=next(h for h in payer.controls["inspect-calculation-records"] if "metric=entity_total" in h and "direction=outgoing" in h)

@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "relationship": {
+    "funds": [
+      "$publisher",
+      " · ",
+      "$classification",
+      " funding from ",
+      "$subject",
+      " to ",
+      "$object",
+      "$financial_detail",
+      "."
+    ],
+    "contracts_with": [
+      "$publisher",
+      " · ",
+      "$classification",
+      " contract relationship between ",
+      "$subject",
+      " and ",
+      "$object",
+      "$financial_detail",
+      "."
+    ],
+    "member_of": [
+      "$publisher",
+      " · ",
+      "$classification",
+      " membership of ",
+      "$subject",
+      " in ",
+      "$object",
+      "."
+    ],
+    "board_member_of": [
+      "$publisher",
+      " · ",
+      "$classification",
+      " board role for ",
+      "$subject",
+      " at ",
+      "$object",
+      "."
+    ],
+    "coordinates_with": [
+      "$publisher",
+      " · ",
+      "$classification",
+      " claim about coordination involving ",
+      "$subject",
+      " and ",
+      "$object",
+      "."
+    ],
+    "controls": [
+      "$publisher",
+      " · ",
+      "$classification",
+      " claim about control involving ",
+      "$subject",
+      " and ",
+      "$object",
+      "."
+    ],
+    "participates_in": [
+      "$publisher",
+      " · ",
+      "$classification",
+      " participation of ",
+      "$subject",
+      " in ",
+      "$object",
+      "."
+    ],
+    "identified_in_filing": [
+      "$publisher",
+      " identifies ",
+      "$subject",
+      " in ",
+      "$object",
+      " · ",
+      "$classification",
+      "."
+    ],
+    "listed_in_register": [
+      "$publisher",
+      " lists ",
+      "$subject",
+      " in ",
+      "$object",
+      " · ",
+      "$classification",
+      "."
+    ]
+  },
+  "attribute": {
+    "name": ["Recorded name", " · ", "$value"],
+    "type": ["Recorded entity type", " · ", "$value"],
+    "description": ["Source description", " · ", "$value"],
+    "stated_mission": ["Stated mission", " · ", "$value"],
+    "registration_detail": ["Registration field", " · ", "$value"],
+    "address": ["Recorded address", " · ", "$value"],
+    "leadership_role": ["Recorded leadership role", " · ", "$value"]
+  },
+  "entry": {
+    "objective_quotation": ["“", "$quotation", "”"],
+    "objective_code": ["$code", " · ", "$label"],
+    "objective_not_disclosed": ["Not disclosed"],
+    "official_event": ["$description"],
+    "beneficiary": ["“", "$quotation", "”"],
+    "campaign_declaration": ["$declaration"]
+  },
+  "detail": {
+    "known_amount": [
+      " · ",
+      "$dataset_qualifier",
+      "$category",
+      " · ",
+      "$amount",
+      " ",
+      "$currency"
+    ],
+    "unknown_amount": [
+      " · ",
+      "$dataset_qualifier",
+      "$category",
+      " · amount undisclosed in ",
+      "$currency"
+    ],
+    "synthetic_qualifier": ["Fictional "],
+    "public_qualifier": []
+  }
+}

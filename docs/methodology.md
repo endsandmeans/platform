@@ -24,6 +24,10 @@ Append a new assertion revision under the same claim key to correct or withdraw 
 
 A suppression removes the selected record family from the reader’s evidence, search, network, accounting and download queries. A withheld challenge removes the dependent claim from analysis. Releasing a suppression restores only otherwise eligible records. An optional public notice contains no private reason or subject details. [Suppression and release procedure](privacy.md#withholding-and-releasing-a-record).
 
+### Claim wording
+
+Each relationship type and attribute field has one versioned template in the [claim copy registry](../apps/web/ui/claim-templates.json). Relationship wording uses the visible organizations, source attribution, evidence class and any eligible transaction fields. The same rendered sentence is searchable, appears on the evidence page and travels with its version in a synthetic download. Earlier free-text extractions remain private. New assertions cannot supply a hand-written statement. A quotation remains the publisher’s exact words, including any text resembling a template token. The event timeline describes the issuing record. The beneficiary template quotes the specific attributed statement.
+
 ### Publication review
 
 A review records the exact assertion, attribute or source-entry version, decision, basis, time and reviewer. A human decision names the reviewer in private storage. Automated reviews name an immutable rule and version. The latest decision on a revision controls eligibility. An unreviewed, held or rejected revision stays private. Replaying the same file cannot overwrite a subsequent review or restore an earlier revision. The evidence page shows the accepting rule, version, basis and decision time for automated reviews. Source rights and publication scope apply independently.

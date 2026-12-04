@@ -50,6 +50,7 @@ Browser accessibility and navigation checks run against the production build wit
 | Component | `npm run ui:where -- RecordProfile` | Profile composition and evidence panels. Entity and campaign routes supply its typed data. |
 | Control | `npm run ui:where -- filter-geographic-role` | The geographic-role select and its submitted field. |
 | Layout slot | `npm run ui:where -- filterFieldColumn` | The shared spacing and maintained grid option for filter fields. |
+| Claim statement | `npm run ui:where -- claim-template.relationship.funds` | Versioned tokens in `apps/web/ui/claim-templates.json` govern relationship, attribute, declaration, objective, event and beneficiary statements. Setup installs the same version in the database for search, display and export. |
 | Copy | `npm run ui:where -- financialMetricLabels.gross_known` | The gross-transfer label. Publisher text is attributed record data. |
 | Query | `npm run ui:where -- getCampaignFinancialTotals` | The reader query for campaign totals. Its ledger reads the same SQL membership and transfer basis. |
 | Citation | `npm run ui:where -- sourceCitation` | A source version and optional assertion locators. Use `calculationCitation` for the underlying ledger and versioned method. |

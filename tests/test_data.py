@@ -263,6 +263,27 @@ class DataLayer(unittest.TestCase):
           ROLLBACK;""",self.db).stdout.strip()
         self.assertEqual(result.splitlines(),["0","0","0"])
 
+    def test_statement_templates_preserve_literals_and_refuse_handwritten_prose(self):
+        self.assertEqual(self.query("SELECT api.render_tokens(jsonb_build_array('$value'),jsonb_build_object('value','$subject'))"), "$subject")
+        # Validate slots even on supported relationship/attribute types absent from current fixtures.
+        for group,fields in [("relationship",["publisher","classification","subject","object","financial_detail"]),
+                             ("attribute",["value"]),("entry",["quotation","code","label","description","declaration"]),
+                             ("detail",["dataset_qualifier","category","amount","currency"])]:
+            slots=",".join("'"+field+"','fixture'" for field in fields)
+            self.assertEqual(self.query(f"SELECT bool_and(api.render_tokens(rule.value,jsonb_build_object({slots})) IS NOT NULL) FROM api.claim_templates CROSS JOIN LATERAL jsonb_each(contents->'{group}') rule"),"t")
+        rendered=self.query(f"SELECT statement FROM api.relationship WHERE id='{uid(202)}'")
+        self.assertIn("Fictional research grant",rendered)
+        self.assertIn("100.00 USD",rendered)
+        self.assertEqual(self.query(f"SELECT count(*) FROM api.entity_attribute WHERE statement IS NULL OR statement_version<>1"),"0")
+        with self.assertRaisesRegex(RuntimeError,"structured_claim_only"):
+            psql(f"""INSERT INTO core.assertion SELECT (jsonb_populate_record(NULL::core.assertion,to_jsonb(a)||
+                jsonb_build_object('id','{uid(847)}','claim_key','{uid(847)}','historical_statement','Unregistered claim wording'))).*
+                FROM core.assertion a WHERE a.id='{uid(203)}'""",self.db)
+        with self.assertRaisesRegex(RuntimeError,"without a new registry version"):
+            psql("SELECT core.install_claim_templates(jsonb_set(contents,'{attribute,name,0}',to_jsonb('Changed label'::text))) FROM api.claim_templates",self.db)
+        with self.assertRaisesRegex(RuntimeError,"Incomplete claim template registry"):
+            psql("SELECT core.install_claim_templates(contents#-'{relationship,funds}') FROM api.claim_templates",self.db)
+
     def test_fixtures_idempotent(self):
         before=self.query("SELECT count(*) FROM api.transfer")
         load_demo(self.db)

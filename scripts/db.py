@@ -81,6 +81,9 @@ SELECT NOT EXISTS (SELECT FROM em_meta.migration WHERE name='{name}') AS pending
 {file.read_text()}
 INSERT INTO em_meta.migration(name, sha256) VALUES ('{name}', '{digest}');
 \\endif""")
+    # Install the project's canonical copy in the same transaction as its SQL readers.
+    templates = (ROOT / "apps/web/ui/claim-templates.json").read_bytes().hex()
+    steps.append(f"SELECT core.install_claim_templates(convert_from(decode('{templates}','hex'),'UTF8')::jsonb);")
     psql("\n".join([*steps, "COMMIT;"]), db)
     from ingestion.source_terms import mirror
     mirror(db)

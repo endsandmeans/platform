@@ -6,6 +6,7 @@ export type StatedObjective = SourcePointer & {
   name: string;
   objective_ordinal: string;
   locator: string;
+  statement: string;
   form: "quotation" | "code" | "not_disclosed";
   quotation: string | null;
   code: string | null;
@@ -20,7 +21,8 @@ export function getStatedObjectives(
   const column = scope === "source" ? "o.source_id" : "o.entity_id";
   const view = scope === "source" ? "api.objective_source_entry" : "api.stated_objective";
   return rows(
-    `SELECT o.*,o.ordinal::text AS objective_ordinal,e.name
+    `SELECT o.*,o.ordinal::text AS objective_ordinal,e.name,
+      api.entry_statement('objective_'||o.form,jsonb_build_object('quotation',o.quotation,'code',o.code,'label',o.label)) AS statement
     FROM ${view} o JOIN api.entity e ON (e.dataset,e.id)=(o.dataset,o.entity_id)
     WHERE ${column}=$1 ORDER BY o.source_id,o.ordinal`,
     [id],

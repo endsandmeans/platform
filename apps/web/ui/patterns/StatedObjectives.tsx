@@ -31,12 +31,7 @@ export function StatedObjectives({
                 : undefined,
               label:
                 (source ? record.name + copy.separator : "") + record.locator,
-              title:
-                record.form === "quotation"
-                  ? copy.sourceQuotation(record.quotation!)
-                  : record.form === "code"
-                    ? copy.publisherCode(record.code!, record.label!)
-                    : copy.objectiveNotDisclosed,
+              title: record.statement,
               description: record.definition,
               citation: sourceCitation(record),
             }))}

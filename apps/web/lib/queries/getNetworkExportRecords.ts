@@ -9,6 +9,7 @@ type ExportRelationship = {
   predicate: string;
   object: string;
   statement: string;
+  statement_version: number;
   classification: string;
   challenged: boolean;
   attribution: string;
@@ -79,7 +80,7 @@ export function getNetworkExportRecords(
   return rows<ExportRecords>(
     `
  WITH selected AS (
-   SELECT r.id,r.claim_key,r.revision,r.subject,r.predicate,r.object,r.statement,r.classification,r.challenged,r.attribution,r.limitations,
+   SELECT r.id,r.claim_key,r.revision,r.subject,r.predicate,r.object,r.statement,r.statement_version,r.classification,r.challenged,r.attribution,r.limitations,
           r.methodology,r.effective_from,r.effective_to,r.effective_start_period,r.effective_start_precision,r.effective_end_period,r.effective_end_precision,t.booking_period,t.booking_period_precision,r.source_id,t.amount::text,t.currency,w.ordinality
    FROM unnest($2::uuid[]) WITH ORDINALITY AS w(id,ordinality)
    JOIN api.relationship r ON r.id=w.id LEFT JOIN api.transfer t ON t.assertion_id=r.id

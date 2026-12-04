@@ -32,7 +32,7 @@ export function EntityAttributes({
               a.revision,
               a.is_current,
             ),
-            title: a.value,
+            title: a.statement,
             description: a.locator,
             citation: sourceCitation(a),
           }))}

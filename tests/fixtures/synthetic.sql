@@ -14,27 +14,27 @@ FROM (VALUES (101,'ledger',1,true),(102,'ledger',2,true),(103,'challenge',1,true
     (104,'sealed',1,false)) AS v(n,key,ver,allowed) ON CONFLICT DO NOTHING;
 
 WITH added AS (INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,
-    statement,attribution,limitations,effective_from,methodology,source_id,locator)
+    attribution,limitations,effective_from,methodology,source_id,locator)
 SELECT 'synthetic',pg_temp.fixture_id(n),pg_temp.fixture_id(key),ver,pg_temp.fixture_id(src),pred,
-    pg_temp.fixture_id(dst),class::core.claim_class,claim,'Fixture register',
+    pg_temp.fixture_id(dst),class::core.claim_class,'Fixture register',
     'Fictional demonstration. Objectives and original funding intent are unknown.',
     '2025-04-01','1',pg_temp.fixture_id(doc),'Line '||n
 FROM (VALUES
-    (201,201,1,1,'funds',2,'documented','Fictional research grant, original amount.',101),
-    (202,201,2,1,'funds',2,'documented','Fictional research grant, amended amount.',102),
-    (203,203,1,2,'funds',3,'documented','Fictional onward research grant.',102),
-    (204,204,1,3,'funds',2,'documented','Fictional return transfer.',102),
-    (205,205,1,1,'funds',4,'documented','Fictional advocacy grant, amount undisclosed.',102),
-    (206,206,1,2,'member_of',5,'documented','Relay participates in the fictional research initiative.',102),
-    (207,207,1,3,'member_of',5,'documented','Relays participates in the fictional research initiative.',102),
-    (208,208,1,4,'member_of',6,'documented','Forum participates in the fictional advocacy initiative.',102),
-    (209,209,1,2,'member_of',6,'documented','Relay participates in both fictional initiatives.',102),
-    (210,210,1,7,'board_member_of',2,'documented','Fictional board appointment at Relay.',102),
-    (211,211,1,7,'board_member_of',4,'documented','Fictional board appointment at Forum.',102),
-    (212,212,1,9,'contracts_with',3,'documented','Fictional public research contract.',102),
-    (213,213,1,4,'participates_in',6,'reported','Participation in the event was reported and challenged.',102),
-    (214,214,1,1,'funds',9,'documented','Restricted fictional transfer.',104)
-) AS v(n,key,ver,src,pred,dst,class,claim,doc) ON CONFLICT DO NOTHING RETURNING dataset,id)
+    (201,201,1,1,'funds',2,'documented',101),
+    (202,201,2,1,'funds',2,'documented',102),
+    (203,203,1,2,'funds',3,'documented',102),
+    (204,204,1,3,'funds',2,'documented',102),
+    (205,205,1,1,'funds',4,'documented',102),
+    (206,206,1,2,'member_of',5,'documented',102),
+    (207,207,1,3,'member_of',5,'documented',102),
+    (208,208,1,4,'member_of',6,'documented',102),
+    (209,209,1,2,'member_of',6,'documented',102),
+    (210,210,1,7,'board_member_of',2,'documented',102),
+    (211,211,1,7,'board_member_of',4,'documented',102),
+    (212,212,1,9,'contracts_with',3,'documented',102),
+    (213,213,1,4,'participates_in',6,'reported',102),
+    (214,214,1,1,'funds',9,'documented',104)
+) AS v(n,key,ver,src,pred,dst,class,doc) ON CONFLICT DO NOTHING RETURNING dataset,id)
 SELECT core.record_review(dataset,id,NULL,'accept','synthetic-fixture',1) FROM added;
 
 INSERT INTO core.citation VALUES ('synthetic',pg_temp.fixture_id(213),pg_temp.fixture_id(103),

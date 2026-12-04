@@ -17,7 +17,7 @@ export function getBeneficiaryStatements(
       ? "$1 IN (beneficiary_id,from_id) AND is_current"
       : "source_id=$1";
   return rows(
-    `SELECT source_id,ordinal::text,locator,statement,predicate,publisher,source_kind,classification
+    `SELECT source_id,ordinal::text,locator,api.entry_statement('beneficiary',jsonb_build_object('quotation',statement)) AS statement,predicate,publisher,source_kind,classification
     FROM api.beneficiary_statement WHERE ${where} ORDER BY source_id,ordinal`,
     [id],
   );

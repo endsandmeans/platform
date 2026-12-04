@@ -28,12 +28,12 @@ INSERT INTO core.entity_source SELECT 'public_record',id,source_id FROM organiza
 CREATE TEMP TABLE transfers ON COMMIT DROP AS SELECT x.* FROM incoming i
 CROSS JOIN LATERAL jsonb_to_recordset(i.data->'transfers') x(
  id uuid,claim_key uuid,payer uuid,payee uuid,primary_id uuid,bulk_id uuid,locator text,bulk_locator text,
- statement text,transaction_key text,amount numeric,booked date);
+ transaction_key text,amount numeric,booked date);
 ALTER TABLE transfers ADD PRIMARY KEY(claim_key), ADD UNIQUE(transaction_key);
 WITH added AS (INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,
- statement,attribution,limitations,effective_from,methodology,source_id,locator)
+ attribution,limitations,effective_from,methodology,source_id,locator)
 SELECT 'public_record',t.id,t.claim_key,coalesce(last.revision,0)+1,t.payer,'funds',t.payee,'documented',
- t.statement,i.data->>'publisher',i.data->>'limitations',t.booked,'1',t.primary_id,t.locator
+ i.data->>'publisher',i.data->>'limitations',t.booked,'1',t.primary_id,t.locator
 FROM transfers t CROSS JOIN incoming i LEFT JOIN LATERAL(
  SELECT a.* FROM core.assertion a WHERE a.dataset='public_record' AND a.claim_key=t.claim_key ORDER BY a.revision DESC LIMIT 1
 ) last ON true WHERE last.id IS NULL OR NOT EXISTS(SELECT FROM core.transfer prior WHERE (prior.dataset,prior.assertion_id)=(last.dataset,last.id)) OR last.source_id<>t.primary_id
@@ -50,9 +50,9 @@ JOIN core.assertion a ON a.dataset='public_record' AND a.id=t.id;
 -- Keep the old assertion and transaction immutable. The standard latest-revision
 -- reader excludes the unpublished successor when a claim leaves the checked sample.
 WITH added AS (INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,
- statement,attribution,limitations,effective_from,methodology,source_id,locator)
+ attribution,limitations,effective_from,methodology,source_id,locator)
 SELECT a.dataset,gen_random_uuid(),a.claim_key,a.revision+1,a.subject,a.predicate,a.object,a.classification,
- a.statement,a.attribution,'Outside the current verified source sample.',a.effective_from,a.methodology,a.source_id,a.locator
+ a.attribution,'Outside the current verified source sample.',a.effective_from,a.methodology,a.source_id,a.locator
 FROM core.transfer t JOIN core.assertion a ON (a.dataset,a.id)=(t.dataset,t.assertion_id) CROSS JOIN incoming i
 WHERE t.dataset='public_record' AND t.namespace=i.data->>'namespace'
  AND NOT EXISTS(SELECT FROM transfers keep WHERE keep.claim_key=a.claim_key)

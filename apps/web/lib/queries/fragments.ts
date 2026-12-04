@@ -1,12 +1,11 @@
-export const edgeSelect = `SELECT r.id,r.subject,r.object,a.name src,b.name dst,a.name_source_id src_source_id,a.name_classification src_classification,a.name_attribute_id src_attribute_id,
-  b.name_source_id dst_source_id,b.name_classification dst_classification,b.name_attribute_id dst_attribute_id,r.predicate,
-  r.source_id,r.id AS assertion_id,r.classification,r.challenged,t.amount::text,t.currency FROM api.relationship r
-  JOIN api.entity a ON a.id=r.subject JOIN api.entity b ON b.id=r.object
-  LEFT JOIN api.transfer t ON t.assertion_id=r.id`;
-// Shared parameters for discovery, search, graph and table. No interpolated user SQL.
-export const filtered = `SELECT r.* FROM api.relationship r WHERE
-  ($1::text IS NULL OR r.predicate=$1)
+export const edgeSelect = `SELECT r.id,r.subject,r.object,r.src,r.dst,r.src_source_id,r.src_classification,r.src_attribute_id,
+  r.dst_source_id,r.dst_classification,r.dst_attribute_id,r.predicate,r.source_id,r.assertion_id,
+  r.classification,r.challenged,r.amount,r.currency FROM api.edge_record r`;
+// The edge and evidence projections share the same inclusive scope.
+export const relationshipFilter = `($1::text IS NULL OR r.predicate=$1)
   AND api.matches_period(r.filter_start_period,r.filter_end_period,$2::date,$3::date)
   AND (($4::text IS NULL AND $5::text IS NULL) OR EXISTS
    (SELECT FROM api.place p WHERE p.assertion_id=r.id AND api.matches_place($4,p.place_id,p.place)
    AND ($5 IS NULL OR p.role=$5)))`;
+
+export const filtered = `SELECT r.* FROM api.relationship r WHERE ${relationshipFilter}`;

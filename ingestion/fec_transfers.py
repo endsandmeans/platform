@@ -419,7 +419,6 @@ def build_payload(register, eligible, selected, filings, details, config):
                 "transaction_key": tx_key,
                 "amount": str(amount),
                 "booked": transfer.booked.isoformat(),
-                "statement": f"{payer['name']} reported a {amount} USD transfer to {payee['name']}.",
             }
         )
     return {

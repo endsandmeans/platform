@@ -1,3 +1,4 @@
+import ts from "typescript";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { root, owners, slots, options, copyKeys } from "./ui-owners.mjs";
@@ -25,6 +26,23 @@ for (const [kind, map, file] of [
   ["copy", copyKeys, g.copy],
 ])
   for (const [name, line] of map) entries.push({ kind, name, file, line });
+const templates = ts.parseJsonText(
+  g.claimTemplates,
+  readFileSync(join(root, g.claimTemplates), "utf8"),
+);
+for (const group of templates.statements[0].expression.properties) {
+  if (!ts.isObjectLiteralExpression(group.initializer)) continue;
+  for (const item of group.initializer.properties) {
+    entries.push({
+      kind: "claim-template",
+      name: group.name.text + "." + item.name.text,
+      file: g.claimTemplates,
+      line:
+        templates.getLineAndCharacterOfPosition(item.name.getStart(templates))
+          .line + 1,
+    });
+  }
+}
 const matches = entries.filter(
   (e) =>
     !requested || requested === e.name || requested === e.kind + "." + e.name,

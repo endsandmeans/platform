@@ -30,7 +30,7 @@ export function OfficialEventTimeline({
               anchor: source ? anchor : undefined,
               label:
                 event.event_period + copy.separator + human(event.event_type),
-              title: event.description,
+              title: event.statement,
               description: event.publisher + copy.separator + event.locator,
               citation: sourceCitation({ ...event, source_anchor: anchor }),
             };
@@ -60,7 +60,7 @@ export function BeneficiaryStatements({
               anchor: source ? anchor : undefined,
               label:
                 human(record.predicate) + copy.separator + record.source_kind,
-              title: copy.sourceQuotation(record.statement),
+              title: record.statement,
               description: record.publisher + copy.separator + record.locator,
               citation: sourceCitation({ ...record, source_anchor: anchor }),
             };
