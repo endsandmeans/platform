@@ -54,7 +54,7 @@ The graph decision records how to add branch expansion, evidence panels and high
 
 | Command | Result |
 | --- | --- |
-| `source .scratch/session-1/native.sh` then `PLAYWRIGHT_BROWSERS_PATH="$PWD/.scratch/governance-tightening/browsers" make DB=native test` | Registry gate passed, nine UI and governance tests passed, ten database/connector tests passed, Next production build passed. Both reader HTTP flows passed. All forty Playwright tests passed, including 12 public-reader checks, 26 demonstration checks and two isolated unavailable-database checks. |
+| `source .scratch/session-1/native.sh` then `PLAYWRIGHT_BROWSERS_PATH="$PWD/.scratch/governance-tightening/browsers" make DB=native test` | Registry gate passed, nine UI and governance tests passed, ten database/connector tests passed, Next production build passed. Both reader HTTP flows passed. All 42 Playwright tests passed, including 12 public-reader checks, 28 demonstration checks and two isolated unavailable-database checks. |
 | `npx --no-install tsc -p apps/web --noEmit --noUnusedLocals` | No diagnostics. |
 | `npm audit --audit-level=high --cache .scratch/governance-tightening/npm` | Zero reported vulnerabilities. |
 | `python3 tests/http_flow.py http://127.0.0.1:4381 --demo` and `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-imports` | Both refreshed localhost previews passed, including imported records and source navigation. |

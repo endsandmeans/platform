@@ -175,25 +175,25 @@ export const copy = {
     membership: "Membership",
     entity: "Entity",
   },
-  calculationDescription: (metric: string) =>
-    ({
-      import:
-        "Method v1. The import manifest records the eligible rows in the original archive and its selection rule. These are the selected source records from the same archive checksum.",
-      entities: "Count of published entity IDs visible to this reader.",
-      records:
-        "Count of published, redistributable source versions visible to this reader.",
-      claims:
-        "Count of current published relationship IDs visible to this reader.",
-      rank: "Count distinct matching relationships touching at least one documented, unchallenged campaign member.",
-      gross_known:
-        "Sum known amounts for current transactions touching the membership boundary, once per identity and currency.",
-      external_known:
-        "Sum known amounts entering from a non-member to a member, in the reported currency.",
-      internal_known:
-        "Sum known amounts for transfers between two members, in the reported currency.",
-      outgoing_known:
-        "Sum known amounts leaving a member for a non-member, in the reported currency.",
-      unknown_amounts:
-        "Count transactions with undisclosed amounts touching the membership boundary, by currency.",
-    })[metric] ?? "Calculation unavailable",
+  calculationUnavailable: "Calculation unavailable",
+  calculationDescriptions: {
+    import:
+      "Method v1. The import manifest records the eligible rows in the original archive and its selection rule. These are the selected source records from the same archive checksum.",
+    entities: "Count of published entity IDs visible to this reader.",
+    records:
+      "Count of published, redistributable source versions visible to this reader.",
+    claims:
+      "Count of current published relationship IDs visible to this reader.",
+    rank: "Count distinct matching relationships touching at least one documented, unchallenged campaign member.",
+    gross_known:
+      "Sum known amounts for current transactions touching the membership boundary, once per identity and currency.",
+    external_known:
+      "Sum known amounts entering from a non-member to a member, in the reported currency.",
+    internal_known:
+      "Sum known amounts for transfers between two members, in the reported currency.",
+    outgoing_known:
+      "Sum known amounts leaving a member for a non-member, in the reported currency.",
+    unknown_amounts:
+      "Count transactions with undisclosed amounts touching the membership boundary, by currency.",
+  },
 } as const;

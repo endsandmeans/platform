@@ -206,3 +206,11 @@ if (unavailable)
       (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
     ).toEqual([]);
   });
+
+if (demo)
+  test("unrecognized metric renders the registered fallback", async ({
+    page,
+  }) => {
+    await page.goto("/methodology?metric=__proto__");
+    await expect(page.getByText("Calculation unavailable")).toBeVisible();
+  });

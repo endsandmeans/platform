@@ -36,21 +36,25 @@ export default async function Methodology({
       <ResearchSection id="calculation-method" title={copy.countingHeading}>
         {metric && (
           <>
-            <BodyText>{copy.calculationDescription(metric)}</BodyText>
+            <BodyText>
+              {Object.hasOwn(copy.calculationDescriptions, metric)
+                ? copy.calculationDescriptions[
+                    metric as keyof typeof copy.calculationDescriptions
+                  ]
+                : copy.calculationUnavailable}
+            </BodyText>
             <RecordList
               control="open-calculation-record"
-              entries={records
-                .slice(0, 50)
-                .map((r) => ({
-                  id: r.id,
-                  title: r.title,
-                  href: r.href,
-                  label: copy.calculationBasisLabels[r.basis],
-                  citation: sourceCitation(r),
-                  description: r.currency
-                    ? copy.calculationAmount(r.amount, r.currency)
-                    : undefined,
-                }))}
+              entries={records.slice(0, 50).map((r) => ({
+                id: r.id,
+                title: r.title,
+                href: r.href,
+                label: copy.calculationBasisLabels[r.basis],
+                citation: sourceCitation(r),
+                description: r.currency
+                  ? copy.calculationAmount(r.amount, r.currency)
+                  : undefined,
+              }))}
             />
             {!records.length && (
               <BodyText>{copy.noCalculationRecords}</BodyText>
