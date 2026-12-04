@@ -1,0 +1,84 @@
+import { rows } from "./client";
+import { entitySource } from "./fragments";
+
+type ExportCitation = { source_id: string; stance: string; locator: string };
+type ExportRelationship = {
+  id: string;
+  claim_key: string;
+  revision: number;
+  subject: string;
+  predicate: string;
+  object: string;
+  statement: string;
+  classification: string;
+  challenged: boolean;
+  attribution: string;
+  limitations: string;
+  methodology: string;
+  effective_from: string | null;
+  effective_to: string | null;
+  source_id: string;
+  amount: string | null;
+  currency: string | null;
+  citations: ExportCitation[];
+};
+type ExportNode = {
+  id: string;
+  kind: string;
+  name: string;
+  source_id: string | null;
+  evidence_status: string;
+};
+type ExportSource = {
+  source_id: string;
+  publisher: string;
+  source_key: string;
+  version: number;
+  source_kind: string;
+  original_url: string | null;
+  published_on: string | null;
+  filed_on: string | null;
+  retrieved_at: string;
+  license: string;
+  checksum_sha256: string | null;
+  extraction: string;
+  transformation: string;
+};
+type ExportRecords = {
+  nodes: ExportNode[];
+  relationships: ExportRelationship[];
+  sources: ExportSource[];
+};
+// Recheck selected IDs and fetch every disclosed value in one statement snapshot.
+// A record withdrawn since graph traversal cannot survive via an earlier JS object.
+export function getNetworkExportRecords(
+  focus: string,
+  ids: string[],
+): Promise<ExportRecords[]> {
+  return rows<ExportRecords>(
+    `
+ WITH selected AS (
+   SELECT r.id,r.claim_key,r.revision,r.subject,r.predicate,r.object,r.statement,r.classification,r.challenged,r.attribution,r.limitations,
+          r.methodology,r.effective_from,r.effective_to,r.source_id,t.amount::text,t.currency,w.ordinality
+   FROM unnest($2::uuid[]) WITH ORDINALITY AS w(id,ordinality)
+   JOIN api.relationship r ON r.id=w.id LEFT JOIN api.transfer t ON t.assertion_id=r.id
+ ), nodes AS (
+   SELECT e.id,e.kind,e.name,${entitySource} source_id FROM api.entity e
+   WHERE e.id=$1 OR e.id IN(SELECT subject FROM selected UNION SELECT object FROM selected)
+ ), citations AS (
+   SELECT ev.assertion_id,ev.source_id,ev.stance,ev.locator FROM api.evidence ev JOIN selected s ON s.id=ev.assertion_id
+ ), sources AS (
+   SELECT s.id source_id,s.publisher,s.source_key,s.version,s.source_kind,
+     CASE WHEN s.dataset='public_record' AND s.original_url ~ '^https?://' THEN s.original_url END original_url,
+     s.published_on,s.filed_on,s.retrieved_at,s.license,s.checksum_sha256,s.extraction,s.transformation
+   FROM api.source s WHERE s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes)
+ ) SELECT
+   (SELECT jsonb_agg(to_jsonb(n)||jsonb_build_object('evidence_status',CASE WHEN n.source_id IS NULL THEN 'unverified' ELSE 'documented' END) ORDER BY n.id) FROM nodes n) nodes,
+   COALESCE((SELECT jsonb_agg((to_jsonb(s)-'ordinality')||jsonb_build_object('citations',(
+      SELECT jsonb_agg(to_jsonb(c)-'assertion_id' ORDER BY c.stance,c.source_id,c.locator) FROM citations c WHERE c.assertion_id=s.id
+   )) ORDER BY s.ordinality) FROM selected s),'[]') relationships,
+   COALESCE((SELECT jsonb_agg(to_jsonb(v) ORDER BY v.source_id) FROM sources v),'[]') sources
+ FROM api.entity WHERE id=$1`,
+    [focus, ids],
+  );
+}

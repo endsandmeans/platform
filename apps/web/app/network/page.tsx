@@ -1,57 +1,50 @@
 import { NetworkPathTrace } from "../../ui/patterns/NetworkPathTrace";
-import {
-  traceMode,
-  findVisiblePath,
-  networkDrawing,
-} from "../../lib/networkPath";
+import { networkDrawing } from "../../lib/networkPath";
+import { loadNetworkView } from "../../lib/networkView";
 import { NetworkBranchNavigation } from "../../ui/patterns/NetworkBranchNavigation";
-import { readBranches, expandNetwork } from "../../lib/networkBranches";
-import { getNetworkBranchRelationships } from "../../lib/queries/getNetworkBranchRelationships";
 import { NetworkInspector } from "../../ui/patterns/NetworkInspector";
 import { getClaim } from "../../lib/queries/getClaim";
 import { copy } from "../../ui/copy";
 import { CitedValue } from "../../ui/primitives/Citations";
 import { sourceCitation } from "../../ui/citations";
 import { getEntity } from "../../lib/queries/getEntity";
-import { getNetworkRelationships } from "../../lib/queries/getNetworkRelationships";
 import { getFilterOptions } from "../../lib/queries/getFilterOptions";
 import { ResearchPage } from "../../ui/templates/ResearchPage";
-import { routes } from "../../ui/navigation";
-import { SupportingText } from "../../ui/primitives/ResearchContent";
+import { researchLink, routes } from "../../ui/navigation";
+import {
+  ResearchLink,
+  SupportingText,
+} from "../../ui/primitives/ResearchContent";
 import { NetworkDepthNavigation } from "../../ui/patterns/NetworkDepthNavigation";
 import { RelationshipGraph } from "../../ui/patterns/RelationshipGraph";
 import { RelationshipTable } from "../../ui/patterns/RelationshipTable";
 import { RelationshipFilterForm } from "../../ui/patterns/ResearchForms";
 import { notFound } from "next/navigation";
 
-import { param, uuid, type Params } from "../../lib/research";
+import { param, type Params } from "../../lib/research";
 export default async function Network({
   searchParams,
 }: {
   searchParams: Promise<Params>;
 }) {
-  const p = await searchParams,
-    id = param(p, "focus");
-  if (!uuid(id)) notFound();
-  const depth = Math.max(
-    1,
-    Math.min(3, Number.parseInt(param(p, "depth")) || 1),
-  );
-  const [[entity], base, options] = await Promise.all([
-    getEntity(id),
-    getNetworkRelationships(p, id, depth),
+  const p = await searchParams;
+  const [view, options] = await Promise.all([
+    loadNetworkView(p),
     getFilterOptions(),
   ]);
-  if (!entity) notFound();
-  const { edges, open, origins, limited } = await expandNetwork(
+  if (!view) notFound();
+  const {
     id,
-    base,
-    readBranches(param(p, "branches")),
-    (root, limit) => getNetworkBranchRelationships(p, root, limit),
-  );
-  const target = param(p, "traceTo"),
-    mode = traceMode(param(p, "traceMode"));
-  const path = mode ? findVisiblePath(edges, id, target, mode) : [];
+    entity,
+    depth,
+    edges,
+    open,
+    origins,
+    limited,
+    target,
+    mode,
+    path,
+  } = view;
   const selected = param(p, "inspect");
   const selectedEdge = edges.find((e) => selected === "claim." + e.id);
   const nodeId = selected.startsWith("entity.") ? selected.slice(7) : "";
@@ -112,6 +105,13 @@ export default async function Network({
       />
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
       <RelationshipTable edges={edges} />
+      <ResearchLink
+        control="download-network-records"
+        download
+        href={researchLink(routes.networkExport, p, {})}
+      >
+        {copy.downloadNetworkRecords}
+      </ResearchLink>
     </ResearchPage>
   );
 }

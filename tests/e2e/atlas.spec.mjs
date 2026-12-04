@@ -337,3 +337,76 @@ if (demo)
     );
     await expect(trace.getByText(/No path in this direction/)).toBeVisible();
   });
+
+if (!unavailable)
+  test("network export uses the reader's filtered table and includes only cited public fields", async ({
+    page,
+    request,
+  }) => {
+    const restricted = id(214),
+      withheldSource = id(104);
+    if (!demo) {
+      const hidden = await request.get("/api/v1/network?focus=" + id(2));
+      expect(hidden.status()).toBe(404);
+      await page.goto("/");
+      const first = page
+        .locator('[data-control="open-directory-entity"]')
+        .first();
+      if (!(await first.count())) return;
+      await first.click();
+      await page.locator('[data-control="explore-profile-network"]').click();
+    } else
+      await page.goto(
+        "/network?focus=" +
+          id(2) +
+          "&category=funds&depth=2&traceMode=incoming-transfers&traceTo=" +
+          id(1),
+      );
+    const control = page.locator('[data-control="download-network-records"]');
+    await expect(control).toBeVisible();
+    const rows = page.locator(
+      '[data-ui="RelationshipTable"] [data-control="inspect-relationship-evidence"]',
+    );
+    const expected = await rows.evaluateAll((items) =>
+      items.map((a) => a.getAttribute("href").split("/").at(-1)),
+    );
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      control.click(),
+    ]);
+    expect(download.suggestedFilename()).toBe("ends-and-means-network-v1.json");
+    const response = await request.get(await control.getAttribute("href"));
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cache-control"]).toContain("no-store");
+    const data = await response.json();
+    expect(data.dataset).toBe(demo ? "synthetic" : "public_record");
+    expect(data.schema_version).toBe(1);
+    expect(data.view.partial).toBe(true);
+    expect(data.methodology.version).toBe("1");
+    expect(data.relationships.map((r) => r.id)).toEqual(expected);
+    const sources = new Set(data.sources.map((s) => s.source_id));
+    for (const r of data.relationships) {
+      expect(sources.has(r.source_id)).toBeTruthy();
+      expect(r.citations.length).toBeGreaterThan(0);
+      for (const c of r.citations) {
+        expect(sources.has(c.source_id)).toBeTruthy();
+        expect(c.locator).toBeTruthy();
+      }
+    }
+    for (const s of data.sources) {
+      expect(s.license).toBeTruthy();
+      expect(s).not.toHaveProperty("original");
+      if (demo) expect(s.original_url).toBeNull();
+    }
+    expect(JSON.stringify(data)).not.toContain(restricted);
+    expect(sources.has(withheldSource)).toBeFalsy();
+    if (demo) {
+      expect(data.view.trace.assertion_ids).toEqual([id(202)]);
+      expect(
+        data.relationships.find((r) => r.id === id(205)).amount,
+      ).toBeNull();
+      expect(data.relationships.find((r) => r.id === id(202)).amount).toBe(
+        "100.00",
+      );
+    }
+  });

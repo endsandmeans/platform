@@ -1,0 +1,16 @@
+# Network export v1
+
+Open a network, set its filters and branches, then choose **Download this network and its citations (JSON)**. The file contains the bounded table, including rows beyond the drawing’s sixteen-edge limit. The reader grants and publication views govern the download.
+
+`GET /api/v1/network?focus=<entity-uuid>` accepts the same depth, category, geography, geographic role, date, branch and path parameters as the explorer. The endpoint returns a JSON attachment with schema version 1. An invalid or unpublished focus returns HTTP 404. Responses specify private, no-store caching. There is no cross-reader dataset switch.
+
+| Field | Meaning |
+| --- | --- |
+| `dataset` | `public_record` or `synthetic`, determined by the server login. |
+| `view` | Focus ID, effective depth, active filters, admitted branches, partial-coverage label, limits and ordered assertion IDs for the selected path. |
+| `methodology` | Version, link and bounded traversal/path rules. |
+| `nodes` | Published entity IDs, names and types. An absent direct source is labeled unverified. |
+| `relationships` | Current assertion IDs, stable claim keys, revisions, endpoints, statement, evidence class, challenge status, attribution, dates, limitations and cited source locators. Amounts are decimal strings in the reported currency. An undisclosed amount is null. |
+| `sources` | Referenced version IDs, publisher, document identifier, dates, checksum, extraction, transformation, reuse conditions and permitted original link. |
+
+The database rechecks all selected IDs in one statement before serializing them. It returns reviewed metadata only. Original source payloads, restricted documents and credentials are outside the download schema. Each original source keeps its own reuse conditions. A missing path indicates the limits of this view.

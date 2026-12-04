@@ -11,6 +11,7 @@ export const governance = {
     citation: "ui/citation-owners.json",
   },
   routeDirectory: "app/",
+  routeModuleSuffixes: [".tsx", "/route.ts"],
   sourceDirectories: ["app", "ui", "lib"],
   slots: "ui/appearance.ts",
   copy: "ui/copy.ts",

@@ -11,7 +11,10 @@ for (const [kind, map] of Object.entries(owners)) {
       (s) =>
         s.includes("function " + name + "(") ||
         s.includes('"' + name + '"') ||
-        (kind === "route" && s.includes("export default")),
+        (kind === "route" &&
+          /export (?:default|(?:async )?function (?:GET|POST|PUT|PATCH|DELETE)\b)/.test(
+            s,
+          )),
     );
     entries.push({ kind, name, file, line: line + 1 });
   }

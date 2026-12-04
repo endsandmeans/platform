@@ -217,7 +217,7 @@ for (const source of program.getSourceFiles()) {
   }
   if (
     file.startsWith(g.routeDirectory) &&
-    file.endsWith(".tsx") &&
+    g.routeModuleSuffixes.some((suffix) => file.endsWith(suffix)) &&
     !routes.has(file)
   )
     fail(source, "unregistered route");

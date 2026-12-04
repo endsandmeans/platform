@@ -1,0 +1,83 @@
+import { loadNetworkView } from "../../../../lib/networkView";
+import { getNetworkExportRecords } from "../../../../lib/queries/getNetworkExportRecords";
+import { demo } from "../../../../lib/dataset";
+import { branchLimits, formatBranches } from "../../../../lib/networkBranches";
+import {
+  filterFields,
+  queryValue,
+  routes,
+  type Params,
+} from "../../../../ui/navigation";
+import { copy } from "../../../../ui/copy";
+
+export async function GET(request: Request) {
+  const input = new URL(request.url).searchParams,
+    params: Params = {};
+  for (const key of input.keys()) {
+    const values = input.getAll(key);
+    params[key] = values.length === 1 ? values[0] : values;
+  }
+  const view = await loadNetworkView(params);
+  const headers = {
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (!view)
+    return Response.json(
+      { error: copy.recordUnavailableHeading },
+      { status: 404, headers },
+    );
+  const [records] = await getNetworkExportRecords(
+    view.id,
+    view.edges.map((e) => e.id),
+  );
+  if (!records)
+    return Response.json(
+      { error: copy.recordUnavailableHeading },
+      { status: 404, headers },
+    );
+  const available = new Set(records.relationships.map((r) => r.id));
+  const visibleNodes = new Set(records.nodes.map((n) => n.id));
+  const branches = view.open.filter((b) =>
+    b.path.every((id) => visibleNodes.has(id)),
+  );
+  const filters = Object.fromEntries(
+    filterFields.map((k) => [k, queryValue(params, k)]).filter(([, v]) => v),
+  );
+  const path = view.path.every((e) => available.has(e.id))
+    ? view.path.map((e) => e.id)
+    : [];
+  return Response.json(
+    {
+      schema_version: 1,
+      dataset: demo ? "synthetic" : "public_record",
+      methodology: {
+        version: "1",
+        href: routes.methodology,
+        scope: copy.networkExplorerLimits,
+        path_selection: copy.networkPathMethod,
+      },
+      view: {
+        focus: view.id,
+        depth: view.depth,
+        filters,
+        branches: formatBranches(branches),
+        partial: true,
+        limits: branchLimits,
+        trace: {
+          target: visibleNodes.has(view.target) ? view.target : null,
+          mode: view.mode,
+          assertion_ids: path,
+        },
+      },
+      ...records,
+    },
+    {
+      headers: {
+        ...headers,
+        "Content-Disposition":
+          'attachment; filename="ends-and-means-network-v1.json"',
+      },
+    },
+  );
+}

@@ -54,5 +54,6 @@
   "choose-network-path-direction": "ui/patterns/NetworkPathTrace.tsx",
   "trace-network-path": "ui/patterns/NetworkPathTrace.tsx",
   "inspect-network-path-step": "ui/patterns/NetworkPathTrace.tsx",
-  "clear-network-path": "ui/patterns/NetworkPathTrace.tsx"
+  "clear-network-path": "ui/patterns/NetworkPathTrace.tsx",
+  "download-network-records": "app/network/page.tsx"
 }

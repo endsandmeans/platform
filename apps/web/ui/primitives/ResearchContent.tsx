@@ -20,16 +20,19 @@ export function ResearchLink({
   children,
   current,
   presentation,
+  download,
 }: {
   control: ControlName;
   href: string;
   children: ReactNode;
   current?: boolean;
   presentation?: "skipLink" | "brandLink";
+  download?: boolean;
 }) {
   return (
     <RouteLink
       prefetch={false}
+      download={download}
       {...(presentation
         ? slot(presentation)
         : current

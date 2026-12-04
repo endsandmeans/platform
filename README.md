@@ -62,3 +62,5 @@ In the network explorer, select a node or relationship in the drawing or use **I
 To expand a single branch, inspect an entity and choose **Expand this entity’s connections**. The branch list lets you load another page or collapse the branch. Reloading the URL restores admitted branches under the same reader and filters.
 
 Choose **Trace a path**, a target and a direction to inspect the shortest matching path in the current network table. The graph highlights the same ordered assertions shown in the cited step list. Transfer paths retain the reported amounts and currencies, including undisclosed amounts.
+
+The network page can download its filtered table and citations as JSON. The HTTP contract is documented in [Network export v1](docs/network-export.md).
