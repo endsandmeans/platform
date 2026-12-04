@@ -1,0 +1,28 @@
+{
+  "source": "fec-committee-transfers",
+  "publisher": "Federal Election Commission",
+  "period": "2017\u20132018 election cycle",
+  "jurisdiction": "United States, federal",
+  "transactions": {
+    "url": "https://www.fec.gov/files/bulk-downloads/2018/oth18.zip",
+    "sha256": "7ea49a35ed8a8db96b096026010c6af6e2c3c0405c4b6cf66ea74fb2089f0cf3"
+  },
+  "committees": {
+    "url": "https://www.fec.gov/files/bulk-downloads/2018/cm18.zip",
+    "sha256": "66a7aada4013c7e3d4229b865ad506609298e45a31dd8c4f676184003bb878d0"
+  },
+  "filings": {
+    "url": "https://api.open.fec.gov/v1/filings/",
+    "sha256": "18e305e6ee4b3a8fd89ac4717395f72a21c3aefee53d35ad8b8b0147147f26f7"
+  },
+  "documentation": [
+    "https://www.fec.gov/campaign-finance-data/any-transaction-one-committee-another-file-description/",
+    "https://www.fec.gov/campaign-finance-data/transaction-type-code-descriptions/",
+    "https://api.open.fec.gov/developers/",
+    "https://www.fec.gov/updates/sale-or-use-contributor-information/"
+  ],
+  "disbursements": {
+    "url": "https://api.open.fec.gov/v1/schedules/schedule_b/",
+    "sha256": "6eb4d1a12d99aada6424958638550aa12917f9f8a26ffec51c5127544a99fabe"
+  }
+}

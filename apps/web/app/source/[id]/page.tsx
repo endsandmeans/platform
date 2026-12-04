@@ -73,6 +73,16 @@ export default async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      {s.publisher_item_url && (
+        <ResearchSection title={copy.publisherRecordsHeading}>
+          <ResearchLink
+            control="open-publisher-item"
+            href={s.publisher_item_url}
+          >
+            {copy.publisherItemAction}
+          </ResearchLink>
+        </ResearchSection>
+      )}
       {!demo && /^https?:\/\//.test(s.original_url) && (
         <ResearchLink control="open-publisher-file" href={s.original_url}>
           {copy.originalFileAction}

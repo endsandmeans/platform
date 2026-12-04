@@ -18,10 +18,11 @@ To use the public-record dataset:
 ```sh
 make import-fec
 make import-irs
+make import-fec-transfers
 make dev
 ```
 
-These commands download pinned official archives, choose up to 30 records per source, and expose registration and filing relationships. No API key is required. A changed archive stops the import. The public mode starts empty until records are imported. Local browsing requires neither an account nor an external service. The [source manifests](ingestion/manifests.json) and [publication policy](docs/privacy.md) describe eligible records, original terms and retained fields.
+These imports publish sampled committee registrations, nonprofit filing-index records and verified committee-to-committee transfers. The transfer import checks its electronic filings and precise amounts against two pinned OpenFEC responses using the public demonstration key. A changed input stops the import before any database writes. The public mode starts empty until records are imported. Local browsing requires neither an account nor an external service. The [source manifests](ingestion/manifests.json) and [transfer manifest](ingestion/fec_transfers_manifest.json), together with the [publication policy](docs/privacy.md), describe eligible records, original terms and retained fields.
 
 Setup creates a local .env, private logins, a Compose volume and the database on 127.0.0.1:55432. Set EM_DB_PORT in the shell for a different database port and PORT for the web port. Run make stop to stop the database. Do not commit generated credentials.
 

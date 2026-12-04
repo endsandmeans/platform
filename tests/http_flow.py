@@ -50,7 +50,7 @@ class Page(HTMLParser):
         return next(link for link in self.links if link.startswith(prefix))
 
 
-def check(base,demo,expect_imports):
+def check(base,demo,expect_imports,expect_transfers=False):
     def get(path): return Page(base+path,demo)
     home=get("/")
     assert "See how influence works." in home.text
@@ -80,6 +80,14 @@ def check(base,demo,expect_imports):
             assert "Open original source file" in source.text
             profile=get(home.first("/entity/"))
             get(profile.first("/source/"))
+    if expect_transfers:
+        assert not demo
+        transfers=get("/?category=funds")
+        claim=get(transfers.first("/evidence/"))
+        assert "reported a" in claim.text and "USD transfer" in claim.text
+        source=get(claim.first("/source/"))
+        assert "DISBURSEMENT_USD" in source.text and "Schedule B line" in source.text
+        assert any(url.startswith("https://api.open.fec.gov/v1/schedules/schedule_b/") for url in source.links)
     try:
         get("/entity/not-a-uuid")
     except HTTPError as e:
@@ -94,5 +102,6 @@ if __name__=="__main__":
     parser.add_argument("base")
     parser.add_argument("--demo",action="store_true")
     parser.add_argument("--expect-imports",action="store_true")
+    parser.add_argument("--expect-transfers",action="store_true")
     args=parser.parse_args()
-    check(args.base,args.demo,args.expect_imports)
+    check(args.base,args.demo,args.expect_imports,args.expect_transfers)

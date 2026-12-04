@@ -36,3 +36,7 @@ import-irs:
 
 stop:
 	docker compose stop db
+
+.PHONY: import-fec-transfers
+import-fec-transfers:
+	$(PYTHON) -m ingestion.fec_transfers

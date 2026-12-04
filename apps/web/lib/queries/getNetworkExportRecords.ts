@@ -36,6 +36,7 @@ type ExportSource = {
   version: number;
   source_kind: string;
   original_url: string | null;
+  publisher_item_url: string | null;
   published_on: string | null;
   filed_on: string | null;
   retrieved_at: string;
@@ -70,7 +71,7 @@ export function getNetworkExportRecords(
  ), sources AS (
    SELECT s.id source_id,s.publisher,s.source_key,s.version,s.source_kind,
      CASE WHEN s.dataset='public_record' AND s.original_url ~ '^https?://' THEN s.original_url END original_url,
-     s.published_on,s.filed_on,s.retrieved_at,s.license,s.checksum_sha256,s.extraction,s.transformation
+     s.publisher_item_url,s.published_on,s.filed_on,s.retrieved_at,s.license,s.checksum_sha256,s.extraction,s.transformation
    FROM api.source s WHERE s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes)
  ) SELECT
    (SELECT jsonb_agg(to_jsonb(n)||jsonb_build_object('evidence_status',CASE WHEN n.source_id IS NULL THEN 'unverified' ELSE 'documented' END) ORDER BY n.id) FROM nodes n) nodes,

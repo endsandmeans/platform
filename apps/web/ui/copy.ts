@@ -1,5 +1,7 @@
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  publisherRecordsHeading: "Publisher record",
+  publisherItemAction: "Open itemized record at the FEC",
   downloadNetworkRecords: "Download this network and its citations (JSON)",
   networkPathHeading: "Trace a path",
   networkPathTarget: "Trace from the focus entity to",

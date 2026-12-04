@@ -14,4 +14,6 @@ export const filtered = `SELECT r.* FROM api.relationship r WHERE
 
 // Only direct entity-to-source associations support the published identity.
 export const entitySource = `(SELECT x.source_id FROM api.entity_source x JOIN api.source s ON s.id=x.source_id WHERE x.entity_id=e.id
- ORDER BY s.retrieved_at DESC,s.version DESC,x.source_id LIMIT 1)`;
+ ORDER BY EXISTS(SELECT FROM api.filing_field f WHERE f.source_id=x.source_id
+   AND f.field IN ('CMTE_NM','TAXPAYER_NAME') AND f.value=e.name) DESC,
+   s.retrieved_at DESC,s.version DESC,x.source_id LIMIT 1)`;

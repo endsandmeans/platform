@@ -9,6 +9,7 @@ export type SourceRecord = SourcePointer & {
   source_key: string;
   version: number;
   original_url: string;
+  publisher_item_url: string | null;
   retrieved_at: Date;
   published_on: Date | null;
   filed_on: Date | null;
