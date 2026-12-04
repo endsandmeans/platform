@@ -22,7 +22,8 @@ export default async function Page({
   if (!uuid(id)) notFound();
   const [e] = await getEntity(id);
   if (!e) return <MissingResearchRecord kind="entity" id={id} />;
-  if (e.kind === "campaign") redirect(routes.campaign(id));
+  if (e.kind === "campaign") redirect(routes.campaign(e.id));
+  if (e.id !== id) redirect(routes.entity(e.id));
   const [
     attributes,
     events,

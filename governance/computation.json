@@ -21,6 +21,12 @@
       "rule": "Select unique organization-level identities, reconcile exact filing, item, endpoints and date, and retain the original decimal amount."
     },
     {
+      "id": "exact-source-identifier",
+      "version": 1,
+      "owner": "migrations/043_entity_match_decisions.sql",
+      "rule": "Propose independently cited organization identifiers only on exact value and registered namespace. An explicit decision resolves or splits the identities."
+    },
+    {
       "id": "objective-evidence",
       "version": 1,
       "owner": "migrations/023_objective_source_versions.sql",

@@ -13,6 +13,7 @@ from uuid import uuid4
 from scripts.db import ROOT, load_demo, migrate, psql
 from tests.http_flow import check
 from tests.suppression_flow import check_suppression
+from tests.resolution_flow import check_resolution
 
 
 def run(mode, db=None):
@@ -52,6 +53,7 @@ def run(mode, db=None):
                 env={**os.environ,"ATLAS_TEST_URL":base,"ATLAS_TEST_MODE":mode})
             if mode=="demo" and db:
                 check_suppression(base,db)
+                check_resolution(base,db)
         finally:
             if server.poll() is None:
                 os.killpg(server.pid,signal.SIGTERM)

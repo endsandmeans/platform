@@ -17,6 +17,7 @@
   "getSourceVersions": "lib/queries/getSourceVersions.ts",
   "searchRecords": "lib/queries/searchRecords.ts",
   "getSourceLocators": "lib/queries/getSourceLocators.ts",
+  "getEntityRedirects": "lib/queries/getEntityRedirects.ts",
   "getSuppressionNotice": "lib/queries/getSuppressionNotice.ts",
   "getReaderPermissions": "lib/queries/getReaderPermissions.ts",
   "getNetworkBranchRelationships": "lib/queries/getNetworkBranchRelationships.ts",

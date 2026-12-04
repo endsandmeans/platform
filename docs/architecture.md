@@ -15,3 +15,9 @@ Use a dedicated local PostgreSQL cluster. The owner runs setup, migrations, impo
 Stop the local web process with Ctrl-C. Stop Compose with make stop; the named volume retains the database. Before an upgrade, take a private pg_dump in custom format. Restore it into a fresh dedicated database, run make setup against the restored database and verify counts, provenance and both reader modes before switching. Preserve secrets separately or explicitly provision replacement reader logins. Public observability, rate limiting at an ingress, scheduled backups and recovery drills are future operational gates.
 
 The FEC transfer connector stages its reviewed source documents, organization identities and verified transfers in one PostgreSQL transaction. An immutable snapshot fingerprint prevents an old import from reactivating retired claims. Both reader modes continue to use the same publication views.
+
+## Reviewing an exact-identifier match
+
+The private `core.entity_match_candidate` joins two organization observations to the original attribute revisions. Open both cited field locators and compare their register, value, source versions and subjects. The method and version are fixed on the candidate. Each decision records a basis, operator and time. A candidate alone changes no published identity.
+
+An authorized writer inserts `dataset`, `candidate_id`, `decision`, `survivor`, `decided_by` and `basis` into `core.entity_match_decision`. Use `merge` and the ID of a current root to combine groups. Use `reject` and a null survivor to reject a candidate. Use `split` and the active decision’s survivor to reverse its merge. The write serializes group changes and refuses cycles or multiple destinations. The reader resolves chains only while both cited observations and every profile on the chain are visible. Original source references and relationship endpoints remain immutable.
