@@ -6,6 +6,8 @@ The FEC and IRS counts below describe the historical import into private storage
 
 The nineteen principles in [§6 of the specification](spec.md#6-foundational-project-principles) govern every dataset and the platform itself. Discovery uses published records in the selected dataset. No organization, donor, cause or topic receives preferential inclusion or placement. A filing, a financial transfer and an analytical hypothesis express different claims.
 
+The same sourcing, admission, challenge, staleness and ranking rules apply throughout an election cycle. Proximity to an election does not alter the evidence threshold, trigger a special display or change a candidate’s position. The project’s pre-launch gate includes qualified advice on candidate publication and the implications of any later charitable status.
+
 ## Computation boundary
 
 The [versioned method registry](../governance/computation.json) identifies reproducible parsing, matching, SQL, graph and statistical methods and their owners. The same source snapshot and method version must produce the same facts, matches, classifications and summaries. The application and ingestion use deterministic methods. Generative models, learned embeddings and trained classifiers are outside the product boundary. OCR has a separate decision trigger. AI assistance is permitted in software development, testing and documentation.

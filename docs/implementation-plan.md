@@ -24,8 +24,8 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 6.1 Repository artifacts | Verified locally; hosted activation awaits merge | [Staged and historical object checks](operations/repository-artifacts.md) detect research data and dumps. The required workflow runs the historical check. |
 | 6.2 Continuity | Repository work verified; private account controls open | [Ownership and recovery](operations/continuity.md) and [exact owner steps](founder-actions.md#account-continuity-procedure). GitHub reported zero CODEOWNERS errors. |
 | 6.3 Cost | Measured and estimated | [Cost estimate](operations/cost-estimate.md). The two scenarios need 15.31–61.20 GiB of relational storage plus publisher archives. All four scale budgets still fail. |
-| 6.4 Election publishing | Deferred by design | Keep methods uniform. Record counsel and charitable-status triggers in the founder action register. |
-| 7.1 First user | Deferred by design | Keep the audience-neutral plan. Draft options only at the next-phase decision. |
+| 6.4 Election publishing | Uniform methods documented; counsel open | The methods apply throughout the cycle. The founder register records counsel before any public deployment and before seeking charitable status. |
+| 7.1 First user | Trigger deferred | The founder register, roadmap and audience-neutral plan agree. No first-user decision or options document exists. Draft it only after both foundations and MVP acceptance, when the next feature phase needs a choice. |
 | 7.2 Landscape | Pending | Describe official sources opened in-session and date the evidence. Leave unverified details explicit. |
 
 ### Raised in advance

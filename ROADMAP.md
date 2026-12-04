@@ -89,7 +89,7 @@ A qualified lawyer supplies legal review. Record the outcome before crossing a g
 
 - An independent human reviewer has reviewed the accounting logic, the schema and the claim statement templates and recorded the reviewed commit and findings. The [review packet](docs/review/accounting-schema-and-claims.md) is prepared. Review remains open.
 - The founder has confirmed or changed every provisional default in Section 4 and the source-selection criteria.
-- The founder has taken legal advice on personal exposure and on publishing about candidates near elections.
+- The founder has taken legal advice on personal exposure, candidate publication near elections and the implications of charitable status. Revisit the limits before seeking that status.
 - A legal entity or fiscal sponsor exists, or the founder has decided in writing to proceed without one.
 - The [organization account safeguards](docs/operations/continuity.md) in item 6.2 are verified by the owner. The repository contains the procedure and code-owner designation.
 - The statement of how the software is built is approved and published.
