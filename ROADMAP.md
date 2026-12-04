@@ -23,7 +23,7 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Additional data sources | One at a time, after a terms record reaches founder review | Connector manifest and terms record |
 | Entity matching beyond exact identifiers | When two sources share entities with no common identifier | Candidate generation with manual review, using the 5.7 tables |
 | Currency conversion and inflation adjustment | Before any total combines currencies or compares across years | Conversion metadata and a documented method in the metric registry |
-| Automated network discovery | After full transaction data is loaded and the metric registry exists | One documented, versioned, tested algorithm |
+| Automated network discovery | After full transaction data is loaded, the metric registry exists and reconciliation passes | Apply the whole-graph cluster gate below and label the computed output |
 | Materialized views, partitioning, a search service or a graph database | Trigger met on the million-transfer fixture. The four HTTP budgets failed after endpoint-join and review-index experiments. | [Proposed publication projection](docs/decisions/2026-12-04-published-record-access.md) and [measurements](docs/operations/volume-test.md). Keep real imports bounded. |
 | Multilingual names, transliteration and search | Before the first non-English source | Language-tagged names and per-language search configuration |
 | Non-US privacy law | Before any non-US source, or before publishing people resident outside the US | Legal review of the jurisdiction |
@@ -36,7 +36,7 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Human accessibility review | Before any public deployment | Screen-reader and keyboard walkthrough of every route |
 | Public API and bulk exports | After terms enforcement is tested and the pre-launch gate is passed | Read-only endpoints on the versioned contract |
 | Community submissions | After the review, suppression and corrections workflows exist and have had legal review | Submission queue that never publishes automatically |
-| Legal entity or fiscal sponsorship | Before accepting any money | Founder decision with legal advice |
+| Legal entity or fiscal sponsorship | Before public deployment with real data or accepting any money | Seek legal advice and record the structure or the permitted written decision to proceed without one. A funding mechanism needs a legal entity or sponsor. |
 | Donations or other funding mechanisms | After a legal entity or sponsor exists | Founder decision |
 | Platform self-profile | When the platform has funding, an entity or institutional relationships to disclose | Entity profile using the standard evidence model |
 | Whole-graph cluster detection | After full transaction data is loaded, the metric registry exists and reconciliation passes | One documented, versioned, tested algorithm whose output is labeled as a computed cluster |
@@ -62,6 +62,8 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Legal entity or fiscal sponsor (6.1) | None | Before any public deployment with real data, or before accepting money |
 
 ## Pre-launch gate
+
+The owner decides whether to proceed at the [listed triggers](docs/founder-actions.md). Any public deployment also requires the account safeguards, confirmed product rules and source-selection criteria, approved development disclosure, human accessibility review and election-related advice.
 
 The required repository checks include a [Git artifact scan](docs/operations/repository-artifacts.md) for research records, dumps and oversized data. Once merged, the hosted workflow scans committed history before project setup.
 

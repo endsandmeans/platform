@@ -2,11 +2,11 @@
 
 ## Active plan under Addenda 1 and 2
 
-[Addendum 2](addenda/002-product-definition-trust-and-exposure.md) controls the order of work and supersedes the terms and decision timing in [Addendum 1](addenda/001-foundations-and-source-terms.md). Earlier verification records below describe the pre-addendum baseline. PR #1 merged through network export. Subsequent commits are on the same feature branch. Addendum 2 supersedes the earlier blanket hold. Restore only bounded, local government samples under prepared terms. Keep deployment and real exports closed. All committed examples and fixtures are synthetic.
+[Addendum 2](addenda/002-product-definition-trust-and-exposure.md) controls the order of work and supersedes the terms and decision timing in [Addendum 1](addenda/001-foundations-and-source-terms.md). Earlier verification records below describe the pre-addendum baseline. PR #1 merged through network export. Subsequent commits are on the same feature branch. Addendum 2 supersedes the earlier blanket hold. Prepared terms permit the retained, bounded government samples on the loopback reader. Keep deployment and real exports closed. All committed examples and fixtures are synthetic.
 
 ### Current sequence and audit under Addendum 2
 
-Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundation item was in progress. Reconcile 5.1 with the new prepared tier, then complete these items in order. Keep the remaining Addendum 1 items together after Section 4.
+Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundation item was in progress when Addendum 2 arrived. The following checkpoints record the delivery order and distinguish local evidence from open gates.
 
 | Item | State | Existing behavior and required revision |
 | --- | --- | --- |
@@ -27,6 +27,12 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 6.4 Election publishing | Uniform methods documented; counsel open | The methods apply throughout the cycle. The founder register records counsel before any public deployment and before seeking charitable status. |
 | 7.1 First user | Trigger deferred | The founder register, roadmap and audience-neutral plan agree. No first-user decision or options document exists. Draft it only after both foundations and MVP acceptance, when the next feature phase needs a choice. |
 | 7.2 Landscape | Reviewed | [Five projects](landscape.md) compared against official product, access and rights material opened on 2026-12-04. Availability and rights gaps are explicit. No integration or source selection. |
+
+### Review checkpoints
+
+1. Verify the integrated feature branch with native PostgreSQL, the production build, both reader modes, and the staged and historical artifact checks. Exercise the retained official sample independently of generated test databases.
+2. Reconcile the implementation with both addenda and specification §38. Record the differences between the bounded reader, the million-transfer fixture and the hosted baseline. Preserve the four failed scale measurements.
+3. Assemble the addenda report and PR for the existing branch. Keep source expansion, public launch, owner settings and the first audience at their stated triggers. A local or hosted test cannot substitute for the independent human review.
 
 ### Raised in advance
 
@@ -249,7 +255,7 @@ The dedicated local database login sees 168 entities, 89 relationships and 166 s
 
 ### Governance and decisions
 
-The branch already contains all nine original UI governance tasks, including the registered profile template, stock lint rules, maintained primitives, query/copy/citation registries, graph decision and two-viewport accessibility gate. The new work extends those owners with sourced attributes, data stamps, metrics, claim statements, versioned queries and formatting. After 5.16 draft the three founder decision documents and the final audit report with measured budgets and verified commands. The [roadmap](../ROADMAP.md) records all deferred triggers and the launch gate. The local real API/export path stays closed under Addendum 2. No public deployment or new source import is in scope until its gate is met.
+The branch already contains all nine original UI governance tasks, including the registered profile template, stock lint rules, maintained primitives, query/copy/citation registries, graph decision and two-viewport accessibility gate. The new work extends those owners with sourced attributes, data stamps, metrics, claim statements, versioned queries and formatting. The [founder register](founder-actions.md) owns the deferred contributor, people, name and source decisions. Prepare options at their decide-by triggers. The central display name and tagline are in `apps/web/ui/copy.ts`. The application consumes them through `apps/web/ui/brand.ts`, which also owns the download filename. The [roadmap](../ROADMAP.md) records all deferred triggers and the launch gate. The local real API/export path stays closed under Addendum 2. No public deployment or new source import is in scope until its gate is met.
 
 [Specification §41](spec.md#41-first-implementation-session) now defines one sequence through the interface and ingestion. The deliverable is a locally runnable, evidence-backed research path. Review and merge are separate decisions.
 
