@@ -71,7 +71,7 @@ The demonstration network page can download its filtered table and citations as 
 
 Run `make test-computation` to check registered product methods, runtime dependencies, model service calls and publisher destinations.
 
-Run the [million-transfer volume test](docs/operations/volume-test.md) with `make test-volume`. All four large-fixture routes currently exceed their budgets. Keep imports bounded pending the [publication projection proposal](docs/decisions/2026-12-04-published-record-access.md).
+Run the [million-transfer benchmark](docs/operations/volume-test.md) with `make test-volume`. To build the indexed publication prototype in a disposable database, time the same four routes and verify a withdrawal against every cited transfer, run `make test-volume-projection` (or `make DB=native test-volume-projection` on the native cluster). Normal setup uses the existing v1 reader. See the [prototype decision](docs/decisions/2026-12-04-published-record-access.md) before expanding imports.
 
 The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.
 

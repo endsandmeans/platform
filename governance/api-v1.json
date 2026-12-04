@@ -77,6 +77,12 @@
       "data_version text",
       "methodology_version text"
     ],
+    "default_anchor_ranking": [
+      "metric text",
+      "anchor_id uuid",
+      "score integer",
+      "unreconciled boolean"
+    ],
     "edge_record": [
       "dataset text",
       "id uuid",
@@ -277,6 +283,19 @@
       "dataset text",
       "assertion_id uuid",
       "documentation jsonb"
+    ],
+    "relationship_search_entry": [
+      "id uuid",
+      "source_id uuid",
+      "statement text",
+      "classification text",
+      "predicate text",
+      "filter_start_period text",
+      "filter_end_period text",
+      "search_text text",
+      "namespace text",
+      "transaction_key text",
+      "transaction_match text"
     ],
     "source": [
       "dataset text",

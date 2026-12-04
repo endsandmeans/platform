@@ -1,7 +1,7 @@
 import { rows } from "./client";
 import { filterArgs, param, type Params } from "../research";
 import { routes } from "../../ui/navigation";
-import { currentNameEvidence, currentTypeEvidence, filtered } from "./fragments";
+import { currentNameEvidence, currentTypeEvidence, filtered, relationshipFilter } from "./fragments";
 import type { Documentation, SourcePointer } from "./types";
 
 type SearchRow = SourcePointer & {
@@ -32,7 +32,7 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
   // The cursor is resolved inside this reader's filtered results. Titles may
   // repeat or exceed URL parameter limits, so only the destination and ID travel.
   const hits = await rows<SearchRow>(
-    `WITH dates AS MATERIALIZED (SELECT assertion_id,documentation FROM api.relationship_documentation), selected AS MATERIALIZED (${filtered}),
+    `WITH selected AS NOT MATERIALIZED (${filtered}),
     identity_matches AS MATERIALIZED (
       SELECT entity_id,namespace,identifier,source_id FROM api.entity_identifier
       WHERE $9 <> '' AND identifier=$9
@@ -50,8 +50,6 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
       FROM api.stated_objective WHERE $6<>'' AND form IN ('quotation','code')
         AND strpos(lower(coalesce(quotation,code||' · '||label||' · '||definition)),lower($6))>0
       /* metric:search_order */ ORDER BY entity_id,source_id,ordinal
-    ), transfer_matches AS MATERIALIZED (
-      SELECT assertion_id,namespace,transaction_key FROM api.transfer WHERE $6<>'' AND lower(transaction_key)=lower($6)
     ), hits AS (
       SELECT e.id,e.kind,e.name title,NULL::jsonb title_parts,CASE WHEN e.kind='campaign' THEN 'campaign' ELSE 'entity' END destination,
         coalesce(i.source_id,o.source_id,h.source_id,e.name_source_id) AS source_id,NULL::uuid AS assertion_id,CASE WHEN i.entity_id IS NOT NULL OR o.entity_id IS NOT NULL THEN 'documented' ELSE coalesce(h.classification,e.name_classification) END AS classification,
@@ -67,23 +65,27 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
         AND (i.entity_id IS NOT NULL OR o.entity_id IS NOT NULL OR strpos(lower(e.name),lower($6))>0
           OR h.entity_id IS NOT NULL)
       UNION ALL
-      SELECT r.id,'relationship',r.statement,r.statement_parts,'evidence',r.source_id,r.id,r.classification,
-        coalesce(f.field,t.namespace),coalesce(f.value,t.transaction_key),NULL::text,NULL::uuid,NULL::text,
-        CASE WHEN f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL THEN 1 ELSE 2 END,NULL::jsonb,NULL::jsonb
-      FROM selected r LEFT JOIN filing_matches f ON f.source_id=r.source_id
-      LEFT JOIN transfer_matches t ON t.assertion_id=r.id
-      WHERE f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL OR strpos(lower(r.statement||' '||r.predicate),lower($6))>0
+      SELECT r.id,'relationship',r.statement,NULL::jsonb,'evidence',r.source_id,r.id,r.classification,
+        coalesce(f.field,CASE WHEN entry_match.exact_transaction THEN r.namespace END),coalesce(f.value,CASE WHEN entry_match.exact_transaction THEN r.transaction_key END),NULL::text,NULL::uuid,NULL::text,
+        CASE WHEN f.source_id IS NOT NULL OR entry_match.exact_transaction THEN 1 ELSE 2 END,NULL::jsonb,NULL::jsonb
+      FROM api.relationship_search_entry r LEFT JOIN filing_matches f ON f.source_id=r.source_id
+      CROSS JOIN LATERAL (SELECT $6<>'' AND r.transaction_match=lower($6) AS exact_transaction) entry_match
+      WHERE ${relationshipFilter} AND (f.source_id IS NOT NULL OR entry_match.exact_transaction OR strpos(r.search_text,lower($6))>0)
       UNION ALL
       SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,jsonb_build_array(s.publisher||' · '||s.source_key||' v',jsonb_build_object('integer',s.version)),'source',s.id,NULL::uuid,'documented',
         f.field,f.value,NULL::text,NULL::uuid,NULL::text,CASE WHEN f.source_id IS NOT NULL OR lower(s.source_key)=lower($6) THEN 1 ELSE 2 END,NULL::jsonb,NULL::jsonb
       FROM api.source s LEFT JOIN filing_matches f ON f.source_id=s.id
       WHERE (f.source_id IS NOT NULL OR strpos(lower(s.publisher||' '||s.source_key),lower($6))>0)
         AND (NOT $7 OR EXISTS(SELECT FROM api.evidence ev JOIN selected r ON r.id=ev.assertion_id WHERE ev.source_id=s.id))
-    ) SELECT id,kind,title,title_parts,title_evidence,type_evidence,destination,source_id,assertion_id,classification,matched_field,matched_value,objective_ordinal,attribute_id,historical_name,
-        (SELECT d.documentation FROM dates d WHERE d.assertion_id=h.assertion_id) documentation
-      FROM hits h WHERE $8='' OR (priority,title,kind,id,destination) > (
+    ), page AS MATERIALIZED (SELECT * FROM hits WHERE $8='' OR (priority,title,kind,id,destination) > (
         SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8
-      ) /* metric:search_order */ ORDER BY priority,title,kind,id,destination LIMIT $10`,
+      ) /* metric:search_order */ ORDER BY priority,title,kind,id,destination LIMIT $10)
+      SELECT id,kind,title,CASE WHEN kind='relationship' THEN
+        (SELECT r.statement_parts FROM api.relationship r WHERE r.id=h.assertion_id) ELSE title_parts END title_parts,
+        title_evidence,type_evidence,destination,source_id,assertion_id,classification,matched_field,matched_value,
+        objective_ordinal,attribute_id,historical_name,
+        (SELECT d.documentation FROM api.relationship_documentation d WHERE d.assertion_id=h.assertion_id) documentation
+      FROM page h /* metric:search_order */ ORDER BY priority,title,kind,id,destination`,
     [
       ...args,
       query,

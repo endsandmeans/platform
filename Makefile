@@ -66,3 +66,8 @@ import-fec-transfers:
 test-volume:
 	npm run build
 	$(PROJECT_PYTHON) -m scripts.volume run
+
+.PHONY: test-volume-projection
+test-volume-projection:
+	npm run build
+	$(PROJECT_PYTHON) -m scripts.publication_projection

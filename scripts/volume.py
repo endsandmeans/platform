@@ -124,7 +124,7 @@ def timed_case(base, title, path, budget, target):
     }
 
 
-def measure():
+def measure(*, verify_reader=None):
     db = owned_database()
     size = psql(
         """SELECT json_build_object('database_bytes',pg_database_size(current_database()),
@@ -156,6 +156,8 @@ def measure():
             for title, path, budget, target in CASES:
                 report["routes"][title] = timed_case(base, title, path, budget, target)
                 report_path.write_text(json.dumps(report, indent=2))
+            if verify_reader is not None:
+                verify_reader(base)
         finally:
             if server.poll() is None:
                 os.killpg(server.pid, signal.SIGTERM)

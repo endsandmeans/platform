@@ -6,8 +6,9 @@ export const currentTypeEvidence = `jsonb_build_object('source_id',e.type_source
 
 export const edgeSelect = `SELECT r.id,r.subject,r.object,r.src,r.dst,r.src_source_id,r.src_classification,r.src_attribute_id,
   r.dst_source_id,r.dst_classification,r.dst_attribute_id,r.predicate,r.source_id,r.assertion_id,
-  r.classification,r.challenged,r.amount,r.currency,d.documentation FROM api.edge_record r
-  JOIN api.relationship_documentation d ON d.assertion_id=r.id`;
+  r.classification,r.challenged,r.amount,r.currency,
+  (SELECT d.documentation FROM api.relationship_documentation d WHERE d.assertion_id=r.id) documentation
+  FROM api.edge_record r`;
 // The edge and evidence projections share the same inclusive scope.
 export const relationshipFilter = `($1::text IS NULL OR r.predicate=$1)
   AND api.matches_period(r.filter_start_period,r.filter_end_period,$2::date,$3::date)
