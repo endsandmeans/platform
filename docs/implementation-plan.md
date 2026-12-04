@@ -20,7 +20,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.2 Reconciliation | Verified locally with an unavailable historical archive control | Importers store scoped exact comparisons, backfill retained evidence and expose failed controls at affected totals. [Three receipts and archive drift](data-sources.md#publisher-control-results). |
 | 5.3 Last documented | Verified locally | All relationship surfaces share source precision, the comparison day and the registered 730-day threshold. See the verification below. |
 | 5.4 Shared views | Verified locally | Canonical links pin the available edition, source-age day and destination scope. Captions retain context in print. Withdrawals invalidate old shares and synthetic downloads. |
-| 5.5 Independent review preparation | Pending | Produce the accounting packet, diagram, invariants, property tests and unpublished development disclosure. |
+| 5.5 Independent review preparation | Prepared and tested locally; independent review open | [Worked ledger, schema and template review](review/accounting-schema-and-claims.md), generated accounting checks and a private draft disclosure. |
 | 6.1 Repository artifacts | Pending | Reject real raw files, dumps and oversized data in CI. |
 | 6.2 Continuity | Pending | Add CODEOWNERS and the continuity procedure. Account settings stay with the founder. |
 | 6.3 Cost | Pending | Measure sample and volume storage and document estimates against publisher figures. |
@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| Fixed examples can miss a boundary that counts an amendment twice or treats an unknown amount as zero. | Before preparing independent review | Generate fictional ledgers, compute expectations outside SQL, compare published rows and sums, and record the human review as open. |
 | A copied graph can lose its filters, or an old URL can silently display a different release after withdrawal. | Before publishing shared links | Pin reader edition and comparison day, refuse unavailable editions, and check printed captions and neutral previews. |
 | A recently retrieved copy, a challenge, or a future filing period can make stale evidence look current. | Before labeling relationship age | Derive the most recent supporting source date at its stated precision. Disclose the comparison day, warn in words and exercise every relationship surface. |
 | A checksum proves file identity but cannot detect a dropped row or changed amount after parsing. A published control total could also reveal a withdrawn record. | Before using the first publisher controls | Compare scoped publisher inputs with persisted results in the import transaction. Publish statuses and keep sensitive control values private. Verify a deliberate mismatch in the actual reader. |
@@ -81,6 +82,14 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Independent review preparation verification
+
+The review packet gives a new reviewer a synthetic financial ledger, two boundary calculations, a schema diagram, the wording registry, test locations and a disposition procedure. The launch gate still requires an independent human conclusion. The disclosure draft is private at `.local/review/development-disclosure.md` in the active checkout. It is ignored by Git and absent from the application and public repository.
+
+`make DB=native test-data` passed 51 tests, including two property tests that exercise the actual reader against a separate Decimal calculation. They generate up to 64 amended ledgers and 32 split-payment cases in addition to fixed counterexamples. Duplicate boundary members, signed and missing amounts, withdrawals by review, challenges, duplicate values, currencies and the exact cited IDs are checked. The worked USD 142.50 example is one of the executable examples. The complete UI paths for these accounting views passed at the immediately preceding checkpoint.
+
+`make test-licenses test-computation` passed for 343 npm entries, seven Python pins and the registered computation paths. The release-specific PyPI advisory check returned zero active reports. `pip check` found no broken requirements. Review identified a native extension in the latest Hypothesis distribution and an older spelling of Apache-2.0 in sortedcontainers. The test suite uses a reviewed universal Hypothesis wheel and verifies the exact sortedcontainers notice. [Dependency decision](operations/dependency-review.md#accounting-test-dependencies).
 
 ### Shared-view verification
 

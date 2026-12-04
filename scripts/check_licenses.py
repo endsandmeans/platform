@@ -1,4 +1,5 @@
 """Check the full npm lock and active pinned Python dependency closure."""
+import hashlib
 import json
 import re
 from fnmatch import fnmatchcase
@@ -63,7 +64,15 @@ def check_python(pins):
         pkg = distribution(name)
         if pkg.version != version:
             raise ValueError(f"{name}: installed {pkg.version}, expected {version}")
-        require_license(name, pkg.metadata.get("License-Expression") or pkg.metadata.get("License"))
+        expression = pkg.metadata.get("License-Expression") or pkg.metadata.get("License")
+        if name == "sortedcontainers" and expression == "Apache 2.0":
+            notice = pkg.read_text("LICENSE") or ""
+            if hashlib.sha256(notice.encode()).hexdigest() != POLICY["sortedcontainers_notice_sha256"]:
+                raise ValueError("Review the sortedcontainers license notice before updating")
+            expression = "Apache-2.0"
+        if name == "hypothesis" and any(file.suffix in {".so", ".dll", ".pyd", ".dylib", ".wasm"} for file in pkg.files or []):
+            raise ValueError("Review native Hypothesis components before updating the property-test dependency")
+        require_license(name, expression)
         check_bundle_version(name, version)
         for raw in pkg.requires or []:
             req = Requirement(raw)

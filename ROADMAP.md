@@ -85,7 +85,7 @@ A qualified lawyer supplies legal review. Record the outcome before crossing a g
 
 ---
 
-- An independent human reviewer has reviewed the accounting logic, the schema and the claim statement templates.
+- An independent human reviewer has reviewed the accounting logic, the schema and the claim statement templates and recorded the reviewed commit and findings. The [review packet](docs/review/accounting-schema-and-claims.md) is prepared. Review remains open.
 - The founder has confirmed or changed every provisional default in Section 4 and the source-selection criteria.
 - The founder has taken legal advice on personal exposure and on publishing about candidates near elections.
 - A legal entity or fiscal sponsor exists, or the founder has decided in writing to proceed without one.

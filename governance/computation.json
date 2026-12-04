@@ -103,7 +103,7 @@
     "react-dom",
     "react-zoom-pan-pinch"
   ],
-  "python_check_packages": ["boolean.py", "license-expression", "packaging"],
+  "python_check_packages": ["boolean.py", "hypothesis", "license-expression", "packaging", "sortedcontainers"],
   "python_packages": ["psycopg", "psycopg-binary"],
   "publisher_origins": {
     "www.fec.gov": [
