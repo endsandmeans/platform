@@ -8,8 +8,8 @@
     "build": "next build apps/web --webpack",
     "dev": "next dev apps/web --hostname 127.0.0.1 --webpack",
     "start": "next start apps/web --hostname 127.0.0.1",
-    "check:ui": "eslint apps/web && node scripts/check-ui.mjs && node scripts/check-metrics.mjs && node scripts/check-api-contract.mjs",
-    "test:ui": "TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx --test tests/ui-controls.mjs tests/ui-governance.mjs tests/network-branches.mjs tests/metrics.mjs tests/api-contract.mjs tests/format.mjs",
+    "check:ui": "eslint apps/web && node scripts/check-ui.mjs && node scripts/check-metrics.mjs && node scripts/check-api-contract.mjs && node scripts/check-public-wording.mjs",
+    "test:ui": "TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx --test tests/ui-controls.mjs tests/ui-governance.mjs tests/network-branches.mjs tests/metrics.mjs tests/api-contract.mjs tests/format.mjs tests/public-chain.mjs",
     "ui:where": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ui-where.mjs",
     "test:browser": "playwright test"
   },

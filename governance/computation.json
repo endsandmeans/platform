@@ -9,6 +9,12 @@
   ],
   "methods": [
     {
+      "id": "public-chain-summary",
+      "version": 1,
+      "owner": "apps/web/lib/publicChain.ts",
+      "rule": "Render fully cited, documented funding steps in payment order, independently in their original currencies."
+    },
+    {
       "id": "source-record-selection",
       "version": 1,
       "owner": "ingestion/import_records.py",

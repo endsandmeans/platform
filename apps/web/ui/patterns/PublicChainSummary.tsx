@@ -1,0 +1,22 @@
+import { publicChain } from "../../lib/publicChain";
+import type { Edge } from "../../lib/research";
+import { BodyText, MetricMethodLink, ResearchLink } from "../primitives/ResearchContent";
+
+export function PublicChainSummary({ path, incoming }: { path: Edge[]; incoming: boolean }) {
+  const sentences = publicChain(path, incoming);
+  if (!sentences.length) return null;
+  return (
+    <div data-ui="PublicChainSummary">
+      {sentences.map((parts, index) => (
+        <BodyText key={index}>
+          {parts.map((part, token) => typeof part === "string" ? part : (
+            <ResearchLink key={token} control="inspect-chain-token" href={part.href}>
+              {part.text}
+            </ResearchLink>
+          ))}
+          {" "}<MetricMethodLink metric="cited_chain_summary" />
+        </BodyText>
+      ))}
+    </div>
+  );
+}

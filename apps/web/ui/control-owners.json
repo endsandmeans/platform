@@ -66,5 +66,6 @@
   "select-network-ranking": "ui/patterns/NetworkDiscoveryControls.tsx",
   "open-geographic-reference": "ui/patterns/ResearchForms.tsx",
   "open-footer-methodology": "ui/templates/PublishedDataFrame.tsx",
-  "open-metric-definition": "ui/primitives/ResearchContent.tsx"
+  "open-metric-definition": "ui/primitives/ResearchContent.tsx",
+  "inspect-chain-token": "ui/patterns/PublicChainSummary.tsx"
 }

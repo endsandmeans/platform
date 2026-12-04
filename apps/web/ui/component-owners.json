@@ -41,5 +41,6 @@
   "PublishedDataVersion": "ui/primitives/PublishedDataVersion.tsx",
   "MetricMethodLink": "ui/primitives/ResearchContent.tsx",
   "MetricDefinitionFields": "ui/patterns/MetricDefinitionFields.tsx",
-  "RelationshipGraphDrawing": "ui/patterns/RelationshipGraphDrawing.tsx"
+  "RelationshipGraphDrawing": "ui/patterns/RelationshipGraphDrawing.tsx",
+  "PublicChainSummary": "ui/patterns/PublicChainSummary.tsx"
 }

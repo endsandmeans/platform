@@ -133,6 +133,10 @@ def migrate(db=None):
                 (file.name, digest),
             )
         templates = json.loads((ROOT / "apps/web/ui/claim-templates.json").read_text())
+        chain = templates.pop("public_chain_v1")
+        connection.execute("INSERT INTO core.public_chain_template VALUES (1,%s) ON CONFLICT DO NOTHING", (Jsonb(chain),))
+        if connection.execute("SELECT contents FROM core.public_chain_template WHERE version=1").fetchone()[0] != chain:
+            raise ValueError("Chain template changed without a new version")
         connection.execute(
             "SELECT core.install_claim_templates(%s)", (Jsonb(templates),)
         )

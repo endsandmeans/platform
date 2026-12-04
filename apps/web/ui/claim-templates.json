@@ -130,5 +130,9 @@
     ],
     "synthetic_qualifier": ["Fictional "],
     "public_qualifier": []
+  },
+  "public_chain_v1": {
+    "transfer": ["The filing records ", "$amount", " from ", "$payer", " to ", "$recipient", "."],
+    "dated_transfer": ["For ", "$period", ", the filing records ", "$amount", " from ", "$payer", " to ", "$recipient", "."]
   }
 }

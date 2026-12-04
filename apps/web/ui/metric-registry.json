@@ -643,5 +643,19 @@
         "app/network/page.tsx"
       ]
     }
+  },
+  "cited_chain_summary": {
+    "1": {
+      "name": "Documented transfer chain",
+      "definition": "Read each documented transfer in payment order. Each sentence links the names and amount to their reported records.",
+      "formula": "Render one sentence for each transfer on a connected path with complete citations.",
+      "inclusion": "Documented, unchallenged transfers with known amounts in their original currencies.",
+      "limitations": "An intermediary’s receipts and payments do not establish an earmark.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "lib/publicChain.ts"
+      ]
+    }
   }
 }

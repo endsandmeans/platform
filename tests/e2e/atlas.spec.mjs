@@ -347,6 +347,10 @@ if (demo)
       .getByLabel("Relationships to follow")
       .selectOption("outgoing-transfers");
     await trace.getByRole("button", { name: "Find path" }).click();
+    const summary = trace.locator('[data-ui="PublicChainSummary"]');
+    await expect(summary.locator('[data-control="inspect-chain-token"]')).toHaveCount(8);
+    await expect(summary.locator('[data-control="open-metric-definition"]')).toHaveCount(2);
+    await expect(summary.locator('[data-control="inspect-chain-token"]').nth(1)).toHaveAttribute("href", new RegExp(id(202)));
     const steps = trace.locator('[data-control="inspect-network-path-step"]');
     await expect(steps).toHaveCount(2);
     const drawing = page.locator('[data-ui="RelationshipGraph"]');

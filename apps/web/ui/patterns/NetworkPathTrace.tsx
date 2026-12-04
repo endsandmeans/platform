@@ -1,3 +1,5 @@
+import { PublicChainSummary } from "./PublicChainSummary";
+import { demo } from "../../lib/dataset";
 import { LastDocumented } from "./LastDocumented";
 import { type Edge } from "../../lib/research";
 import { traceModes, type TraceMode } from "../../lib/networkPath";
@@ -105,6 +107,7 @@ export function NetworkPathTrace({
           </Button>
         </Form>
         <SupportingText>{copy.networkPathMethod}</SupportingText>
+        {demo && <PublicChainSummary path={path} incoming={Boolean(mode?.startsWith("incoming"))} />}
         {target && (
           <>
             {path.length > 0 ? (

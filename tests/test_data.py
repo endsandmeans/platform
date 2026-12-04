@@ -295,6 +295,15 @@ class DataLayer(unittest.TestCase):
           ROLLBACK;""",self.db).stdout.strip()
         self.assertEqual(result.splitlines(),["0","0","0"])
 
+    def test_public_chain_registry_preserves_its_own_version(self):
+        registry = json.loads((ROOT / "apps/web/ui/claim-templates.json").read_text())
+        expected = registry.pop("public_chain_v1")
+        stored = psql("SELECT contents FROM core.public_chain_template WHERE version=1", self.db)
+        self.assertEqual(json.loads(stored.stdout), expected)
+        self.assertEqual(json.loads(self.query("SELECT contents FROM api.claim_templates")), registry)
+        with self.assertRaisesRegex(RuntimeError, "Append a new version"):
+            psql("UPDATE core.public_chain_template SET contents='{}' WHERE version=1", self.db)
+
     def test_statement_templates_preserve_literals_and_refuse_handwritten_prose(self):
         self.assertEqual(self.query("SELECT api.render_tokens(jsonb_build_array('$value'),jsonb_build_object('value','$subject'))"), "$subject")
         # Validate slots even on supported relationship/attribute types absent from current fixtures.

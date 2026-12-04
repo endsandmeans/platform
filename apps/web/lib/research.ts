@@ -31,6 +31,7 @@ export type Edge = SourcePointer & {
   challenged: boolean;
   amount: string | null;
   currency: string | null;
+  filter_start_period?: string | null;
 };
 export const human = (s: string) => s.replaceAll("_", " ");
 export const profile = (e: Entity) =>

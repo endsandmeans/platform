@@ -6,13 +6,23 @@ Addenda 1 and 2 were present. The working tree was clean and incremental F2 was 
 
 | Checkpoint | State | Acceptance |
 | --- | --- | --- |
-| 4.1 Plain-language summaries | Pending | Deterministic tokens with evidence for each value and a method link. |
+| 4.1 Plain-language summaries | Verified on the synthetic reader | Two connected transfers render in payment order with cited names, periods, exact amounts and a method per sentence. |
 | 4.2 Focus comparison | Pending | Versioned publisher-code crosswalk and scoped base rate with a minimum-count rule. |
 | 4.3 Pattern labels | Pending | Registered thresholds, edition counts and boundary tests. |
 | 4.4 Funding tree | Pending | Ledger reconciliation, repeats and cycles, equivalent accessible list and receipts-only treatment of pooled funds. |
 | 4.5 Mechanism explainers | Pending | Reviewed, sourced and versioned explanations for all six mechanisms. |
 | 4.6 Race pages | Pending | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
 | 4.7 Public entry point | Pending | Race selection, cited chains, counts, explainers and direct access to the research view. |
+
+### Checkpoint 4.1 verification
+
+Open the synthetic network, choose a destination and trace outgoing transfers. Each sentence names one payment. A name opens the cited name attribute. A period or amount opens the transfer’s source locator. The method link opens the definition. The existing directed path, ledger and evidence links remain available. [Local demonstration instructions](../README.md).
+
+The template group `public_chain_v1` and migration 062 give chain summaries their own immutable version. Existing claim templates keep version 1. The CI wording register owns the initial banned terms. Missing citations, challenged steps, missing amounts and disconnected steps suppress the summary. Uncited numeric literals fail validation. No elapsed-time claim appears.
+
+The desktop and mobile trace tests opened the two-transfer path and verified eight cited values and both method links. The retained demo was also checked over HTTP by following each link to its source locator, attribute anchor or method definition. The retained official HTTP research path passed. An intermediate check exercised a six-link build against the later eight-link period assertion. Rebuilding from the final source produced eight links on both viewports.
+
+The native gate (`source .local/native-review/environment.sh && make DB=native test`) exited 0 with 22 UI tests, 56 database tests, the production build, 76 headless cases and six HTTP workflows. The additional registry persistence test passed separately with `.local/python/bin/python -m unittest tests.test_data.DataLayer.test_public_chain_registry_preserves_its_own_version`. The first public slice is ready for reader feedback before extending the feature set.
 
 ### Audit of existing surfaces
 
