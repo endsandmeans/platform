@@ -49,7 +49,8 @@ def psql(statement, db=None, *, interactive=False, check=True):
                 "db", *args, "-U", "postgres"]
     if interactive:
         return subprocess.run([*args, "-c", statement, "-f", "-"], cwd=ROOT, check=check)
-    result = subprocess.run([*args, "-Aqt"], input=statement, text=True,
+    input_args = {"input":statement} if isinstance(statement,str) else {"stdin":statement}
+    result = subprocess.run([*args, "-Aqt"], **input_args, text=True,
                             capture_output=True, cwd=ROOT)
     if check and result.returncode:
         raise RuntimeError(result.stderr.strip())

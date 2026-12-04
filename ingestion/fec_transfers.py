@@ -16,8 +16,8 @@ import zipfile
 
 from ingestion.source_terms import require
 from ingestion.source_http import download, fetch_bytes
-from ingestion.import_records import literal
-from scripts.db import ROOT, psql
+from ingestion.staging import copy_batch
+from scripts.db import ROOT
 
 MANIFEST = json.loads(
     Path(__file__).with_name("fec_transfers_manifest.json").read_text()
@@ -452,14 +452,9 @@ def ingest(transactions, master, filings=None, details=None, db=None, config=Non
                 f"FEC {key} snapshot changed. Review the new version before importing."
             )
     payload = build_payload(register, eligible, selected, filing_rows, items, config)
-    sql = Path(__file__).with_name("fec_transfer_import.sql").read_text()
-    psql(
-        sql.replace(
-            "/* PAYLOAD */",
-            literal(json.dumps(payload, ensure_ascii=False)) + "::jsonb",
-        ),
-        db,
-    )
+    groups = {key:payload[key] for key in ("documents","organizations","transfers")}
+    groups["release"] = [{key:value for key,value in payload.items() if key not in groups}]
+    copy_batch(groups, Path(__file__).with_name("fec_transfer_import.sql"), db)
     return eligible, len(selected), len(payload["transfers"])
 
 

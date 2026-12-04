@@ -289,6 +289,33 @@ class DataLayer(unittest.TestCase):
         load_demo(self.db)
         self.assertEqual(self.query("SELECT count(*) FROM api.transfer"),before)
 
+    def test_staged_register_quotes_and_rolls_back_every_table(self):
+        with tempfile.TemporaryDirectory(dir=ROOT / ".scratch") as directory:
+            path = Path(directory) / "index.csv"
+            name = 'Volume fixture, "quoted"\n\\.\nsecond line'
+            with path.open("w", newline="") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(["OBJECT_ID","EIN","TAXPAYER_NAME","RETURN_TYPE","TAX_PERIOD","SUB_DATE"])
+                writer.writerow(["9876","000009876",name,"990","202312","2024"])
+            db = "em_test_" + uuid4().hex
+            psql("CREATE DATABASE " + db,"postgres")
+            try:
+                migrate(db)
+                policy = install(db,"irs")
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
+                with patch.dict(MANIFEST["irs"], terms_key=policy, sha256=digest):
+                    with patch.dict(MANIFEST["irs"], filing_jurisdiction_version=str(uuid4())):
+                        with self.assertRaisesRegex(RuntimeError,"foreign key"):
+                            ingest("irs",path,db)
+                    self.assertEqual(psql("SELECT count(*) FROM core.source_record WHERE source_key='9876'",db).stdout.strip(),"0")
+                    self.assertEqual(psql("SELECT count(*) FROM core.external_id WHERE identifier='000009876'",db).stdout.strip(),"0")
+                    self.assertEqual(ingest("irs",path,db),(1,1))
+                    self.assertEqual(ingest("irs",path,db),(1,1))
+                    result = psql("SELECT original->>'TAXPAYER_NAME' FROM core.source_record WHERE source_key='9876'",db)
+                    self.assertEqual(result.stdout.rstrip("\n"),name)
+            finally:
+                psql("DROP DATABASE " + db,"postgres")
+
     def test_connectors_repeat_preserve_versions_and_reject_drift(self):
         # Generated local source snapshots exercise real parsers and persistence.
         # Public-record test rows exist only inside the disposable test database.

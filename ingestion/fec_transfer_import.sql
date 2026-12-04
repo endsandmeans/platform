@@ -1,14 +1,13 @@
-BEGIN;
 SELECT pg_advisory_xact_lock(21873005);
-CREATE TEMP VIEW incoming AS SELECT /* PAYLOAD */ AS data;
+CREATE TEMP VIEW incoming AS SELECT data FROM import_stage WHERE section='release';
 SELECT core.require_source_terms(data->>'terms_key') FROM incoming;
 SELECT EXISTS(SELECT FROM core.connector_snapshot s,incoming i WHERE
   (s.source,s.period,s.digest)=(i.data->>'source',i.data->>'period',i.data->>'digest')) AS seen \gset
 \if :seen
 \else
-CREATE TEMP TABLE documents ON COMMIT DROP AS SELECT x.* FROM incoming i
-CROSS JOIN LATERAL jsonb_to_recordset(i.data->'documents') x(
-  id uuid,source_key text,url text,filed_on date,original jsonb,checksum text,extraction text,transformation text);
+CREATE TEMP TABLE documents ON COMMIT DROP AS SELECT x.* FROM import_stage s
+CROSS JOIN LATERAL jsonb_to_record(s.data) x(
+  id uuid,source_key text,url text,filed_on date,original jsonb,checksum text,extraction text,transformation text) WHERE s.section='documents';
 ALTER TABLE documents ADD PRIMARY KEY(id), ADD UNIQUE(source_key);
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,filed_on,
     terms_key,record_cleared,source_kind,original,checksum_sha256,extraction,transformation)
@@ -18,17 +17,17 @@ SELECT 'public_record',d.id,i.data->>'publisher',d.source_key,coalesce((
    d.url,now(),d.filed_on,i.data->>'terms_key',core.require_source_terms(i.data->>'terms_key'),'primary',d.original,d.checksum,d.extraction,d.transformation
 FROM documents d,incoming i WHERE NOT EXISTS(SELECT FROM core.source_record s WHERE s.dataset='public_record' AND s.id=d.id);
 
-CREATE TEMP TABLE organizations ON COMMIT DROP AS SELECT x.* FROM incoming i
-CROSS JOIN LATERAL jsonb_to_recordset(i.data->'organizations') x(id uuid,identifier text,name text,source_id uuid);
+CREATE TEMP TABLE organizations ON COMMIT DROP AS SELECT x.* FROM import_stage s
+CROSS JOIN LATERAL jsonb_to_record(s.data) x(id uuid,identifier text,name text,source_id uuid) WHERE s.section='organizations';
 INSERT INTO core.entity(dataset,id,kind,name,publishable)
 SELECT 'public_record',id,'organization',name,true FROM organizations ON CONFLICT DO NOTHING;
 INSERT INTO core.external_id SELECT 'public_record','FEC committee ID',identifier,id FROM organizations ON CONFLICT DO NOTHING;
 INSERT INTO core.entity_source SELECT 'public_record',id,source_id FROM organizations ON CONFLICT DO NOTHING;
 
-CREATE TEMP TABLE transfers ON COMMIT DROP AS SELECT x.* FROM incoming i
-CROSS JOIN LATERAL jsonb_to_recordset(i.data->'transfers') x(
+CREATE TEMP TABLE transfers ON COMMIT DROP AS SELECT x.* FROM import_stage s
+CROSS JOIN LATERAL jsonb_to_record(s.data) x(
  id uuid,claim_key uuid,payer uuid,payee uuid,primary_id uuid,bulk_id uuid,locator text,bulk_locator text,
- transaction_key text,amount numeric,booked date);
+ transaction_key text,amount numeric,booked date) WHERE s.section='transfers';
 ALTER TABLE transfers ADD PRIMARY KEY(claim_key), ADD UNIQUE(transaction_key);
 WITH added AS (INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,
  attribution,limitations,effective_from,methodology,source_id,locator)
@@ -69,4 +68,3 @@ SELECT 'public_record',data->>'source',data->>'period',data->>'jurisdiction',dat
 ON CONFLICT(dataset,source,archive_sha256,sample_rule) DO UPDATE SET
  eligible_count=excluded.eligible_count,selected_count=excluded.selected_count,imported_at=now();
 \endif
-COMMIT;

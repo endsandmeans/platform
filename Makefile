@@ -46,3 +46,8 @@ stop:
 .PHONY: import-fec-transfers
 import-fec-transfers:
 	$(PYTHON) -m ingestion.fec_transfers
+
+.PHONY: test-volume
+test-volume:
+	npm run build
+	$(PYTHON) -m scripts.volume run

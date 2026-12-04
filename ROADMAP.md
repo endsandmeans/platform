@@ -24,7 +24,7 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Entity matching beyond exact identifiers | When two sources share entities with no common identifier | Candidate generation with manual review, using the 5.7 tables |
 | Currency conversion and inflation adjustment | Before any total combines currencies or compares across years | Conversion metadata and a documented method in the metric registry |
 | Automated network discovery | After full transaction data is loaded and the metric registry exists | One documented, versioned, tested algorithm |
-| Materialized views, partitioning, a search service or a graph database | Only when a measured budget from 5.9 fails after query and index fixes | A decision record with the measurements |
+| Materialized views, partitioning, a search service or a graph database | Trigger met on the million-transfer fixture. The four HTTP budgets failed after endpoint-join and review-index experiments. | [Proposed publication projection](docs/decisions/2026-12-04-published-record-access.md) and [measurements](docs/operations/volume-test.md). Keep real imports bounded. |
 | Multilingual names, transliteration and search | Before the first non-English source | Language-tagged names and per-language search configuration |
 | Non-US privacy law | Before any non-US source, or before publishing people resident outside the US | Legal review of the jurisdiction |
 | Public corrections and right-of-reply process | Before any public deployment with real data | Public request form and workflow on the 5.5 and 5.6 records |

@@ -62,3 +62,5 @@ Choose **Trace a path**, a target and a direction to inspect the shortest matchi
 The demonstration network page can download its filtered table and citations as JSON. The HTTP contract is documented in [Network export v1](docs/network-export.md).
 
 Run `make test-computation` to check registered product methods, runtime dependencies, model service calls and publisher destinations.
+
+Run the [million-transfer volume test](docs/operations/volume-test.md) with `make test-volume`. All four large-fixture routes currently exceed their budgets. Keep imports bounded pending the [publication projection proposal](docs/decisions/2026-12-04-published-record-access.md).

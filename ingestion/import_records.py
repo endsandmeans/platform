@@ -11,7 +11,8 @@ import tempfile
 from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
-from scripts.db import ROOT, psql
+from scripts.db import ROOT
+from ingestion.staging import copy_batch
 from ingestion.source_terms import require
 from ingestion.source_http import download
 
@@ -54,9 +55,21 @@ def sample(source, file):
     return count,[record for _,record in selected]
 
 
-def literal(value):
-    # Pass untrusted text as hex bytes. No psql commands or SQL syntax from a file.
-    return "convert_from(decode('" + value.encode().hex() + "','hex'),'UTF8')"
+def normalized(source, cfg, selected, digest):
+    for position, (key, identifier, name, original) in enumerate(selected):
+        entity_id = uuid5(NAMESPACE_URL, cfg["namespace"] + ":" + identifier)
+        filing_id = uuid5(NAMESPACE_URL, cfg["publisher"] + ":entry:" + key)
+        claim_key = uuid5(NAMESPACE_URL, str(entity_id) + ":listed:" + str(filing_id))
+        is_return = source == "irs"
+        yield {
+            "sample_position": position, "source_key": key, "identifier": identifier, "name": name, "original": original,
+            "entity_id": str(entity_id), "filing_id": str(filing_id), "claim_key": str(claim_key),
+            "claim_id": str(uuid5(NAMESPACE_URL, str(claim_key) + ":" + digest)),
+            "record_id": str(uuid5(NAMESPACE_URL, cfg["url"] + ":" + key + ":" + digest)),
+            "filing_kind": "filing" if is_return else "registration",
+            "filing_name": ("Form 990 filing " if is_return else "Committee registration ") + key,
+            "predicate": "identified_in_filing" if is_return else "listed_in_register",
+        }
 
 
 def ingest(source, file, db=None):
@@ -68,48 +81,9 @@ def ingest(source, file, db=None):
     if digest != cfg["sha256"]:
         raise ValueError("Archive checksum changed. Review the source revision and update its manifest.")
     count, selected = sample(source,file)
-    statements=["BEGIN;", "SELECT pg_advisory_xact_lock(21873005);",f"SELECT core.require_source_terms({literal(terms)});"]
-    for key,identifier,name,original in selected:
-        entity_id=uuid5(NAMESPACE_URL, cfg["namespace"]+":"+identifier)
-        record_id=uuid5(NAMESPACE_URL, cfg["url"]+":"+key+":"+digest)
-        raw=json.dumps(original,ensure_ascii=False,sort_keys=True)
-        is_return = source == "irs"
-        filing_id = uuid5(NAMESPACE_URL, cfg["publisher"]+":entry:"+key)
-        claim_key = uuid5(NAMESPACE_URL, str(entity_id)+":listed:"+str(filing_id))
-        claim_id = uuid5(NAMESPACE_URL, str(claim_key)+":"+digest)
-        title = ("Form 990 filing " if is_return else "Committee registration ") + key
-        predicate = "identified_in_filing" if is_return else "listed_in_register"
-        statements.append(f"""
-INSERT INTO core.entity(dataset,id,kind,name,publishable) VALUES
- ('public_record','{entity_id}','organization',{literal(name)},true) ON CONFLICT DO NOTHING;
-INSERT INTO core.external_id VALUES ('public_record',{literal(cfg['namespace'])},{literal(identifier)},'{entity_id}')
- ON CONFLICT DO NOTHING;
-INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,terms_key,
- record_cleared,source_kind,original,checksum_sha256,extraction,transformation)
- SELECT 'public_record','{record_id}',{literal(cfg['publisher'])},{literal(key)},
- coalesce(max(version),0)+1,{literal(cfg['url'])},now(),{literal(terms)},core.require_source_terms({literal(terms)}),'primary',
- {literal(raw)}::jsonb,'{digest}',{literal(cfg['record_type'])},'Allowlisted organization fields; archive SHA-256'
- FROM core.source_record WHERE dataset='public_record' AND publisher={literal(cfg['publisher'])}
- AND source_key={literal(key)} ON CONFLICT (dataset,id) DO NOTHING;
-INSERT INTO core.entity_source VALUES ('public_record','{entity_id}','{record_id}') ON CONFLICT DO NOTHING;
-INSERT INTO core.entity(dataset,id,kind,name,publishable) VALUES
- ('public_record','{filing_id}','{'filing' if is_return else 'registration'}',{literal(title)},true) ON CONFLICT DO NOTHING;
-INSERT INTO core.entity_source VALUES ('public_record','{filing_id}','{record_id}') ON CONFLICT DO NOTHING;
-WITH added AS (INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,
- attribution,limitations,methodology,source_id,locator,partial_from)
- SELECT 'public_record','{claim_id}','{claim_key}',s.version,'{entity_id}','{predicate}','{filing_id}',
- 'documented',{literal(cfg['publisher'])},
- 'Index or registration entry only. A transaction, objective or coordinated campaign requires separate evidence.',
- '1',s.id,{literal(key)},s.partial_filing FROM core.source_record s WHERE s.dataset='public_record' AND s.id='{record_id}'
- ON CONFLICT (dataset,id) DO NOTHING RETURNING dataset,id)
-SELECT core.record_review(dataset,id,NULL,'accept','organization-register',1) FROM added;
-INSERT INTO core.geography(dataset,assertion_id,place_version_id,role) VALUES ('public_record','{claim_id}',{literal(cfg['filing_jurisdiction_version'])}::uuid,'filing_jurisdiction')
- ON CONFLICT DO NOTHING;""")
-    statements.append(f"""INSERT INTO core.import_run(dataset,source,period,jurisdiction,archive_sha256,
- sample_rule,eligible_count,selected_count,terms_key) VALUES ('public_record',{literal(source)},{literal(cfg['period'])},
- {literal(cfg['jurisdiction'])},'{digest}',{literal(SAMPLE_RULE)},{count},{len(selected)},{literal(terms)})
- ON CONFLICT DO NOTHING; COMMIT;""")
-    psql("\n".join(statements),db)
+    metadata = {**cfg, "source":source, "digest":digest, "eligible":count, "rule":SAMPLE_RULE}
+    copy_batch({"release":[metadata], "records":normalized(source,cfg,selected,digest)},
+               Path(__file__).with_name("register_import.sql"),db)
     return len(selected),count
 
 
