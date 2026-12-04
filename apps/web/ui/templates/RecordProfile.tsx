@@ -1,0 +1,102 @@
+import { copy } from "../copy";
+import { sourceCitation, calculationCitation } from "../citations";
+import { CitedValue } from "../primitives/Citations";
+import { ResearchPage } from "../templates/ResearchPage";
+import { routes, researchLink } from "../navigation";
+import {
+  ResearchSection,
+  ResearchLink,
+  MetricGroup,
+  SupportingText,
+  EmptyState,
+  RecordList,
+} from "../primitives/ResearchContent";
+import { RelationshipGraph } from "../patterns/RelationshipGraph";
+import { RelationshipTable } from "../patterns/RelationshipTable";
+import { human, type Entity, type Edge } from "../../lib/research";
+import type { FinancialTotal, SourceRecord } from "../../lib/queries/types";
+export function RecordProfile({
+  e,
+  edges,
+  sources,
+  totals,
+}: {
+  e: Entity;
+  edges: Edge[];
+  sources: SourceRecord[];
+  totals: FinancialTotal[];
+}) {
+  const campaign = e.kind === "campaign",
+    id = e.id;
+  return (
+    <section data-ui="RecordProfile">
+      <ResearchPage
+        section={human(e.kind) + copy.profileSectionSuffix}
+        title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
+      >
+        {campaign && (
+          <ResearchSection title={copy.financialFlowsHeading}>
+            <SupportingText>{copy.financialBoundaryDescription}</SupportingText>
+            {totals.map((t) => (
+              <MetricGroup
+                key={t.currency}
+                title={t.currency}
+                entries={(
+                  [
+                    "gross_known",
+                    "external_known",
+                    "internal_known",
+                    "outgoing_known",
+                    "unknown_amounts",
+                  ] as const
+                ).map((key) => [
+                  copy.financialMetricLabels[key],
+                  t[key] ?? copy.noKnownAmount,
+                  calculationCitation(
+                    key,
+                    { campaign: id, currency: t.currency },
+                    true,
+                  ),
+                ])}
+              />
+            ))}
+            {!totals.length && (
+              <EmptyState>{copy.noCampaignTransfers}</EmptyState>
+            )}
+          </ResearchSection>
+        )}
+        <ResearchSection
+          title={copy.connectedRecordsHeading}
+          action={
+            edges.length > 0 && (
+              <ResearchLink
+                control="explore-profile-network"
+                href={researchLink(routes.network, {}, { focus: id })}
+              >
+                {copy.exploreConnectionsAction}
+              </ResearchLink>
+            )
+          }
+        >
+          <RelationshipGraph edges={edges.slice(0, 12)} />
+          <RelationshipTable edges={edges} />
+        </ResearchSection>
+        <ResearchSection title={copy.profileSourcesHeading}>
+          {sources.length ? (
+            <RecordList
+              control="open-profile-source"
+              entries={sources.map((s) => ({
+                id: s.id,
+                citation: sourceCitation(s),
+                title: s.publisher + copy.separator + s.source_key,
+                href: routes.source(s.id),
+              }))}
+            />
+          ) : (
+            <SupportingText>{copy.relationshipSourcesHint}</SupportingText>
+          )}
+        </ResearchSection>
+      </ResearchPage>
+    </section>
+  );
+}

@@ -41,4 +41,28 @@ Route modules load records and compose registered templates, patterns and primit
 
 Run `make test-ui` for the ownership check and component interaction tests. The check resolves TypeScript symbols and rejects route-local markup, unregistered components, local stylesheets, inline style overrides, hand-built form controls and broken ownership pointers. The HTTP suite checks the interactive elements it encounters against the same registry. Use `make test` for the full hosted check.
 
-Interactive browser layout and assistive-technology review remain separate from DOM, SQL and HTTP tests.
+Browser accessibility and navigation checks run against the production build with each database reader.
+
+## From a rendered value to its owner
+
+| Pointer type | Example lookup | What changes there |
+| --- | --- | --- |
+| Component | `npm run ui:where -- RecordProfile` | Profile composition and evidence panels. Entity and campaign routes supply its typed data. |
+| Control | `npm run ui:where -- filter-geographic-role` | The geographic-role select and its submitted field. |
+| Layout slot | `npm run ui:where -- filterFieldColumn` | The shared spacing and maintained grid option for filter fields. |
+| Copy | `npm run ui:where -- financialMetricLabels.gross_known` | The gross-transfer label. Publisher text is attributed record data. |
+| Query | `npm run ui:where -- getCampaignFinancialTotals` | The reader query for campaign totals. Its ledger reads the same SQL membership and transfer basis. |
+| Citation | `npm run ui:where -- sourceCitation` | A source version and optional assertion locators. Use `calculationCitation` for the underlying ledger and versioned method. |
+
+The adapter exports Next Link and React Bootstrap form controls, navigation, lists, stacks, cards, rows, columns, alerts, buttons and tables. Next Link preserves real anchor destinations and disables speculative prefetch. Project-owned primitives have these responsibilities:
+
+- ResearchLink binds the maintained link to an action pointer. SourceMarker opens a full citation or calculation ledger. CitedValue pairs the marker with the value and its evidence class or uncertainty.
+- ResearchSection, BodyText and SupportingText own semantic section headings and paragraphs. RecordFields and MetricGroup use native definition lists for label/value associations. RelationshipTable owns column headers and cell scope inside the maintained table. React Bootstrap has no equivalent domain semantics.
+- RecordList and DiscoveryColumns compose maintained lists and responsive grids. AtlasShell and ResearchPage own document landmarks, headings and reading order. RecordProfile owns the campaign boundary and the placement of record evidence.
+- RelationshipGraph admits only known record destinations and drawing attributes from Graphviz. Its SVG and accessible table share record identities. See the [graph decision](decisions/2026-12-03-bounded-graph-rendering.md).
+
+## Enforcement and review
+
+`npm run check:ui` runs stock ESLint syntax and import restrictions, then resolves TypeScript symbols against the configured owners. It checks route composition, component/control ownership, query and citation registrations, and undefined or unused appearance slots. Owner files, vendor boundaries and adapter paths are in [the shared configuration](../ui-governance.config.mjs). Source identifiers belong to the reader projection. Aggregate audit links enumerate the contributing records in deterministic pages with the same filters and membership boundary. The database login permission check is infrastructure metadata.
+
+Playwright runs the built site at 390 × 844 and 1440 × 900. It checks axe rules, horizontal overflow, keyboard forms, graph zoom, source locators, pagination and financial evidence. Human review still covers reading order and announcements with a screen reader, legibility of dense graphs, physical touch and pinch comfort, and whether an original document supports the interpretation attributed to it.

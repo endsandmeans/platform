@@ -1,40 +1,36 @@
-// Resolve the same names that appear on rendered elements and in the owner maps.
 import { readFileSync } from "node:fs";
-import { appearance, componentOptions } from "../apps/web/ui/appearance.ts";
-const root = "apps/web/";
-const owners = (name) =>
-  JSON.parse(readFileSync(root + "ui/" + name + "-owners.json", "utf8"));
-const components = owners("component"),
-  controls = owners("control");
-const index = new Map();
-for (const [type, items] of [
-  ["data-control", controls],
-  ["data-ui", components],
-]) {
-  for (const [name, file] of Object.entries(items))
-    index.set(name, [type, file]);
+import { join } from "node:path";
+import { root, owners, slots, options, copyKeys } from "./ui-owners.mjs";
+import { governance as g } from "../ui-governance.config.mjs";
+const requested = process.argv[2];
+const entries = [];
+for (const [kind, map] of Object.entries(owners)) {
+  for (const [name, file] of Object.entries(map)) {
+    const lines = readFileSync(join(root, file), "utf8").split("\n");
+    const line = lines.findIndex(
+      (s) =>
+        s.includes("function " + name + "(") ||
+        s.includes('"' + name + '"') ||
+        (kind === "route" && s.includes("export default")),
+    );
+    entries.push({ kind, name, file, line: line + 1 });
+  }
 }
-for (const name of Object.keys(appearance))
-  index.set(name, ["data-slot", "ui/appearance.ts"]);
-for (const name of Object.keys(componentOptions))
-  index.set(name, ["component option", "ui/appearance.ts"]);
-const name = process.argv[2];
-if (!name) {
-  for (const [id, [type, file]] of index)
-    console.log(`${type}  ${id}  ${root}${file}`);
-} else if (!index.has(name)) {
-  console.error(`Unknown UI pointer: ${name}`);
-  process.exitCode = 1;
-} else {
-  const [type, file] = index.get(name);
-  const lines = readFileSync(root + file, "utf8").split("\n");
-  const line = lines.findIndex(
-    (s) =>
-      s.includes('"' + name + '"') ||
-      s.includes(name + ":") ||
-      s.includes("function " + name + "("),
-  );
+for (const [kind, map, file] of [
+  ["slot", slots, g.slots],
+  ["option", options, g.slots],
+  ["copy", copyKeys, g.copy],
+])
+  for (const [name, line] of map) entries.push({ kind, name, file, line });
+const matches = entries.filter(
+  (e) =>
+    !requested || requested === e.name || requested === e.kind + "." + e.name,
+);
+for (const { kind, name, file, line } of matches)
   console.log(
-    `${type}  ${name}\n${root}${file}${line < 0 ? "" : ":" + String(line + 1)}`,
+    kind + "  " + name + "  " + join(g.root, file) + (line ? ":" + line : ""),
   );
+if (!matches.length) {
+  console.error("Unknown UI pointer: " + requested);
+  process.exitCode = 1;
 }

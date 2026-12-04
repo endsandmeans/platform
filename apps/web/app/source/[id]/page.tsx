@@ -1,3 +1,10 @@
+import { getSourceLocators } from "../../../lib/queries/getSourceLocators";
+import { type Params } from "../../../lib/research";
+import { sourceCitation } from "../../../ui/citations";
+import { copy } from "../../../ui/copy";
+import { getSourceRecord } from "../../../lib/queries/getSourceRecord";
+import { getSourceVersions } from "../../../lib/queries/getSourceVersions";
+import { getFilingFields } from "../../../lib/queries/getFilingFields";
 import { ResearchPage } from "../../../ui/templates/ResearchPage";
 import { routes } from "../../../ui/navigation";
 import {
@@ -7,57 +14,77 @@ import {
   RecordList,
 } from "../../../ui/primitives/ResearchContent";
 import { notFound } from "next/navigation";
-import { rows, demo } from "../../../lib/db";
+import { demo } from "../../../lib/dataset";
 import { uuid } from "../../../lib/research";
 export default async function Page({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<Params>;
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
   if (!uuid(id)) notFound();
-  const [s] = await rows("SELECT * FROM api.source WHERE id=$1", [id]);
+  const [s] = await getSourceRecord(id);
   if (!s) notFound();
-  const history = await rows(
-    "SELECT id,version FROM api.source WHERE publisher=$1 AND source_key=$2 ORDER BY version DESC",
-    [s.publisher, s.source_key],
-  );
-  const details = await rows(
-    "SELECT field,value FROM api.filing_field WHERE source_id=$1 ORDER BY field",
-    [id],
-  );
+  const [history, details] = await Promise.all([
+    getSourceVersions(s.publisher, s.source_key),
+    getFilingFields(id),
+  ]);
+  const raw = (await searchParams).assertion;
+  const assertion = typeof raw === "string" && raw.length <= 60 * 37 ? raw : "";
+  const assertions = assertion.split(",");
+  const references =
+    assertions.length <= 60 && assertions.every(uuid)
+      ? await getSourceLocators(id, assertions)
+      : [];
   return (
     <ResearchPage
-      section={"Source record · version " + s.version}
+      section={copy.sourceVersionPrefix + s.version}
       title={s.publisher}
       description={s.source_key}
     >
       <RecordFields
+        citation={sourceCitation({
+          ...s,
+          assertion_id: references.length ? assertion : null,
+        })}
         entries={[
-          ["Source type", s.source_kind],
-          ["Retrieved", s.retrieved_at.toISOString()],
+          [copy.sourceTypeLabel, s.source_kind],
           [
-            "Publication date",
-            s.published_on?.toISOString().slice(0, 10) ?? "Unknown",
+            copy.sourceLocatorLabel,
+            references.length
+              ? references.map((c) => c.locator).join(copy.locatorSeparator)
+              : s.source_key,
           ],
-          ["Extraction", s.extraction],
-          ["Transformation", s.transformation],
-          ["Reuse conditions", s.license],
-          ["Checksum (SHA-256)", s.checksum_sha256 ?? "Unavailable"],
+          [
+            copy.filingDateLabel,
+            s.filed_on?.toISOString().slice(0, 10) ?? copy.valueUnknown,
+          ],
+          [copy.retrievedLabel, s.retrieved_at.toISOString()],
+          [
+            copy.publicationDateLabel,
+            s.published_on?.toISOString().slice(0, 10) ?? copy.valueUnknown,
+          ],
+          [copy.extractionLabel, s.extraction],
+          [copy.transformationLabel, s.transformation],
+          [copy.reuseConditionsLabel, s.license],
+          [copy.checksumLabel, s.checksum_sha256 ?? copy.unavailableChecksum],
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
       {!demo && /^https?:\/\//.test(s.original_url) && (
         <ResearchLink control="open-publisher-file" href={s.original_url}>
-          Open original source file
+          {copy.originalFileAction}
         </ResearchLink>
       )}
-      <ResearchSection title="Available versions">
+      <ResearchSection title={copy.availableVersionsHeading}>
         <RecordList
           control="open-source-version"
           entries={history.map((h) => ({
             id: h.id,
-            title: "Version " + h.version,
+            citation: sourceCitation(h),
+            title: copy.versionLinkPrefix + h.version,
             href: routes.source(h.id),
           }))}
         />

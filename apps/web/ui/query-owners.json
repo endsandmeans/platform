@@ -1,0 +1,23 @@
+{
+  "getCalculationRecords": "lib/queries/getCalculationRecords.ts",
+  "getCampaignFinancialTotals": "lib/queries/getCampaignFinancialTotals.ts",
+  "getClaim": "lib/queries/getClaim.ts",
+  "getClaimCitations": "lib/queries/getClaimCitations.ts",
+  "getDirectoryEntities": "lib/queries/getDirectoryEntities.ts",
+  "getEntity": "lib/queries/getEntity.ts",
+  "getEntityRelationships": "lib/queries/getEntityRelationships.ts",
+  "getEntitySources": "lib/queries/getEntitySources.ts",
+  "getFeaturedNetwork": "lib/queries/getFeaturedNetwork.ts",
+  "getFilingFields": "lib/queries/getFilingFields.ts",
+  "getFilterOptions": "lib/queries/getFilterOptions.ts",
+  "getHomepageCoverageCounts": "lib/queries/getHomepageCoverageCounts.ts",
+  "getImportCoverage": "lib/queries/getImportCoverage.ts",
+  "getNetworkRelationships": "lib/queries/getNetworkRelationships.ts",
+  "getRankedCampaigns": "lib/queries/getRankedCampaigns.ts",
+  "getRelationshipRegister": "lib/queries/getRelationshipRegister.ts",
+  "getSourceRecord": "lib/queries/getSourceRecord.ts",
+  "getSourceVersions": "lib/queries/getSourceVersions.ts",
+  "searchRecords": "lib/queries/searchRecords.ts",
+  "getSourceLocators": "lib/queries/getSourceLocators.ts",
+  "getReaderPermissions": "lib/queries/getReaderPermissions.ts"
+}

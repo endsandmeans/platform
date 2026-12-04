@@ -924,6 +924,14 @@ A user selecting a relationship should be able to inspect:
 
 If evidence is insufficient to establish original donor identity, funding intent, coordination or control, explicitly state that limitation.
 
+## Citations at the point of use
+
+Show a compact, named source marker alongside each factual value and its evidence classification. The marker must open by keyboard or touch. The full citation identifies the organization, document/version, page, section or record locator, filing or publication date, retrieval date and permitted original link. Label unavailable metadata explicitly.
+
+When a row, table or panel shares a document version, cite it once and retain every relevant assertion locator and classification. If supporting evidence is absent, mark the value unknown or unverified.
+
+For derived counts, totals and subtotals, link both the underlying records and the versioned calculation method. Preserve filters, population, currency and membership boundary. Identify partial coverage and undisclosed amounts. Apply the same rules to discovery counts and campaign finances.
+
 ---
 
 # 17. DATA SOURCES AND INGESTION

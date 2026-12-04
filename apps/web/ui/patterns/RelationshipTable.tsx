@@ -1,19 +1,29 @@
+import { copy } from "../copy";
 import { slot, componentOptions } from "../appearance";
 import type { Edge } from "../../lib/research";
 import { routes } from "../navigation";
+import { SourceMarker } from "../primitives/Citations";
+import { sourceCitation, sharedSourceCitation } from "../citations";
 import { Table } from "../primitives/bootstrap";
 import { EmptyState, ResearchLink } from "../primitives/ResearchContent";
 export function RelationshipTable({ edges }: { edges: Edge[] }) {
   if (!edges.length)
-    return <EmptyState>No published relationships match this view.</EmptyState>;
+    return <EmptyState>{copy.emptyRelationshipTable}</EmptyState>;
+  const shared = sharedSourceCitation(edges.map(sourceCitation));
   return (
     <Table data-ui="RelationshipTable" {...componentOptions.relationshipTable}>
-      <caption {...slot("accessibleTableCaption")}>
-        Relationships and supporting evidence
+      <caption {...(shared ? undefined : slot("accessibleTableCaption"))}>
+        {copy.relationshipTableCaption}
+        {shared && <SourceMarker citation={shared} />}
       </caption>
       <thead>
         <tr>
-          {["From", "Relationship", "To", "Evidence"].map((h) => (
+          {[
+            copy.relationshipFromColumn,
+            copy.relationshipTypeColumn,
+            copy.relationshipToColumn,
+            copy.relationshipEvidenceColumn,
+          ].map((h) => (
             <th key={h} scope="col">
               {h}
             </th>
@@ -35,7 +45,7 @@ export function RelationshipTable({ edges }: { edges: Edge[] }) {
               {e.predicate.replaceAll("_", " ")}
               {e.currency && (
                 <small {...slot("relationshipAmount")}>
-                  {e.amount ?? "Undisclosed"} {e.currency}
+                  {e.amount ?? copy.amountUndisclosed} {e.currency}
                 </small>
               )}
             </td>
@@ -53,8 +63,9 @@ export function RelationshipTable({ edges }: { edges: Edge[] }) {
                 href={routes.evidence(e.id)}
               >
                 {e.classification}
-                {e.challenged ? " · challenged" : ""}
+                {e.challenged ? copy.relationshipChallengeSuffix : ""}
               </ResearchLink>
+              {!shared && <SourceMarker citation={sourceCitation(e)} />}
             </td>
           </tr>
         ))}

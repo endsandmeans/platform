@@ -1,0 +1,208 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const id = (n) =>
+  n
+    .toString(16)
+    .padStart(32, "0")
+    .replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-$3-$4-$5");
+const demo = process.env.ATLAS_TEST_MODE === "demo";
+const unavailable = process.env.ATLAS_TEST_MODE === "unavailable";
+const paths = unavailable
+  ? []
+  : ["/", "/search?q=Relay", "/methodology", "/entity/unavailable"];
+if (demo)
+  paths.push(
+    "/entity/" + id(2),
+    "/campaign/" + id(5),
+    "/network?focus=" + id(2),
+    "/evidence/" + id(202),
+    "/source/" + id(102) + "?assertion=" + id(202),
+    "/methodology?metric=gross_known&campaign=" + id(5) + "&currency=USD",
+  );
+
+for (const path of paths)
+  test("route accessibility " + path, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const response = await page.goto(path);
+    expect(response.status()).toBe(path.endsWith("/unavailable") ? 404 : 200);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const audit = await new AxeBuilder({ page }).analyze();
+    expect(
+      audit.violations.map((v) => ({
+        rule: v.id,
+        nodes: v.nodes.map((n) => n.target),
+      })),
+    ).toEqual([]);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBeTruthy();
+    expect(errors).toEqual([]);
+  });
+
+if (demo)
+  test("keyboard search, filters, graph zoom and full source citation", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const control = (name) =>
+      page.locator('[data-control="' + name + '"]').first();
+    await page.keyboard.press("Tab");
+    await expect(control("skip-to-research")).toBeFocused();
+    await control("search-query").focus();
+    await page.keyboard.type("Relay");
+    await page.keyboard.press("Tab");
+    await expect(control("submit-atlas-search")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/search\?q=Relay/);
+    await page.goto("/network?focus=" + id(2));
+    await control("filter-relationship-type").focus();
+    await page.keyboard.press("f");
+    await expect(control("filter-relationship-type")).toHaveValue("funds");
+    for (const name of [
+      "filter-geography",
+      "filter-geographic-role",
+      "filter-start-date",
+    ]) {
+      await page.keyboard.press("Tab");
+      await expect(control(name)).toBeFocused();
+    }
+    await control("apply-relationship-filters").focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/category=funds/);
+    await control("zoom-network-in").focus();
+    await page.keyboard.press("Space");
+    await expect(control("zoom-network-out")).toBeEnabled();
+    await page.keyboard.press("Shift+Tab");
+    await expect(control("zoom-network-out")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(control("zoom-network-out")).toBeDisabled();
+    const table = page.locator('[data-ui="RelationshipTable"]');
+    await table
+      .locator('[data-control="open-relationship-subject"]')
+      .first()
+      .focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(
+      table.locator('[data-control="inspect-value-source"]').first(),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/source\/.*assertion=/);
+    await expect(
+      page.getByText("Page, section or record locator"),
+    ).toBeVisible();
+    await expect(page.getByText(/^Line \d+(; Line \d+)+$/)).toBeVisible();
+  });
+
+if (demo)
+  test("calculation marker opens the exact financial basis", async ({
+    page,
+  }, testInfo) => {
+    await page.goto("/campaign/" + id(5));
+    const gross = page
+      .locator("dt")
+      .filter({ hasText: "Gross transfers" })
+      .locator("..")
+      .filter({ hasText: "205.25" });
+    await expect(gross).toContainText("Partial");
+    const link = gross.getByRole("link", { name: "Underlying records" });
+    if (testInfo.project.name === "mobile") await link.tap();
+    else await link.click();
+    await expect(
+      page.getByText(/Sum known amounts for current transactions/),
+    ).toBeVisible();
+    await expect(page.getByText("100.00 USD", { exact: true })).toHaveCount(2);
+    await expect(page.getByText("5.25 USD", { exact: true })).toHaveCount(1);
+  });
+
+if (!unavailable)
+  test("coverage count reconciles with its paginated records and versioned method", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const metric = page
+      .locator("dt")
+      .filter({ hasText: /^records$/ })
+      .locator("..");
+    const value = await metric.locator("dd").innerText();
+    const count = Number.parseInt(value);
+    await metric.getByRole("link", { name: "Underlying records" }).click();
+    await expect(
+      page.getByText(
+        "Count of published, redistributable source versions visible to this reader.",
+      ),
+    ).toBeVisible();
+    let actual = 0;
+    for (;;) {
+      const records = page.locator('[data-control="open-calculation-record"]');
+      actual += await records.count();
+      const next = page.locator('[data-control="next-calculation-records"]');
+      if (!(await next.count())) break;
+      const destination = new URL(await next.getAttribute("href"), page.url())
+        .href;
+      await Promise.all([page.waitForURL(destination), next.click()]);
+      await expect(
+        page.locator('[data-control="open-calculation-record"]').first(),
+      ).toBeVisible();
+    }
+    expect(actual).toBe(count);
+  });
+if (!demo && !unavailable)
+  test("public reader can inspect each available source and evidence view", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const evidence = page
+      .locator('[data-control="inspect-relationship-evidence"]')
+      .first();
+    if (!(await evidence.count())) {
+      await expect(
+        page.getByText("No published relationships match this view."),
+      ).toBeVisible();
+      return;
+    }
+    const entity = await page
+      .locator('[data-control="open-relationship-subject"]')
+      .first()
+      .getAttribute("href");
+    await evidence.click();
+    await expect(page.locator('[data-ui="RecordFields"]')).toBeVisible();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    await page.locator('[data-control="inspect-value-source"]').first().click();
+    await expect(page.getByText("Open original source file")).toBeVisible();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+    await page.goto(entity);
+    await page.locator('[data-control="explore-profile-network"]').click();
+    await expect(page).toHaveURL(/\/network\?focus=/);
+    await expect(
+      page.locator('[data-ui="NetworkDepthNavigation"]'),
+    ).toBeVisible();
+    await expect(page).toHaveTitle("Ends & Means | Research atlas");
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+  });
+
+if (unavailable)
+  test("database error boundary offers a keyboard-operable retry", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Research data unavailable" }),
+    ).toBeVisible();
+    const retry = page.locator('[data-control="retry-research-request"]');
+    await retry.focus();
+    await page.keyboard.press("Enter");
+    await expect(retry).toBeVisible();
+    expect(
+      (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
+    ).toEqual([]);
+  });

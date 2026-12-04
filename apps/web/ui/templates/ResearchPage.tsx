@@ -1,4 +1,5 @@
-import { slot } from "../appearance";
+import { Col } from "../primitives/bootstrap";
+import { componentOptions, slot } from "../appearance";
 import type { ReactNode } from "react";
 import { BodyText } from "../primitives/ResearchContent";
 export function ResearchPage({
@@ -17,7 +18,9 @@ export function ResearchPage({
   children?: ReactNode;
 }) {
   return (
-    <article
+    <Col
+      as="article"
+      {...(reading ? componentOptions.readingColumn : undefined)}
       data-ui="ResearchPage"
       {...(reading ? slot("readingColumn") : undefined)}
     >
@@ -30,6 +33,6 @@ export function ResearchPage({
         {summary}
       </header>
       {children}
-    </article>
+    </Col>
   );
 }

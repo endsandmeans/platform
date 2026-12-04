@@ -1,3 +1,8 @@
+import { getCalculationRecords } from "../../lib/queries/getCalculationRecords";
+import { param, type Params } from "../../lib/research";
+import { copy } from "../../ui/copy";
+import { sourceCitation, calculationCitation } from "../../ui/citations";
+import { getImportCoverage } from "../../lib/queries/getImportCoverage";
 import { ResearchPage } from "../../ui/templates/ResearchPage";
 import {
   ResearchSection,
@@ -6,76 +11,102 @@ import {
   BodyText,
 } from "../../ui/primitives/ResearchContent";
 import { routes } from "../../ui/navigation";
-import { rows, demo } from "../../lib/db";
-export default async function Methodology() {
-  const coverage = await rows(
-    "SELECT * FROM api.coverage ORDER BY imported_at DESC",
-  );
+import { demo } from "../../lib/dataset";
+export default async function Methodology({
+  searchParams,
+}: {
+  searchParams: Promise<Params>;
+}) {
+  const p = await searchParams,
+    metric = param(p, "metric");
+  const [coverage, records] = await Promise.all([
+    getImportCoverage(),
+    metric ? getCalculationRecords(metric, p) : Promise.resolve([]),
+  ]);
+  const next = new URLSearchParams();
+  for (const [k, v] of Object.entries(p))
+    if (typeof v === "string") next.set(k, v);
+  if (records.length > 50) next.set("after", records[49].id);
   return (
     <ResearchPage
       reading
-      section="Methods &amp; coverage"
-      title="Reading the atlas"
+      section={copy.methodologySection}
+      title={copy.methodologyTitle}
     >
-      <ResearchSection title="What the register counts">
-        <BodyText>
-          Campaigns are ordered by the number of distinct matching relationships
-          touching a documented member. A shared donor or a common board member
-          alone establishes neither control nor coordination.
-        </BodyText>
+      <ResearchSection id="calculation-method" title={copy.countingHeading}>
+        {metric && (
+          <>
+            <BodyText>{copy.calculationDescription(metric)}</BodyText>
+            <RecordList
+              control="open-calculation-record"
+              entries={records
+                .slice(0, 50)
+                .map((r) => ({
+                  id: r.id,
+                  title: r.title,
+                  href: r.href,
+                  label: copy.calculationBasisLabels[r.basis],
+                  citation: sourceCitation(r),
+                  description: r.currency
+                    ? copy.calculationAmount(r.amount, r.currency)
+                    : undefined,
+                }))}
+            />
+            {!records.length && (
+              <BodyText>{copy.noCalculationRecords}</BodyText>
+            )}
+            {records.length > 50 && (
+              <ResearchLink
+                control="next-calculation-records"
+                href={routes.methodology + "?" + next}
+              >
+                {copy.nextCalculationRecords}
+              </ResearchLink>
+            )}
+          </>
+        )}
+        <BodyText>{copy.countingDescription}</BodyText>
+        <BodyText>{copy.displayedCountsMethod}</BodyText>
       </ResearchSection>
-      <ResearchSection title="Evidence and uncertainty">
-        <BodyText>
-          Each relationship identifies its source, locator, attribution and
-          methodology. Documented claims require a primary source. Reported
-          claims, inferences, disputes and unknowns retain their labels. A
-          source can be challenged.
-        </BodyText>
+      <ResearchSection title={copy.evidenceStandardsHeading}>
+        <BodyText>{copy.evidenceStandardsDescription}</BodyText>
       </ResearchSection>
-      <ResearchSection title="Accounting boundaries">
-        <BodyText>
-          Gross transfers include each current transaction touching a campaign
-          member once. External funding enters from outside the current
-          membership boundary. Totals stay in original currencies. Undisclosed
-          amounts are counted separately. A transfer through two members
-          establishes no claim about the origin of particular funds.
-        </BodyText>
+      <ResearchSection title={copy.accountingHeading}>
+        <BodyText>{copy.accountingDescription}</BodyText>
       </ResearchSection>
-      <ResearchSection title="Dataset coverage">
+      <ResearchSection title={copy.coverageHeading}>
         {demo ? (
-          <BodyText>
-            Synthetic records illustrate the research tools. No real-world
-            findings appear in this mode.
-          </BodyText>
+          <BodyText>{copy.syntheticCoverageDescription}</BodyText>
         ) : coverage.length ? (
           <RecordList
             entries={coverage.map((c) => ({
               id: c.archive_sha256,
-              title: c.source.toUpperCase() + " · " + c.period,
+              citation: calculationCitation("import", {
+                archive: c.archive_sha256,
+              }),
+              title: c.source.toUpperCase() + copy.separator + c.period,
               label:
-                c.sample_rule + " · Imported " + c.imported_at.toISOString(),
+                c.sample_rule +
+                copy.importedPrefix +
+                c.imported_at.toISOString(),
               description:
                 c.selected_count +
-                " selected from " +
+                copy.sampleSelectedFrom +
                 c.eligible_count +
-                " eligible organization-level records in " +
+                copy.sampleEligibleCoverage +
                 c.jurisdiction +
                 ".",
             }))}
           />
         ) : (
-          <BodyText>No source imports have been recorded.</BodyText>
+          <BodyText>{copy.noImportsDescription}</BodyText>
         )}
-        <BodyText>
-          Registration and filing-index records establish an organization’s
-          presence in the source. Funding, outcomes and campaign participation
-          require separate evidence.
-        </BodyText>
+        <BodyText>{copy.registrationCoverageLimit}</BodyText>
         <ResearchLink
           control="open-project-methodology"
           href={routes.repository}
         >
-          Project source and methodology
+          {copy.projectMethodologyLink}
         </ResearchLink>
       </ResearchSection>
     </ResearchPage>

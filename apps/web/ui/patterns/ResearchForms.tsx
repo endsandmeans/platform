@@ -1,5 +1,9 @@
-import { slot } from "../appearance";
+import { copy } from "../copy";
+import { slot, componentOptions } from "../appearance";
 import {
+  Form,
+  Row,
+  Col,
   FormControl,
   FormSelect,
   FormLabel,
@@ -11,20 +15,28 @@ import type { ControlName } from "../registry";
 const fields = [
   {
     name: "category",
-    label: "Relationship",
+    label: copy.filterRelationshipLabel,
     control: "filter-relationship-type",
   },
-  { name: "place", label: "Geography", control: "filter-geography" },
-  { name: "role", label: "Geographic role", control: "filter-geographic-role" },
-  { name: "from", label: "From", control: "filter-start-date" },
-  { name: "to", label: "Through", control: "filter-end-date" },
+  {
+    name: "place",
+    label: copy.filterGeographyLabel,
+    control: "filter-geography",
+  },
+  {
+    name: "role",
+    label: copy.filterGeographicRoleLabel,
+    control: "filter-geographic-role",
+  },
+  { name: "from", label: copy.filterFromLabel, control: "filter-start-date" },
+  { name: "to", label: copy.filterThroughLabel, control: "filter-end-date" },
 ] as const satisfies ReadonlyArray<{
   name: (typeof filterFields)[number];
   label: string;
   control: ControlName;
 }>;
 
-function PreservedFields({
+export function PreservedFields({
   params,
   names,
 }: {
@@ -34,7 +46,8 @@ function PreservedFields({
   return names.map(
     (name) =>
       queryValue(params, name) && (
-        <input
+        <FormControl
+          data-ui="PreservedFields"
           key={name}
           type="hidden"
           name={name}
@@ -51,9 +64,9 @@ export function AtlasSearchForm({
   placement: "navigation" | "results";
 }) {
   const header = placement === "navigation";
-  const label = header ? "Search the atlas" : "Search records";
+  const label = header ? copy.navigationSearchLabel : copy.resultsSearchLabel;
   return (
-    <form
+    <Form
       data-ui="AtlasSearchForm"
       aria-label={label}
       role="search"
@@ -72,9 +85,9 @@ export function AtlasSearchForm({
       />
       <PreservedFields params={params} names={filterFields} />
       <Button data-control="submit-atlas-search" type="submit">
-        Search
+        {copy.submitSearchLabel}
       </Button>
-    </form>
+    </Form>
   );
 }
 export function RelationshipFilterForm({
@@ -87,7 +100,8 @@ export function RelationshipFilterForm({
   action?: string;
 }) {
   return (
-    <form
+    <Row
+      as="form"
       data-ui="RelationshipFilterForm"
       method="get"
       action={action}
@@ -95,7 +109,11 @@ export function RelationshipFilterForm({
     >
       <PreservedFields params={params} names={["q", "focus", "depth"]} />
       {fields.map((f) => (
-        <div {...slot("filterFieldColumn")} key={f.name}>
+        <Col
+          {...componentOptions.filterFieldColumn}
+          {...slot("filterFieldColumn")}
+          key={f.name}
+        >
           <FormLabel htmlFor={f.control}>{f.label}</FormLabel>
           {f.name === "from" || f.name === "to" ? (
             <FormControl
@@ -112,7 +130,7 @@ export function RelationshipFilterForm({
               name={f.name}
               defaultValue={queryValue(params, f.name)}
             >
-              <option value="">All</option>
+              <option value="">{copy.allFilterOption}</option>
               {options
                 .filter((o) => o.key === f.name)
                 .map((o) => (
@@ -122,13 +140,16 @@ export function RelationshipFilterForm({
                 ))}
             </FormSelect>
           )}
-        </div>
+        </Col>
       ))}
-      <div {...slot("filterSubmitColumn")}>
+      <Col
+        {...componentOptions.filterSubmitColumn}
+        {...slot("filterSubmitColumn")}
+      >
         <Button type="submit" data-control="apply-relationship-filters">
-          Apply filters
+          {copy.applyFiltersLabel}
         </Button>
-      </div>
-    </form>
+      </Col>
+    </Row>
   );
 }

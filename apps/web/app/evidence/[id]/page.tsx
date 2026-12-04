@@ -1,3 +1,8 @@
+import { copy } from "../../../ui/copy";
+import { sourceCitation } from "../../../ui/citations";
+import { CitedValue } from "../../../ui/primitives/Citations";
+import { getClaim } from "../../../lib/queries/getClaim";
+import { getClaimCitations } from "../../../lib/queries/getClaimCitations";
 import { ResearchPage } from "../../../ui/templates/ResearchPage";
 import { routes } from "../../../ui/navigation";
 import {
@@ -7,7 +12,7 @@ import {
   RecordList,
 } from "../../../ui/primitives/ResearchContent";
 import { notFound } from "next/navigation";
-import { rows } from "../../../lib/db";
+
 import { uuid, human } from "../../../lib/research";
 export default async function Page({
   params,
@@ -16,21 +21,15 @@ export default async function Page({
 }) {
   const { id } = await params;
   if (!uuid(id)) notFound();
-  const [claim] = await rows(
-    `SELECT r.*,s.name src,o.name dst FROM api.relationship r
-    JOIN api.entity s ON s.id=r.subject JOIN api.entity o ON o.id=r.object WHERE r.id=$1`,
-    [id],
-  );
+  const [claim] = await getClaim(id);
   if (!claim) notFound();
-  const citations = await rows(
-    `SELECT e.stance,e.locator,s.* FROM api.evidence e
-    JOIN api.source s ON s.id=e.source_id WHERE e.assertion_id=$1 ORDER BY e.stance,s.id`,
-    [id],
-  );
+  const citations = await getClaimCitations(id);
   return (
     <ResearchPage
-      section={"Relationship evidence · revision " + claim.revision}
-      title={claim.statement}
+      section={copy.evidenceRevisionPrefix + claim.revision}
+      title={
+        <CitedValue value={claim.statement} citation={sourceCitation(claim)} />
+      }
       description={
         <>
           <ResearchLink
@@ -39,7 +38,9 @@ export default async function Page({
           >
             {claim.src}
           </ResearchLink>{" "}
-          · {human(claim.predicate)} ·{" "}
+          {copy.separator}
+          {human(claim.predicate)}
+          {copy.separator}{" "}
           <ResearchLink
             control="open-claim-object"
             href={routes.entity(claim.object)}
@@ -50,30 +51,39 @@ export default async function Page({
       }
     >
       <RecordFields
+        citation={sourceCitation(claim)}
         entries={[
-          ["Evidence class", claim.classification],
+          [copy.evidenceClassLabel, claim.classification],
           [
-            "Challenge",
-            claim.challenged ? "Published challenge" : "No published challenge",
+            copy.evidenceChallengeLabel,
+            claim.challenged
+              ? copy.publishedChallenge
+              : copy.noPublishedChallenge,
           ],
-          ["Attributed to", claim.attribution],
+          [copy.attributedToLabel, claim.attribution],
           [
-            "Effective from",
-            claim.effective_from?.toISOString().slice(0, 10) ?? "Unknown",
+            copy.effectiveFromLabel,
+            claim.effective_from?.toISOString().slice(0, 10) ??
+              copy.valueUnknown,
           ],
-          ["Methodology version", claim.methodology],
-          ["Limitations", claim.limitations],
+          [copy.methodologyVersionLabel, claim.methodology],
+          [copy.limitationsLabel, claim.limitations],
         ]}
       />
-      <ResearchSection title="Supporting and challenging records">
+      <ResearchSection title={copy.relatedCitationsHeading}>
         <RecordList
           control="open-cited-source"
           entries={citations.map((c) => ({
             id: c.id + c.stance,
+            citation: sourceCitation(c),
             href: routes.source(c.id),
-            label: c.stance + " · " + c.locator,
+            label: c.stance + copy.separator + c.locator,
             title:
-              c.publisher + " · " + c.source_key + " · version " + c.version,
+              c.publisher +
+              copy.separator +
+              c.source_key +
+              copy.sourceVersionSeparator +
+              c.version,
           }))}
         />
       </ResearchSection>

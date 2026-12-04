@@ -11,6 +11,7 @@ const dom = new JSDOM("<main></main>", {
 const win = dom.window;
 for (const name of [
   "window",
+  "self",
   "document",
   "HTMLElement",
   "SVGElement",
@@ -38,12 +39,10 @@ globalThis.ResizeObserver = class {
   disconnect() {}
 };
 const { createRoot } = await import("react-dom/client");
-const { AtlasSearchForm, RelationshipFilterForm } = await import(
-  "../apps/web/ui/patterns/ResearchForms.tsx"
-);
-const { RelationshipGraph } = await import(
-  "../apps/web/ui/patterns/RelationshipGraph.tsx"
-);
+const { AtlasSearchForm, RelationshipFilterForm } =
+  await import("../apps/web/ui/patterns/ResearchForms.tsx");
+const { RelationshipGraph } =
+  await import("../apps/web/ui/patterns/RelationshipGraph.tsx");
 const html = (component) => new JSDOM(renderToStaticMarkup(component)).window;
 
 test("both search placements submit the same query and preserve their scope", () => {
@@ -149,4 +148,144 @@ test("server graph includes named record links and its zoom buttons operate the 
   } finally {
     await act(() => root.unmount());
   }
+});
+
+const { CitedValue } = await import("../apps/web/ui/primitives/Citations.tsx");
+const { RecordFields, MetricGroup, RecordList } =
+  await import("../apps/web/ui/primitives/ResearchContent.tsx");
+const { RelationshipTable } =
+  await import("../apps/web/ui/patterns/RelationshipTable.tsx");
+const { sourceCitation, calculationCitation } =
+  await import("../apps/web/ui/citations.ts");
+const citation = (source, assertion) =>
+  sourceCitation({
+    source_id: source,
+    assertion_id: assertion,
+    classification: "reported",
+  });
+test("every independent value has its source or an explicit uncertainty label", () => {
+  const first = citation("one", "a"),
+    second = citation("two", "b");
+  const entries = [
+    ["First", "111", first],
+    ["Second", "222", second],
+    ["Third", "333", null],
+  ];
+  for (const tree of [
+    createElement(MetricGroup, { entries }),
+    createElement(RecordFields, { entries }),
+    createElement(RecordList, {
+      entries: entries.map(([id, title, citation]) => ({
+        id,
+        title,
+        citation,
+      })),
+    }),
+  ]) {
+    const w = html(tree);
+    assert.equal(
+      w.document.querySelectorAll('[data-ui="SourceMarker"]').length,
+      3,
+    );
+    for (const ref of [first, second])
+      assert.ok(w.document.querySelector('a[href="' + ref.href + '"]'));
+    assert.match(w.document.body.textContent, /333\s*Unverified/);
+    w.close();
+  }
+  const empty = html(
+    createElement(CitedValue, { value: null, citation: null }),
+  );
+  assert.match(empty.document.body.textContent, /Unknown\s+Unverified/);
+  empty.close();
+});
+test("a shared document marker preserves every contributing assertion locator", () => {
+  const entries = [
+    ["One", "111", citation("one", "a")],
+    ["Two", "222", citation("one", "b")],
+  ];
+  const edges = ["a", "b"].map((id) => ({
+    id,
+    source_id: "one",
+    assertion_id: id,
+    subject: "first",
+    object: "last",
+    src: "From",
+    dst: "To",
+    predicate: "funds",
+    classification: "reported",
+  }));
+  for (const tree of [
+    createElement(MetricGroup, { entries }),
+    createElement(RecordFields, { entries }),
+    createElement(RecordList, {
+      entries: entries.map(([id, title, citation]) => ({
+        id,
+        title,
+        citation,
+      })),
+    }),
+    createElement(RelationshipTable, { edges }),
+  ]) {
+    const w = html(tree),
+      links = w.document.querySelectorAll(
+        '[data-control="inspect-value-source"]',
+      );
+    assert.equal(links.length, 1);
+    assert.equal(
+      new URL(
+        links[0].getAttribute("href"),
+        "http://localhost",
+      ).searchParams.get("assertion"),
+      "a,b",
+    );
+    w.close();
+  }
+});
+test("a partial total exposes the matching records and versioned method", () => {
+  const provenance = calculationCitation("internal_known", {
+    campaign: "campaign",
+    currency: "USD",
+  });
+  const w = html(
+    createElement(CitedValue, { value: "100.00", citation: provenance }),
+  );
+  const records = w.document
+    .querySelector('[data-control="inspect-calculation-records"]')
+    .getAttribute("href");
+  assert.equal(
+    records,
+    "/methodology?metric=internal_known&campaign=campaign&currency=USD",
+  );
+  assert.equal(
+    w.document
+      .querySelector('[data-control="inspect-calculation-method"]')
+      .getAttribute("href"),
+    records + "#calculation-method",
+  );
+  assert.match(w.document.body.textContent, /Method v1.*Partial/);
+  w.close();
+});
+
+test("a shortened graph label is part of its full accessible name", async () => {
+  const full = "Organization with a long registered name";
+  const w = html(
+    await RelationshipGraph({
+      edges: [
+        {
+          id: "claim",
+          subject: "long",
+          object: "other",
+          src: full,
+          dst: "B",
+          predicate: "funds",
+        },
+      ],
+    }),
+  );
+  const link = w.document.querySelector('a[href="/entity/long"]');
+  const visible = link.querySelector("text").textContent;
+  assert.notEqual(visible, full);
+  assert.ok(link.getAttribute("aria-label").startsWith(visible));
+  assert.ok(link.getAttribute("aria-label").includes(full));
+  w.close();
 });

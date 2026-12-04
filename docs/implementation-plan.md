@@ -28,7 +28,7 @@ Use §38 to assess the full MVP. §37 sequences deeper financial tracing, automa
 
 The §33 data checks cover shared donors (1), external versus gross flows (2), similar names (3), null amounts (4), geographic roles (5), filing history (6), synthetic isolation (7), mandatory citations (8), separate cluster identity (9), restricted projections (10), cycles (11), filters (12), operation without AI (13), reader permissions (14), and duplicate imports (15). Public export endpoints and an automated cluster-discovery algorithm remain future work; their guardrails are tested at the data boundary.
 
-Desktop browser automation was outside the authorized verification scope. Responsive styles, semantic HTML, native forms and accessible graph tables are implemented; visual layout, pointer zoom and screen-reader behavior await interactive review. The pull-request workflow exercised Docker Compose on Ubuntu. Local verification used native PostgreSQL.
+At the first delivery, verification used HTTP and database checks. The governance checkpoint below adds isolated headless browser coverage. Responsive styles, semantic HTML, native forms and accessible graph tables are implemented; visual layout, pointer zoom and screen-reader behavior await interactive review. The pull-request workflow exercised Docker Compose on Ubuntu. Local verification used native PostgreSQL.
 
 ## UI governance checkpoint
 
@@ -37,3 +37,30 @@ Desktop browser automation was outside the authorized verification scope. Respon
 3. Gate changes in CI. Verify architecture boundaries, rendered controls, graph links, both reader modes and existing database checks before review.
 
 All three UI checkpoints passed locally on the open feature branch. Every research route uses the shared page template. The [ownership index](ui-governance.md) covers 19 named UI components and regions and 36 interaction pointers. `make DB=native test` passed the ownership check, three DOM interaction tests, ten database/connector tests, the production build and both HTTP flows. The real imported sample also passed `tests/http_flow.py --expect-imports` on the refreshed public preview. A temporary route-local button with a local class and unregistered action was rejected by the gate. Desktop visual and assistive-technology review remain open.
+
+## Governed queries, copy and citations
+
+On the existing feature branch, first isolate query functions and retire the profile exception. Then move visible copy and component behavior behind registered owners and expose source and calculation citations. Last, verify the registries, desktop/mobile accessibility, keyboard paths and both reader datasets on the built application. Keep release and merge separate.
+
+| Checkpoint | Acceptance | State |
+| --- | --- | --- |
+| Owners | Resolve profile, route, text, query, slot, action and citation owners. Enforce the boundaries in CI. | Implemented. |
+| Provenance | Open a value’s document or a total’s contributing records and versioned method. Preserve distinct assertion locators when sharing a citation. | Implemented. The shared SQL transfer basis preserves the previous accounting boundary. |
+| Verification | Exercise both readers, all route families, mobile/desktop axe, keyboard and citation navigation. Publish the checkpoint on PR #1. | Passed locally on the production build. The PR workflow runs the same checks in Compose. |
+
+The graph decision records how to add branch expansion, evidence panels and highlighted paths within the existing pattern. Those features remain future work under §13.
+
+### Verification for PR #1
+
+| Command | Result |
+| --- | --- |
+| `source .scratch/session-1/native.sh` then `PLAYWRIGHT_BROWSERS_PATH="$PWD/.scratch/governance-tightening/browsers" make DB=native test` | Registry gate passed, nine UI and governance tests passed, ten database/connector tests passed, Next production build passed. Both reader HTTP flows passed. All forty Playwright tests passed, including 12 public-reader checks, 26 demonstration checks and two isolated unavailable-database checks. |
+| `npx --no-install tsc -p apps/web --noEmit --noUnusedLocals` | No diagnostics. |
+| `npm audit --audit-level=high --cache .scratch/governance-tightening/npm` | Zero reported vulnerabilities. |
+| `python3 tests/http_flow.py http://127.0.0.1:4381 --demo` and `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-imports` | Both refreshed localhost previews passed, including imported records and source navigation. |
+| `npm run ui:where -- NAME` | Resolved RecordProfile, filter-geographic-role, slot.filterFieldColumn, financialMetricLabels.gross_known, getCampaignFinancialTotals and sourceCitation to source lines. |
+| `npm run test:ui` | Includes negative cases for route DOM, styling, copy, SQL, imports and stale/undefined slots. An additional temporary unregistered component was rejected. |
+
+The imported-record audit caught an accessible-name mismatch on truncated graph nodes. The graph now includes the visible short label in its full accessible name, with a regression test. The pagination and keyboard tests wait for the destination and enter the shared table citation through its caption. A stale-slot probe caught the slot factory counting its own declaration as usage. The fixture test now requires a consuming component.
+
+Human review remains for screen-reader announcements, dense graph legibility, physical touch/pinch comfort and interpretation of original documents. The [ownership index](ui-governance.md) and [graph decision](decisions/2026-12-03-bounded-graph-rendering.md) identify the implementation owner and outstanding graph work.

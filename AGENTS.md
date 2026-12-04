@@ -10,3 +10,5 @@ Build an independent discovery-first public research instrument. Read [the perma
 * Work on feature branches, preserve the original specification history, and open a PR. Test the actual data and HTTP paths. Keep documentation specific about coverage, verified results and gaps. See README for commands.
 
 For any UI change, start with [UI ownership](docs/ui-governance.md). Reuse registered components and templates. Give each control a descriptive stable pointer and bind presentation to a named slot. Run `make test-ui`; the same gate runs in CI through `make test`.
+
+Routes load registered queries and compose registered components. Keep route-local markup, styling, copy and SQL out of route modules. Give each UI string, appearance slot, query and citation a descriptive registry pointer. Keep the registry checker free of component-specific exemptions. Use ESLint for syntax and imports. Exercise both viewport sizes and both reader modes through the production build when changing a user-facing path.

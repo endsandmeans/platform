@@ -1,7 +1,7 @@
 {
   "apply-relationship-filters": "ui/patterns/ResearchForms.tsx",
   "explore-featured-network": "app/page.tsx",
-  "explore-profile-network": "app/RecordProfile.tsx",
+  "explore-profile-network": "ui/templates/RecordProfile.tsx",
   "filter-end-date": "ui/patterns/ResearchForms.tsx",
   "filter-geographic-role": "ui/patterns/ResearchForms.tsx",
   "filter-geography": "ui/patterns/ResearchForms.tsx",
@@ -18,7 +18,7 @@
   "open-directory-entity": "app/page.tsx",
   "open-discovery-atlas": "ui/templates/AtlasShell.tsx",
   "open-graph-node": "ui/patterns/RelationshipGraph.tsx",
-  "open-profile-source": "app/RecordProfile.tsx",
+  "open-profile-source": "ui/templates/RecordProfile.tsx",
   "open-project-methodology": "app/methodology/page.tsx",
   "open-publisher-file": "app/source/[id]/page.tsx",
   "open-ranked-campaign": "app/page.tsx",
@@ -34,5 +34,10 @@
   "skip-to-research": "ui/templates/AtlasShell.tsx",
   "submit-atlas-search": "ui/patterns/ResearchForms.tsx",
   "zoom-network-in": "ui/patterns/RelationshipGraphViewport.tsx",
-  "zoom-network-out": "ui/patterns/RelationshipGraphViewport.tsx"
+  "zoom-network-out": "ui/patterns/RelationshipGraphViewport.tsx",
+  "inspect-value-source": "ui/primitives/Citations.tsx",
+  "inspect-calculation-records": "ui/primitives/Citations.tsx",
+  "inspect-calculation-method": "ui/primitives/Citations.tsx",
+  "open-calculation-record": "app/methodology/page.tsx",
+  "next-calculation-records": "app/methodology/page.tsx"
 }

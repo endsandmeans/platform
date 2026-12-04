@@ -1,0 +1,78 @@
+import { rows } from "./client";
+import { entitySource, filtered } from "./fragments";
+import { filterArgs, type Params, uuid } from "../research";
+import { routes } from "../../ui/navigation";
+import type { SourcePointer } from "./types";
+
+type BasisRow = SourcePointer & {
+  id: string;
+  title: string;
+  destination: "entity" | "campaign" | "source" | "evidence";
+  amount: string | null;
+  currency: string | null;
+  basis: "source" | "relationship" | "transfer" | "membership" | "entity";
+};
+export type CalculationRecord = BasisRow & { href: string };
+const coverage = {
+  entities: `SELECT e.id,e.name title,CASE WHEN e.kind='campaign' THEN 'campaign' ELSE 'entity' END destination,${entitySource} source_id,NULL::uuid assertion_id,'documented' classification,'entity' basis FROM api.entity e`,
+  records:
+    "SELECT id,publisher||' · '||source_key title,'source' destination,id source_id,NULL::uuid assertion_id,'documented' classification,'source' basis FROM api.source",
+  claims:
+    "SELECT id,statement title,'evidence' destination,source_id,id assertion_id,classification,'relationship' basis FROM api.relationship",
+};
+const buckets = {
+  gross_known: "true",
+  external_known: "NOT b.payer_in AND b.payee_in",
+  internal_known: "b.payer_in AND b.payee_in",
+  outgoing_known: "b.payer_in AND NOT b.payee_in",
+  unknown_amounts: "b.amount IS NULL",
+};
+
+export async function getCalculationRecords(
+  metric: string,
+  params: Params,
+): Promise<CalculationRecord[]> {
+  const { campaign, currency, after } = params;
+  if (after && (typeof after !== "string" || !uuid(after))) return [];
+  let sql: string,
+    args: unknown[] = [];
+  if (Object.hasOwn(coverage, metric)) {
+    sql = `SELECT v.*,NULL::text amount,NULL::text currency FROM (${coverage[metric as keyof typeof coverage]}) v`;
+  } else if (
+    metric === "import" &&
+    typeof params.archive === "string" &&
+    /^[a-f0-9]{64}$/.test(params.archive)
+  ) {
+    sql =
+      "SELECT id,publisher||' · '||source_key title,'source' destination,id source_id,NULL::uuid assertion_id,'documented' classification,'source' basis,NULL::text amount,NULL::text currency FROM api.source WHERE checksum_sha256=$1";
+    args = [params.archive];
+  } else if (
+    typeof campaign === "string" &&
+    uuid(campaign) &&
+    metric === "rank"
+  ) {
+    sql = `WITH selected AS (${filtered}),members AS (SELECT subject FROM api.relationship WHERE predicate='member_of' AND object=$6 AND NOT challenged AND classification='documented')
+      SELECT s.id,s.statement title,'evidence' destination,s.source_id,s.id assertion_id,s.classification,'relationship' basis,NULL::text amount,NULL::text currency
+      FROM selected s WHERE EXISTS(SELECT FROM members m WHERE m.subject IN(s.subject,s.object))`;
+    args = [...filterArgs(params), campaign];
+  } else if (
+    Object.hasOwn(buckets, metric) &&
+    typeof campaign === "string" &&
+    uuid(campaign) &&
+    typeof currency === "string" &&
+    /^[A-Z]{3}$/.test(currency)
+  ) {
+    sql = `SELECT r.id,r.statement title,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
+      'transfer' basis,b.amount::text,b.currency FROM api.campaign_transfer_basis($1) b
+      JOIN api.relationship r ON r.id=b.assertion_id WHERE b.currency=$2 AND ${buckets[metric as keyof typeof buckets]}
+      UNION ALL SELECT id,statement,'evidence',source_id,id,classification,'membership',NULL,NULL
+      FROM api.relationship WHERE predicate='member_of' AND object=$1 AND NOT challenged`;
+    args = [campaign, currency];
+  } else return [];
+  args.push(after || null);
+  const result = await rows<BasisRow>(
+    `SELECT * FROM (${sql}) contributions WHERE ($${args.length}::uuid IS NULL OR id > $${args.length}) ORDER BY id LIMIT 51`,
+    args,
+  );
+  return result.map((r) => ({ ...r, href: routes[r.destination](r.id) }));
+}

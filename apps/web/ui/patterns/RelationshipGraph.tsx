@@ -1,3 +1,4 @@
+import { copy } from "../copy";
 import { instance, type Graph } from "@viz-js/viz";
 import sanitizeHtml from "sanitize-html";
 import type { Edge } from "../../lib/research";
@@ -37,11 +38,14 @@ export async function RelationshipGraph({ edges }: { edges: Edge[] }) {
       fontsize: graphLayout.nodeFontSize,
     },
     nodes: [...names].map(([id, name]) => {
-      links.set(routes.entity(id), { label: name, control: "open-graph-node" });
       const label =
         name.length > graphLayout.labelCharacters
           ? name.slice(0, graphLayout.labelCharacters - 1) + "…"
           : name;
+      links.set(routes.entity(id), {
+        label: label === name ? name : copy.graphAccessibleName(label, name),
+        control: "open-graph-node",
+      });
       return {
         name: id,
         attributes: { label, URL: routes.entity(id), tooltip: name },

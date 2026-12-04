@@ -49,3 +49,9 @@ $color-mode-type: media-query;
     outline: 2px solid var(--graph-node-border);
   }
 }
+
+.citation-marker a {
+  display: inline-block;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+}

@@ -1,5 +1,6 @@
+import { copy } from "./copy";
 export const atlasBrand = {
-  name: "Ends & Means",
-  tagline: "See how influence works.",
-  description: "Explore evidence-backed public records.",
+  name: copy.brandName,
+  tagline: copy.brandTagline,
+  description: copy.brandDescription,
 } as const;

@@ -17,5 +17,9 @@
   "RelationshipTable": "ui/patterns/RelationshipTable.tsx",
   "NetworkDepthNavigation": "ui/patterns/NetworkDepthNavigation.tsx",
   "RelationshipGraph": "ui/patterns/RelationshipGraph.tsx",
-  "RelationshipGraphViewport": "ui/patterns/RelationshipGraphViewport.tsx"
+  "RelationshipGraphViewport": "ui/patterns/RelationshipGraphViewport.tsx",
+  "RecordProfile": "ui/templates/RecordProfile.tsx",
+  "CitedValue": "ui/primitives/Citations.tsx",
+  "SourceMarker": "ui/primitives/Citations.tsx",
+  "PreservedFields": "ui/patterns/ResearchForms.tsx"
 }

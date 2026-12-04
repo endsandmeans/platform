@@ -40,6 +40,8 @@ Use DB=native on import-fec, import-irs and dev too. The mode-specific web proce
 
 ## Verification and contribution
 
+Install the pinned headless browser with `npx playwright install chromium --only-shell` (add `--with-deps` on a fresh Linux runner). Desktop and mobile Playwright/axe checks run against the built app.
+
 `make test` runs integration tests on a disposable database, builds the web app, loads labeled synthetic fixtures and exercises actual HTTP navigation with both database readers. `make test-data` runs the database and connector checks alone. CI uses the same Compose entry points, npm dependency auditing and secret scanning. A live source refresh belongs to an explicit import, outside ordinary CI.
 
 Work on feature branches and submit a PR. Keep schema changes in numbered SQL migrations, provide regression evidence and update the implementation plan. For an evidence correction, supply the record identifier, version, locator and proposed correction. Keep private material out of public issues.
