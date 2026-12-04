@@ -78,11 +78,17 @@ type ExportRecords = {
 };
 // Recheck selected IDs and fetch every disclosed value in one statement snapshot.
 // A record withdrawn since graph traversal cannot survive via an earlier JS object.
-export function getNetworkExportRecords(
+type ExportResult =
+  | { status: "unavailable" }
+  | { status: "edition_changed" }
+  | { status: "available"; records: ExportRecords };
+
+export async function getNetworkExportRecords(
   focus: string,
   ids: string[],
-): Promise<ExportRecords[]> {
-  return rows<ExportRecords>(
+  selectedVersion: string,
+): Promise<ExportResult> {
+  const [records] = await rows<ExportRecords>(
     `
  WITH RECURSIVE people AS MATERIALIZED (SELECT id FROM api.entity WHERE kind='person'), candidates AS MATERIALIZED (
    SELECT r.id,r.claim_key,r.revision,r.subject,r.predicate,r.object,r.statement,r.statement_version,r.classification,r.challenged,d.documentation,r.attribution,r.limitations,
@@ -120,4 +126,7 @@ export function getNetworkExportRecords(
     OR EXISTS(SELECT FROM api.entity_source x WHERE x.source_id=s.id AND x.entity_id IN(SELECT id FROM nodes))))`,
     [focus, ids],
   );
+  if (!records) return { status: "unavailable" };
+  if (records.data_version !== selectedVersion) return { status: "edition_changed" };
+  return { status: "available", records };
 }

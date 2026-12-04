@@ -11,10 +11,10 @@ Open a network, set its filters and branches, then choose **Download eligible ne
 | `data_version` | Reader-scoped release identifier from the same database snapshot as the exported sources, relationships and citations. |
 | `methodology_version` | Active methodology version used to identify the release. |
 | `dataset` | `synthetic` for the local demonstration login. |
-| `view` | Focus ID, effective depth, active filters, admitted branches, partial-coverage label, limits and ordered assertion IDs for the selected path. |
+| `view` | Focus ID, initial depth, filters, admitted branches, path assertion IDs, period, comparison day and release-pinned address. The evidence basis is `documented` or `all`. A ranked view includes its registered anchor ordering. Unranked views return a null ordering. |
 | `methodology` | Version, link, bounded traversal and path rules, and registered orderings with their definition links. |
 | `nodes` | Published entity IDs, names and types. An absent direct source is labeled unverified. |
 | `relationships` | Current assertion IDs, stable claim keys, revisions, endpoints, statement, evidence class, challenge status, attribution, dates, limitations and cited source locators. Amounts are decimal strings in the reported currency. An undisclosed amount is null. |
 | `sources` | Referenced version IDs, publisher, document identifier, dates, checksum, extraction, transformation, reuse conditions and permitted original link. |
 
-The database rechecks all selected IDs in one statement before serializing them. It returns reviewed metadata only. Original source payloads, restricted documents and credentials are outside the download schema. Each original source keeps its own reuse conditions. A missing path indicates the limits of this view.
+Filter admission and traversal share one database snapshot, even on a direct request without an edition in its address. A second snapshot rechecks all selected IDs and their release before serialization. A changed release returns HTTP 409. The response’s `Content-Location` and `view.href` preserve the permitted evidence filter, ranking and branch scope. It returns reviewed metadata only. Original source payloads, restricted documents and credentials are outside the download schema. Each original source keeps its own reuse conditions. A missing path indicates the limits of this view.

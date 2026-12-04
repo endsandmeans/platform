@@ -458,6 +458,29 @@ if (!unavailable)
   });
 
 if (demo)
+  test("reopening a ranked download preserves eligible records and evidence classes", async ({request}) => {
+    const url = "/api/v1/network?focus=" + id(4) + "&basis=documented&order=documented_transfers";
+    const response = await request.get(url);
+    expect(response.status()).toBe(200);
+    const packet = await response.json();
+    const shared = response.headers()["content-location"];
+    expect(shared).toBe(packet.view.href);
+    const query = new URL(shared, "http://localhost").searchParams;
+    expect(query.get("basis")).toBe("documented");
+    expect(query.get("order")).toBe("documented_transfers");
+    expect(packet.view.basis).toBe("documented");
+    expect(packet.view.order).toBe("documented_transfers");
+    expect(packet.relationships.length).toBeGreaterThan(0);
+    expect(packet.relationships.every(r => r.classification === "documented" && !r.challenged)).toBe(true);
+    expect(await (await request.get(shared)).json()).toEqual(packet);
+
+    const mixed = await (await request.get("/api/v1/network?focus=" + id(4))).json();
+    expect(mixed.view.basis).toBe("all");
+    expect(mixed.view.order).toBeNull();
+    expect(mixed.relationships.some(r => r.classification === "reported")).toBe(true);
+  });
+
+if (demo)
   test("transaction search opens the cited claim and retains its relationship filter", async ({
     page,
   }) => {

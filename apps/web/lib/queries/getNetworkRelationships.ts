@@ -1,5 +1,6 @@
 import { rows } from "./client";
-import { param, filterArgs, type Params, type Edge } from "../research";
+import { usesDocumentedEvidence } from "../discovery";
+import { filterArgs, type Params, type Edge } from "../research";
 import { edgeSelect, relationshipFilter } from "./fragments";
 export function getNetworkRelationships(
   p: Params,
@@ -15,6 +16,6 @@ export function getNetworkRelationships(
         /* metric:record_order */ ORDER BY r.id LIMIT 8
       ) step WHERE w.depth<$7::int
     ) SELECT r.* FROM selected r JOIN (SELECT DISTINCT edge FROM walk WHERE edge IS NOT NULL) x ON x.edge=r.id /* metric:record_order */ ORDER BY r.id LIMIT 50`,
-    [...filterArgs(p), id, depth, param(p, "basis") === "documented"],
+    [...filterArgs(p), id, depth, usesDocumentedEvidence(p)],
   );
 }

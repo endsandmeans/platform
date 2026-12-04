@@ -2,7 +2,7 @@ import { graphlib, layout } from "@dagrejs/dagre";
 import type { Edge } from "../../lib/research";
 import { networkInspectionLink, routes, type Params } from "../navigation";
 import { date } from "../../lib/research";
-import { anchorMetric, networkDepth } from "../../lib/discovery";
+import { anchorMetric, networkDepth, usesDocumentedEvidence } from "../../lib/discovery";
 import { branchLimits, type OpenBranch } from "../../lib/networkBranches";
 import { metricName } from "../../lib/metrics";
 import { display } from "../format";
@@ -104,7 +104,7 @@ export function RelationshipGraph({
     queryValue(graphParams, "role") || copy.allGeographicRoles,
     queryValue(graphParams, "category") || copy.graphAllRelationshipTypes,
   );
-  const evidence = queryValue(graphParams, "basis") === "documented"
+  const evidence = usesDocumentedEvidence(graphParams)
     ? copy.graphRankedEvidenceScope(metricName(anchorMetric(graphParams)))
     : copy.graphAllEvidenceClasses;
   const details = [scope, evidence];

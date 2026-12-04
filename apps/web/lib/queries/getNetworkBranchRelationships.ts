@@ -1,6 +1,7 @@
 import { rows } from "./client";
 import { edgeSelect, relationshipFilter } from "./fragments";
-import { param, filterArgs, type Edge, type Params } from "../research";
+import { usesDocumentedEvidence } from "../discovery";
+import { filterArgs, type Edge, type Params } from "../research";
 export function getNetworkBranchRelationships(
   params: Params,
   root: string,
@@ -13,7 +14,7 @@ export function getNetworkBranchRelationships(
       ...filterArgs(params),
       root,
       limit,
-      param(params, "basis") === "documented",
+      usesDocumentedEvidence(params),
     ],
   );
 }

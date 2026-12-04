@@ -1,3 +1,4 @@
+import { usesDocumentedEvidence } from "../../lib/discovery";
 import { publishedPage } from "../../lib/publishedPage";
 import { BoundaryFinancialMetrics } from "../../ui/patterns/BoundaryFinancialMetrics";
 import { getNetworkFinancialTotals } from "../../lib/queries/getNetworkFinancialTotals";
@@ -80,7 +81,7 @@ async function Network({
         options={options}
         action={routes.network}
       />
-      {param(p, "basis") === "documented" ? (
+      {usesDocumentedEvidence(p) ? (
         <NetworkDiscoveryControls
           params={p}
           options={options}

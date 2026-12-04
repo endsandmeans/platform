@@ -11,6 +11,9 @@ export function anchorMetric(params: Params): AnchorMetric {
   const key = param(params, "order");
   return isAnchorMetric(key) ? key : "documented_links";
 }
+export function usesDocumentedEvidence(params: Params) {
+  return param(params, "basis") === "documented";
+}
 export function networkDepth(params: Params) {
   return Math.max(
     1,
