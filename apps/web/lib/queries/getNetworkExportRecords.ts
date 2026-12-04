@@ -16,6 +16,12 @@ type ExportRelationship = {
   methodology: string;
   effective_from: string | null;
   effective_to: string | null;
+  effective_start_period: string | null;
+  effective_start_precision: string;
+  effective_end_period: string | null;
+  effective_end_precision: string;
+  booking_period: string | null;
+  booking_period_precision: string | null;
   source_id: string;
   amount: string | null;
   currency: string | null;
@@ -41,6 +47,16 @@ type ExportSource = {
   publisher_item_url: string | null;
   published_on: string | null;
   filed_on: string | null;
+  filing_period: string | null;
+  filing_period_precision: string;
+  publication_period: string | null;
+  publication_period_precision: string;
+  reporting_start: string | null;
+  reporting_start_precision: string;
+  reporting_end: string | null;
+  reporting_end_precision: string;
+  fiscal_year: number | null;
+  calendar_year: number | null;
   retrieved_at: string;
   license: string;
   attribution: string;
@@ -64,7 +80,7 @@ export function getNetworkExportRecords(
     `
  WITH selected AS (
    SELECT r.id,r.claim_key,r.revision,r.subject,r.predicate,r.object,r.statement,r.classification,r.challenged,r.attribution,r.limitations,
-          r.methodology,r.effective_from,r.effective_to,r.source_id,t.amount::text,t.currency,w.ordinality
+          r.methodology,r.effective_from,r.effective_to,r.effective_start_period,r.effective_start_precision,r.effective_end_period,r.effective_end_precision,t.booking_period,t.booking_period_precision,r.source_id,t.amount::text,t.currency,w.ordinality
    FROM unnest($2::uuid[]) WITH ORDINALITY AS w(id,ordinality)
    JOIN api.relationship r ON r.id=w.id LEFT JOIN api.transfer t ON t.assertion_id=r.id
  ), nodes AS (
@@ -75,7 +91,8 @@ export function getNetworkExportRecords(
  ), sources AS (
    SELECT s.id source_id,s.publisher,s.source_key,s.version,s.source_kind,
      CASE WHEN s.dataset='public_record' AND s.original_url ~ '^https?://' THEN s.original_url END original_url,
-     s.publisher_item_url,s.published_on,s.filed_on,s.retrieved_at,s.license,s.attribution,s.terms_url,to_jsonb(p) - 'source_id' AS reuse_conditions,s.checksum_sha256,s.extraction,s.transformation
+     s.publisher_item_url,s.published_on,s.filed_on,s.filing_period,s.filing_period_precision,s.publication_period,s.publication_period_precision,
+     s.reporting_start,s.reporting_start_precision,s.reporting_end,s.reporting_end_precision,s.fiscal_year,s.calendar_year,s.retrieved_at,s.license,s.attribution,s.terms_url,to_jsonb(p) - 'source_id' AS reuse_conditions,s.checksum_sha256,s.extraction,s.transformation
    FROM api.source s JOIN api.source_conditions p ON p.source_id=s.id WHERE s.export_allowed AND s.id IN(SELECT source_id FROM citations UNION SELECT source_id FROM nodes UNION SELECT type_source_id FROM nodes)
  ) SELECT
    (SELECT jsonb_agg(to_jsonb(n)||jsonb_build_object('evidence_status',coalesce(n.name_classification,'unverified')) ORDER BY n.id) FROM nodes n) nodes,

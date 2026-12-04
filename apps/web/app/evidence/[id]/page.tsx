@@ -61,11 +61,8 @@ export default async function Page({
               : copy.noPublishedChallenge,
           ],
           [copy.attributedToLabel, claim.attribution],
-          [
-            copy.effectiveFromLabel,
-            claim.effective_from?.toISOString().slice(0, 10) ??
-              copy.valueUnknown,
-          ],
+          [copy.effectiveFromLabel, claim.effective_start_period],
+          [copy.effectiveToLabel, claim.effective_end_period],
           [copy.methodologyVersionLabel, claim.methodology],
           [copy.limitationsLabel, claim.limitations],
         ]}
@@ -79,10 +76,7 @@ export default async function Page({
                 copy.transferOriginalAmountLabel,
                 copy.calculationAmount(claim.amount, claim.currency),
               ],
-              [
-                copy.transferBookingDateLabel,
-                claim.booked_on?.toISOString().slice(0, 10),
-              ],
+              [copy.transferBookingDateLabel, claim.booking_period],
               [copy.transferCategoryLabel, claim.transaction_category],
               [copy.transferRegisterLabel, claim.transaction_namespace],
               [copy.transferIdentifierLabel, claim.transaction_key],

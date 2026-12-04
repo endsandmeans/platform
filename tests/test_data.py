@@ -139,6 +139,7 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(self.query("SELECT count(*) FROM api.geographic_reference","em_reader"),"0")
         for sql,reason in [
             (f"UPDATE core.geographic_version SET valid_to='2000-01-01' WHERE id='{version}'","exclude an existing"),
+            (f"UPDATE core.geographic_version SET partial_to='2024-Q4' WHERE id='{version}'","exclude an existing"),
             (f"INSERT INTO core.geographic_version SELECT (jsonb_populate_record(NULL::core.geographic_version,to_jsonb(v)||jsonb_build_object('id','{uid(861)}','valid_from','2026-01-01'))).* FROM core.geographic_version v WHERE id='{version}'","overlap"),
         ]:
             with self.assertRaisesRegex(RuntimeError,reason):
@@ -186,6 +187,32 @@ class DataLayer(unittest.TestCase):
           (SELECT count(DISTINCT x) FROM unnest(entity_path) x)),max(cardinality(edge_path))<=3,
           bool_or(cardinality(edge_path)>=2) FROM api.walk('{uid(1)}',100)"""),"t|t|t")
 
+    def test_partial_booking_filters_and_calendar_precision(self):
+        sql = f"""
+        BEGIN;
+        INSERT INTO core.assertion SELECT (jsonb_populate_record(NULL::core.assertion,
+            to_jsonb(a)||jsonb_build_object('id','{uid(840)}','claim_key','{uid(840)}',
+            'effective_from',NULL,'effective_to',NULL))).* FROM core.assertion a WHERE id='{uid(203)}';
+        INSERT INTO core.transfer(dataset,assertion_id,namespace,transaction_key,version,amount,currency,category,booked_period)
+            VALUES('synthetic','{uid(840)}','fixture','quarter-only',1,55,'USD','grant','2031-Q2');
+        SET LOCAL ROLE em_demo_reader;
+        SELECT booked_on,booking_period,booking_period_precision FROM api.transfer WHERE assertion_id='{uid(840)}';
+        SELECT count(*) FROM api.list_relationships('funds','2031-06-30','2031-06-30');
+        SELECT count(*) FROM api.list_relationships('funds','2031-07-01',NULL);
+        SELECT count(*) FROM api.anchor_metric_records(NULL,'2031-04-01','2031-04-01',NULL,NULL,'documented_transfers');
+        SELECT gross_known,transaction_count FROM api.boundary_totals(ARRAY['{uid(2)}'::uuid],NULL,'2031-05-05','2031-05-05');
+        SELECT count(*) FROM api.boundary_transfer_basis(ARRAY['{uid(2)}'::uuid],NULL,'2031-06-30','2031-04-01');
+        SELECT api.period_precision('2024-02-29'),api.period_precision('2023-02-29'),
+            api.period_end('2024-02'),api.period_end('2024-Q4'),api.period_end('2024');
+        SELECT api.matches_period(NULL,NULL,NULL,NULL),api.matches_period(NULL,NULL,'2031-01-01',NULL);
+        ROLLBACK;"""
+        self.assertEqual(psql(sql,self.db).stdout.strip().splitlines(), [
+            "|2031-Q2|quarter", "1", "0", "2", "55|1", "0",
+            "day|unknown|2024-02-29|2024-12-31|2024-12-31", "t|f",
+        ])
+        with self.assertRaisesRegex(RuntimeError,"source_period"):
+            psql("SELECT '2025-02-30'::core.source_period",self.db)
+
     def test_fixtures_idempotent(self):
         before=self.query("SELECT count(*) FROM api.transfer")
         load_demo(self.db)
@@ -216,6 +243,9 @@ class DataLayer(unittest.TestCase):
                 publisher=MANIFEST[source]["publisher"]
                 self.assertEqual(self.query(f"SELECT version FROM api.source WHERE publisher='{publisher}' ORDER BY version","em_local_samples_reader"),"1\n2")
                 self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship r JOIN api.source s ON s.id=r.source_id WHERE s.publisher='{publisher}'","em_local_samples_reader"),"1")
+            self.assertEqual(self.query("SELECT DISTINCT filing_period,filing_period_precision,reporting_end,reporting_end_precision,reporting_start_precision,fiscal_year,calendar_year FROM api.source WHERE publisher='Internal Revenue Service'", "em_local_samples_reader"),
+                             "2024|year|2023-12|month|unknown||")
+            self.assertEqual(self.query("SELECT count(*) FROM api.list_relationships('identified_in_filing','2024-12-31','2024-12-31')","em_local_samples_reader"), "1")
             self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name='Fictional Yevvoro 2'","em_local_samples_reader"),"2")
             self.assertEqual(self.query("SELECT count(*) FROM api.alias WHERE name='Fictional Yevvoro 1'","em_local_samples_reader"),"2")
             self.assertEqual(self.query("SELECT namespace,identifier FROM api.entity_identifier ORDER BY namespace","em_local_samples_reader"),

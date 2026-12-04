@@ -20,6 +20,12 @@ export type SourceRecord = SourcePointer & {
   retrieved_at: Date;
   published_on: Date | null;
   filed_on: Date | null;
+  publication_period: string | null;
+  filing_period: string | null;
+  reporting_start: string | null;
+  reporting_end: string | null;
+  fiscal_year: number | null;
+  calendar_year: number | null;
   license: string;
   attribution: string;
   terms_url: string;
@@ -48,6 +54,7 @@ export type Claim = SourcePointer & {
   transaction_namespace: string | null;
   filing_transaction_id: string | null;
   booked_on: Date | null;
+  booking_period: string | null;
   amount: string | null;
   currency: string | null;
   transaction_category: string | null;
@@ -55,6 +62,8 @@ export type Claim = SourcePointer & {
   methodology: string;
   limitations: string;
   effective_from: Date | null;
+  effective_start_period: string | null;
+  effective_end_period: string | null;
   locator: string;
 };
 export type CitationRecord = SourceRecord & { locator: string; stance: string };

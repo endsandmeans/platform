@@ -10,6 +10,12 @@ The [versioned method registry](../governance/computation.json) identifies repro
 
 `make test-computation` checks declared and locked runtime dependencies, product network calls, connector imports and publisher destinations. Connector downloads validate the HTTPS publisher path at each redirect. The public web application has no model service dependency. The [provisional decision](decisions/2026-12-04-computation-boundary.md) records the alternatives and change trigger.
 
+## Dates and reporting periods
+
+Source, relationship, transfer, official event and boundary dates retain the precision in the record. A month appears as `2024-02`, a quarter as `2024-Q1` and a year as `2024`. The IRS index’s submission year describes the filing. Its tax-period field gives the ending month. The start of that period, calendar year and fiscal year remain unknown unless the source supplies them separately. A retrieval timestamp records collection and never substitutes for a filing or transaction date.
+
+Date filters include an assertion when its effective interval overlaps the selected days. If a financial assertion omits the effective period, the eligible transfer’s booking period supplies the filter date. Ledger calculations use the booking period. Selecting one day within a reported quarter includes the whole transfer once. Amounts are never prorated. An unknown date remains visible with the all-dates setting and drops out of a bounded result. Reversed bounds return no records. Comparison bounds stay internal.
+
 ## Evidence and corrections
 
 An assertion records a subject, predicate, object, classification, attribution, limitations, methodology version, source version and locator. Publication requires a reviewed claim, two publishable endpoints and a redistributable source. A documented assertion requires a primary source. Additional citations can support or challenge it. Researchers must assess whether each record specifically supports control, coordination or intent. Shared directors, common donors and geography establish none of these claims by themselves.
@@ -26,7 +32,7 @@ A network financial boundary consists of the displayed table's distinct endpoint
 
 Each geographic association identifies its role and the version of the referenced place. A place has a stable ID, code system and code. A version records its name, type, parent, source, terms and any known validity dates. A later change of name or boundary creates another version. Unknown validity dates remain open. New filter links carry the stable ID and retain it across versions. An earlier name-based link still matches the name recorded on the corresponding association.
 
-Geography attaches a role to a particular relationship. Filtering by activity, filing jurisdiction or funding origin asks different questions. Filters use effective dates inclusively; a date filter omits records lacking a usable date. Search covers published entity names and aliases, relationship wording and source identifiers, using case-insensitive literal substring matching. An exact official committee ID or EIN points to its organization when a published register or filing row supports that identifier. EIN searches accept the printed hyphen. An exact source item, filing or transaction identifier can match a source version or current relationship. Search orders official identifier matches first, then exact names, source keys and item matches, then substring matches. Ties use title, kind and record identity. Each page shows up to sixty records. Matching names never merge entity identities. The public methodology page lists actual import runs with scope and denominator.
+Geography attaches a role to a particular relationship. Filtering by activity, filing jurisdiction or funding origin asks different questions. Search covers published entity names and aliases, relationship wording and source identifiers, using case-insensitive literal substring matching. An exact official committee ID or EIN points to its organization when a published register or filing row supports that identifier. EIN searches accept the printed hyphen. An exact source item, filing or transaction identifier can match a source version or current relationship. Search orders official identifier matches first, then exact names, source keys and item matches, then substring matches. Ties use title, kind and record identity. Each page shows up to sixty records. Matching names never merge entity identities. The public methodology page lists actual import runs with scope and denominator.
 
 ## Entity attributes and historical names
 
@@ -40,7 +46,7 @@ A profile can show the exact words in a permitted primary source or an assigned 
 
 ## Official events and beneficiaries
 
-An event needs an exact reported date, recognized event type, named subject and a primary record from the issuing authority. Timelines list events from newest to oldest. A funding record and an event shown together establish timing only. No ranking combines transfers with events. A beneficiary statement needs both named endpoints and the publisher’s own words. Its source type remains visible. Superseded source entries can still be inspected at the original version. The local demonstration uses fictional issuers. No real outcome source has been selected. [Provisional event and beneficiary rule](decisions/2026-12-04-outcome-evidence.md).
+An event needs a publisher-reported day, month, quarter or year, recognized event type, named subject and a primary record from the issuing authority. Timelines list events from newest to oldest. A funding record and an event shown together establish timing only. No ranking combines transfers with events. A beneficiary statement needs both named endpoints and the publisher’s own words. Its source type remains visible. Superseded source entries can still be inspected at the original version. The local demonstration uses fictional issuers. No real outcome source has been selected. [Provisional event and beneficiary rule](decisions/2026-12-04-outcome-evidence.md).
 
 ## Financial accounting, version 1
 

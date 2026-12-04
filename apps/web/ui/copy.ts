@@ -124,6 +124,8 @@ export const copy = {
   countingHeading: "What the register counts",
   countingDescription:
     "Networks are ordered by their anchor’s documented relationships or transfers within the selected scope. A shared donor or a common board member alone establishes neither control nor coordination.",
+  periodFilterDescription:
+    "A date filter includes records whose reported day, month, quarter or year overlaps the selected dates. Transfers count in full. Records with an unknown date appear only under all dates.",
   evidenceStandardsHeading: "Evidence and uncertainty",
   evidenceStandardsDescription:
     "Each relationship identifies its source, locator, attribution and methodology. Documented claims require a primary source. Reported claims, inferences, disputes and unknowns retain their labels. A source can be challenged.",
@@ -263,6 +265,11 @@ export const copy = {
   publishedChallenge: "Published challenge",
   noPublishedChallenge: "No published challenge",
   attributedToLabel: "Attributed to",
+  effectiveToLabel: "Effective through",
+  reportingStartLabel: "Reporting period starts",
+  reportingEndLabel: "Reporting period ends",
+  fiscalYearLabel: "Reported fiscal year",
+  calendarYearLabel: "Reported calendar year",
   effectiveFromLabel: "Effective from",
   valueUnknown: "Unknown",
   methodologyVersionLabel: "Methodology version",

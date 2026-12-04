@@ -3,7 +3,7 @@ import type { SourcePointer } from "./types";
 export type RecordedOutcome = SourcePointer & {
   ordinal: string;
   locator: string;
-  occurred_on: string;
+  event_period: string;
   event_type: string;
   description: string;
   publisher: string;
@@ -15,8 +15,8 @@ export function getRecordedOutcomes(
   const where =
     scope === "entity" ? "entity_id=$1 AND is_current" : "source_id=$1";
   return rows(
-    `SELECT DISTINCT source_id,ordinal::text,locator,occurred_on::text,event_type,description,publisher
-    FROM api.recorded_outcome WHERE ${where} ORDER BY occurred_on DESC,source_id,ordinal`,
+    `SELECT DISTINCT source_id,ordinal::text,locator,event_period,api.period_start(event_period) AS sort_start,event_type,description,publisher
+    FROM api.recorded_outcome WHERE ${where} ORDER BY sort_start DESC,source_id,ordinal`,
     [id],
   );
 }

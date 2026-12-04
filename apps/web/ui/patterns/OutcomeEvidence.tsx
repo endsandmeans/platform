@@ -29,7 +29,7 @@ export function OfficialEventTimeline({
               id: event.source_id + ":" + event.ordinal,
               anchor: source ? anchor : undefined,
               label:
-                event.occurred_on + copy.separator + human(event.event_type),
+                event.event_period + copy.separator + human(event.event_type),
               title: event.description,
               description: event.publisher + copy.separator + event.locator,
               citation: sourceCitation({ ...event, source_anchor: anchor }),

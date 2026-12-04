@@ -37,6 +37,19 @@ class OutcomeEvidence(unittest.TestCase):
           ROLLBACK;
         """), "0\n2\n0")
 
+    def test_event_period_preserves_quarter(self):
+        self.assertEqual(self.query(f"""
+          BEGIN;
+          INSERT INTO core.source_record SELECT (jsonb_populate_record(NULL::core.source_record,
+            to_jsonb(s)||jsonb_build_object('id','{uid(808)}','version',2,'original',
+            jsonb_set(s.original,'{{official_events,0,occurred_on}}','"2025-Q2"')))).*
+            FROM core.source_record s WHERE id='{uid(109)}';
+          SET LOCAL ROLE em_demo_reader;
+          SELECT DISTINCT occurred_on,event_period,event_precision FROM api.recorded_outcome
+            WHERE source_id='{uid(808)}' AND ordinal=1;
+          ROLLBACK;
+        """), "|2025-Q2|quarter")
+
     def test_beneficiary_requires_exact_source_statement_and_classification(self):
         self.assertEqual(self.query(f"""
           BEGIN;

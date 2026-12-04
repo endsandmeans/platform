@@ -97,11 +97,11 @@ INSERT INTO core.entity(dataset,id,kind,name,publishable) VALUES
  ('public_record','{filing_id}','{'filing' if is_return else 'registration'}',{literal(title)},true) ON CONFLICT DO NOTHING;
 INSERT INTO core.entity_source VALUES ('public_record','{filing_id}','{record_id}') ON CONFLICT DO NOTHING;
 INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,reviewed,
- statement,attribution,limitations,methodology,source_id,locator)
+ statement,attribution,limitations,methodology,source_id,locator,partial_from)
  SELECT 'public_record','{claim_id}','{claim_key}',s.version,'{entity_id}','{predicate}','{filing_id}',
  'documented',true,{literal(statement)},{literal(cfg['publisher'])},
  'Index or registration entry only. A transaction, objective or coordinated campaign requires separate evidence.',
- '1',s.id,{literal(key)} FROM core.source_record s WHERE s.dataset='public_record' AND s.id='{record_id}'
+ '1',s.id,{literal(key)},s.partial_filing FROM core.source_record s WHERE s.dataset='public_record' AND s.id='{record_id}'
  ON CONFLICT (dataset,id) DO NOTHING;
 INSERT INTO core.geography(dataset,assertion_id,place_version_id,role) VALUES ('public_record','{claim_id}',{literal(cfg['filing_jurisdiction_version'])}::uuid,'filing_jurisdiction')
  ON CONFLICT DO NOTHING;""")

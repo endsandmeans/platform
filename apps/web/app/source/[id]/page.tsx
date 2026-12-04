@@ -72,15 +72,13 @@ export default async function Page({
               ? references.map((c) => c.locator).join(copy.locatorSeparator)
               : s.source_key,
           ],
-          [
-            copy.filingDateLabel,
-            s.filed_on?.toISOString().slice(0, 10) ?? copy.valueUnknown,
-          ],
+          [copy.filingDateLabel, s.filing_period],
+          [copy.reportingStartLabel, s.reporting_start],
+          [copy.reportingEndLabel, s.reporting_end],
+          [copy.fiscalYearLabel, s.fiscal_year],
+          [copy.calendarYearLabel, s.calendar_year],
           [copy.retrievedLabel, s.retrieved_at.toISOString()],
-          [
-            copy.publicationDateLabel,
-            s.published_on?.toISOString().slice(0, 10) ?? copy.valueUnknown,
-          ],
+          [copy.publicationDateLabel, s.publication_period],
           [copy.extractionLabel, s.extraction],
           [copy.transformationLabel, s.transformation],
           [copy.reuseConditionsLabel, s.license],

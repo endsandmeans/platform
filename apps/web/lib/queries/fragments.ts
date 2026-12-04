@@ -6,9 +6,7 @@ export const edgeSelect = `SELECT r.id,r.subject,r.object,a.name src,b.name dst,
 // Shared parameters for discovery, search, graph and table. No interpolated user SQL.
 export const filtered = `SELECT r.* FROM api.relationship r WHERE
   ($1::text IS NULL OR r.predicate=$1)
-  AND ($2::date IS NULL OR coalesce(r.effective_to,r.effective_from) >= $2)
-  AND ($3::date IS NULL OR r.effective_from <= $3)
-  AND ($2::date IS NULL OR $3::date IS NULL OR $2 <= $3)
+  AND api.matches_period(r.filter_start_period,r.filter_end_period,$2::date,$3::date)
   AND (($4::text IS NULL AND $5::text IS NULL) OR EXISTS
    (SELECT FROM api.place p WHERE p.assertion_id=r.id AND api.matches_place($4,p.place_id,p.place)
    AND ($5 IS NULL OR p.role=$5)))`;

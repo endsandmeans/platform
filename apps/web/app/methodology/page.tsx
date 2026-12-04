@@ -71,6 +71,7 @@ export default async function Methodology({
         )}
         <BodyText>{copy.countingDescription}</BodyText>
         <BodyText>{copy.displayedCountsMethod}</BodyText>
+        <BodyText>{copy.periodFilterDescription}</BodyText>
       </ResearchSection>
       <ResearchSection title={copy.evidenceStandardsHeading}>
         <BodyText>{copy.evidenceStandardsDescription}</BodyText>

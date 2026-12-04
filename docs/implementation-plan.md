@@ -38,6 +38,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | A model SDK or configurable HTTP client can enter through a new dependency, and an official file URL can redirect to another host | Before the next release check | Inspect locked and declared packages, restrict product network calls, verify all publisher redirects and run negative fixtures. |
 | Replaying an older committee cycle can replace a newer name, or a withheld revision can reveal an obsolete name | Before changing the entity projection | Rank revisions by source period, preserve every cited name and test replay and withdrawal against all readers. |
 | An old place name can describe more than one jurisdiction or boundary, and a filing location can be mistaken for activity | Before converting the existing associations | Retain the reported role, bind each association to its reference version and consult the existing publisher’s country-code documentation for the sole real filing jurisdiction. |
+| A filing year or tax-period ending month can be mistaken for a transaction day or a full fiscal year | Before revising date queries | Preserve precision and distinguish filing dates, transaction dates and reporting boundaries. Test overlap on both sides of a period. |
 | A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
 | Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
 | A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
@@ -49,7 +50,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.1 Structured source terms | Done | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Close import and publication until approved. Check drift, attribution and export restrictions. |
 | 5.2 Sourced attributes | Verified | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
 | 5.3 Reference geography | Verified | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
-| 5.4 Source date precision | Pending | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
+| 5.4 Source date precision | Verified | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
 | 5.5 Review records | Pending | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
 | 5.6 Reversible suppression | Pending | entity, attribute, source, relationship, totals, graph and exports | Integrate append-only suppression and release into publication views and routes. |
 | 5.7 Entity resolution decisions | Pending | core.external_id, duplicate handling, profiles and profile links | Add evidenced exact-identifier decisions, reversible redirects and name-only negative cases. |
@@ -64,6 +65,12 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Source date precision verification
+
+All 30 bounded IRS filings retain the source submission year and tax-period ending month. None supplies a fiscal year, calendar year or start date. All 29 verified FEC transfers retain their exact booking day. The evidence and source routes, official timelines, geographic version checks and synthetic export carry the reported precision. Inclusive overlap tests cover a quarter-only booking across discovery, the relationship list and arbitrary-boundary totals. Leap-day tests distinguish valid and invalid dates. Unknown dates are visible only in an unbounded period.
+
+`make DB=native test` passed the computation checks, 12 UI tests, 26 database/connector/policy tests, the production build, both HTTP flows and 66 isolated browser cases. The additional `tests/http_flow.py` check on the local government sample followed a filing relationship to its source and compared the displayed year and ending month against the publisher fields. The synthetic investigation and official transfer ledger also passed over HTTP.
 
 ### Geographic reference verification
 

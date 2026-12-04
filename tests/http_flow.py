@@ -1,6 +1,7 @@
 """Exercise the published HTML and follow the same links a reader uses."""
 import argparse
 import json
+import re
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.error import HTTPError
@@ -88,7 +89,6 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
                 identity=get(identifier_result)
                 if "Official identifiers" not in identity.text: continue
                 reference=get(identity.controls["inspect-value-source"][0])
-                import re
                 found=re.search(r"CMTE_ID\s+(C[0-9]{8})|EIN\s+([0-9]{9})",reference.text)
                 if found:
                     identifier=found.group(1) or found.group(2)
@@ -98,6 +98,14 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
                     break
             else:
                 raise AssertionError("No organization identifier resolved to a source")
+            filing=get(get("/?category=identified_in_filing").first("/evidence/"))
+            fields=get(filing.first("/source/")).text
+            submitted=re.search(r"SUB_DATE\s+(\d{4})\b", fields)
+            ending=re.search(r"TAX_PERIOD\s+(\d{4})(\d{2})\b", fields)
+            assert submitted and ending
+            assert re.search(r"Filing date\s+"+submitted[1]+r"(?![-\d])",fields)
+            assert re.search(r"Reporting period ends\s+"+ending[1]+"-"+ending[2]+r"(?![-\d])",fields)
+            assert submitted[1] in filing.text
             first=get("/search?q=")
             second=get(first.controls["next-search-results"][0])
             a=set(first.controls["open-search-result"])
