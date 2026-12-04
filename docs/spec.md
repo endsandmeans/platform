@@ -1,4 +1,6 @@
 # ENDS & MEANS
+
+[Permanent addenda](addenda/) amend this specification. [Addendum 1](addenda/001-foundations-and-source-terms.md) governs foundations, source rights and development triggers.
 ## Master Project Specification and Development Instructions
 
 **Project:** Ends & Means  
@@ -350,6 +352,8 @@ Do not allow paid placement or undisclosed manipulation of discovery results.
 
 # 9. GLOBAL GEOGRAPHIC EXPLORATION
 
+Geographic associations use versioned reference IDs, types, parent regions and source codes. Reference datasets have the same terms gate as every other source.
+
 Geographic filtering must be a first-class feature across the platform.
 
 Users should be able to explore influence through:
@@ -501,6 +505,8 @@ Provide a usable search experience even without natural-language question interp
 ---
 
 # 11. KNOWLEDGE GRAPH AND DATA MODEL
+
+Publish entity attributes as sourced, classified, reviewed and revisioned claims. Preserve prior names. Record review and reversible suppression decisions separately from the original evidence.
 
 The architecture should represent Ends & Means as an evidence-backed knowledge graph.
 
@@ -856,6 +862,8 @@ Do not claim that every campaign has a concealed objective.
 
 # 16. EVIDENCE AND PROVENANCE
 
+Citations carry the data-state identifier, source attribution and any applicable metric version. Register the definitions, scope, formula and limitations of every computed figure. Render statements from governed templates and preserve source date precision.
+
 Evidence quality is fundamental to the platform's credibility.
 
 Every published factual relationship must be independently inspectable.
@@ -936,6 +944,8 @@ For derived counts, totals and subtotals, link both the underlying records and t
 
 # 17. DATA SOURCES AND INGESTION
 
+Require a recorded, checksummed terms review before ingestion. Founder review permits eligible local development only. Ambiguous or restrictive terms require prior legal review. Display, search, export and API enforce the source conditions. A terms change suspends the source. Existing real samples remain in private storage during review. Use staged bulk loading and versioned publication rules.
+
 Build modular, independently maintainable data connectors.
 
 Begin with structured, machine-readable records before attempting comprehensive extraction from unstructured documents.
@@ -994,7 +1004,7 @@ Where a full import is too large for development, use a documented, reproducible
 
 The first real-data imports are limited to organization-level records: committees, committee-to-committee transactions and organization-level nonprofit filings.
 
-Do not import individual contributor records until the source-specific privacy and publication policy in `docs/privacy.md` exists and has founder approval. FEC individual contributor data carries legal restrictions on use.
+Do not import individual contributor records until the source-specific privacy and publication policy in `docs/privacy.md` has founder approval and legal review. FEC individual contributor data carries legal restrictions on use.
 
 Keep downloaded raw records and database dumps out of Git.
 
@@ -1031,6 +1041,8 @@ Use connector manifests documenting supported records, known limitations, licens
 ---
 
 # 18. ENTITY RESOLUTION AND DEDUPLICATION
+
+Use only exact identifiers for current matching. The candidate signals below belong to later manual review after the roadmap trigger. Record evidence, method and reversible decisions with canonical redirects.
 
 Different sources frequently identify the same entity using different names, abbreviations, addresses or identifiers.
 
@@ -1117,6 +1129,8 @@ Do not create opaque algorithms that claim to determine hidden intentions.
 ---
 
 # 20. FINANCIAL INTELLIGENCE AND ACCOUNTING
+
+Preserve reporting periods, precision and original currencies. Calculations cite registered metrics and the data state. Display formatting has one locale-aware owner.
 
 Financial calculations must be accurate, defensible and independently reproducible.
 
@@ -1248,6 +1262,8 @@ If optional AI functionality is ever proposed in the future, it must require sep
 ---
 
 # 23. TECHNICAL ARCHITECTURE
+
+Use the versioned reader contract for every web query. Evaluate maintained plain-SQL migration and PostgreSQL COPY tooling. Benchmark the homepage, profile, search and depth-two traversal with at least one million synthetic relationships before considering a separate service.
 
 Prefer mature, open-source, portable technologies.
 
@@ -1507,6 +1523,8 @@ Record source-specific redistribution restrictions.
 
 # 27. COMMUNITY AND GOVERNANCE
 
+Contributor terms, publication rules for people and brand clearance await founder decisions. Outside contributions may merge only after contributor terms are decided.
+
 Ends & Means should be designed to support community contributions.
 
 Potential contributors include:
@@ -1581,6 +1599,8 @@ Do not invent operational information.
 
 # 29. PRIVACY, SAFETY AND RESPONSIBLE PUBLICATION
 
+Require sourced institutional capacity and a publication review for a person. Exclude people from bulk exports pending policy approval. Never store residential addresses, private contact details or personal identifiers. Individual contributor ingestion requires an approved policy and qualified legal review.
+
 The project focuses on institutional and public-interest relationships.
 
 Do not transform the platform into a personal surveillance or harassment tool.
@@ -1620,6 +1640,8 @@ Flag unresolved legal questions for qualified human review rather than assuming 
 ---
 
 # 30. SECURITY AND OPERATIONAL REQUIREMENTS
+
+Apply the roadmap pre-launch gate and its earlier legal-review triggers. Check dependency licenses and vulnerabilities in CI. Public deployment requires written founder approval.
 
 Implement appropriate security controls from the beginning.
 
@@ -1701,6 +1723,8 @@ Measure performance before introducing architectural complexity.
 ---
 
 # 32. PUBLIC API AND DATA EXPORTS
+
+Local synthetic contract tests and demonstration downloads may run now. Public API and bulk distribution of real data require tested terms enforcement, legal review and the pre-launch gate.
 
 Design the internal architecture so a documented public API can eventually be provided.
 
@@ -1888,6 +1912,8 @@ Do not implement billing, payments or donation collection during the initial MVP
 ---
 
 # 37. DEVELOPMENT ROADMAP
+
+The [trigger table and pre-launch gate](../ROADMAP.md#deferred-items-and-triggers) govern when the following phases may begin.
 
 ## Phase 1 — Working foundation
 
@@ -2113,6 +2139,8 @@ When working in a restricted environment, distinguish verified implementation re
 ---
 
 # 41. FIRST IMPLEMENTATION SESSION
+
+The initial work below is the historical sequence. For continued work, retain imported samples privately, enforce terms review, and follow the sixteen sequenced foundations checkpoints in the implementation plan.
 
 Begin implementation immediately.
 

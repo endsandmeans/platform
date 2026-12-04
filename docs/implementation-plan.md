@@ -1,5 +1,36 @@
 # Working application plan
 
+## Active plan under Addendum 1
+
+The [permanent addendum](addenda/001-foundations-and-source-terms.md) controls the current branch. Earlier verification records below describe the pre-addendum baseline. PR #1 merged through network export. Subsequent commits are on the same feature branch. Real-record ingestion is paused, existing samples are retained, and the public preview was stopped pending query-level withholding. Use generated fixtures for development.
+
+### Audit and resumable sequence
+
+| Item | Status | Existing component or conflict | Required revision and acceptance |
+| --- | --- | --- | --- |
+| 5.1 Structured source terms | In progress | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Close import and publication until approved. Check drift, attribution and export restrictions. |
+| 5.2 Sourced attributes | Pending | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
+| 5.3 Reference geography | Pending | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
+| 5.4 Source date precision | Pending | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
+| 5.5 Review records | Pending | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
+| 5.6 Reversible suppression | Pending | entity, attribute, source, relationship, totals, graph and exports | Integrate append-only suppression and release into publication views and routes. |
+| 5.7 Entity resolution decisions | Pending | core.external_id, duplicate handling, profiles and profile links | Add evidenced exact-identifier decisions, reversible redirects and name-only negative cases. |
+| 5.8 Governed claim templates | Pending | free text in both importers and fixture, search, export and evidence | Use structured fields and shared registry templates for every rendered statement. |
+| 5.9 Bulk loading and volume budgets | Pending | import_records.py, fec_transfers.py, fec_transfer_import.sql, profile/search/graph | COPY-stage synthetic and accepted batches. Measure four paths at a million relationships. |
+| 5.10 Maintained database tooling | Pending | scripts/db.py migration ledger and ingestion plumbing | Evaluate, select and document tools while preserving applied checksums. |
+| 5.11 Published data stamp | Pending | reader dataset, citations, footer, coverage and export | Derive a reproducible version, display it and test changes and isolation. |
+| 5.12 Metric registry | Pending | queries, copy.calculationDescriptions, homepage, profiles and methodology | Register every ranking and total with formula, scope and limitations. Enforce ownership. |
+| 5.13 Versioned data contract | Pending | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
+| 5.14 Central formatting | Pending | date and currency formatting in routes, components and copy | Centralize locale and precision handling. Enforce through UI checks. |
+| 5.15 Publication rules for people | Pending | core.entity, fixture director, search/graph/export | Require sourced public capacity. Exclude people from bulk exports. |
+| 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
+
+Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Governance and decisions
+
+The branch already contains all nine original UI governance tasks, including the registered profile template, stock lint rules, maintained primitives, query/copy/citation registries, graph decision and two-viewport accessibility gate. The new work extends those owners with sourced attributes, data stamps, metrics, claim statements, versioned queries and formatting. After 5.16 draft the three founder decision documents and the final audit report with measured budgets and verified commands. The [roadmap](../ROADMAP.md) records all deferred triggers and the launch gate. The local real API/export path requires withholding now. No public deployment or new source import is in scope until its gate is met.
+
 [Specification §41](spec.md#41-first-implementation-session) now defines one sequence through the interface and ingestion. The deliverable is a locally runnable, evidence-backed research path. Review and merge are separate decisions.
 
 | Checkpoint | Acceptance evidence | Status |
