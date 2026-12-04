@@ -756,7 +756,7 @@ Large networks must support progressive loading, clustering and bounded traversa
 
 # 14. ENTITY PROFILE PAGES
 
-Every public entity should have a permanent, shareable profile.
+Every public entity has a stable entry address. The shared view pins its data edition, source-age comparison day, period, filters, depth and scope. Every network graph includes its evidence legend, limitation, period and data edition in a printable caption. Neutral page and social metadata name the evidence classes and state that connections do not establish coordination, control or intent. If the edition is unavailable, the reader explicitly opens the available edition. [Sharing rules](methodology.md#sharing-a-view).
 
 Depending on the entity type, profiles should display:
 

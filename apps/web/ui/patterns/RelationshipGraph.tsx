@@ -1,6 +1,10 @@
 import { graphlib, layout } from "@dagrejs/dagre";
 import type { Edge } from "../../lib/research";
 import { networkInspectionLink, routes, type Params } from "../navigation";
+import { date } from "../../lib/research";
+import { networkDepth } from "../../lib/discovery";
+import { display } from "../format";
+import { queryValue } from "../navigation";
 import { copy } from "../copy";
 import { graphLayout } from "./graphSettings";
 import {
@@ -13,10 +17,16 @@ import { RelationshipGraphViewport } from "./RelationshipGraphViewport";
 export function RelationshipGraph({
   edges,
   networkParams,
+  graphParams = networkParams ?? {},
+  placeLabel,
+  anchorLabel,
   highlighted = [],
 }: {
   edges: Edge[];
   networkParams?: Params;
+  graphParams?: Params;
+  placeLabel?: string;
+  anchorLabel?: string;
   highlighted?: string[];
 }) {
   if (!edges.length) return null;
@@ -63,7 +73,7 @@ export function RelationshipGraph({
     const ageLabel = copy.documentationLabel(edge.documentation, true);
     return {
       points: route.points,
-      label: ageLabel,
+      label: [edge.classification + (edge.challenged ? copy.relationshipChallengeSuffix : ""), ageLabel].filter(Boolean).join(copy.separator),
       labelX: route.x,
       labelY: route.y,
       funding: edge.predicate === "funds",
@@ -75,13 +85,19 @@ export function RelationshipGraph({
       accessibleName:
         [edge.src, edge.predicate.replaceAll("_", " "), edge.dst].join(" ") +
         copy.separator +
-        ageLabel,
+        [edge.classification, edge.challenged ? copy.relationshipChallengeSuffix : "", ageLabel].filter(Boolean).join(copy.separator),
     };
   });
+  const from = date(queryValue(graphParams, "from")), to = date(queryValue(graphParams, "to"));
+  const summary = copy.networkScopeSummary(anchorLabel ? copy.graphAnchor(anchorLabel) : copy.graphScopeLabel, networkDepth(graphParams),
+    from || to ? copy.networkPeriodRange(display.period(from) ?? copy.periodOpen, display.period(to) ?? copy.periodOpen) : copy.allRecordedDates,
+    placeLabel || queryValue(graphParams, "place") || copy.allRecordedPlaces, queryValue(graphParams, "role") || copy.allGeographicRoles,
+    queryValue(graphParams, "category") || copy.allDocumentedRelationships);
   const { width, height } = graph.graph();
   return (
     <div data-ui="RelationshipGraph">
       <RelationshipGraphViewport
+        summary={summary}
         entities={nodes.length}
         relationships={links.length}
       >

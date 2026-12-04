@@ -24,7 +24,7 @@ def check_people(base, database):
     download = "/api/v1/network?focus=" + INSTITUTION + "&depth=2&traceTo=" + PERSON
     evidence = "/entity/" + PERSON
     assert "Director" in page(evidence).text
-    assert evidence in page(graph).links
+    assert page(graph).links_to(evidence)
     assert "download-network-records" not in page("/network?focus=" + PERSON).controls
     unavailable("/api/v1/network?focus=" + PERSON)
     try:
@@ -45,8 +45,8 @@ def check_people(base, database):
     unavailable(evidence)
     unavailable("/network?focus=" + PERSON)
     unavailable("/source/" + CAPACITY)
-    assert evidence not in page("/").links
-    assert evidence not in page(graph).links
+    assert not page("/").links_to(evidence)
+    assert not page(graph).links_to(evidence)
     assert "No published records match" in page("/search?" + urlencode({"q":"Quelluvo Fenwickle"})).text
     assert "Orvindle Relay" in page("/entity/" + INSTITUTION).text
     print("Person capacity, mixed-network download and withdrawal HTTP paths passed")

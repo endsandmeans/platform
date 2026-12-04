@@ -19,7 +19,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.1 Source selection | Verified locally | [Provisional criteria and two source assessments](source-selection.md). Methods & coverage distinguishes collection limits, reporting differences and absent evidence in both readers. |
 | 5.2 Reconciliation | Verified locally with an unavailable historical archive control | Importers store scoped exact comparisons, backfill retained evidence and expose failed controls at affected totals. [Three receipts and archive drift](data-sources.md#publisher-control-results). |
 | 5.3 Last documented | Verified locally | All relationship surfaces share source precision, the comparison day and the registered 730-day threshold. See the verification below. |
-| 5.4 Shared views | Pending | Bind filters, boundary, evidence, data version and limitations to links, captions, metadata and the existing demonstration download. |
+| 5.4 Shared views | Verified locally | Canonical links pin the available edition, source-age day and destination scope. Captions retain context in print. Withdrawals invalidate old shares and synthetic downloads. |
 | 5.5 Independent review preparation | Pending | Produce the accounting packet, diagram, invariants, property tests and unpublished development disclosure. |
 | 6.1 Repository artifacts | Pending | Reject real raw files, dumps and oversized data in CI. |
 | 6.2 Continuity | Pending | Add CODEOWNERS and the continuity procedure. Account settings stay with the founder. |
@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| A copied graph can lose its filters, or an old URL can silently display a different release after withdrawal. | Before publishing shared links | Pin reader edition and comparison day, refuse unavailable editions, and check printed captions and neutral previews. |
 | A recently retrieved copy, a challenge, or a future filing period can make stale evidence look current. | Before labeling relationship age | Derive the most recent supporting source date at its stated precision. Disclose the comparison day, warn in words and exercise every relationship surface. |
 | A checksum proves file identity but cannot detect a dropped row or changed amount after parsing. A published control total could also reveal a withdrawn record. | Before using the first publisher controls | Compare scoped publisher inputs with persisted results in the import transaction. Publish statuses and keep sensitive control values private. Verify a deliberate mismatch in the actual reader. |
 | Sample visibility can be confused with activity across all sectors. Disclosure duties and the fields retained differ by source. | Before presenting source selection or coverage | Pair each source with its record type, periods, exclusions and publisher evidence. Keep the decision on a third source open. |
@@ -80,6 +81,12 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Shared-view verification
+
+Copy the address or use **Share this view**, then reopen a filtered network, selected relationship or metric ledger. The address records the view’s period, scope, depth, filters, edition and age comparison day. Stamped source links retain exact locator fragments. Data withdrawal displays an edition-unavailable page and the file endpoint returns HTTP 409. Following the available-edition link uses the revised published population. [Method and limits](methodology.md#sharing-a-view).
+
+The initial share URL could encode a default ranking in two positions depending on the entry URL. It now resolves defaults before serialization. Earlier UI assertions required unversioned evidence URLs and the original short title. They now check exact record identity and the required evidence language. `make DB=native test-http` passed the build, 74 headless checks and all six HTTP flows, including print media, both social metadata families, withdrawal and a historical comparison day. The retained official sample passed `.local/python/bin/python -m tests.http_flow http://127.0.0.1:4386 --expect-imports --expect-transfers`. The UI gate verified 510 pointers and 39 metrics, 18 UI tests passed, and `make test-computation` passed.
 
 ### Relationship documentation verification
 

@@ -29,6 +29,7 @@ export const appearance = {
   filterSubmitColumn: "",
   relationshipAmount: "d-block",
   networkCard: "mb-2",
+  graphCaption: "small text-body",
   networkToolbar: "d-flex gap-2 align-items-center justify-content-between",
   networkZoomControls: "",
   graphZoomFrame: "graph-zoom-frame",

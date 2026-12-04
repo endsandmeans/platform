@@ -32,13 +32,14 @@ async function checkReader() {
 type Snapshot = { connection: PoolClient; pending: Promise<unknown> };
 const snapshots = new AsyncLocalStorage<Snapshot>();
 
-export async function inSnapshot<T>(work: () => Promise<T>): Promise<T> {
+export async function inSnapshot<T>(work: () => Promise<T>, day?: string): Promise<T> {
   if (snapshots.getStore()) return work();
   await validate();
   const connection = await pool.connect();
   const snapshot: Snapshot = { connection, pending: Promise.resolve() };
   try {
     await connection.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
+    if (day) await connection.query("SELECT set_config('endsandmeans.documentation_day', $1, true)", [day]);
     return await snapshots.run(snapshot, work);
   } finally {
     try {

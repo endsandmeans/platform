@@ -8,10 +8,12 @@ export function StatusPage({
   retry,
   reload = false,
   suppressed = false,
+  availableEdition,
 }: {
   retry?: () => void;
   reload?: boolean;
   suppressed?: boolean;
+  availableEdition?: string;
 }) {
   const retryAction =
     retry ?? (reload ? () => window.location.reload() : undefined);
@@ -20,19 +22,19 @@ export function StatusPage({
       <ResearchPage
         section={copy.statusSection}
         title={
-          retryAction
+          availableEdition ? copy.editionUnavailableHeading : retryAction
             ? copy.databaseUnavailableHeading
             : copy.recordUnavailableHeading
         }
         description={
-          retryAction
+          availableEdition ? copy.editionUnavailableDescription : retryAction
             ? copy.databaseUnavailableDescription
             : suppressed
               ? copy.recordSuppressionNotice
               : copy.recordUnavailableDescription
         }
       >
-        {retryAction ? (
+        {availableEdition ? <ResearchLink control="open-available-edition" href={availableEdition}>{copy.openAvailableEdition}</ResearchLink> : retryAction ? (
           <Button
             data-control="retry-research-request"
             type="button"

@@ -1,26 +1,31 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
 import { copy } from "../copy";
+import { FormControl } from "./bootstrap";
 import { slot } from "../appearance";
 
-const DataVersion = createContext<string | null>(null);
+import { editionLink, type Edition } from "../sharedView";
+
+const DataVersion = createContext<Edition | null>(null);
+
+export const useEditionLink = (href: string) => editionLink(href, useContext(DataVersion));
 
 export function PublishedDataScope({
-  version,
+  edition,
   children,
 }: {
-  version: string | null;
+  edition: Edition | null;
   children: ReactNode;
 }) {
   return (
-    <DataVersion value={version}>
+    <DataVersion value={edition}>
       <div data-ui="PublishedDataScope">{children}</div>
     </DataVersion>
   );
 }
 
 export function PublishedDataVersion() {
-  const version = useContext(DataVersion);
+  const version = useContext(DataVersion)?.version;
   return version ? (
     <small
       data-ui="PublishedDataVersion"
@@ -30,4 +35,12 @@ export function PublishedDataVersion() {
       {copy.publishedDataVersion(version)}
     </small>
   ) : null;
+}
+
+export function EditionFormFields() {
+  const edition = useContext(DataVersion);
+  return edition && <>
+    <FormControl data-ui="EditionFormFields" type="hidden" name="data_version" value={edition.version} />
+    <FormControl type="hidden" name="as_of" value={edition.day} />
+  </>;
 }

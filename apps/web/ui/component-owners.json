@@ -1,4 +1,6 @@
 {
+  "AtlasNavigation": "ui/templates/AtlasShell.tsx",
+  "EditionFormFields": "ui/primitives/PublishedDataVersion.tsx",
   "LastDocumented": "ui/patterns/LastDocumented.tsx",
   "MissingResearchRecord": "ui/patterns/SuppressionNotice.tsx",
   "AttributeSuppressionNotice": "ui/patterns/SuppressionNotice.tsx",
@@ -6,7 +8,7 @@
   "DemonstrationBanner": "ui/templates/AtlasShell.tsx",
   "ResearchPage": "ui/templates/ResearchPage.tsx",
   "StatusPage": "ui/templates/StatusPage.tsx",
-  "ResearchLink": "ui/primitives/ResearchContent.tsx",
+  "ResearchLink": "ui/primitives/ResearchLink.tsx",
   "ResearchSection": "ui/primitives/ResearchContent.tsx",
   "BodyText": "ui/primitives/ResearchContent.tsx",
   "SupportingText": "ui/primitives/ResearchContent.tsx",

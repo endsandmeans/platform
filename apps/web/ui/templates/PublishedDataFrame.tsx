@@ -11,21 +11,27 @@ import { Container } from "../primitives/bootstrap";
 import { atlasBrand } from "../brand";
 import { copy } from "../copy";
 import { routes } from "../navigation";
+import { AtlasNavigation } from "./AtlasShell";
 import { slot } from "../appearance";
 
 export function PublishedDataFrame({
   version,
+  day,
+  share,
   credits,
   unreconciled = false,
   children,
 }: {
   version: string | null;
+  day?: string;
+  share?: string;
   unreconciled?: boolean;
   credits: (SourcePointer & { attribution: string })[];
   children?: ReactNode;
 }) {
   return (
-    <PublishedDataScope version={version}>
+    <PublishedDataScope edition={version && day ? {version, day} : null}>
+      <AtlasNavigation />
       <Container
         as="main"
         id="main"
@@ -54,6 +60,7 @@ export function PublishedDataFrame({
           ))}
           {atlasBrand.name} <span>{copy.footerAtlasDescription}</span>
           <PublishedDataVersion />
+          {share && <ResearchLink control="share-research-view" href={share}>{copy.shareResearchView}</ResearchLink>}
           <ResearchLink
             control="open-footer-methodology"
             href={routes.methodology}

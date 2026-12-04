@@ -214,7 +214,7 @@ if (!demo && !unavailable)
     await expect(
       page.locator('[data-ui="NetworkDepthNavigation"]'),
     ).toBeVisible();
-    await expect(page).toHaveTitle("Ends & Means | Research atlas");
+    await expect(page).toHaveTitle(/^Ends & Means \| Research atlas.*Connections do not establish coordination, control or intent\.$/);
     expect(
       (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
     ).toEqual([]);
@@ -279,7 +279,7 @@ if (demo)
     await panel.getByRole("link", { name: "Close inspection" }).click();
     await expect(select).toBeFocused();
     await expect(page).toHaveURL(
-      /category=funds.*focus=.*depth=2#network-inspector-select/,
+      /category=funds.*focus=.*depth=2.*#network-inspector-select/,
     );
     await page.goBack();
     await expect(
@@ -310,14 +310,14 @@ if (demo)
       items.map((a) => a.getAttribute("href")),
     );
     const extra = "/evidence/" + id(205);
-    expect(before).not.toContain(extra);
+    expect(before.map(href => new URL(href, page.url()).pathname)).not.toContain(extra);
     await page.locator('[data-control="expand-network-branch"]').click();
-    await expect(table.locator('a[href="' + extra + '"]')).toBeVisible();
+    await expect(table.locator('a[href^="' + extra + '?"]')).toBeVisible();
     await page.reload();
-    await expect(table.locator('a[href="' + extra + '"]')).toBeVisible();
+    await expect(table.locator('a[href^="' + extra + '?"]')).toBeVisible();
     await expect(table.getByText("member of", { exact: true })).toHaveCount(0);
     await page.locator('[data-control="collapse-network-branch"]').click();
-    await expect(table.locator('a[href="' + extra + '"]')).toHaveCount(0);
+    await expect(table.locator('a[href^="' + extra + '?"]')).toHaveCount(0);
     expect(
       await members.evaluateAll((items) =>
         items.map((a) => a.getAttribute("href")),
@@ -353,7 +353,7 @@ if (demo)
       page
         .locator('[data-ui="NetworkInspector"]')
         .getByRole("link", { name: "Open full evidence record" }),
-    ).toHaveAttribute("href", "/evidence/" + id(202));
+    ).toHaveAttribute("href", new RegExp("^/evidence/" + id(202) + "\\?"));
     await expect(steps).toHaveCount(2);
     await trace.getByRole("link", { name: "Clear path" }).click();
     await expect(steps).toHaveCount(0);
@@ -396,7 +396,7 @@ if (!unavailable)
       '[data-ui="RelationshipTable"] [data-control="inspect-relationship-evidence"]',
     );
     const expected = await rows.evaluateAll((items) =>
-      items.map((a) => a.getAttribute("href").split("/").at(-1)),
+      items.map((a) => new URL(a.href).pathname.split("/").at(-1)),
     );
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -411,7 +411,11 @@ if (!unavailable)
     expect(data.schema_version).toBe(1);
     expect(data.view.partial).toBe(true);
     expect(data.methodology.version).toBe("1");
-    expect(data.methodology.ordering).toContainEqual({metric:"export_order",version:"1",href:"/methodology?metric=export_order&metric_version=1#calculation-method"});
+    const order = data.methodology.ordering.find(entry => entry.metric === "export_order");
+    const method = new URL(order.href, page.url());
+    expect([order.version, method.pathname, method.hash]).toEqual(["1","/methodology","#calculation-method"]);
+    expect(method.searchParams.get("metric_version")).toBe("1");
+    expect(method.searchParams.get("data_version")).toBe(data.data_version);
     expect(data.relationships.map((r) => r.id)).toEqual(expected);
     const sources = new Set(data.sources.map((s) => s.source_id));
     for (const r of data.relationships) {
@@ -451,7 +455,7 @@ if (demo)
     await page.goto("/search?q=g1&category=funds");
     const result = page.locator('[data-control="open-search-result"]');
     await expect(result).toHaveCount(1);
-    await expect(result).toHaveAttribute("href", "/evidence/" + id(202));
+    await expect(result).toHaveAttribute("href", new RegExp("^/evidence/" + id(202) + "\\?"));
     await result.click();
     const source = page
       .locator('[data-control="inspect-value-source"]')
@@ -484,7 +488,7 @@ if (demo)
     await expect(records).toHaveCount(2);
     await expect(records.first()).toHaveAttribute(
       "href",
-      "/evidence/" + id(202),
+      new RegExp("^/evidence/" + id(202) + "\\?"),
     );
     await records.first().click();
     const detail = page.locator('[data-ui="ResearchSection"]').filter({
@@ -504,7 +508,7 @@ if (demo)
       .last()
       .click();
     await expect(records).toHaveCount(1);
-    await expect(records).toHaveAttribute("href", "/evidence/" + id(205));
+    await expect(records).toHaveAttribute("href", new RegExp("^/evidence/" + id(205) + "\\?"));
   });
 
 if (demo)
@@ -680,3 +684,26 @@ if (demo)
     expect(target).toContain("Orvindle Reading Room");
     expect(target).toContain(".name");
   });
+
+if (!unavailable) test("shared context stays visible in print and neutral in previews", async ({page}) => {
+  await page.goto("/?depth=2&category=funds&from=2020-01-01&as_of=2026-01-15");
+  const url = new URL(page.url());
+  const share = page.locator('[data-control="share-research-view"]');
+  expect(new URL(await share.getAttribute("href"), page.url()).href).toBe(url.href);
+  expect(url.searchParams.get("as_of")).toBe("2026-01-15");
+  for (const selector of ["title", 'meta[name="description"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[name="twitter:title"]', 'meta[name="twitter:description"]']) {
+    const tag = page.locator(selector);
+    const label = selector === "title" ? await tag.textContent() : await tag.getAttribute("content");
+    expect(label).toContain("documented, reported, inferred, disputed and unknown");
+    expect(label).toContain("Connections do not establish coordination, control or intent");
+  }
+  if (demo) {
+    await expect(page.locator('[data-ui="RelationshipTable"] caption')).toContainText("2026-01-15");
+    await page.emulateMedia({media:"print"});
+    const caption = page.locator('[data-ui="RelationshipGraph"] [data-slot="graphCaption"]');
+    await expect(caption).toBeVisible();
+    for (const part of ["2 degrees","2020-01-01","funds","Dashed arrows","unknown",url.searchParams.get("data_version"),"Connections do not establish"]) {
+      await expect(caption).toContainText(part);
+    }
+  }
+});

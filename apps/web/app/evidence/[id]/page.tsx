@@ -136,4 +136,4 @@ async function Page({
   );
 }
 
-export default publishedPage(Page);
+export default publishedPage(Page, routes.evidence);

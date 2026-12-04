@@ -59,3 +59,13 @@ $color-mode-type: media-query;
     stroke-width: 3;
   }
 }
+
+@media print {
+  [data-slot="graphCaption"] {
+    display: block;
+    break-after: avoid;
+  }
+  [data-slot="networkZoomControls"] {
+    display: none;
+  }
+}

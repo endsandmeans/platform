@@ -5,9 +5,12 @@ import { demo } from "../lib/dataset";
 import { AtlasShell } from "../ui/templates/AtlasShell";
 import "../ui/theme.scss";
 export const dynamic = "force-dynamic";
+const title = atlasBrand.name + copy.metadataAtlasSuffix + copy.separator + copy.previewEvidence + " " + copy.connectionLimitation;
+const description = atlasBrand.description + " " + copy.previewEvidence + " " + copy.connectionLimitation;
 export const metadata: Metadata = {
-  title: atlasBrand.name + copy.metadataAtlasSuffix,
-  description: atlasBrand.description,
+  title, description,
+  openGraph: { type: "website", title, description },
+  twitter: { card: "summary", title, description },
 };
 export default async function Layout({
   children,

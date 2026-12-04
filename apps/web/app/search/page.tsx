@@ -100,4 +100,4 @@ async function Search({
   );
 }
 
-export default publishedPage(Search);
+export default publishedPage(Search, routes.search);

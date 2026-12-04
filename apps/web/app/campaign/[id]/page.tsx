@@ -1,3 +1,4 @@
+import { routes } from "../../../ui/navigation";
 import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
 import { getEntityAttributes } from "../../../lib/queries/getEntityAttributes";
@@ -61,4 +62,4 @@ async function Page({
   );
 }
 
-export default publishedPage(Page);
+export default publishedPage(Page, routes.campaign);

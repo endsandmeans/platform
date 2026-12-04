@@ -63,6 +63,12 @@
       "rule": "Use reader-admitted basis and supporting source dates at their original precision. Retain overlapping possible latest sources and compare their date bounds against the explicit UTC comparison day and registered policy."
     },
     {
+      "id": "shared-research-view",
+      "version": 1,
+      "owner": "apps/web/ui/sharedView.ts",
+      "rule": "Serialize the inputs consumed by the destination, its effective depth and boundary, the admitted reader edition and the explicit source-age comparison day. Refuse unavailable editions."
+    },
+    {
       "id": "bounded-graph-layout",
       "version": 1,
       "owner": "apps/web/ui/patterns/RelationshipGraph.tsx",

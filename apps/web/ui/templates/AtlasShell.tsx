@@ -28,7 +28,15 @@ export function AtlasShell({
             {copy.demonstrationBanner}
           </aside>
         )}
-        <header {...slot("masthead")}>
+        {children}
+      </body>
+    </html>
+  );
+}
+
+export function AtlasNavigation() {
+  return (
+<header data-ui="AtlasNavigation" {...slot("masthead")}>
           <Container
             as="nav"
             aria-label={copy.mainNavigationLabel}
@@ -55,8 +63,5 @@ export function AtlasShell({
             <AtlasSearchForm placement="navigation" />
           </Container>
         </header>
-        {children}
-      </body>
-    </html>
   );
 }

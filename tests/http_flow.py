@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit, parse_qs
 from urllib.request import urlopen
 
 
@@ -24,6 +24,7 @@ class Page(HTMLParser):
         self.components=set()
         self.data_versions=set()
         with urlopen(url,timeout=15) as response:
+            self.url = response.geturl()
             assert response.status==200, response.status
             self.feed(response.read().decode())
         assert {"AtlasShell", "ResearchPage"} <= self.components, url
@@ -51,6 +52,9 @@ class Page(HTMLParser):
     def handle_data(self,data):
         if not self.skip and data.strip(): self.parts.append(data.strip())
 
+    def links_to(self, path):
+        return any(urlsplit(h).path == path for h in self.links)
+
     def first(self,prefix):
         return next(link for link in self.links if link.startswith(prefix))
 
@@ -68,6 +72,12 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
     assert ("bounded local collection covers" in coverage.text) != demo
     version=next(iter(home.data_versions))
     assert re.fullmatch(r"em1-[0-9a-f]{24}",version)
+    for result in (home, coverage):
+        shared = result.controls["share-research-view"][0]
+        assert base + shared == result.url
+        pinned = parse_qs(urlsplit(shared).query, keep_blank_values=True)
+        assert pinned["data_version"] == [version] and pinned["period"] == ["all-recorded"]
+        assert all(field in pinned for field in ("as_of","scope","depth","category","role","place","from","to"))
     if demo:
         campaign=get(home.first("/campaign/"))
         assert "205.25" in campaign.text and "100.00" in campaign.text
@@ -84,13 +94,19 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
             packet=json.load(response)
             assert packet["data_version"]==version
             exported=packet["relationships"][0]
+        older_day=packet["view"]["href"].replace(packet["view"]["as_of"], "2026-01-15")
+        with urlopen(base+older_day, timeout=15) as response:
+            compared=json.load(response)
+            assert compared["view"]["as_of"]=="2026-01-15" and compared["data_version"]==version
+            assert all(item["documentation"]["as_of"]=="2026-01-15" for item in compared["relationships"])
+            assert response.headers["Content-Location"] == compared["view"]["href"]
         dates=exported["documentation"]
         assert dates["policy_version"]==1 and dates["threshold_days"]==730
         assert dates["sources"] and dates["sources"][0]["precision"]=="day"
         assert dates["sources"][0]["period"] in graph.text
         claim_url="/evidence/"+exported["id"]
         assert exported["statement_version"]==1 and exported["statement"] in get(claim_url).text
-        assert claim_url in get("/search?"+urlencode({"q":exported["statement"]})).links
+        assert get("/search?"+urlencode({"q":exported["statement"]})).links_to(claim_url)
         assert "Trelluvo Loom" in get("/search?q=trelluvo").text
         for q,text in [("Fictional research grant","relationship"),("Fixture register","source")]:
             assert text in get("/search?"+urlencode({"q":q})).text

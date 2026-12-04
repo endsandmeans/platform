@@ -91,7 +91,7 @@ async function Home({
           >
             {featured.length ? (
               <>
-                <RelationshipGraph edges={featured.slice(0, 12)} />
+                <RelationshipGraph anchorLabel={anchor.name} edges={featured.slice(0, 12)} graphParams={scope} placeLabel={options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined} />
                 <SupportingText>{copy.featuredNetworkScope}</SupportingText>
               </>
             ) : (
@@ -170,4 +170,4 @@ async function Home({
   );
 }
 
-export default publishedPage(Home);
+export default publishedPage(Home, routes.atlas);

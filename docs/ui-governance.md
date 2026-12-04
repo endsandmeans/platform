@@ -23,7 +23,7 @@ Controls repeated in multiple places keep the same action name. Use the enclosin
 | Document landmarks, navigation, demonstration banner and footer | [AtlasShell](../apps/web/ui/templates/AtlasShell.tsx) |
 | Page title, section label, description, summary and reading width | [ResearchPage](../apps/web/ui/templates/ResearchPage.tsx) |
 | Unavailable record, database error and retry | [StatusPage](../apps/web/ui/templates/StatusPage.tsx) |
-| Links, section headers, empty states, record lists, metadata and metrics | [Content primitives](../apps/web/ui/primitives/ResearchContent.tsx) |
+| Section headers, empty states, record lists and metrics | [Content primitives](../apps/web/ui/primitives/ResearchContent.tsx) |
 | Search input, filter value, geographic role, date bounds or submit action | [Research forms](../apps/web/ui/patterns/ResearchForms.tsx) |
 | Relationship columns, amount display and evidence links | [Relationship table](../apps/web/ui/patterns/RelationshipTable.tsx) |
 | Network depth links | [Depth navigation](../apps/web/ui/patterns/NetworkDepthNavigation.tsx) |
@@ -77,3 +77,5 @@ Every research page uses `lib/publishedPage.tsx` to read the figures, attributio
 Use `npm run ui:where -- metric.gross_known` to find a definition and its implementation owners. `RecordList` requires an ordering method. Calculation citations carry the metric ID, edition and separate links to the contributing rows and the named definition. Reader-query aggregate and ordering expressions, along with application sorts and reductions, carry a `/* metric:... */` pointer immediately before the operation. `npm run check:ui` rejects a missing pointer, an unknown edition or an operation outside its registered owner. The PostgreSQL install rejects edits to published editions.
 
 The `format` pointers locate the display of counts and decimals, currency, partial periods, UTC timestamps and numeric tokens inside governed statements. Use `npm run ui:where -- format.currency` to find the owner. Presentation components pass typed record values to that module. The checks reject local `Intl` and date/number formatting calls. Native date controls and API/URL fields retain canonical input values. Original publisher fields and quotations retain their exact text.
+
+Shared research links resolve through the [ResearchLink primitive](../apps/web/ui/primitives/ResearchLink.tsx) and the [destination scope rules](../apps/web/ui/sharedView.ts). The publication frame owns the share control and the [graph viewport](../apps/web/ui/patterns/RelationshipGraphViewport.tsx) owns its printable caption.

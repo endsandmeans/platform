@@ -12,19 +12,26 @@ import { getEntityTransferTotals } from "../../../lib/queries/getEntityTransferT
 import { getEntitySources } from "../../../lib/queries/getEntitySources";
 import { getEntityRelationships } from "../../../lib/queries/getEntityRelationships";
 
+import { editionLink } from "../../../ui/sharedView";
+import { queryValue, type Params } from "../../../ui/navigation";
 import { uuid } from "../../../lib/research";
 import { routes } from "../../../ui/navigation";
 async function Page({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<Params>;
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
   if (!uuid(id)) notFound();
   const [e] = await getEntity(id);
   if (!e) return <MissingResearchRecord kind="entity" id={id} />;
-  if (e.kind === "campaign") redirect(routes.campaign(e.id));
-  if (e.id !== id) redirect(routes.entity(e.id));
+  if (e.kind === "campaign" || e.id !== id) {
+    const shared = await searchParams;
+    const destination = e.kind === "campaign" ? routes.campaign(e.id) : routes.entity(e.id);
+    redirect(editionLink(destination, { version: queryValue(shared, "data_version"), day: queryValue(shared, "as_of") }));
+  }
   const [
     attributes,
     events,
@@ -62,4 +69,4 @@ async function Page({
   );
 }
 
-export default publishedPage(Page);
+export default publishedPage(Page, routes.entity);

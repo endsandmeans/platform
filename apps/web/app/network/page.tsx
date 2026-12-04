@@ -89,10 +89,11 @@ async function Network({
       ) : (
         <NetworkDepthNavigation params={p} depth={depth} />
       )}
-      <RelationshipGraph
+      <RelationshipGraph anchorLabel={entity.name}
         edges={networkDrawing(edges, path, 16)}
         highlighted={path.map((e) => e.id)}
         networkParams={p}
+        placeLabel={options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined}
       />
       <NetworkInspector
         params={p}
@@ -141,4 +142,4 @@ async function Network({
   );
 }
 
-export default publishedPage(Network);
+export default publishedPage(Network, routes.network);

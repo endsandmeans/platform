@@ -1,32 +1,46 @@
 import type { ReactNode } from "react";
+import { redirect } from "next/navigation";
 import { hasUnreconciledImports } from "./queries/hasUnreconciledImports";
 import { getPublishedDataVersion } from "./queries/getPublishedDataVersion";
 import { getSourceAttributions } from "./queries/getSourceAttributions";
 import { withReaderSnapshot } from "./queries/withReaderSnapshot";
 import { StatusPage } from "../ui/templates/StatusPage";
 import { PublishedDataFrame } from "../ui/templates/PublishedDataFrame";
+import { comparisonDay, matchesSharedView, sharedViewHref } from "../ui/sharedView";
+import type { Params } from "./research";
 
-// A page owns its main landmark, citations and footer. Client-side navigation
-// replaces all three together, even if the document layout stays mounted.
+type RouteProps = { params?: Promise<{ id: string }>; searchParams?: Promise<Params> };
+
 function publishedPage<P>(
   render: (props: P) => ReactNode | Promise<ReactNode>,
+  destination?: string | ((id: string) => string),
 ) {
-  return async (props: P) => {
+  return async (props: P & RouteProps) => {
+    const params = (await props.searchParams) ?? {};
+    const path = typeof destination === "function"
+      ? destination((await props.params)!.id) : destination;
+    const day = comparisonDay(params);
     let readingPage = false;
     try {
       return await withReaderSnapshot(async () => {
         const version = await getPublishedDataVersion();
+        const share = path && sharedViewHref(path, params, { version, day });
+        if (share && ((params.data_version !== undefined && params.data_version !== version) || (params.as_of !== undefined && params.as_of !== day)))
+          return <PublishedDataFrame version={null} credits={[]}><StatusPage availableEdition={share} /></PublishedDataFrame>;
+        if (share && !matchesSharedView(share, params)) {
+          readingPage = true;
+          redirect(share);
+        }
         const credits = await getSourceAttributions();
         const unreconciled = await hasUnreconciledImports();
         readingPage = true;
         return (
-          <PublishedDataFrame version={version} credits={credits} unreconciled={unreconciled}>
+          <PublishedDataFrame version={version} day={day} share={share} credits={credits} unreconciled={unreconciled}>
             {await render(props)}
           </PublishedDataFrame>
         );
-      });
+      }, day);
     } catch (error) {
-      // Redirects, missing records and page errors keep their Next.js semantics.
       if (readingPage) throw error;
       return (
         <PublishedDataFrame version={null} credits={[]}>

@@ -4,6 +4,8 @@ import {
   metricVersion,
   type MetricId,
 } from "../../lib/metrics";
+import { ResearchLink } from "./ResearchLink";
+export { ResearchLink };
 import { copy } from "../copy";
 import { CitedValue } from "./Citations";
 import { sharedSourceCitation, type Citation } from "../citations";
@@ -11,7 +13,6 @@ import { slot, componentOptions } from "../appearance";
 import type { ReactNode } from "react";
 import type { ControlName } from "../registry";
 import {
-  RouteLink,
   Row,
   Col,
   ListGroup,
@@ -20,42 +21,6 @@ import {
   Alert,
 } from "./bootstrap";
 
-export function ResearchLink({
-  control,
-  href,
-  children,
-  current,
-  accessibleName,
-  presentation,
-  download,
-}: {
-  control: ControlName;
-  href: string;
-  children: ReactNode;
-  current?: boolean;
-  accessibleName?: string;
-  presentation?: "skipLink" | "brandLink";
-  download?: boolean;
-}) {
-  return (
-    <RouteLink
-      prefetch={false}
-      download={download}
-      {...(presentation
-        ? slot(presentation)
-        : current
-          ? slot("currentNavigationLink")
-          : undefined)}
-      data-ui="ResearchLink"
-      data-control={control}
-      href={href}
-      aria-label={accessibleName}
-      aria-current={current ? "page" : undefined}
-    >
-      {children}
-    </RouteLink>
-  );
-}
 export function ResearchSection({
   title,
   action,

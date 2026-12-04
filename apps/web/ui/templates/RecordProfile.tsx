@@ -161,7 +161,7 @@ export function RecordProfile({
             )
           }
         >
-          <RelationshipGraph edges={edges.slice(0, 12)} />
+          <RelationshipGraph anchorLabel={e.name} edges={edges.slice(0, 12)} />
           <RelationshipTable edges={edges} />
         </ResearchSection>
         <ResearchSection title={copy.profileSourcesHeading}>

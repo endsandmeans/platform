@@ -1,4 +1,6 @@
 {
+  "share-research-view": "ui/templates/PublishedDataFrame.tsx",
+  "open-available-edition": "ui/templates/StatusPage.tsx",
   "apply-relationship-filters": "ui/patterns/ResearchForms.tsx",
   "explore-featured-network": "app/page.tsx",
   "explore-profile-network": "ui/templates/RecordProfile.tsx",

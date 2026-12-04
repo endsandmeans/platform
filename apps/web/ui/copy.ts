@@ -2,6 +2,17 @@ import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  invalidComparisonDay: "Choose a valid comparison day through today.",
+  shareResearchView: "Share this view",
+  openAvailableEdition: "Open this view in the available data edition",
+  editionUnavailableHeading: "This data edition is unavailable",
+  editionUnavailableDescription: "The requested data edition or comparison day is unavailable. Opening the available view may change or remove records.",
+  graphEvidenceLegend: "Solid arrows show funding. Dashed arrows show other relationships. Documented means supported by primary evidence, reported means attributed to a reporting source, inferred means a stated inference, disputed means contested, and unknown means the evidence classification is unknown. Challenges are labeled separately.",
+  connectionLimitation: "Connections do not establish coordination, control or intent.",
+  previewEvidence: "Evidence classifications include documented, reported, inferred, disputed and unknown.",
+  graphAnchor: (name: string) => "Connections around " + name,
+  graphScopeLabel: "Displayed connections",
+
   publishedDataVersion: (version: string) => "Data version " + version,
   documentationLabel: (date?: Documentation | null, short = false): string => {
     if (!date?.sources.length) return copy.lastDocumented + copy.separator + copy.dateUnknown;

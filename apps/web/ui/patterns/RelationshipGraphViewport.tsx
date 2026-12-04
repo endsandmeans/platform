@@ -1,4 +1,5 @@
 "use client";
+import { PublishedDataVersion } from "../primitives/PublishedDataVersion";
 import { copy } from "../copy";
 import { appearance, slot, componentOptions } from "../appearance";
 import { SourceMarker } from "../primitives/Citations";
@@ -10,9 +11,11 @@ import { graphZoom } from "./graphSettings";
 export function RelationshipGraphViewport({
   children,
   entities,
+  summary,
   relationships,
 }: {
   children: ReactNode;
+  summary: string;
   entities: number;
   relationships: number;
 }) {
@@ -23,6 +26,9 @@ export function RelationshipGraphViewport({
       data-ui="RelationshipGraphViewport"
       {...slot("networkCard")}
     >
+      <CardHeader {...slot("graphCaption")}>
+        {summary}{copy.separator}{copy.graphEvidenceLegend} {copy.connectionLimitation} <PublishedDataVersion />
+      </CardHeader>
       <TransformWrapper
         minScale={graphZoom.minimum}
         maxScale={graphZoom.maximum}

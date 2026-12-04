@@ -168,4 +168,4 @@ async function Methodology({
   );
 }
 
-export default publishedPage(Methodology);
+export default publishedPage(Methodology, routes.methodology);

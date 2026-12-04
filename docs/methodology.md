@@ -124,3 +124,11 @@ Each quantitative label links to the specific metric edition used for that figur
 The [metric registry](../apps/web/ui/metric-registry.json) owns the definitions. PostgreSQL preserves each installed edition and incorporates it into the data version. A change to the method requires an additional edition. An old definition can still be read by specifying its metric and version. Current contributing records belong to the currently installed edition and current data version.
 
 The English research edition uses the `en-CA` locale and Gregorian UTC dates. Structured amounts keep the source's complete decimal precision and ISO currency code. No currency conversion or binary-floating-point rounding takes place in display. Counts use locale grouping. A year, quarter or month is displayed at that precision. The timestamp for a review or retrieval includes its time zone. Verbatim source text, codes and identifiers preserve their spelling. The synthetic JSON download keeps decimal strings and machine-readable periods.
+
+## Sharing a view
+
+The address bar and **Share this view** carry the reader’s data edition and the UTC day used to compare source ages. A network link also carries its anchor, depth, period, filters, expanded branches, inspected record and path selection when present. A calculation link retains its metric, currency and membership boundary. The scope belongs to the destination. A profile shows direct relationships across all recorded dates even when opened from a filtered network.
+
+Opening a bare record address selects the available edition. When a shared edition is unavailable, the reader must explicitly open the available edition. Previously withdrawn content is never reconstructed from the link. The synthetic JSON download rejects an unavailable edition and includes only eligible records and eligible path identifiers. Its comparison day describes source ages. It does not freeze future publication or override a withdrawal.
+
+The graph caption identifies the evidence classes, arrow conventions, displayed scope, period and data edition in the graph itself, including in print. The preview text is shared across records and never repeats a query, claim or name. Connections do not establish coordination, control or intent.

@@ -1,3 +1,4 @@
+import { EditionFormFields } from "../primitives/PublishedDataVersion";
 import { MetricMethodLink } from "../primitives/ResearchContent";
 import type { FilterOption } from "../../lib/queries/getFilterOptions";
 import { ResearchLink, SupportingText } from "../primitives/ResearchContent";
@@ -46,7 +47,7 @@ export function PreservedFields({
   params: Params;
   names: readonly string[];
 }) {
-  return names.map(
+  return <><EditionFormFields />{names.map(
     (name) =>
       queryValue(params, name) && (
         <FormControl
@@ -57,7 +58,7 @@ export function PreservedFields({
           value={queryValue(params, name)}
         />
       ),
-  );
+  )}</>;
 }
 export function AtlasSearchForm({
   params = {},
