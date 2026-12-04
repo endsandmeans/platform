@@ -1,6 +1,6 @@
 # Storage and monthly hosting estimate
 
-**Planning range** — USD **33.80–129.80 per month** for one self-managed PostgreSQL and web VM, VM backups and private object storage under the assumptions below. This prices a complete cycle of the two supported FEC committee files and one year of IRS Form 990-series electronic returns. It does not establish serving capacity. At one million fictional transfers, all four reader routes exceeded their budgets. Approve the data scope and resolve the [measured reader bottleneck](volume-test.md) before a larger import.
+**Planning range** — USD **33.80–129.89 per month** for one self-managed PostgreSQL and web VM, VM backups and private object storage under the assumptions below. This prices a complete cycle of the two supported FEC committee files and one year of IRS Form 990-series electronic returns. It does not establish serving capacity. At one million fictional transfers, all four reader routes exceeded their budgets. Approve the data scope and resolve the [measured reader bottleneck](volume-test.md) before a larger import.
 
 Measured 2026-12-04. Sizes below use bytes or binary GiB (1,073,741,824 bytes). Prices are USD before tax. No hosting account, domain or paid service was created.
 
@@ -25,21 +25,21 @@ These four inputs together occupy **4.208 GiB** in their distributed formats. Th
 | --- | --- | --- |
 | Bounded official sample | 89 accepted input records across three runs, 166 source editions, 168 entities, 504 attributes and 593 review records. Summing `pg_column_size(row)` on the official rows of all dataset-scoped core tables gave 441,804 bytes. | **4,964 bytes per accepted input** for the observed row mix. Stored original fields alone were 35,327 bytes, about 213 bytes per source edition. Row payload excludes indexes, database catalogs and page overhead. |
 | Current local database | `pg_database_size(current_database())` gave 12,434,455 bytes. Across core tables, `pg_table_size` totaled 1,327,104 bytes and `pg_indexes_size` totaled 1,105,920 bytes. | Index/table ratio **0.8333**. This small instance contains both readers, shared registries and partly filled pages. The physical files cannot be assigned wholly to the official records. |
-| Million-transfer generated fixture | One million financial relationships, 20,000 organizations, 120,000 sources. The database occupied 1,176,288,279 bytes. Core tables including TOAST/forks used 775,929,856 bytes and indexes used 390,299,648 bytes. | **775.93 table bytes + 390.30 index bytes per transfer**, including that fixture’s supporting rows. Index/table ratio **0.5030**. This measurement predates the later source-date and reconciliation changes and contains no amendment history. [Original measurement](volume-test.md#december-4-measurements). |
+| Million-transfer generated fixture | One million financial relationships, 20,000 organizations, 120,000 sources. The database occupied 1,213,234,199 bytes. Core tables including TOAST/forks used 799,358,976 bytes and indexes used 403,382,272 bytes. | **799.36 table bytes + 403.38 index bytes per transfer**, including that fixture’s supporting rows. Index/table ratio **0.5046**. The fixture uses the current schema and contains no amendment history. [Current measurement](volume-test.md#current-schema-and-reader). |
 
 ## Extrapolation
 
-Model 1,034,220 FEC master and transaction input lines and 728,719 IRS filing index entries. Price storage for all rows without interpreting duplicate lines as additional money. Release archives hold the complete XML. PostgreSQL holds selected fields and evidence. The baseline uses the measured 4,964 bytes per input plus **25%** for row/page overhead, then applies the volume fixture’s 0.5030 index/table ratio. The higher case allows **50%** overhead with the small sample’s 0.8333 index/table ratio. These multipliers are assumptions.
+Model 1,034,220 FEC master and transaction input lines and 728,719 IRS filing index entries. Price storage for all rows without interpreting duplicate lines as additional money. Release archives hold the complete XML. PostgreSQL holds selected fields and evidence. The baseline uses the measured 4,964 bytes per input plus **25%** for row/page overhead, then applies the volume fixture’s 0.5046 index/table ratio. The higher case allows **50%** overhead with the small sample’s 0.8333 index/table ratio. These multipliers are assumptions.
 
 The baseline models one filing-level entry per IRS return. The higher case additionally assumes **49 fictional detail lines per return**, each at the measured volume-fixture table and index cost. This prices 35,707,231 additional relationships. Actual lines per return and future extraction policy are unknown. The FEC projection covers every bulk transaction line in both cases. Concentrated committees, long statements, more source versions, broader reconciliation or person-level collection require new measurement. Neither price assumes approval to import those populations.
 
 | Modeled population | Baseline tables | Baseline indexes | Higher tables | Higher indexes |
 | --- | ---: | ---: | ---: | ---: |
-| FEC cycle | 5.98 GiB | 3.01 GiB | 7.17 GiB | 5.98 GiB |
-| IRS submission year | 4.21 GiB | 2.12 GiB | 30.86 GiB | 17.19 GiB |
-| Combined, before rounding the rows | 10.19 GiB | 5.12 GiB | 38.03 GiB | 23.17 GiB |
+| FEC cycle | 5.98 GiB | 3.02 GiB | 7.17 GiB | 5.98 GiB |
+| IRS submission year | 4.21 GiB | 2.13 GiB | 31.64 GiB | 17.63 GiB |
+| Combined, before rounding the rows | 10.19 GiB | 5.14 GiB | 38.81 GiB | 23.60 GiB |
 
-The modeled live database is **15.31–61.20 GiB** of tables and indexes. For disk planning, allow twice the live footprint plus 24 GiB for the operating system, temporary work and WAL, giving approximately **55–147 GiB**. It excludes expanded copies of all source files and the storage cost of any future maintained publication projection. Each additional ten extracted detail lines per IRS filing adds approximately 7.9 GiB of combined table and index space at the measured fixture rate.
+The modeled live database is **15.33–62.41 GiB** of tables and indexes. For disk planning, allow twice the live footprint plus 24 GiB for the operating system, temporary work and WAL, giving approximately **55–149 GiB**. It excludes expanded copies of all source files and the storage cost of any future maintained publication projection. Each additional ten extracted detail lines per IRS filing adds approximately 8.16 GiB of combined table and index space at the measured fixture rate.
 
 ## Self-managed monthly bill
 
@@ -47,8 +47,8 @@ The modeled live database is **15.31–61.20 GiB** of tables and indexes. For di
 | --- | ---: | ---: | --- |
 | One Linux VM, local SSD | $24.00 | $96.00 | DigitalOcean Basic regular CPU, 4 GiB RAM/2 vCPUs/80 GiB disk or 16 GiB/8 vCPUs/320 GiB. Run the web process and PostgreSQL on the same VM. [VM pricing](https://www.digitalocean.com/pricing/droplets). |
 | VM backups | $4.80 | $28.80 | Weekly at 20% or daily at 30% of the VM price. The model uses the included local disk. [Backup pricing](https://docs.digitalocean.com/products/backups/details/pricing/). |
-| Private raw archives and logical database backups | $5.00 | $5.00 | Standard object storage includes 250 GiB. One archive copy plus four database backups, each budgeted at the full live database size, uses approximately 66–250 GiB. Extra storage costs $0.02/GiB-month. [Object storage pricing](https://docs.digitalocean.com/products/spaces/details/pricing/). |
-| **Total** | **$33.80** | **$129.80** | One region, one instance, ordinary private storage and the stated retention. |
+| Private raw archives and logical database backups | $5.00 | $5.09 | Standard object storage includes 250 GiB. One archive copy plus four database backups, each budgeted at the full live database size, uses 65.53–254.44 GiB. The higher case includes about $0.09 for 4.44 GiB above the allowance at $0.02/GiB-month. [Object storage pricing](https://docs.digitalocean.com/products/spaces/details/pricing/). |
+| **Total** | **$33.80** | **$129.89** | One region, one instance, ordinary private storage and the stated retention. |
 
 The range assumes traffic inside the VM allocation and object-store outbound traffic below its included 1,024 GiB per month. Additional object-store egress costs $0.01/GiB. Extra block storage, if needed, costs $0.10/GiB-month. Taxes, labor, domain, mail, high availability, independent off-provider backups, paid monitoring and additional bandwidth are unpriced. Recalculate with the selected region, backup retention and observed traffic before purchase. [Storage and egress](https://docs.digitalocean.com/products/spaces/details/pricing/) · [Block volumes](https://docs.digitalocean.com/products/volumes/details/pricing/).
 

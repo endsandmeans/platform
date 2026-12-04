@@ -58,7 +58,7 @@ Existing migration files retain their checksums. Each change to applied schema o
 | 5.5 · Independent review | [Review packet](review/accounting-schema-and-claims.md) with diagram, worked examples, invariants, limitations and test owners. Added independent Decimal-oracle properties against the database. | Generated partition/amendment and split-payment checks passed. Private disclosure draft exists. Human accounting, schema and wording review remains outstanding. |
 | 6.1 · Publisher exposure | Staged and historical Git object scan detects dumps, publisher formats and oversized data. | Synthetic traps in staged content and deleted commits were detected. Counsel, media liability insurance and entity decisions remain at the launch gate. |
 | 6.2 · Continuity | Repository ownership and account recovery procedure documented. | GitHub reported zero CODEOWNERS errors. Effective ruleset inspection found no active rules for main. Classic protection and collaborator access inspection returned 403. Private controls require owner verification. |
-| 6.3 · Cost | Combined measured sample and volume-fixture storage with publisher file sizes and counts. | Modeled 15.31–61.20 GiB relational, 4.21–4.80 GiB archives and USD 33.80–129.80/month under stated assumptions. Counted all 728,719 return files from 12 ZIP directories without opening returns. [Model and limitations](operations/cost-estimate.md). |
+| 6.3 · Cost | Combined measured sample and volume-fixture storage with publisher file sizes and counts. | Modeled 15.33–62.41 GiB relational, 4.21–4.80 GiB archives and USD 33.80–129.89/month under stated assumptions. Counted all 728,719 return files from 12 ZIP directories without opening returns. [Model and limitations](operations/cost-estimate.md). |
 | 6.4 · Elections | Methodology applies the same rules throughout the election cycle. | Documentation and register checked. Candidate-publication and charitable-status advice require qualified counsel. |
 | 7.1 · First user | Retained the audience-neutral foundation and deferred audience-specific design. | The audience choice and options document wait until both addenda and MVP acceptance are complete and the next phase needs a choice. |
 | 7.2 · Existing projects | Compared five projects’ coverage, access, rights, overlap and possible role using official materials. | [Landscape review](landscape.md) records access dates and unverified terms. No outside-project data was acquired or integrated. |
@@ -77,14 +77,14 @@ The [terms decision](decisions/2026-12-04-source-terms-enforcement.md) explains 
 
 ## Scale and reproducibility
 
-| Million-transfer route | Budget | Slowest baseline request |
-| --- | ---: | ---: |
-| Homepage | 3 s | 5.008 s |
-| Entity profile | 2 s | 5.498 s |
-| Exact organization search | 2 s | 5.010 s |
-| Depth-two graph | 2 s | 5.011 s |
+| Million-transfer route | Budget | Original baseline | Current schema at `342ff8c` |
+| --- | ---: | ---: | ---: |
+| Homepage | 3 s | 5.008 s | 7.099 s |
+| Entity profile | 2 s | 5.498 s | 9.169 s |
+| Exact organization search | 2 s | 5.010 s | 6.862 s |
+| Depth-two graph | 2 s | 5.011 s | 7.173 s |
 
-These are times to HTTP 500. Successful latency is unknown at this scale. Repeated eligibility and source joins exceeded PostgreSQL’s statement timeout. Endpoint joins and a covering review index also failed. The [proposed indexed publication projection](decisions/2026-12-04-published-record-access.md) must preserve withdrawals, amendments and rights in the same transaction. Approval is required before prototyping the larger change.
+These are the slowest of three timed requests, all to HTTP 500. The current schema also failed all four warmups. The [fixture results](operations/volume-test.md#current-schema-and-reader) include physical table and index sizes and the scope of the timeout diagnosis. Successful latency is unknown at this scale. Repeated eligibility and source joins exceeded PostgreSQL’s statement timeout. Endpoint joins and a covering review index also failed. The [proposed indexed publication projection](decisions/2026-12-04-published-record-access.md) must preserve withdrawals, amendments and rights in the same transaction. Approval is required before prototyping the larger change.
 
 All 30 retained FEC registrations correspond to 30 stored registration assertions. The current archive differs from the pinned digest. A fresh machine needs the original file to reproduce that historical full-file count. The connector rejects the changed edition. The matching IRS index and FEC transfer sources were independently recounted. Of 30 sampled transfer candidates, 29 matched current items. The 28 whole-filing disbursement totals refer to broader populations and cannot validate a sampled transfer-class sum. Two historical FEC filing-image links previously returned 403; the verified itemized source link and document locator remain available. [Publisher receipts](data-sources.md#publisher-control-results).
 
@@ -104,7 +104,7 @@ The operating path is to open the local atlas, choose a ranked network, change i
 | Desktop, mobile and automated verification | Production HTTP and headless tests exercise both viewport sizes, keyboard paths, citations and axe. Physical touch comfort, screen-reader announcements and interpretation of original documents still require human review. |
 | Deterministic local processing and subject-neutral discovery | Registered computation checks, source-field selection and versioned ranking methods. No named subject determines selection or rank. |
 
-PR #1 already supplied all nine UI-governance tasks: the profile template, ESLint and registry boundaries, maintained content primitives, named queries and copy, citation primitives, the graph decision, accessibility tests and the ownership documentation. This branch extended those owners to claims, structured attributes, formatting, release stamps, metrics, shared-view context and v1 SQL. The [ownership map](ui-governance.md) includes a lookup for each pointer type. Its examples are executable regressions. The lookup command lists 956 source locations, including individual fields of the active metric editions. Published copy commands for migrated financial labels still resolve. The latest UI run passed 19 tests. The integrated gate checked 510 pointers and 39 metric definitions. A handoff correction added four caption pointers. The corrected caption identifies unrestricted evidence, the discovery ranking and admitted branch expansions. The existing mobile and desktop print and navigation tests now check these cases. `make test-ui` passed 514 pointers and 18 tests. `make DB=native test-http` passed the build, 74 headless cases and six HTTP flows.
+PR #1 already supplied all nine UI-governance tasks: the profile template, ESLint and registry boundaries, maintained content primitives, named queries and copy, citation primitives, the graph decision, accessibility tests and the ownership documentation. This branch extended those owners to claims, structured attributes, formatting, release stamps, metrics, shared-view context and v1 SQL. The [ownership map](ui-governance.md) includes a lookup for each pointer type. Its examples are executable regressions. The lookup command lists 956 source locations, including individual fields of the active metric editions. Published copy commands for migrated financial labels still resolve. The corrected graph caption identifies unrestricted evidence, the discovery ranking and admitted branch expansions. The integrated gate checked 514 registry pointers and 39 metric definitions, and passed 19 UI tests. Desktop and mobile tests cover print, navigation, historical matches and reopening a ranked download.
 
 ## Documentation and verification
 
@@ -112,13 +112,14 @@ The [plan](implementation-plan.md#active-plan-under-addenda-1-and-2) contains th
 
 | Executed command | Observed result |
 | --- | --- |
-| `source .scratch/session-1/native.sh && make DB=native test` | Passed on PostgreSQL 16.16. The production build, two computation regressions, 18 UI tests, 53 Python/database tests, 76 headless tests and six HTTP workflows passed on the download correction. Headless results were 18 official-reader, 56 demonstration and two unavailable-database cases. The concurrent withdrawal also invalidated a download that began without an edition in its URL. |
+| `source .local/native-review/environment.sh && make DB=native test` | Passed at application commit `342ff8c` on PostgreSQL 16.16. The production build, two computation tests, 19 UI tests, 53 Python/database tests, 76 headless cases and six HTTP workflows passed. The headless cases comprised 18 official-reader, 56 demonstration and two unavailable-database cases. Node reported a console-color environment conflict in the test workers. All cases ran. |
 | `.local/python/bin/python -m tests.http_flow http://127.0.0.1:4381 --demo` | Passed against the refreshed persistent demonstration reader. |
 | `.local/python/bin/python -m tests.http_flow http://127.0.0.1:4382 --expect-imports --expect-transfers` | Passed against the refreshed persistent official reader, including a transfer’s amount, source and item locator. |
 | `make test-repository-artifacts` and `.local/python/bin/python -m scripts.check_repository_artifacts --history` | Staged index passed. At checkpoint `07997cb`, 1,086 distinct historical Git blobs passed. |
 | `.scratch/session-1/scan/gitleaks git --redact --no-banner .` | No leaks reported across 53 reachable commits at `07997cb`. |
 | `npm audit --cache .scratch/npm --audit-level=low` | Zero reported vulnerabilities. |
 | `SSL_CERT_FILE=/etc/ssl/cert.pem .local/python/bin/python -m scripts.check_advisories` and `.local/python/bin/python -m pip --cache-dir .scratch/pip check` | Zero active advisories for seven Python pins. Installed requirements are consistent. |
+| `source .local/native-review/environment.sh && .local/python/bin/python -m scripts.volume run` | Exited 1 on the current million-transfer fixture. All four budgets failed. The disposable database was removed. The retained cluster identity, six table counts by dataset and both reader edition stamps matched their prior receipt. |
 | `cmp` of the supplied Addendum 2 and the committed document | Identical. Removing the supersession note from the repository’s Addendum 1 gives its original committed blob `0cde472a`. |
 
 The hosted Compose run attached to PR #1 covers its earlier merge only. Docker is unavailable locally. Opening the successor PR and dispatching the workflow returned HTTP 403 for the GitHub integration. The feature branch is available for [a new PR into main](https://github.com/endsandmeans/platform/compare/main...feat/session-1-data-foundation?expand=1). Hosted checks on these changes, human review and launch approval are outstanding. No merge or public deployment was performed for this work.

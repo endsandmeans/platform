@@ -12,6 +12,8 @@ For query work, build once, then run `.local/python/bin/python -m scripts.volume
 
 ## December 4 measurements
 
+### Original schema and query trials
+
 Local PostgreSQL 16.16, 4 MiB work memory, production Next.js build and dedicated demo reader. Source versions totaled 120,000 and all one million assertions had a transfer and an accepted review. Database size at baseline was 1,176,288,279 bytes. Across core tables, table storage including TOAST and ancillary forks used 775,929,856 bytes and indexes used 390,299,648 bytes. The original JSON fields measured 179,796,762 bytes within table storage. Sizes vary with PostgreSQL maintenance. The 166 bounded government source versions in the ordinary local database contained 35,327 stored original-field bytes. This is an extraction size, not a measurement of full publisher documents.
 
 The source count returned in 80 ms, one published name in 199 ms and the million-row latest-review count in 163 ms. Counting published relationships and filtering the graph to one endpoint both reached the statement timeout. The relationship count's plan estimated one eligible row and nested a scan of eligible source identifiers inside its joins. The graph materializes the filtered edge set before applying its per-node fanout limit. Search includes rendered relationship statements in its population. These costs affect even an exact organization-name search.
@@ -26,3 +28,16 @@ The source count returned in 80 ms, one published name in 199 ms and the million
 Every listed time is the slowest of three timed requests. Every request, including warmups, returned HTTP 500. The server recorded statement cancellation. In the endpoint-join trial, one homepage request exhausted the three-second pool wait while other reads remained busy. An elapsed HTTP time above five seconds includes request processing and connection acquisition. These are times to failure, so successful response latency at this scale is unknown.
 
 The first trial joined the eligible endpoint names once instead of looking up both names per relationship. The second also used an indexed latest-review lookup covering decision, rule and timestamp. Neither delivered a successful page. The experiments were discarded with the disposable database. Larger imports remain blocked on performance and the separate source review and cost gates. See the [indexed publication projection proposal](../decisions/2026-12-04-published-record-access.md).
+
+### Current schema and reader
+
+At application commit `342ff8c`, the same fixture and budgets ran against migrations through 059, including dated evidence, source-review receipts and editioned reads. PostgreSQL held 20,000 organizations, 120,000 source versions, one million transfers and one million accepted relationship reviews. The fixture contains no amendments. The database occupied 1,213,234,199 bytes. Core tables including TOAST and ancillary forks used 799,358,976 bytes. Indexes used 403,382,272 bytes. Original JSON fields accounted for 179,796,762 bytes within the tables.
+
+| Route | Budget | Slowest of three timed requests | Successful responses including warmup |
+| --- | ---: | ---: | ---: |
+| Homepage | 3 s | 7.099 s | 0/4 |
+| Organization profile | 2 s | 9.169 s | 0/4 |
+| Exact organization-name search | 2 s | 6.862 s | 0/4 |
+| Depth-two network | 2 s | 7.173 s | 0/4 |
+
+All 16 requests returned HTTP 500. PostgreSQL reported statement cancellations at the configured timeout. The measurements include other request work and cannot attribute the extra elapsed time to individual queries. The command exited 1 and removed its disposable database. Successful latency at this scale remains unknown. The [cost estimate](cost-estimate.md) uses this fixture’s storage. Larger real imports still require an approved performance approach and a passing representative run.
