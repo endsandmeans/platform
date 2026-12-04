@@ -17,6 +17,7 @@ class Page(HTMLParser):
     def __init__(self, url, demo):
         super().__init__(convert_charrefs=True)
         self.links=[]
+        self.controls={}
         self.parts=[]
         self.skip=0
         self.components=set()
@@ -39,6 +40,7 @@ class Page(HTMLParser):
         if tag=="a":
             href=dict(attrs).get("href","")
             self.links.append(href)
+            self.controls.setdefault(attributes.get("data-control"),[]).append(href)
 
     def handle_endtag(self,tag):
         if tag in ("script","style"): self.skip-=1
@@ -80,8 +82,28 @@ def check(base,demo,expect_imports,expect_transfers=False):
             assert "Open original source file" in source.text
             profile=get(home.first("/entity/"))
             get(profile.first("/source/"))
+            # Known identifiers in the pinned public samples. The organization result
+            # comes first even when its registration or transfer also matches.
+            for search, identifier in [("c00000935", "C00000935"), ("13-3802313", "133802313")]:
+                if not expect_transfers and search.startswith("c"): continue
+                results=get("/search?"+urlencode({"q":search}))
+                first=results.controls["open-search-result"][0]
+                assert first.startswith("/entity/"), first
+                identity=get(first)
+                assert "Official identifiers" in identity.text and identifier in identity.text
+                sources=[get(h) for h in set(identity.controls["inspect-value-source"]) if h.startswith("/source/")]
+                assert any(identifier in source.text for source in sources)
+            first=get("/search?q=")
+            second=get(first.controls["next-search-results"][0])
+            a=set(first.controls["open-search-result"])
+            b=set(second.controls["open-search-result"])
+            assert len(a)==60 and b and a.isdisjoint(b)
+            assert set(get(second.controls["first-search-results"][0]).controls["open-search-result"])==a
     if expect_transfers:
         assert not demo
+        result=get("/search?q=A1793C1AC2B284C96CB&category=funds")
+        assert any(h.startswith("/evidence/") for h in result.controls["open-search-result"])
+        assert "No published records match" in get("/search?q=A1793C1AC2B284C96CB&category=member_of").text
         transfers=get("/?category=funds")
         claim=get(transfers.first("/evidence/"))
         assert "reported a" in claim.text and "USD transfer" in claim.text

@@ -410,3 +410,26 @@ if (!unavailable)
       );
     }
   });
+
+if (demo)
+  test("transaction search opens the cited claim and retains its relationship filter", async ({
+    page,
+  }) => {
+    await page.goto("/search?q=g1&category=funds");
+    const result = page.locator('[data-control="open-search-result"]');
+    await expect(result).toHaveCount(1);
+    await expect(result).toHaveAttribute("href", "/evidence/" + id(202));
+    await result.click();
+    const source = page
+      .locator('[data-control="inspect-value-source"]')
+      .first();
+    await expect(source).toHaveAttribute("href", /source\/.+assertion=/);
+    await source.click();
+    await expect(
+      page.getByText("Page, section or record locator"),
+    ).toBeVisible();
+    await page.goto("/search?q=g1&category=member_of");
+    await expect(
+      page.getByText("No published records match", { exact: false }),
+    ).toBeVisible();
+  });

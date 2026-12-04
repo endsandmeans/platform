@@ -56,5 +56,7 @@
   "inspect-network-path-step": "ui/patterns/NetworkPathTrace.tsx",
   "clear-network-path": "ui/patterns/NetworkPathTrace.tsx",
   "download-network-records": "app/network/page.tsx",
-  "open-publisher-item": "app/source/[id]/page.tsx"
+  "open-publisher-item": "app/source/[id]/page.tsx",
+  "next-search-results": "app/search/page.tsx",
+  "first-search-results": "app/search/page.tsx"
 }

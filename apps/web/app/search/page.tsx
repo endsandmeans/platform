@@ -7,14 +7,15 @@ import { ResearchPage } from "../../ui/templates/ResearchPage";
 import {
   ResearchSection,
   RecordList,
+  ResearchLink,
   EmptyState,
 } from "../../ui/primitives/ResearchContent";
-import { routes } from "../../ui/navigation";
+import { researchLink, routes } from "../../ui/navigation";
 import {
   AtlasSearchForm,
   RelationshipFilterForm,
 } from "../../ui/patterns/ResearchForms";
-import { type Params } from "../../lib/research";
+import { param, type Params } from "../../lib/research";
 
 export default async function Search({
   searchParams,
@@ -22,7 +23,7 @@ export default async function Search({
   searchParams: Promise<Params>;
 }) {
   const p = await searchParams;
-  const [hits, options] = await Promise.all([
+  const [{ hits, next }, options] = await Promise.all([
     searchRecords(p),
     getFilterOptions(),
   ]);
@@ -44,7 +45,7 @@ export default async function Search({
             value={copy.searchResultsCount(hits.length)}
             citation={displayedRecordsCitation(
               "search-results",
-              hits.length === 60,
+              Boolean(next || param(p, "after")),
             )}
           />
         }
@@ -58,10 +59,30 @@ export default async function Search({
               title: h.title,
               href: h.href,
               label: h.kind,
+              description:
+                h.matched_field && h.matched_value
+                  ? copy.searchMatchedField(h.matched_field, h.matched_value)
+                  : undefined,
             }))}
           />
         ) : (
           <EmptyState>{copy.noSearchResults}</EmptyState>
+        )}
+        {next && (
+          <ResearchLink
+            control="next-search-results"
+            href={researchLink(routes.search, p, { after: next })}
+          >
+            {copy.searchNextPageAction}
+          </ResearchLink>
+        )}
+        {param(p, "after") && (
+          <ResearchLink
+            control="first-search-results"
+            href={researchLink(routes.search, p, { after: "" })}
+          >
+            {copy.searchFirstPageAction}
+          </ResearchLink>
         )}
       </ResearchSection>
     </ResearchPage>

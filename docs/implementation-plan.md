@@ -9,7 +9,7 @@
 | Discovery (§41.12–15) | Arrive without a query, see ranked database results and their metric, search across record types and change geography, role, category or dates. | Local HTTP checks passed for discovery, multi-type search, category, date and geographic role. |
 | Investigation (§41.16–19) | Open a campaign and entity, expand a network, inspect a claim and follow its citation to a versioned source. Show synthetic status at every step. | Synthetic campaign and multi-hop graph checks passed. Public organization, claim and source checks passed. |
 | Ingestion (§41.20–21) | Establish FEC and IRS manifests, test idempotence, attempt a bounded, neutrally selected organization-level sample under the source terms. Record provenance and coverage. | Both pinned official archives imported. FEC selected 30 of 20,937 registration rows; IRS selected 30 of 363,100 eligible Form 990 index rows. Duplicate import and source-version checks passed. |
-| Verification and review (§41.22–23) | Exercise the user path over local HTTP and PostgreSQL, run applicable §33 regression checks, document gaps, submit a feature-branch PR. | Integrated native build, both reader HTTP paths and secret scan passed. [PR #1](https://github.com/endsandmeans/platform/pull/1) is open for review. [Hosted Compose CI](https://github.com/endsandmeans/platform/actions/runs/47251258376) passed, including the production build and both HTTP research paths. |
+| Verification and review (§41.22–23) | Exercise the user path over local HTTP and PostgreSQL, run applicable §33 regression checks, document gaps, submit a feature-branch PR. | Integrated native build, both reader HTTP paths and secret scan passed. [PR #1](https://github.com/endsandmeans/platform/pull/1) merged through the network-export checkpoint on December 4. [Hosted Compose CI](https://github.com/endsandmeans/platform/actions/runs/47251258376) passed, including the production build and both HTTP research paths. |
 
 ## Scope beyond the first vertical slice
 
@@ -26,7 +26,7 @@ Use §38 to assess the full MVP. §37 sequences deeper financial tracing, automa
 | `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-imports` | Real homepage-to-evidence-to-source navigation and exclusion of synthetic records passed. |
 | `npm audit --audit-level=high` | Zero reported vulnerabilities. |
 
-The §33 data checks cover shared donors (1), external versus gross flows (2), similar names (3), null amounts (4), geographic roles (5), filing history (6), synthetic isolation (7), mandatory citations (8), separate cluster identity (9), restricted projections (10), cycles (11), filters (12), operation without AI (13), reader permissions (14), and duplicate imports (15). Public export endpoints and an automated cluster-discovery algorithm remain future work; their guardrails are tested at the data boundary.
+The §33 data checks cover shared donors (1), external versus gross flows (2), similar names (3), null amounts (4), geographic roles (5), filing history (6), synthetic isolation (7), mandatory citations (8), separate cluster identity (9), restricted projections (10), cycles (11), filters (12), operation without AI (13), reader permissions (14), and duplicate imports (15). At the first checkpoint, export and automated discovery were tested only at the data boundary. The network-export checkpoint below adds the first public export endpoint.
 
 At the first delivery, verification used HTTP and database checks. The governance checkpoint below adds isolated headless browser coverage. Responsive styles, semantic HTML, native forms and accessible graph tables are implemented; visual layout, pointer zoom and screen-reader behavior await interactive review. The pull-request workflow exercised Docker Compose on Ubuntu. Local verification used native PostgreSQL.
 
@@ -48,7 +48,7 @@ On the existing feature branch, first isolate query functions and retire the pro
 | Provenance | Open a value’s document or a total’s contributing records and versioned method. Preserve distinct assertion locators when sharing a citation. | Implemented. The shared SQL transfer basis preserves the previous accounting boundary. |
 | Verification | Exercise both readers, all route families, mobile/desktop axe, keyboard and citation navigation. Publish the checkpoint on PR #1. | Passed locally on the production build. The PR workflow runs the same checks in Compose. |
 
-The graph decision records how to add branch expansion, evidence panels and highlighted paths within the existing pattern. Those features remain future work under §13.
+The graph decision records how to add branch expansion, evidence panels and highlighted paths within the existing pattern. The subsequent network investigation checkpoints below implement those features under §13.
 
 ### Verification for PR #1
 
@@ -94,3 +94,13 @@ Checkpoints are neutral sample reconciliation, transactional/idempotent ingestio
 `make DB=native import-fec-transfers` admitted 29 transfers from 30 sampled rows and 9,367 eligible rows. All sampled filings were current in the pinned filing index. One candidate lacked a unique matching Schedule B item and was excluded. Thirteen accepted amounts had fractional dollars absent from the bulk file. All 29 published payer/payee pairs, filing numbers, transaction IDs and decimal amounts matched the minimized item snapshot.
 
 `make DB=native test` passed 12 UI/governance/network tests, 11 database/connector tests, the production build, both HTTP reader flows and 52 browser checks. A disposable database verified idempotence, retirement, replay and restoration through a new reviewed release. `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-imports --expect-transfers` followed a real transaction to its itemized evidence. The local public reader now exposes 89 relationships and 166 source versions. Two sampled FEC filing-image URLs returned HTTP 403 from this environment. The source page and export retain the filing locator and include the FEC itemized-record URL. A direct API request returned the matching item and amount.
+
+## Search and identity
+
+Section 10 calls for a single search entry point. The register already stores official identifiers, but search and profiles do not expose their source. Search also stops after sixty rows.
+
+1. Publish source-backed FEC committee IDs and IRS EINs on organization profiles. Match the identifier, publisher and field in a source the active reader may open. Keep similarly named organizations distinct.
+2. Match exact official identifiers, transaction and filing identifiers alongside existing name, alias, statement and source text searches. Keep result navigation and citations tied to the matching record. Add deterministic continuation links and preserve the active filters.
+3. Exercise search through both published and demonstration readers. Verify source navigation, normalized EIN input, distinct results across pages, filtered matches and isolation of restricted data.
+
+The published reader exposes 78 FEC committee IDs and 30 IRS EINs with source pointers. A full search traversed all 423 current entities, relationships and source versions in eight pages without duplication. The real public HTTP flow opened an organization by a lowercase committee ID and a hyphenated EIN, followed the supporting source, and found a filtered transfer by its filing transaction ID. The native suite passed 12 UI/governance/network tests, 11 database/connector tests and 54 browser checks. Exact synthetic transaction lookup and unmatched filters passed at both viewport sizes.

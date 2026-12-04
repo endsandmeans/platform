@@ -93,6 +93,10 @@ export const copy = {
     "Explore incoming and outgoing connections. Line direction follows each recorded claim.",
   networkExplorerLimits:
     "The initial view follows up to 8 relationships per step. Expand up to four branches in pages of eight, up to three pages per branch and three degrees from the focus. The view shows up to 50 table rows and 16 graph edges. Solid lines indicate funding. Select a line to inspect its evidence.",
+  officialIdentifiersHeading: "Official identifiers",
+  searchMatchedField: (field: string, value: string) => field + " · " + value,
+  searchNextPageAction: "Next search results",
+  searchFirstPageAction: "First search results",
   searchIndexSection: "Research index",
   searchPageTitle: "Search the atlas",
   noSearchResults: "No published records match this search and its filters.",
@@ -206,11 +210,11 @@ export const copy = {
   },
   calculationMethodVersion: (version: string) => "Method v" + version,
   searchResultsCount: (n: number) =>
-    n + (n === 60 ? " (first 60)" : "") + " results",
+    n + (n === 1 ? " result on this page" : " results on this page"),
   calculationAmount: (amount: string | null, currency: string) =>
     (amount ?? "Amount undisclosed") + " " + currency,
   displayedCountsMethod:
-    "Method v1. Search counts the displayed matching records, up to 60. The graph counts the distinct endpoints and relationship records drawn in this view.",
+    "Method v1. Search counts the displayed matching records, up to 60 per page. The graph counts the distinct endpoints and relationship records drawn in this view.",
   calculationBasisLabels: {
     source: "Source record",
     relationship: "Relationship",

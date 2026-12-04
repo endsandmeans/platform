@@ -118,5 +118,11 @@ class DataLayer(unittest.TestCase):
                 self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship r JOIN api.source s ON s.id=r.source_id WHERE s.publisher='{publisher}'","em_reader"),"1")
             self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name='Fictional Yevvoro 2'","em_reader"),"2")
             self.assertEqual(self.query("SELECT count(*) FROM api.alias WHERE name='Fictional Yevvoro 1'","em_reader"),"2")
+            self.assertEqual(self.query("SELECT namespace,identifier FROM api.entity_identifier ORDER BY namespace","em_reader"),
+                             "FEC committee ID|C00000001\nIRS EIN|000000001")
+            self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier"),"0")
+            # A value in the normalized table without its own published source must remain private.
+            psql("INSERT INTO core.external_id SELECT dataset,namespace,'C99999999',entity_id FROM core.external_id WHERE namespace='FEC committee ID' LIMIT 1",self.db)
+            self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier WHERE identifier='C99999999'","em_reader"),"0")
             self.assertEqual(self.query("SELECT count(*) FROM api.coverage","em_reader"),"4")
             self.assertEqual(self.query("SELECT count(*) FROM api.filing_field WHERE value LIKE '%Private fixture%'","em_reader"),"0")

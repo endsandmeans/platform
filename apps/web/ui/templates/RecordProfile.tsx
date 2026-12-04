@@ -9,20 +9,27 @@ import {
   MetricGroup,
   SupportingText,
   EmptyState,
+  RecordFields,
   RecordList,
 } from "../primitives/ResearchContent";
 import { RelationshipGraph } from "../patterns/RelationshipGraph";
 import { RelationshipTable } from "../patterns/RelationshipTable";
 import { human, type Entity, type Edge } from "../../lib/research";
-import type { FinancialTotal, SourceRecord } from "../../lib/queries/types";
+import type {
+  EntityIdentifier,
+  FinancialTotal,
+  SourceRecord,
+} from "../../lib/queries/types";
 export function RecordProfile({
   e,
   edges,
+  identifiers,
   sources,
   totals,
 }: {
   e: Entity;
   edges: Edge[];
+  identifiers: EntityIdentifier[];
   sources: SourceRecord[];
   totals: FinancialTotal[];
 }) {
@@ -34,6 +41,17 @@ export function RecordProfile({
         section={human(e.kind) + copy.profileSectionSuffix}
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
       >
+        {identifiers.length > 0 && (
+          <ResearchSection title={copy.officialIdentifiersHeading}>
+            <RecordFields
+              entries={identifiers.map((item) => [
+                item.namespace,
+                item.identifier,
+                sourceCitation(item),
+              ])}
+            />
+          </ResearchSection>
+        )}
         {campaign && (
           <ResearchSection title={copy.financialFlowsHeading}>
             <SupportingText>{copy.financialBoundaryDescription}</SupportingText>

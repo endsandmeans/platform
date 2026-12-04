@@ -3,6 +3,10 @@ export type SourcePointer = {
   assertion_id?: string | null;
   classification?: string;
 };
+export type EntityIdentifier = SourcePointer & {
+  namespace: string;
+  identifier: string;
+};
 export type SourceRecord = SourcePointer & {
   id: string;
   publisher: string;

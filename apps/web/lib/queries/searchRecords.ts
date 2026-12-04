@@ -3,37 +3,81 @@ import { filterArgs, param, type Params } from "../research";
 import { routes } from "../../ui/navigation";
 import { filtered, entitySource } from "./fragments";
 import type { SourcePointer } from "./types";
-type SearchHit = SourcePointer & {
+
+type SearchRow = SourcePointer & {
   id: string;
   kind: string;
   title: string;
-  href: string;
+  matched_field: string | null;
+  matched_value: string | null;
+  destination: "entity" | "campaign" | "evidence" | "source";
 };
-export async function searchRecords(p: Params): Promise<SearchHit[]> {
-  const args = filterArgs(p),
-    active = args.some(Boolean);
-  // strpos treats punctuation including % and _ literally.
-  const hits = await rows<{
-    id: string;
-    source_id: string | null;
-    assertion_id: string | null;
-    classification: string;
-    kind: string;
-    title: string;
-    destination: "entity" | "campaign" | "evidence" | "source";
-  }>(
-    `
-    WITH selected AS (${filtered}), hits AS (
-      SELECT e.id,e.kind,e.name title,CASE WHEN kind='campaign' THEN 'campaign' ELSE 'entity' END destination, ${entitySource} AS source_id,NULL::uuid AS assertion_id,'documented' AS classification
-      FROM api.entity e WHERE (NOT $7::bool OR EXISTS(SELECT FROM selected WHERE e.id IN(subject,object)))
-      AND (strpos(lower(e.name),lower($6))>0 OR EXISTS(SELECT FROM api.alias a WHERE a.entity_id=e.id AND strpos(lower(a.name),lower($6))>0))
-      UNION ALL SELECT id,'relationship',statement,'evidence',source_id,id,classification FROM selected
-        WHERE strpos(lower(statement||' '||predicate),lower($6))>0
-      UNION ALL SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,'source',s.id,NULL::uuid,'documented' FROM api.source s
-        WHERE strpos(lower(s.publisher||' '||s.source_key),lower($6))>0
+type SearchPage = {
+  hits: (SearchRow & { href: string })[];
+  next: string | null;
+};
+const pageSize = 60;
+
+export async function searchRecords(p: Params): Promise<SearchPage> {
+  const args = filterArgs(p);
+  const query = param(p, "q");
+  const identifier = /^\d{2}-\d{7}$/.test(query)
+    ? query.replace("-", "")
+    : query.toUpperCase();
+  // The cursor is resolved inside this reader's filtered results. Titles may
+  // repeat or exceed URL parameter limits, so only the destination and ID travel.
+  const hits = await rows<SearchRow>(
+    `WITH selected AS (${filtered}),
+    identity_matches AS (
+      SELECT entity_id,namespace,identifier,source_id FROM api.entity_identifier
+      WHERE $9 <> '' AND identifier=$9
+    ), filing_matches AS (
+      SELECT DISTINCT ON (source_id) source_id,field,value FROM api.filing_field
+      WHERE $6 <> '' AND field IN ('FILE_NUM','TRAN_ID','SCHEDULE_B_SUB_ID','SUB_ID','OBJECT_ID','IMAGE_NUM')
+        AND lower(value)=lower($6) ORDER BY source_id,field
+    ), hits AS (
+      SELECT e.id,e.kind,e.name title,CASE WHEN e.kind='campaign' THEN 'campaign' ELSE 'entity' END destination,
+        coalesce(i.source_id,${entitySource}) AS source_id,NULL::uuid AS assertion_id,'documented' AS classification,
+        i.namespace matched_field,i.identifier matched_value,
+        CASE WHEN i.entity_id IS NOT NULL THEN 0 WHEN lower(e.name)=lower($6) THEN 1 ELSE 2 END priority
+      FROM api.entity e LEFT JOIN identity_matches i ON i.entity_id=e.id
+      WHERE (NOT $7::bool OR EXISTS(SELECT FROM selected WHERE e.id IN(subject,object)))
+        AND (i.entity_id IS NOT NULL OR strpos(lower(e.name),lower($6))>0
+          OR EXISTS(SELECT FROM api.alias a WHERE a.entity_id=e.id AND strpos(lower(a.name),lower($6))>0))
+      UNION ALL
+      SELECT r.id,'relationship',r.statement,'evidence',r.source_id,r.id,r.classification,
+        coalesce(f.field,t.namespace),coalesce(f.value,t.transaction_key),
+        CASE WHEN f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL THEN 1 ELSE 2 END
+      FROM selected r LEFT JOIN filing_matches f ON f.source_id=r.source_id
+      LEFT JOIN api.transfer t ON t.assertion_id=r.id AND $6<>'' AND lower(t.transaction_key)=lower($6)
+      WHERE f.source_id IS NOT NULL OR t.assertion_id IS NOT NULL OR strpos(lower(r.statement||' '||r.predicate),lower($6))>0
+      UNION ALL
+      SELECT s.id,'source',s.publisher||' · '||s.source_key||' v'||s.version,'source',s.id,NULL::uuid,'documented',
+        f.field,f.value,CASE WHEN f.source_id IS NOT NULL OR lower(s.source_key)=lower($6) THEN 1 ELSE 2 END
+      FROM api.source s LEFT JOIN filing_matches f ON f.source_id=s.id
+      WHERE (f.source_id IS NOT NULL OR strpos(lower(s.publisher||' '||s.source_key),lower($6))>0)
         AND (NOT $7 OR EXISTS(SELECT FROM api.evidence ev JOIN selected r ON r.id=ev.assertion_id WHERE ev.source_id=s.id))
-    ) SELECT * FROM hits ORDER BY title,kind,id LIMIT 60`,
-    [...args, param(p, "q"), active],
+    ) SELECT id,kind,title,destination,source_id,assertion_id,classification,matched_field,matched_value
+      FROM hits h WHERE $8='' OR (priority,title,kind,id,destination) > (
+        SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8
+      ) ORDER BY priority,title,kind,id,destination LIMIT $10`,
+    [
+      ...args,
+      query,
+      args.some(Boolean),
+      param(p, "after"),
+      identifier,
+      pageSize + 1,
+    ],
   );
-  return hits.map((hit) => ({ ...hit, href: routes[hit.destination](hit.id) }));
+  const page = hits.slice(0, pageSize);
+  const last = page.at(-1);
+  return {
+    hits: page.map((hit) => ({
+      ...hit,
+      href: routes[hit.destination](hit.id),
+    })),
+    next:
+      hits.length > pageSize && last ? last.destination + ":" + last.id : null,
+  };
 }

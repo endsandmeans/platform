@@ -21,5 +21,6 @@
   "getSourceLocators": "lib/queries/getSourceLocators.ts",
   "getReaderPermissions": "lib/queries/getReaderPermissions.ts",
   "getNetworkBranchRelationships": "lib/queries/getNetworkBranchRelationships.ts",
-  "getNetworkExportRecords": "lib/queries/getNetworkExportRecords.ts"
+  "getNetworkExportRecords": "lib/queries/getNetworkExportRecords.ts",
+  "getEntityIdentifiers": "lib/queries/getEntityIdentifiers.ts"
 }
