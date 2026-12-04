@@ -1,6 +1,6 @@
 # ENDS & MEANS
 
-[Permanent addenda](addenda/) amend this specification. [Addendum 1](addenda/001-foundations-and-source-terms.md) governs foundations, source rights and development triggers.
+[Permanent addenda](addenda/) amend this specification. [Addendum 2](addenda/002-product-definition-trust-and-exposure.md) controls product definitions and decision timing. [Addendum 1](addenda/001-foundations-and-source-terms.md) supplies the remaining foundations requirements.
 ## Master Project Specification and Development Instructions
 
 **Project:** Ends & Means  
@@ -265,7 +265,7 @@ Universal search must remain prominently available, but searching must not be a 
 
 The landing page should prominently display:
 
-- Major documented influence campaigns and networks
+- Computed networks of documented connections
 - Interactive network visualizations showing actual connected entities
 - Largest documented financial flows
 - Recently discovered relationships
@@ -294,7 +294,7 @@ Design the homepage approximately as follows:
 2. Global data overview and coverage indicators.
 3. Prominent geographic and categorical filters.
 4. Featured interactive influence networks.
-5. Major campaigns ordered by selected measurable criteria.
+5. Anchor entities ordered by a registered metric within the selected network scope.
 6. Emerging activities and recently added relationships.
 7. Cross-network connections.
 8. Financial flow visualizations.
@@ -308,9 +308,9 @@ The product should feel like an interactive atlas of influence rather than a con
 
 ---
 
-# 8. CAMPAIGN DISCOVERY AND HOMEPAGE ORDERING
+# 8. NETWORK DISCOVERY AND HOMEPAGE ORDERING
 
-The prominence of a campaign or network must be based on transparent, measurable criteria.
+The prominence of a homepage network must be based on transparent, measurable criteria.
 
 Support ordering by:
 
@@ -646,13 +646,13 @@ Preserve historical relationships rather than replacing them with current relati
 
 ---
 
-# 12. CAMPAIGN-CENTRIC DISCOVERY
+# 12. NETWORK DISCOVERY AND SOURCE-DECLARED CAMPAIGNS
 
-The primary discovery objects on the homepage should be campaigns and networks.
+The primary discovery object is a network: an anchor and its documented connections within a stated depth, period and geographic scope. Show and allow changes to the ranking metric and scope. A network alone establishes no campaign, control, coordination or intent.
 
 Individual organizations are components of broader systems of activity.
 
-A campaign may represent a documented effort associated with a common objective, initiative, event or institutional activity.
+A campaign exists only when a cited source explicitly declares that effort. The homepage must work when no campaign exists.
 
 Campaigns may contain:
 
@@ -809,7 +809,7 @@ Do not display missing information as zero.
 
 # 15. CAMPAIGN PROFILE PAGES
 
-Every campaign should have a permanent, shareable page.
+Every explicitly source-declared campaign should have a permanent, shareable page with the declaring source. Shared activity or funding alone cannot establish a campaign. Objectives require an exact source quotation or a publisher-assigned code and its definition. Outcomes are dated official events. A beneficiary requires a cited source statement. Showing an outcome alongside financial activity establishes timing only.
 
 Campaign pages should provide:
 
@@ -944,7 +944,7 @@ For derived counts, totals and subtotals, link both the underlying records and t
 
 # 17. DATA SOURCES AND INGESTION
 
-Require a recorded, checksummed terms review before ingestion. Founder review permits eligible local development only. Ambiguous or restrictive terms require prior legal review. Display, search, export and API enforce the source conditions. A terms change suspends the source. Existing real samples remain in private storage during review. Use staged bulk loading and versioned publication rules.
+Require a checksummed terms record. Prepared records permit only bounded local samples of official government sources. Require founder review before expansion, non-government ingestion, public deployment or export, and apply the separate legal and launch gates. Display, search, export and API enforce these conditions. A terms change suspends the source. Use staged bulk loading and versioned publication rules.
 
 Build modular, independently maintainable data connectors.
 
@@ -1235,7 +1235,7 @@ This is an explicit project requirement.
 
 AI may assist with software development, testing, debugging, architecture and documentation.
 
-The deployed application must not require AI to operate.
+Use only deterministic, versioned and reproducible methods to produce facts, matches, classifications and summaries, in ingestion and at runtime. Generative models, learned embeddings and trained classifiers are prohibited for those tasks. OCR is deferred pending a founder decision.
 
 Do not introduce:
 
@@ -1523,7 +1523,7 @@ Record source-specific redistribution restrictions.
 
 # 27. COMMUNITY AND GOVERNANCE
 
-Contributor terms, publication rules for people and brand clearance await founder decisions. Outside contributions may merge only after contributor terms are decided.
+Contributor terms, publication rules for people and brand clearance use the reversible defaults and decide-by triggers in founder-actions.md. Outside contributions may merge only after contributor terms are decided.
 
 Ends & Means should be designed to support community contributions.
 
@@ -2140,7 +2140,7 @@ When working in a restricted environment, distinguish verified implementation re
 
 # 41. FIRST IMPLEMENTATION SESSION
 
-The initial work below is the historical sequence. For continued work, retain imported samples privately, enforce terms review, and follow the sixteen sequenced foundations checkpoints in the implementation plan.
+The initial work below is the historical sequence. For continued work, retain bounded official samples for reviewed local use, enforce source terms, and follow the sixteen sequenced foundations checkpoints in the implementation plan.
 
 Begin implementation immediately.
 

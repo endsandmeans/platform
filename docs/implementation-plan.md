@@ -1,15 +1,48 @@
 # Working application plan
 
-## Active plan under Addendum 1
+## Active plan under Addenda 1 and 2
 
-The [permanent addendum](addenda/001-foundations-and-source-terms.md) controls the current branch. Earlier verification records below describe the pre-addendum baseline. PR #1 merged through network export. Subsequent commits are on the same feature branch. Real-record ingestion is paused, existing samples are retained, and the public reader now withholds them at query level. Use generated fixtures for development.
+[Addendum 2](addenda/002-product-definition-trust-and-exposure.md) controls the order of work and supersedes the terms and decision timing in [Addendum 1](addenda/001-foundations-and-source-terms.md). Earlier verification records below describe the pre-addendum baseline. PR #1 merged through network export. Subsequent commits are on the same feature branch. Addendum 2 supersedes the earlier blanket hold. Restore only bounded, local government samples under prepared terms. Keep deployment and real exports closed. All committed examples and fixtures are synthetic.
+
+### Current sequence and audit under Addendum 2
+
+Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundation item was in progress. Reconcile 5.1 with the new prepared tier, then complete these items in order. Keep the remaining Addendum 1 items together after Section 4.
+
+| Item | State | Existing behavior and required revision |
+| --- | --- | --- |
+| Revised local terms gate | Done | Distinguish prepared government samples from public deployment and distribution. Preserve the sampled rows and drift flags. |
+| 4.1 Computed networks | Next | Replace homepage campaign ordering with bounded, adjustable anchor-network rankings. Generalize campaign accounting to explicit boundaries. |
+| 4.2 Objectives | Pending | Constrain objectives to exact quoted evidence or published codes with source definitions. Test search and empty states. |
+| 4.3 Outcomes and beneficiaries | Pending | Require sourced official events and explicit beneficiary statements. Apply the standing timing note. |
+| 4.4 Computation boundary | Pending | Register deterministic methods and block model dependencies and service calls in application and ingestion CI. |
+| Addendum 1 §§5.2–5.16 | Pending | Resume the individual foundation items below after 4.4. |
+| 5.1 Source selection | Pending | Publish provisional criteria and show weaker, absent and excluded coverage. |
+| 5.2 Reconciliation | Pending | Store publisher controls and tolerance, compare counts and financials, label mismatches. The first transaction import already exists. |
+| 5.3 Last documented | Pending | Show relationship date and age using the precision model and a registered threshold. |
+| 5.4 Shared views | Pending | Bind filters, boundary, evidence, data version and limitations to links, captions, metadata and the existing demonstration download. |
+| 5.5 Independent review preparation | Pending | Produce the accounting packet, diagram, invariants, property tests and unpublished development disclosure. |
+| 6.1 Repository artifacts | Pending | Reject real raw files, dumps and oversized data in CI. |
+| 6.2 Continuity | Pending | Add CODEOWNERS and the continuity procedure. Account settings stay with the founder. |
+| 6.3 Cost | Pending | Measure sample and volume storage and document estimates against publisher figures. |
+| 6.4 Election publishing | Deferred by design | Keep methods uniform. Record counsel and charitable-status triggers in the founder action register. |
+| 7.1 First user | Deferred by design | Keep the audience-neutral plan. Draft options only at the next-phase decision. |
+| 7.2 Landscape | Pending | Describe official sources opened in-session and date the evidence. Leave unverified details explicit. |
+
+### Raised in advance
+
+| Requirement or risk | Trigger | First step |
+| --- | --- | --- |
+| A local review login could be reused for a hosted service | Before restoring any prepared source | Separate the local database grant and reject the local credential without an explicit loopback startup context. |
+| A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
+| Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
+| A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
 
 ### Audit and resumable sequence
 
 | Item | Status | Existing component or conflict | Required revision and acceptance |
 | --- | --- | --- | --- |
 | 5.1 Structured source terms | Done | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Close import and publication until approved. Check drift, attribution and export restrictions. |
-| 5.2 Sourced attributes | Next | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
+| 5.2 Sourced attributes | Pending | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
 | 5.3 Reference geography | Pending | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
 | 5.4 Source date precision | Pending | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
 | 5.5 Review records | Pending | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
@@ -27,13 +60,17 @@ The [permanent addendum](addenda/001-foundations-and-source-terms.md) controls t
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
 
+### Prepared government samples
+
+The dedicated local database login sees 168 entities, 89 relationships and 166 source versions. The generic deployment reader sees zero in all three projections. The demonstration reader remains isolated. Thirteen database tests passed, including the 30-candidate boundary, larger and non-local scope refusals, drift and generic-reader isolation. The ownership gate, 12 UI tests and production build passed. The first local HTTP check hit the five-second database timeout because permission joins expanded repeatedly for each endpoint. Reusing the permitted endpoint and source sets within each statement reduced the local relationship-count execution from 205 ms to 1.03 ms and the identity-source count from 168 ms to 0.95 ms. Both HTTP flows and all 56 browser checks passed. The retained sample passed `tests/http_flow.py --expect-imports --expect-transfers` with identifiers derived from source records. No human review level was granted.
+
 ### Verified addendum checkpoints
 
-**5.1.** [Source review packet and founder command](data-sources.md). Five live policy documents matched their saved copies. All three real connector commands stopped before download. The owner counted 166 retained real source versions. The public reader counted zero sources, entities, claims and coverage rows. The synthetic reader retained its three published source versions. Previously valid real entity, claim and source URLs returned HTTP 404. The real-data API is closed. The pre-existing private demonstration source remains excluded from the demonstration export. Current real holds require qualified legal review. The final `make DB=native test` passed 12 UI/governance/network tests, 13 database/connector tests, the production build, both HTTP flows and all 56 browser checks. `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-withheld` passed against the retained local records.
+**5.1, original Addendum 1 checkpoint (superseded for bounded local access).** [Source review packet and founder command](data-sources.md). Five live policy documents matched their saved copies. All three real connector commands stopped before download. The owner counted 166 retained real source versions. The public reader counted zero sources, entities, claims and coverage rows. The synthetic reader retained its three published source versions. Previously valid real entity, claim and source URLs returned HTTP 404. The real-data API is closed. The pre-existing private demonstration source remains excluded from the demonstration export. Current real holds require qualified legal review. The final `make DB=native test` passed 12 UI/governance/network tests, 13 database/connector tests, the production build, both HTTP flows and all 56 browser checks. `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-withheld` passed against the retained local records.
 
 ### Governance and decisions
 
-The branch already contains all nine original UI governance tasks, including the registered profile template, stock lint rules, maintained primitives, query/copy/citation registries, graph decision and two-viewport accessibility gate. The new work extends those owners with sourced attributes, data stamps, metrics, claim statements, versioned queries and formatting. After 5.16 draft the three founder decision documents and the final audit report with measured budgets and verified commands. The [roadmap](../ROADMAP.md) records all deferred triggers and the launch gate. The local real API/export path requires withholding now. No public deployment or new source import is in scope until its gate is met.
+The branch already contains all nine original UI governance tasks, including the registered profile template, stock lint rules, maintained primitives, query/copy/citation registries, graph decision and two-viewport accessibility gate. The new work extends those owners with sourced attributes, data stamps, metrics, claim statements, versioned queries and formatting. After 5.16 draft the three founder decision documents and the final audit report with measured budgets and verified commands. The [roadmap](../ROADMAP.md) records all deferred triggers and the launch gate. The local real API/export path stays closed under Addendum 2. No public deployment or new source import is in scope until its gate is met.
 
 [Specification §41](spec.md#41-first-implementation-session) now defines one sequence through the interface and ingestion. The deliverable is a locally runnable, evidence-backed research path. Review and merge are separate decisions.
 

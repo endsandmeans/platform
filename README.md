@@ -13,7 +13,7 @@ make demo
 
 Open <http://127.0.0.1:3000>. Select a campaign to see documented membership and original-currency totals, open a connected entity, expand the network to two degrees, then follow an evidence link to its source and version. Every demonstration page is labeled synthetic. Stop the server with Ctrl-C.
 
-Run `make dev` for the local public reader. The previously imported sources remain in private storage pending review. The three real connectors stop before downloading data while their terms are ineligible. Use `make demo` for the working investigation, search and transfer-ledger examples.
+Run `make dev` for the local public reader. Prepared official FEC and IRS terms permit up to 30 candidates per pinned local sample. The dedicated local reader can inspect these records. The generic deployment reader and real-data export route remain closed. Use `make demo` for the working investigation, search and transfer-ledger examples.
 
 The [source terms packet](docs/data-sources.md) lists the FEC and IRS review records, restrictions, approval command and drift check. Founder review and qualified legal review are distinct decisions. The public API and real-data downloads are closed until the [pre-launch gate](ROADMAP.md#pre-launch-gate).
 

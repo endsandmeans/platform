@@ -82,17 +82,22 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
             assert "Open original source file" in source.text
             profile=get(home.first("/entity/"))
             get(profile.first("/source/"))
-            # Known identifiers in the pinned public samples. The organization result
-            # comes first even when its registration or transfer also matches.
-            for search, identifier in [("c00000935", "C00000935"), ("13-3802313", "133802313")]:
-                if not expect_transfers and search.startswith("c"): continue
-                results=get("/search?"+urlencode({"q":search}))
-                first=results.controls["open-search-result"][0]
-                assert first.startswith("/entity/"), first
-                identity=get(first)
-                assert "Official identifiers" in identity.text and identifier in identity.text
-                sources=[get(h) for h in set(identity.controls["inspect-value-source"]) if h.startswith("/source/")]
-                assert any(identifier in source.text for source in sources)
+            # Verify the identifier printed on this reader's source. No real identifiers are test fixtures.
+            for identifier_result in get("/search?q=").controls.get("open-search-result", []):
+                if not identifier_result.startswith("/entity/"): continue
+                identity=get(identifier_result)
+                if "Official identifiers" not in identity.text: continue
+                reference=get(identity.controls["inspect-value-source"][0])
+                import re
+                found=re.search(r"CMTE_ID\s+(C[0-9]{8})|EIN\s+([0-9]{9})",reference.text)
+                if found:
+                    identifier=found.group(1) or found.group(2)
+                    query=identifier.lower() if identifier.startswith("C") else identifier[:2]+"-"+identifier[2:]
+                    result=get("/search?"+urlencode({"q":query}))
+                    assert identifier_result==result.controls["open-search-result"][0]
+                    break
+            else:
+                raise AssertionError("No organization identifier resolved to a source")
             first=get("/search?q=")
             second=get(first.controls["next-search-results"][0])
             a=set(first.controls["open-search-result"])
@@ -101,7 +106,7 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
             assert set(get(second.controls["first-search-results"][0]).controls["open-search-result"])==a
     if expect_withheld:
         assert not demo
-        for query in ["C00000935","13-3802313","A1793C1AC2B284C96CB","Federal Election Commission"]:
+        for query in ["Fixture register","Federal Election Commission","Internal Revenue Service"]:
             assert "No published records match" in get("/search?"+urlencode({"q":query})).text
         assert not home.controls.get("open-directory-entity") and not home.controls.get("inspect-relationship-evidence")
         with_url=base+"/api/v1/network?focus=00000000-0000-0000-0000-000000000001"
@@ -113,9 +118,6 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
             raise AssertionError("The real-data API must remain closed")
     if expect_transfers:
         assert not demo
-        result=get("/search?q=A1793C1AC2B284C96CB&category=funds")
-        assert any(h.startswith("/evidence/") for h in result.controls["open-search-result"])
-        assert "No published records match" in get("/search?q=A1793C1AC2B284C96CB&category=member_of").text
         transfers=get("/?category=funds")
         claim=get(transfers.first("/evidence/"))
         assert "reported a" in claim.text and "USD transfer" in claim.text

@@ -1,3 +1,5 @@
+> [Addendum 2](002-product-definition-trust-and-exposure.md) supersedes the local source-review gates and founder decision timing below.
+
 # ENDS & MEANS
 ## Addendum 1: Foundations, source terms and development triggers
 

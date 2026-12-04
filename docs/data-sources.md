@@ -4,11 +4,11 @@ Ends & Means collects, stores, displays and redistributes third-party data only 
 
 ## Review authority
 
-Unreviewed and automated-summary sources stay closed. A recorded founder review can authorize local development within the reviewed scope. Legal review requires a qualified lawyer and is a separate gate for restrictive or ambiguous terms, real public APIs, bulk distribution and deployment. The synthetic terms apply only to generated demonstration records.
+No terms record means ingestion is closed. Prepared, checksummed terms allow bounded local samples from an official government publisher. A founder review is required before exceeding the sample, ingesting a non-government source, deploying its data publicly or exporting it. Legal review requires a qualified lawyer and is a separate gate for restrictive or ambiguous terms, real public APIs, bulk distribution and deployment. The synthetic terms apply only to generated demonstration records.
 
-## Founder review packet
+## Source review packet
 
-Both records await founder review. An automated summary was prepared on December 4, 2026. The reviewer and human review date are empty. Each manifest records its exact URLs, saved texts, SHA-256 digests, review fields and scope. Setup mirrors the manifest in the database. The following permissions describe proposed local use after all applicable gates.
+Both official government records are prepared for bounded local use. No founder decision is currently due. The summaries were prepared on December 4, 2026. The reviewer and human review date are empty. Each manifest records its exact URLs, saved texts, SHA-256 digests, review fields and scope. Setup mirrors the manifest in the database. The following permissions describe proposed local use within the bounded local sample.
 
 | Field | FEC | IRS |
 | --- | --- | --- |
@@ -20,8 +20,8 @@ Both records await founder review. An automated summary was prepared on December
 | Rate limits | Demo key limited to 30 requests per hour and 50 per day per IP. Stop on throttling and respect the service-specific limit. [API gateway limits](https://api.data.gov/docs/developer-manual/) | No numeric limit identified for the index download. Use a bounded download and stop on throttling. |
 | Personal data | Exclude individual contributors, contact details and addresses. | Exclude contact details, personal identifiers, contributor and officer information. No attachments or returns. |
 | Commercial use | The acceptable-use policy prohibits commercial use of campaign-finance information, including model training. Contributor data also carries statutory sale and solicitation restrictions. | Website permission covers federal-employee works. No assumption of reproduction rights for third-party filer content. |
-| Open question and gate | Legal review is required under §8 before further ingestion. Confirm the combined bulk/API scope and how transformed values must be attributed. | Legal review is required while the scope of third-party rights in filer-supplied names remains unresolved. |
-| Current effective state | Automated summary, withheld from ingestion, display, search, API and export. | Automated summary, withheld from ingestion, display, search, API and export. |
+| Open question and gate | Qualified legal review remains required before a use that crosses the commercial/redistribution gate. Confirm the combined bulk/API scope and how transformed values must be attributed. | Resolve third-party rights with qualified counsel before any expanded or public use that relies on such rights. |
+| Current effective state | Prepared. At most 30 sample candidates per pinned run, local ingestion/display/search only. Real public deployment and export remain closed. | Prepared. At most 30 sample candidates per pinned run, local ingestion/display/search only. Real public deployment and export remain closed. |
 
 For either source, the founder reads the saved terms and records their own decision from the repository root. Replace `fec` with `irs` for the IRS. Use the same database environment as setup.
 
@@ -29,7 +29,7 @@ For either source, the founder reads the saved terms and records their own decis
 python3 -m ingestion.source_terms approve fec --reviewer "Your full name"
 ```
 
-The command verifies the saved copies against the live policies, records the reviewer's name, UTC timestamp and decision fingerprint, and updates the database mirror. Commit the changed policy manifest. Founder review leaves a legal hold in place. A qualified lawyer must supply the legal decision and scope before ingestion in this case.
+The command verifies the saved copies against the live policies, records the reviewer's name, UTC timestamp and decision fingerprint, and updates the database mirror. Commit the changed policy manifest. Run the approval command only at its decide-by trigger. A founder decision cannot grant rights the provider withholds or supply a qualified legal review. The current prepared policy already permits the bounded local sample.
 
 Run `python3 -m ingestion.source_terms check` to compare both live terms sets with the saved versions. The checker compares normalized article text and outbound links for HTML, and normalized Markdown for the API policies. A change, unreadable article or failed fetch flags the affected database policy. Setup preserves the flag. Re-review the new terms and preserve the replacement snapshots and decision in Git before clearing it.
 

@@ -62,7 +62,7 @@ def literal(value):
 def ingest(source, file, db=None):
     cfg = MANIFEST[source]
     terms=cfg["terms_key"]
-    require(terms,db)
+    require(terms,db,limit=LIMIT)
     with file.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if digest != cfg["sha256"]:
@@ -124,7 +124,7 @@ def main():
     parser.add_argument("source",choices=MANIFEST)
     parser.add_argument("--file",type=Path,help="Use an existing file with the pinned SHA-256")
     args=parser.parse_args()
-    require(MANIFEST[args.source]["terms_key"])
+    require(MANIFEST[args.source]["terms_key"],limit=LIMIT)
     folder=ROOT / ".scratch" / "ingestion"
     folder.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder) as tmp:

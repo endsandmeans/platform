@@ -116,7 +116,7 @@ class CommitteeTransfers(unittest.TestCase):
                     bulk, master, history, items, db=self.db, config=manifest
                 )
 
-            def reader(sql, role="em_reader"):
+            def reader(sql, role="em_local_samples_reader"):
                 return psql(
                     "SET SESSION AUTHORIZATION " + role + "; " + sql, self.db
                 ).stdout.strip()

@@ -1,6 +1,6 @@
 # Source handling and publication
 
-The FEC and IRS samples are retained privately under [structured source terms](data-sources.md). Real ingestion and display are withheld. The openFEC acceptable-use policy includes a commercial-use restriction. The existing bounded transfer workflow describes the retained sample and may run against generated test inputs.
+The FEC and IRS samples are retained privately under [structured source terms](data-sources.md). Prepared terms permit bounded, local government samples. Real public deployment and export remain closed. The openFEC acceptable-use policy includes a commercial-use restriction. The existing bounded transfer workflow describes the retained sample and may run against generated test inputs.
 
 The organization-level batch imports use pinned HTTPS sources. The transfer connector also verifies minimized, checksummed filing and disbursement responses from OpenFEC. Decode expected file layouts, retain allowlisted fields and discard the download after processing. Treat source text as untrusted. Link to the publisher's file, display its SHA-256 and record identifier, and retain historical source versions separately from the current interpretation. The recorded retrieval time is the import timestamp for the supplied bytes. Source files supplied offline may have been acquired earlier.
 

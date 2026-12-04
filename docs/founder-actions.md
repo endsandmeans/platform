@@ -1,0 +1,19 @@
+# Nothing needed yet
+
+The active work uses reversible defaults. All actions below remain open. A trigger is the last point at which the project can proceed without a decision. The current work uses bounded local government records and generated fixtures.
+
+| Decide or act before | Action and reason | Default until then |
+| --- | --- | --- |
+| Expanding an official sample, importing a non-government source, public deployment or exporting its real records | Read the saved terms and record the applicable source review. Review the license, commercial-use limits and downstream rights. The command and source-specific scope are in the [terms packet](data-sources.md). Obtain qualified legal review at the separate legal gates. | Prepared government records are available only as bounded local samples. Real exports stay closed. |
+| Choosing a third source | Confirm or change neutral source-selection criteria to address coverage bias. | Use the two existing government publishers. |
+| First source of objective text or codes | Confirm how exact quotations and publisher codes may represent an objective. | Permit only those two sourced forms. |
+| First source of outcome events | Confirm which official events may appear and how to present them near financing. | Record dated official events. Proximity shows timing alone. |
+| Needing a method beyond the deterministic list, including scanned-document text recognition | Decide the computation boundary and any OCR review policy. | Rule-based parsing, exact and normalized matching, SQL, graph algorithms and classical statistics. |
+| Publishing a real person or importing records principally about individuals | Approve a sourced public-capacity and correction policy, obtain required legal advice and decide export eligibility separately. | Strict capacity requirement, no private contact details or personal identifiers, and no people in bulk exports. |
+| Merging the first outside contribution | Decide on DCO sign-off, contributor agreement or neither. | Outside contributions remain unmerged. |
+| Granting another person access, creating a domain or hosting account, or deploying publicly, whichever comes first | Protect access continuity. Require organization 2FA, save recovery codes away from the primary device, add a second owner or documented recovery route, require PRs and passing checks on main, and inventory accounts and secret locations. | Existing local and repository access only. |
+| Registering a domain, commissioning brand assets or deploying publicly | Check the name for trademark and domain conflicts. | Branding stays centrally configurable. |
+| Any public deployment | Confirm the network definition and provisional product rules, source-selection criteria, computation rules and development disclosure. Arrange human accessibility review. Seek counsel on candidate publication near elections. | Computed networks, uniform methodology, unpublished development disclosure and local service. |
+| Public deployment with real data | Arrange independent accounting, schema and claim-template review. Obtain legal advice on personal exposure, insurance, license and publication terms, people, corrections, disputes and inferences. Confirm applicable controls, reconciliation and written launch approval. | No public deployment. |
+| Public deployment with real data or accepting money | Decide on legal entity, fiscal sponsorship or, where permitted, a written decision to proceed without one. Obtain legal advice before accepting money or seeking charitable status. | No entity or sponsor assumed. No funds accepted. |
+| Choosing the next feature phase after both addenda and MVP acceptance | Talk to prospective users and choose the first audience from what the working system supports. | Audience-neutral foundation. The first-user options document waits for this trigger. |

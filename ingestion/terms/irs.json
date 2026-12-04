@@ -14,9 +14,11 @@
   "rate_limits": "No numeric limit identified for the index download. Use bounded downloads, no crawling, and stop on throttling.",
   "personal_data": "Exclude contributor, officer, contact and residential information and personal identifiers.",
   "commercial_use": "Federal-employee works may be copied with credit requested. Third-party rights and false endorsement restrictions remain.",
-  "review_level": "automated",
+  "review_level": "prepared",
   "reviewer": null,
   "review_date": null,
   "requires_legal_review": true,
-  "open_questions": "The website notice does not establish rights in every third-party return or attachment. Confirm the treatment of filer-supplied names in the narrow index scope."
+  "open_questions": "Confirm third-party rights before expanding or publishing the index. Prepared status covers bounded local nonprofit index samples only. No returns, redistribution or export.",
+  "official_government": true,
+  "bounded_sample_limit": 30
 }

@@ -5,20 +5,20 @@
 | Foundation | Checksummed migrations, PostgreSQL readers, provenance, immutable source and assertion versions, explicit dataset boundaries. | Production hardening, backup drills, review and correction tools. |
 | Discovery | Database-driven network, campaigns ordered by a disclosed metric, paginated name, alias, official identifier and transaction search, category, role, geography and date filters, stable profiles and evidence links. | Fuzzy and structured queries, geographic map, additional rankings and presentation of broader coverage. |
 | Network and finance | Directed edges, linked nodes and evidence, zoom, in-place evidence inspection, branch-specific expansion and collapse, bounded neighbor pages, cited directed paths, shareable views and accessible table. Campaign boundary totals and organization-level incoming, outgoing and self-transfer ledgers in original currency, with individual transaction evidence. | Cross-view path searches, larger graph layouts, historical campaign boundaries, currency conversions and reconciliation across source systems. |
-| Real sources | FEC committee registrations, IRS Form 990 index filings, and 29 reconciled 2017–2018 committee transfers retained locally under terms review. | Additional transfer cycles and types, Form 990 schedules, scheduled refreshes and review of new source versions. The public sample establishes no campaign memberships. |
+| Real sources | FEC committee registrations, IRS Form 990 index filings, and 29 reconciled 2017–2018 committee transfers retained for bounded local research under prepared government terms. | Additional transfer cycles and types, Form 990 schedules, scheduled refreshes and review of new source versions. The public sample establishes no campaign memberships. |
 | Governance and reach | Open software, a local demonstration JSON export of bounded network views, public methodology, published limitations and a contributor correction path. | Submission review, broader API resources and export formats, additional jurisdictions, institutional governance. |
 
 The [implementation plan](docs/implementation-plan.md) records checks for the current slice. The complete MVP is evaluated against specification §38. Production deployment requires an explicit decision.
 
 ## Deferred items and triggers
 
-These gates govern new work. The existing real-record samples remain in storage pending review. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.
+These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.
 
 | Item | Trigger | First step when triggered |
 | --- | --- | --- |
 | Raw source archive outside the database | Before the first import beyond bounded samples, or before the first scheduled sync | Content-addressed file storage with checksums, behind a storage interface |
 | Scheduled synchronization | When any source needs a second import | Job runner, incremental update and amended-filing handling for that source |
-| Full transaction ingestion | After 5.1, 5.4, 5.5 and 5.9 are complete and the source's terms record is founder reviewed | Committee-to-committee transactions for one cycle |
+| Full transaction ingestion | After Addendum 1 §§5.1, 5.4, 5.5 and 5.9 are complete and the expanded source scope has the required reviews | Committee-to-committee transactions for one cycle |
 | Individual contributor records | After the people policy is approved and has had legal review | Source-specific publication policy |
 | Additional data sources | One at a time, after a terms record reaches founder review | Connector manifest and terms record |
 | Entity matching beyond exact identifiers | When two sources share entities with no common identifier | Candidate generation with manual review, using the 5.7 tables |
@@ -39,6 +39,27 @@ These gates govern new work. The existing real-record samples remain in storage 
 | Legal entity or fiscal sponsorship | Before accepting any money | Founder decision with legal advice |
 | Donations or other funding mechanisms | After a legal entity or sponsor exists | Founder decision |
 | Platform self-profile | When the platform has funding, an entity or institutional relationships to disclose | Entity profile using the standard evidence model |
+| Whole-graph cluster detection | After full transaction data is loaded, the metric registry exists and reconciliation passes | One documented, versioned, tested algorithm whose output is labeled as a computed cluster |
+| Optical character recognition | When a needed source exists only as scanned documents | Founder decision on the computation boundary, then a fixed-version open-source engine with output labeled as machine-extracted and held for review |
+| Reconciliation of financial totals | With the first transaction import | Publisher control totals declared in that connector |
+| Image and file export of graphs | When any export of a view is added | Caption, legend, data version and limitation embedded in the exported file |
+| Embeddable views | After the pre-launch gate | Embeds that carry the same caption and link back to the full evidence |
+| Audience-specific features | After the founder decides the first user | The first workflow for that audience |
+| Integration of an outside project's data | After the landscape review and a terms record at founder review | Connector manifest and terms record |
+| Measured accuracy of entity matching | When matching goes beyond exact identifiers | A labeled test set and a reported error rate |
+
+## Founder decisions and when they are needed
+
+| Decision | Default in force until then | Decide-by trigger |
+| --- | --- | --- |
+| Networks as the primary discovery object (4.1) | The provisional default | Before any public deployment |
+| Rules for objectives (4.2) | The provisional default | Before importing the first source that carries objective text or codes |
+| Rules for outcomes (4.3) | The provisional default | Before importing the first source of outcome events |
+| Computation boundary (4.4) | The provisional default | Before any method outside the allowed list is needed, including text recognition |
+| Source-selection criteria (5.1) | The provisional draft | Before a third source is chosen |
+| Statement of how the software is built (5.5) | Drafted, unpublished | Before any public deployment |
+| First user (7.1) | The current audience-neutral plan | When the next feature phase has to be chosen |
+| Legal entity or fiscal sponsor (6.1) | None | Before any public deployment with real data, or before accepting money |
 
 ## Pre-launch gate
 
@@ -63,3 +84,11 @@ Legal review is also required at these earlier or separate points:
 A qualified lawyer supplies legal review. Record the outcome before crossing a gate.
 
 ---
+
+- An independent human reviewer has reviewed the accounting logic, the schema and the claim statement templates.
+- The founder has confirmed or changed every provisional default in Section 4 and the source-selection criteria.
+- The founder has taken legal advice on personal exposure and on publishing about candidates near elections.
+- A legal entity or fiscal sponsor exists, or the founder has decided in writing to proceed without one.
+- The organization account safeguards in item 6.2 are in place.
+- The statement of how the software is built is approved and published.
+- Reconciliation passes for every source whose totals are displayed.

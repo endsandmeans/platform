@@ -32,13 +32,18 @@ class DataLayer(unittest.TestCase):
 
     def test_source_terms_block_real_ingestion_and_survive_refresh(self):
         # These tests never approve a real-source policy. The live terms page is not fetched.
-        for key in ("fec","irs","missing"):
+        for key in ("missing",):
             with self.assertRaisesRegex(RuntimeError,"awaiting required review"):
                 source_terms.require(key,self.db)
+        for key in ("fec","irs"):
+            source_terms.require(key,self.db,limit=30)
+            for limit,local in [(31,True),(30,False)]:
+                with self.assertRaisesRegex(RuntimeError,"awaiting required review"):
+                    source_terms.require(key,self.db,limit=limit,local_sample=local)
         with self.assertRaisesRegex(ValueError,"terms changed"):
             source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
         source_terms.mirror(self.db)
-        self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|automated")
+        self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
         self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|3")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
@@ -150,15 +155,17 @@ class DataLayer(unittest.TestCase):
                 with patch.dict(MANIFEST[source],terms_key=install(self.db,source)), self.assertRaisesRegex(ValueError,"checksum"):
                     ingest(source,path,self.db)
                 publisher=MANIFEST[source]["publisher"]
-                self.assertEqual(self.query(f"SELECT version FROM api.source WHERE publisher='{publisher}' ORDER BY version","em_reader"),"1\n2")
-                self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship r JOIN api.source s ON s.id=r.source_id WHERE s.publisher='{publisher}'","em_reader"),"1")
-            self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name='Fictional Yevvoro 2'","em_reader"),"2")
-            self.assertEqual(self.query("SELECT count(*) FROM api.alias WHERE name='Fictional Yevvoro 1'","em_reader"),"2")
-            self.assertEqual(self.query("SELECT namespace,identifier FROM api.entity_identifier ORDER BY namespace","em_reader"),
+                self.assertEqual(self.query(f"SELECT version FROM api.source WHERE publisher='{publisher}' ORDER BY version","em_local_samples_reader"),"1\n2")
+                self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship r JOIN api.source s ON s.id=r.source_id WHERE s.publisher='{publisher}'","em_local_samples_reader"),"1")
+            self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name='Fictional Yevvoro 2'","em_local_samples_reader"),"2")
+            self.assertEqual(self.query("SELECT count(*) FROM api.alias WHERE name='Fictional Yevvoro 1'","em_local_samples_reader"),"2")
+            self.assertEqual(self.query("SELECT namespace,identifier FROM api.entity_identifier ORDER BY namespace","em_local_samples_reader"),
                              "FEC committee ID|C00000001\nIRS EIN|000000001")
             self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier"),"0")
             # A value in the normalized table without its own published source must remain private.
             psql("INSERT INTO core.external_id SELECT dataset,namespace,'C99999999',entity_id FROM core.external_id WHERE namespace='FEC committee ID' LIMIT 1",self.db)
-            self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier WHERE identifier='C99999999'","em_reader"),"0")
-            self.assertEqual(self.query("SELECT count(*) FROM api.coverage","em_reader"),"4")
-            self.assertEqual(self.query("SELECT count(*) FROM api.filing_field WHERE value LIKE '%Private fixture%'","em_reader"),"0")
+            self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier WHERE identifier='C99999999'","em_local_samples_reader"),"0")
+            self.assertEqual(self.query("SELECT count(*) FROM api.coverage","em_local_samples_reader"),"4")
+            for relation in ("entity","relationship","source","coverage","entity_identifier"):
+                self.assertEqual(self.query("SELECT count(*) FROM api."+relation,"em_reader"),"0")
+            self.assertEqual(self.query("SELECT count(*) FROM api.filing_field WHERE value LIKE '%Private fixture%'","em_local_samples_reader"),"0")

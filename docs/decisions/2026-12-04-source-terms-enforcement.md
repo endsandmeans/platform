@@ -1,6 +1,6 @@
 # Enforce source terms at ingestion and projection
 
-**Status** Adopted for local development under Addendum 1 §5.1.
+**Status** The rights mirror, drift and attribution design remains in force. Addendum 2 supersedes the original founder-review requirement for bounded local government samples.
 
 Connector manifests point to a versioned policy and saved publisher terms. Setup verifies the copies and mirrors the policy in PostgreSQL. The importer checks eligibility before opening an input, then checks again in its write transaction under a row lock. A source record references its policy and retains its own clearance flag. A source-specific drift flag survives setup and closes access without modifying the immutable source.
 

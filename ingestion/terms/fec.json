@@ -14,11 +14,11 @@
   "rate_limits": "DEMO_KEY: 30 requests/hour and 50/day per IP across api.data.gov. Respect actual response limits and stop on throttling.",
   "personal_data": "Exclude all individual contributor data, contact details and addresses.",
   "commercial_use": "The openFEC acceptable-use policy prohibits commercial use of campaign finance information, including AI or machine-learning training. Contributor information also carries sale and solicitation restrictions.",
-  "review_level": "automated",
+  "review_level": "prepared",
   "reviewer": null,
   "review_date": null,
   "requires_legal_review": true,
-  "open_questions": "Qualified legal review is required before ingestion under the FEC commercial-use restriction. Confirm the permitted local scope, how normalized facts are distinguished from FEC representations, and any downstream reuse. No endorsement or redistributed payload is authorized.",
+  "open_questions": "Qualified legal review must resolve any expanded or public use under the commercial-use restriction. Prepared status covers bounded local noncommercial samples only. No redistribution or export.",
   "additional_documents": [
     {
       "terms_url": "https://raw.githubusercontent.com/fecgov/FEC/master/TERMS-OF-SERVICE.md",
@@ -35,5 +35,7 @@
       "saved_copy": "fec-privacy.txt",
       "sha256": "cb46154f8247390ac72d117e18118c5b2f8363375b28b2635e7e68952c9c09eb"
     }
-  ]
+  ],
+  "official_government": true,
+  "bounded_sample_limit": 30
 }

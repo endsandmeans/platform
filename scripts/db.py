@@ -114,6 +114,8 @@ DO $$ BEGIN
     END IF;
 END $$;
 COMMIT;""")
+    if mode=="public":
+        psql(f"GRANT em_local_samples_reader TO {user}")
     return data
 
 
@@ -124,7 +126,7 @@ def serve(mode, command="dev"):
     env.update(PGUSER=data["user"], PGPASSWORD=data["password"], PGDATABASE=database(),
                PGHOST="127.0.0.1" if compose() else os.environ.get("PGHOST", "localhost"),
                PGPORT=os.environ.get("EM_DB_PORT","55432") if compose() else os.environ.get("PGPORT","5432"),
-               EM_MODE=mode, NEXT_TELEMETRY_DISABLED="1")
+               EM_MODE=mode, EM_LOCAL_SAMPLE_CONTEXT="loopback", NEXT_TELEMETRY_DISABLED="1")
     os.chdir(ROOT)
     os.execvpe("npm", ["npm","run",command],env)
 

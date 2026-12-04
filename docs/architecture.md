@@ -1,6 +1,6 @@
 # Request and data paths
 
-The reader applies [structured source terms](data-sources.md) before projecting any real records. Only the synthetic server offers a local network export. Previous FEC and IRS imports remain in the database and are withheld while their reviews are pending.
+The reader applies [structured source terms](data-sources.md) before projecting any real records. Only the synthetic server offers a local network export. The dedicated local-sample reader can see the prepared FEC and IRS samples. The generic reader cannot. The application checks the database grant, local startup marker and local database address before returning a record.
 
 A visitor requests the atlas, selects a published campaign or organization, follows a graph edge and opens its source version. The Next.js server binds values to PostgreSQL query parameters. Its connection pool uses a dedicated login with one reader group. Queries read security-barrier views in the api schema. The application checks its role at startup on the first query. It exposes read-only pages and no administrative endpoints.
 

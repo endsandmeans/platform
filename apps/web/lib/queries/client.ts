@@ -12,7 +12,16 @@ let validated: Promise<void> | undefined;
 
 async function checkReader() {
   const role = await getReaderPermissions(pool);
-  if (role.privileged || role.demo !== demo || role.public === demo)
+  const host = process.env.PGHOST ?? "";
+  const loopback =
+    host.startsWith("/") || ["127.0.0.1", "localhost", "::1"].includes(host);
+  if (
+    role.privileged ||
+    role.demo !== demo ||
+    role.public === demo ||
+    (role.local_samples &&
+      (demo || process.env.EM_LOCAL_SAMPLE_CONTEXT !== "loopback" || !loopback))
+  )
     throw new Error("A matching dedicated read-only login is required");
 }
 

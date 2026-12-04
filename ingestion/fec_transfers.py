@@ -457,7 +457,7 @@ def build_payload(register, eligible, selected, filings, details, config):
 
 def ingest(transactions, master, filings=None, details=None, db=None, config=None):
     config = MANIFEST if config is None else config
-    require(config["terms_key"],db)
+    require(config["terms_key"],db,limit=SAMPLE_SIZE)
     verify_file(transactions, config["transactions"]["sha256"])
     verify_file(master, config["committees"]["sha256"])
     register = committees(master)
@@ -490,7 +490,7 @@ def main():
             help="Use a local copy of the reviewed source snapshot",
         )
     args = parser.parse_args()
-    require(MANIFEST["terms_key"])
+    require(MANIFEST["terms_key"],limit=SAMPLE_SIZE)
     folder = ROOT / ".scratch" / "ingestion"
     folder.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder) as temporary:

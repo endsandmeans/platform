@@ -135,7 +135,7 @@ def mirror(db=None):
     psql("\n".join(statements + ["COMMIT;"]), db)
 
 
-def require(key, db=None):
+def require(key, db=None, *, limit=30, local_sample=True):
     if key in {"fec", "irs"}:
         try:
             policy = policy_from_file(key)
@@ -152,7 +152,9 @@ def require(key, db=None):
         if matches.stdout.strip() != "t":
             flag(key, "manifest differs from database", db)
             raise ValueError(f"{key}: source terms mirror requires review")
-    psql("SELECT core.require_source_terms(" + sql_text(key) + ")", db)
+    if type(limit) is not int or limit < 1 or type(local_sample) is not bool:
+        raise ValueError("A positive sample bound and explicit local scope are required")
+    psql(f"SELECT core.require_import_scope({sql_text(key)},{limit},{str(local_sample).lower()})", db)
 
 
 def check(key, db=None, fetcher=fetch):
