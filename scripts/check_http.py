@@ -61,6 +61,8 @@ def run(mode, db=None):
 
 
 if __name__=="__main__":
+    # The persistent public preview can predate the current application build.
+    migrate()
     load_demo()
     run("public")
     db="em_test_"+uuid4().hex

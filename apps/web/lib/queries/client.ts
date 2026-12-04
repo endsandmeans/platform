@@ -5,6 +5,7 @@ import { Pool, type PoolClient, type QueryResultRow } from "pg";
 import { demo } from "../dataset";
 const pool = new Pool({
   max: 6,
+  options: "-c search_path=pg_catalog",
   connectionTimeoutMillis: 3000,
   statement_timeout: 5000,
 });
@@ -13,6 +14,8 @@ let validated: Promise<void> | undefined;
 
 async function checkReader() {
   const role = await getReaderPermissions(pool);
+  if (role.major_version !== 1)
+    throw new Error("The web reader requires public data contract version 1");
   const host = process.env.PGHOST ?? "";
   const loopback =
     host.startsWith("/") || ["127.0.0.1", "localhost", "::1"].includes(host);

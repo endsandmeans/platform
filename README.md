@@ -68,3 +68,5 @@ The demonstration network page can download its filtered table and citations as 
 Run `make test-computation` to check registered product methods, runtime dependencies, model service calls and publisher destinations.
 
 Run the [million-transfer volume test](docs/operations/volume-test.md) with `make test-volume`. All four large-fixture routes currently exceed their budgets. Keep imports bounded pending the [publication projection proposal](docs/decisions/2026-12-04-published-record-access.md).
+
+The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.

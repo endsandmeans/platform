@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| An internal schema change can silently change the public row shape or remove a reader grant | Before changing a published view or routine | Freeze the v1 columns, types, function signatures and read permissions. Exercise both reader roles after forward migrations. |
 | Migrating an applied database can rewrite checksums or silently replay DDL | Before changing the migration entry point | Compare maintained SQL runners against the existing transaction and ledger. Test fresh setup, replay, drift and rollback. |
 | A citation can carry a different release from its figures, or a withheld source can identify itself through a version | Before attaching the stamp | Fingerprint only the reader’s admitted release and test replay, role isolation, publication changes and consistency between HTML and JSON. |
 | A new ordering or formula can change what looks important without changing its citation | Before changing ranking or accounting | Register the version, eligible rows, formula and limitations. Link every user-facing ordered collection and computed figure to its definition and check the implementing queries. |
@@ -55,7 +56,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Item | Status | Existing component or conflict | Required revision and acceptance |
 | --- | --- | --- | --- |
-| 5.1 Structured source terms | Done | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Close import and publication until approved. Check drift, attribution and export restrictions. |
+| 5.1 Structured source terms | Done | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Permit a bounded local government sample under prepared terms. Require founder review before expansion or distribution. Check drift, attribution and export restrictions. |
 | 5.2 Sourced attributes | Verified | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
 | 5.3 Reference geography | Verified | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
 | 5.4 Source date precision | Verified | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
@@ -67,12 +68,18 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.10 Maintained database tooling | Verified on native PostgreSQL | scripts/db.py migration ledger and ingestion plumbing | [Database tooling decision](decisions/2026-12-04-database-tooling.md). Use Psycopg for parameters and COPY. Keep the atomic migration ledger and its file checksums. |
 | 5.11 Published data stamp | Verified locally | reader dataset, citations, footer, coverage and export | Footer, coverage and citations use one reader snapshot. The export returns its final rechecked release. Replay, changed inputs, reader isolation and a concurrent withdrawal are exercised. |
 | 5.12 Metric registry | Verified locally | queries, copy.calculationDescriptions, homepage, profiles and methodology | The registry owns computations and presentation ordering. Method links retain the ledger scope and edition. Static and database checks enforce ownership and immutable versions. |
-| 5.13 Versioned data contract | Pending | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
+| 5.13 Versioned data contract | Verified locally | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
 | 5.14 Central formatting | Pending | date and currency formatting in routes, components and copy | Centralize locale and precision handling. Enforce through UI checks. |
 | 5.15 Publication rules for people | Pending | core.entity, fixture director, search/graph/export | Require sourced public capacity. Exclude people from bulk exports. |
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Public data contract verification
+
+The [v1 contract](public-data-contract.md) covers 27 views and 18 functions. Both readers opened every view. A second schema and an appended column preserved compatibility. Changing a column name, changing a function signature and revoking a reader grant each failed the contract check. Application queries name v1 objects and the pool validates the major version before serving records. Prior contract editions are compared with the pull request base or pre-push head in CI.
+
+The initial HTTP run reached the persistent preview a second before migration 054 committed and returned its unavailable state. The HTTP harness now applies the migrations before exercising that database. The native run passed 42 database tests and 14 UI/contract tests. After setup, the production build passed all 70 headless cases and the public, synthetic, withdrawal and redirect HTTP flows.
 
 ### Metric registry verification
 
