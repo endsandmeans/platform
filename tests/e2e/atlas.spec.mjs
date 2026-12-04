@@ -54,6 +54,29 @@ for (const path of paths)
     const response = await page.goto(path);
     expect(response.status()).toBe(path.endsWith("/unavailable") ? 404 : 200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    if (path === "/") {
+      const contrast = await page.locator('[data-slot="masthead"] input[type="search"]').evaluate(input => {
+        // Rasterize the translucent field before comparing its placeholder to the background.
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const luminance = () => {
+          const channels = Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3).map(value => {
+            const normalized = value / 255;
+            return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+          });
+          return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+        };
+        for (const element of [input.closest("header"), input]) {
+          context.fillStyle = getComputedStyle(element).backgroundColor;
+          context.fillRect(0, 0, 1, 1);
+        }
+        const background = luminance();
+        context.fillStyle = getComputedStyle(input, "::placeholder").color;
+        context.fillRect(0, 0, 1, 1);
+        const foreground = luminance();
+        return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+      });
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
+    }
     const audit = await new AxeBuilder({ page }).analyze();
     expect(
       audit.violations.map((v) => ({
@@ -356,11 +379,26 @@ if (demo)
     const drawing = page.locator('[data-ui="RelationshipGraph"]');
     await expect(drawing.locator("g.network-path-edge")).toHaveCount(2);
     await expect(
-      trace.locator('[data-control="inspect-value-source"]'),
+      trace.locator('[data-slot="pathEdgeMeta"] [data-control="inspect-value-source"]'),
     ).toHaveCount(2);
     expect(
       (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
     ).toEqual([]);
+    await expect(trace.locator('[data-slot="pathNode"] [data-ui="StatedPurpose"]')).toHaveCount(3);
+    const collisions = await drawing.locator(".visx-network-link").evaluateAll(groups => {
+      const labels = groups.flatMap(group => [...group.querySelectorAll("text")].map(text => text.getBBox()));
+      return groups.flatMap(group => {
+        const path = group.querySelector("path").getAttribute("d");
+        const points = [...path.matchAll(/[ML]([-\d.]+),([-\d.]+)/g)].map(match => match.slice(1).map(Number));
+        return points.slice(1).filter(([x, y], index) => {
+          const [lastX, lastY] = points[index];
+          return labels.some(box =>
+            Math.min(x, lastX) < box.x + box.width && Math.max(x, lastX) > box.x &&
+            Math.min(y, lastY) < box.y + box.height && Math.max(y, lastY) > box.y);
+        });
+      });
+    });
+    expect(collisions).toEqual([]);
     await steps.first().click();
     await expect(
       page
@@ -634,6 +672,9 @@ if (demo)
     page,
   }) => {
     await page.goto("/search?q=tidal%20archive");
+    await expect(page.locator('[data-slot="recordDetail"] [data-ui="StatedPurpose"]')).toContainText(
+      "We maintain the fictional tidal archive in its original order."
+    );
     const result = page.locator('[data-control="open-search-result"]');
     await expect(result).toHaveCount(1);
     await result.click();

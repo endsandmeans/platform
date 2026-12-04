@@ -214,6 +214,8 @@ export const copy = {
   beneficiaryStatementsHeading: "Source statements about beneficiaries",
   statedObjectivesHeading: "Stated objectives",
   objectiveNotCollected: "Not collected",
+  statedObjectiveLabel: "Stated objective",
+  moreStatedObjectives: (count: number) => "+" + display.number(count) + " more",
   entityAttributeHeading: "Sourced attributes and name history",
   sourceAttributeHeading: "Entity attributes recorded here",
   attributeRevision: (

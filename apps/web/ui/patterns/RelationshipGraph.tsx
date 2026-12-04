@@ -24,6 +24,7 @@ function elbowRoute(
   source: Point,
   target: Point,
   labelX: number,
+  labelWidth: number,
 ): Point[] {
   const direction = Math.sign(target.x - source.x);
   if (points.length < 2) return points;
@@ -42,7 +43,7 @@ function elbowRoute(
   const inner = points.slice(1, -1);
   if (inner.length === 1) {
     const trunk = inner[0].y;
-    const reach = graphLayout.evidenceLabel.width / 2;
+    const reach = labelWidth / 2;
     const near = labelX - direction * reach;
     const far = labelX + direction * reach;
     const clamp = (x: number) =>
@@ -99,13 +100,15 @@ export function RelationshipGraph({
       width: graphLayout.nodeWidth,
       height: graphLayout.nodeHeight,
     });
-  for (const edge of edges)
-    graph.setEdge(
-      edge.subject,
-      edge.object,
-      { ...graphLayout.evidenceLabel },
-      edge.id,
-    );
+  for (const edge of edges) {
+    const age = copy.documentationLabel(edge.documentation, true);
+    const label = [edge.classification + (edge.challenged ? copy.relationshipChallengeSuffix : ""), age].filter(Boolean).join(copy.separator);
+    const amount = edge.currency ? display.currency(edge.amount, edge.currency, copy.amountUndisclosed) : null;
+    const width = Math.max(graphLayout.evidenceLabel.width,
+      label.length * graphLayout.labelCharacterWidth, (amount?.length ?? 0) * graphLayout.amountCharacterWidth
+    ) + graphLayout.labelPadding;
+    graph.setEdge(edge.subject, edge.object, { ...graphLayout.evidenceLabel, width, label, amount }, edge.id);
+  }
   layout(graph);
   const nodes: DrawingNode[] = [...names].map(([id, name]) => {
     const { x, y } = graph.node(id);
@@ -128,15 +131,17 @@ export function RelationshipGraph({
   });
   const links: DrawingLink[] = edges.map((edge) => {
     const route = graph.edge(edge.subject, edge.object, edge.id);
-    const ageLabel = copy.documentationLabel(edge.documentation, true);
+    const { amount, label } = route;
     return {
+      amount,
       points: elbowRoute(
         route.points,
         graph.node(edge.subject),
         graph.node(edge.object),
         route.x,
+        route.width,
       ),
-      label: [edge.classification + (edge.challenged ? copy.relationshipChallengeSuffix : ""), ageLabel].filter(Boolean).join(copy.separator),
+      label,
       labelX: route.x,
       labelY: route.y,
       funding: edge.predicate === "funds",
@@ -147,8 +152,9 @@ export function RelationshipGraph({
         : routes.evidence(edge.id),
       accessibleName:
         [edge.src, edge.predicate.replaceAll("_", " "), edge.dst].join(" ") +
+        (amount ? copy.separator + amount : "") +
         copy.separator +
-        [edge.classification, edge.challenged ? copy.relationshipChallengeSuffix : "", ageLabel].filter(Boolean).join(copy.separator),
+        label,
     };
   });
   const from = date(queryValue(graphParams, "from"));

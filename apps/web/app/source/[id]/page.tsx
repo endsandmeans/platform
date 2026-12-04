@@ -1,3 +1,4 @@
+import { getDirectoryEntities } from "../../../lib/queries/getDirectoryEntities";
 import { display } from "../../../ui/format";
 import { MetricMethodLink } from "../../../ui/primitives/ResearchContent";
 import { publishedPage } from "../../../lib/publishedPage";
@@ -13,7 +14,7 @@ import {
 } from "../../../ui/patterns/OutcomeEvidence";
 import { getRecordedOutcomes } from "../../../lib/queries/getRecordedOutcomes";
 import { getBeneficiaryStatements } from "../../../lib/queries/getBeneficiaryStatements";
-import { StatedObjectives } from "../../../ui/patterns/StatedObjectives";
+import { EntityPurposes, StatedObjectives } from "../../../ui/patterns/StatedObjectives";
 import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
 import { getSourceLocators } from "../../../lib/queries/getSourceLocators";
 import { type Params } from "../../../lib/research";
@@ -44,15 +45,16 @@ async function Page({
   if (!uuid(id)) notFound();
   const [s] = await getSourceRecord(id);
   if (!s) return <MissingResearchRecord kind="source" id={id} />;
-  const [history, details, attributes, events, beneficiaries, objectives] =
+  const [history, details, attributes, events, beneficiaries, entities] =
     await Promise.all([
       getSourceVersions(s.publisher, s.source_key),
       getFilingFields(id),
       getEntityAttributes("source", id),
       getRecordedOutcomes("source", id),
       getBeneficiaryStatements("source", id),
-      getStatedObjectives("source", id),
+      getDirectoryEntities(id),
     ]);
+  const objectives = await getStatedObjectives("source", id, entities.map(e => e.id));
   const raw = (await searchParams).assertion;
   const assertion = typeof raw === "string" && raw.length <= 60 * 37 ? raw : "";
   const assertions = assertion.split(",");
@@ -64,6 +66,7 @@ async function Page({
     <ResearchPage
       section={copy.sourceVersionPrefix + display.number(s.version)}
       title={s.publisher}
+      lead={entities.length ? <EntityPurposes entities={entities} records={objectives.filter(o => !o.source_entry)} /> : undefined}
       description={s.source_key}
     >
       <RecordFields
@@ -113,7 +116,7 @@ async function Page({
       <EntityAttributes attributes={attributes} source />
       <OfficialEventTimeline events={events} source />
       <BeneficiaryStatements statements={beneficiaries} source />
-      <StatedObjectives records={objectives} source />
+      <StatedObjectives records={objectives.filter(o => o.source_entry)} source />
       {s.publisher_item_url && (
         <ResearchSection title={copy.publisherRecordsHeading}>
           <ResearchLink

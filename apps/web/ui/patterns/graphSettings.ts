@@ -3,7 +3,12 @@ export const graphLayout = {
   nodeWidth: 184,
   nodeHeight: 36,
   labelCharacters: 24,
-  evidenceLabel: { width: 265, height: 24, labelpos: "l" },
+  // Two label lines: the recorded amount for transfers, then evidence class and age.
+  evidenceLabel: { width: 265, height: 40, labelpos: "l" },
+  labelLineOffset: 9,
+  labelCharacterWidth: 7.5,
+  amountCharacterWidth: 11,
+  labelPadding: 20,
   nonfinancialDashes: "5 3",
   // Right-angle routing: minimum horizontal run leaving a node, and port distance from its corners.
   stub: 16,

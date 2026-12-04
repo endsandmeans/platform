@@ -1,11 +1,12 @@
 import { rows } from "./client";
-import { filtered } from "./fragments";
+import { recordEntities, filtered } from "./fragments";
 import { filterArgs, type Params, uuid } from "../research";
 import { isAnchorMetric } from "../discovery";
 import { routes } from "../../ui/navigation";
-import type { Documentation, SourcePointer } from "./types";
+import type { Documentation, NamedEntity, SourcePointer } from "./types";
 
 type BasisRow = SourcePointer & {
+  entities: NamedEntity[] | null;
   id: string;
   title: string;
   unreconciled: boolean;
@@ -112,7 +113,7 @@ export async function getCalculationRecords(
   args.push(after || null);
   const result = await rows<BasisRow>(
     `WITH dates AS MATERIALIZED (SELECT assertion_id,documentation FROM api.relationship_documentation)
-     SELECT contributions.*, (SELECT d.documentation FROM dates d WHERE d.assertion_id=contributions.assertion_id) documentation,
+     SELECT ${recordEntities("contributions")} AS entities, contributions.*, (SELECT d.documentation FROM dates d WHERE d.assertion_id=contributions.assertion_id) documentation,
        EXISTS(SELECT FROM api.unreconciled_assertion u WHERE u.id=contributions.assertion_id) unreconciled FROM (${sql}) contributions WHERE ($${args.length}::uuid IS NULL OR id > $${args.length}) /* metric:ledger_order */ ORDER BY id LIMIT 51`,
     args,
   );

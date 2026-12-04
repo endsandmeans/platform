@@ -42,5 +42,7 @@
   "MetricMethodLink": "ui/primitives/ResearchContent.tsx",
   "MetricDefinitionFields": "ui/patterns/MetricDefinitionFields.tsx",
   "RelationshipGraphDrawing": "ui/patterns/RelationshipGraphDrawing.tsx",
-  "PublicChainSummary": "ui/patterns/PublicChainSummary.tsx"
+  "PublicChainSummary": "ui/patterns/PublicChainSummary.tsx",
+  "StatedPurpose": "ui/patterns/StatedObjectives.tsx",
+  "EntityPurposes": "ui/patterns/StatedObjectives.tsx"
 }

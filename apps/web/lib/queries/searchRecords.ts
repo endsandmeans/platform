@@ -1,10 +1,11 @@
 import { rows } from "./client";
 import { filterArgs, param, type Params } from "../research";
 import { routes } from "../../ui/navigation";
-import { currentNameEvidence, currentTypeEvidence, filtered, relationshipFilter } from "./fragments";
-import type { Documentation, SourcePointer } from "./types";
+import { recordEntities, currentNameEvidence, currentTypeEvidence, filtered, relationshipFilter } from "./fragments";
+import type { Documentation, NamedEntity, SourcePointer } from "./types";
 
 type SearchRow = SourcePointer & {
+  entities: NamedEntity[] | null;
   id: string;
   kind: string;
   title: string;
@@ -80,7 +81,7 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
     ), page AS MATERIALIZED (SELECT * FROM hits WHERE $8='' OR (priority,title,kind,id,destination) > (
         SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8
       ) /* metric:search_order */ ORDER BY priority,title,kind,id,destination LIMIT $10)
-      SELECT id,kind,title,CASE WHEN kind='relationship' THEN
+      SELECT ${recordEntities("h")} AS entities, id,kind,title,CASE WHEN kind='relationship' THEN
         (SELECT r.statement_parts FROM api.relationship r WHERE r.id=h.assertion_id) ELSE title_parts END title_parts,
         title_evidence,type_evidence,destination,source_id,assertion_id,classification,matched_field,matched_value,
         objective_ordinal,attribute_id,historical_name,

@@ -1,3 +1,5 @@
+import { StatedPurpose } from "./StatedObjectives";
+import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import { LastDocumented } from "./LastDocumented";
 import { date, param, type Params } from "../../lib/research";
 import { display } from "../format";
@@ -9,7 +11,7 @@ import { SourceMarker } from "../primitives/Citations";
 import { sourceCitation, sharedSourceCitation } from "../citations";
 import { Table } from "../primitives/bootstrap";
 import { EmptyState, ResearchLink, MetricMethodLink } from "../primitives/ResearchContent";
-export function RelationshipTable({ edges, params = {} }: { edges: Edge[]; params?: Params }) {
+export function RelationshipTable({ edges, params = {}, objectives = [] }: { objectives?: StatedObjective[]; edges: Edge[]; params?: Params }) {
   const start = date(param(params, "from")), end = date(param(params, "to"));
   const period = start || end ? copy.networkPeriodRange(display.period(start) ?? copy.periodOpen, display.period(end) ?? copy.periodOpen) : copy.allRecordedDates;
   if (!edges.length)
@@ -57,6 +59,7 @@ export function RelationshipTable({ edges, params = {} }: { edges: Edge[]; param
                   })}
                 />
               )}
+              <StatedPurpose records={objectives} entity={e.subject} />
             </td>
             <td>
               {e.predicate.replaceAll("_", " ")}
@@ -82,6 +85,7 @@ export function RelationshipTable({ edges, params = {} }: { edges: Edge[]; param
                   })}
                 />
               )}
+              <StatedPurpose records={objectives} entity={e.object} />
             </td>
             <td>
               <ResearchLink

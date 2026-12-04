@@ -36,7 +36,6 @@ async function Page({
     attributes,
     events,
     beneficiaries,
-    objectives,
     edges,
     identifiers,
     sources,
@@ -45,7 +44,6 @@ async function Page({
     getEntityAttributes("entity", id),
     getRecordedOutcomes("entity", id),
     getBeneficiaryStatements("entity", id),
-    getStatedObjectives("entity", id),
     getEntityRelationships(id),
     getEntityIdentifiers(id),
     getEntitySources(id),
@@ -53,6 +51,7 @@ async function Page({
       ? getEntityTransferTotals(id)
       : Promise.resolve([]),
   ]);
+  const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
     <RecordProfile
       attributes={attributes}

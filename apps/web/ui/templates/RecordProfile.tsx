@@ -11,7 +11,7 @@ import {
 } from "../patterns/OutcomeEvidence";
 import type { RecordedOutcome } from "../../lib/queries/getRecordedOutcomes";
 import type { BeneficiaryStatement } from "../../lib/queries/getBeneficiaryStatements";
-import { StatedObjectives } from "../patterns/StatedObjectives";
+import { StatedObjectives, StatedPurpose } from "../patterns/StatedObjectives";
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import type { CampaignDeclaration } from "../../lib/queries/getCampaignDeclarations";
 import { BoundaryFinancialMetrics } from "../patterns/BoundaryFinancialMetrics";
@@ -95,6 +95,7 @@ export function RecordProfile({
       <ResearchPage
         section={<CitedValue value={human(e.kind) + copy.profileSectionSuffix} citation={sourceCitation(e.type_evidence)} />}
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
+        lead={<StatedPurpose records={objectives} entity={e.id} />}
         summary={campaign ? (
           <BoundaryFinancialMetrics headline totals={totals} boundary="campaign" params={{ campaign: id }} />
         ) : transferTotals.length ? (
@@ -103,7 +104,7 @@ export function RecordProfile({
       >
         <AttributeSuppressionNotice kind="entity" id={e.id} />
         <EntityAttributes attributes={attributes} />
-        <StatedObjectives records={objectives} />
+        <StatedObjectives records={objectives.filter(o => o.entity_id === id)} />
         <OfficialEventTimeline events={events} />
         <BeneficiaryStatements statements={beneficiaries} />
         {declarations.length > 0 && (
@@ -165,7 +166,7 @@ export function RecordProfile({
           }
         >
           <RelationshipGraph anchorLabel={e.name} anchorId={e.id} edges={edges.slice(0, 12)} />
-          <RelationshipTable edges={edges} />
+          <RelationshipTable objectives={objectives} edges={edges} />
         </ResearchSection>
         <ResearchSection title={copy.profileSourcesHeading}>
           {sources.length ? (

@@ -76,9 +76,9 @@
     },
     {
       "id": "bounded-graph-layout",
-      "version": 2,
+      "version": 3,
       "owner": "apps/web/ui/patterns/RelationshipGraph.tsx",
-      "rule": "Lay out same-size nodes and each assertion separately using the pinned Dagre directed multigraph and registered spacing. Route each assertion with right-angle turns through its Dagre label slot, keeping Dagre's port spread for parallel assertions. Position conveys no ranking."
+      "rule": "Lay out same-size nodes and each assertion separately using the pinned Dagre directed multigraph and registered spacing. Route each assertion with right-angle turns through its Dagre label slot, reserving separate lines for a transfer amount and evidence label and keeping Dagre's port spread for parallel assertions. Position conveys no ranking."
     },
     {
       "id": "visible-path",

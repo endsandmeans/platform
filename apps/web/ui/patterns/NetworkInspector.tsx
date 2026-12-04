@@ -22,6 +22,8 @@ import {
 } from "../primitives/ResearchContent";
 import { CitedValue } from "../primitives/Citations";
 import { PreservedFields } from "./ResearchForms";
+import { StatedPurpose } from "./StatedObjectives";
+import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 
 export function NetworkInspector({
   params,
@@ -29,12 +31,14 @@ export function NetworkInspector({
   selected,
   entity,
   claim,
+  objectives = [],
 }: {
   params: Params;
   edges: Edge[];
   selected: string;
   entity?: Entity;
   claim?: Claim;
+  objectives?: StatedObjective[];
 }) {
   const region = useRef<HTMLElement>(null);
   const selector = useRef<HTMLSelectElement>(null);
@@ -113,6 +117,9 @@ export function NetworkInspector({
                 value={entity.name}
                 citation={sourceCitation(entity)}
               />
+            </BodyText>
+            <BodyText>
+              <StatedPurpose records={objectives} entity={entity.id} />
             </BodyText>
             <ResearchLink
               href={profile(entity)}

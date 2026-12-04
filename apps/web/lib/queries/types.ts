@@ -1,3 +1,5 @@
+export type NamedEntity = SourcePointer & { id: string; name: string };
+
 export type SourcePointer = {
   source_id: string | null;
   source_anchor?: string;
@@ -49,6 +51,7 @@ export type Documentation = {
   status: "unknown" | "dated" | "older" | "uncertain" | "future";
 };
 export type Claim = SourcePointer & {
+  participants: NamedEntity[];
   documentation: Documentation;
   id: string;
   revision: number;

@@ -26,6 +26,8 @@ import { RelationshipTable } from "../../ui/patterns/RelationshipTable";
 import { RelationshipFilterForm } from "../../ui/patterns/ResearchForms";
 import { demo } from "../../lib/dataset";
 import { notFound } from "next/navigation";
+import { getStatedObjectives } from "../../lib/queries/getStatedObjectives";
+import { StatedPurpose } from "../../ui/patterns/StatedObjectives";
 
 import { param, type Params } from "../../lib/research";
 async function Network({
@@ -54,7 +56,10 @@ async function Network({
   const members = Array.from(
     new Set([id, ...edges.flatMap((e) => [e.subject, e.object])]),
   ) /* metric:member_order */.sort();
-  const totals = await getNetworkFinancialTotals(members, p);
+  const [totals, objectives] = await Promise.all([
+    getNetworkFinancialTotals(members, p),
+    getStatedObjectives("entity", members),
+  ]);
   const selected = param(p, "inspect");
   const selectedEdge = edges.find((e) => selected === "claim." + e.id);
   const nodeId = selected.startsWith("entity.") ? selected.slice(7) : "";
@@ -74,6 +79,7 @@ async function Network({
       title={
         <CitedValue value={entity.name} citation={sourceCitation(entity)} />
       }
+      lead={<StatedPurpose records={objectives} entity={id} />}
       description={copy.networkExplorerDescription}
       summary={
         <BoundaryFinancialMetrics
@@ -91,6 +97,7 @@ async function Network({
       />
       {target && (
         <NetworkPathTrace
+          objectives={objectives}
           featured
           params={p}
           focus={id}
@@ -124,6 +131,7 @@ async function Network({
         selected={selected}
         entity={selectedEntity}
         claim={claim}
+        objectives={objectives}
       />
       <NetworkBranchNavigation
         params={p}
@@ -138,6 +146,7 @@ async function Network({
       />
       {!target && (
         <NetworkPathTrace
+          objectives={objectives}
           params={p}
           focus={id}
           edges={edges}
@@ -147,7 +156,7 @@ async function Network({
         />
       )}
       <SupportingText>{copy.networkExplorerLimits}</SupportingText>
-      <RelationshipTable params={p} edges={edges} />
+      <RelationshipTable objectives={objectives} params={p} edges={edges} />
       <BoundaryFinancialMetrics
         totals={totals}
         params={{ ...p, members: members.join(",") }}

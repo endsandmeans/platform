@@ -381,7 +381,7 @@ At the first delivery, verification used HTTP and database checks. The governanc
 
 ## UI governance checkpoint
 
-The [civic ledger inventory and verification](review/2026-12-04-civic-ledger.md) tracks the cross-route design system, the governance gate and the production browser matrix.
+The [civic ledger inventory and verification](review/2026-12-04-civic-ledger.md) tracks the cross-route design system, the governance gate and the production browser matrix. The [entity introduction and graph label review](review/2026-12-04-stated-objective-design.md) records the completed checkpoint for batched objectives, edition-specific citations and graph layout v3. All 152 production browser cases passed. The four-width review covered 120 route and theme combinations with zero axe violations.
 
 1. Inventory the routes, duplicate controls and rendering dependencies. Preserve GET form fields, stable URLs, evidence links, responsive layouts, both color modes and no-JavaScript reading.
 2. Wire the application to named page templates, reusable research patterns, maintained control and graph libraries, and one theme. Give rendered controls stable inspection pointers and document their owners.

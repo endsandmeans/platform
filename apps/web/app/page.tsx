@@ -28,6 +28,8 @@ import { RelationshipTable } from "../ui/patterns/RelationshipTable";
 import { RelationshipFilterForm } from "../ui/patterns/ResearchForms";
 import { param, profile, type Params } from "../lib/research";
 import { demo } from "../lib/dataset";
+import { getStatedObjectives } from "../lib/queries/getStatedObjectives";
+import { StatedPurpose } from "../ui/patterns/StatedObjectives";
 async function Home({
   searchParams,
 }: {
@@ -50,9 +52,10 @@ async function Home({
     depth: String(depth),
     order: metric,
   };
-  const featured = anchor
-    ? await getNetworkRelationships(scope, anchor.id, depth)
-    : [];
+  const [featured, objectives] = await Promise.all([
+    anchor ? getNetworkRelationships(scope, anchor.id, depth) : [],
+    getStatedObjectives("entity", [...anchors.map(e => e.id), ...entities.map(e => e.id), ...edges.slice(0, 24).flatMap(e => [e.subject, e.object])]),
+  ]);
   return (
     <ResearchPage
       section={copy.discoverySection}
@@ -117,6 +120,7 @@ async function Home({
                     after: "",
                   }),
                   description: copy.markUnreconciled(copy.networkRankScore(a.score, metricName(metric)), a.unreconciled),
+                  detail: <StatedPurpose records={objectives} entity={a.id} />,
                   measure: { value: a.score, max: anchors[0].score },
                 }))}
               />
@@ -133,7 +137,7 @@ async function Home({
         }
       />
       <ResearchSection title={copy.relationshipRegisterHeading}>
-        <RelationshipTable params={p} edges={edges.slice(0, 24)} />
+        <RelationshipTable objectives={objectives} params={p} edges={edges.slice(0, 24)} />
         {edges.length === 25 && (
           <ResearchLink
             control="next-relationships-page"
@@ -161,6 +165,7 @@ async function Home({
                 title: e.name,
                 href: profile(e),
                 description: e.kind,
+                detail: <StatedPurpose records={objectives} entity={e.id} />,
               }))}
             />
           ) : (

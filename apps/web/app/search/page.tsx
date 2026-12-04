@@ -1,3 +1,5 @@
+import { EntityPurposes } from "../../ui/patterns/StatedObjectives";
+import { getStatedObjectives } from "../../lib/queries/getStatedObjectives";
 import { LastDocumented } from "../../ui/patterns/LastDocumented";
 import { display } from "../../ui/format";
 import { publishedPage } from "../../lib/publishedPage";
@@ -30,6 +32,7 @@ async function Search({
     searchRecords(p),
     getFilterOptions(),
   ]);
+  const objectives = await getStatedObjectives("entity", hits.flatMap(row => row.entities?.map(e => e.id) ?? []));
   return (
     <ResearchPage
       section={copy.searchIndexSection}
@@ -61,6 +64,7 @@ async function Search({
             entries={hits.map((h) => ({
               id: h.href,
               citation: sourceCitation(h),
+              detail: <EntityPurposes entities={h.entities} records={objectives} showNames={h.destination === "evidence"} />,
               title: display.statement(h.title_parts, h.title),
               titleCitation: h.title_evidence ? sourceCitation(h.title_evidence) : undefined,
               href: h.href,

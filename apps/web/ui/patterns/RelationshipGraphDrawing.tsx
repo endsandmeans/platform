@@ -20,6 +20,7 @@ export type DrawingNode = Destination &
   };
 export type DrawingLink = Destination & {
   label: string;
+  amount: string | null;
   labelX: number;
   labelY: number;
   points: Point[];
@@ -78,9 +79,21 @@ export function RelationshipGraphDrawing({
               link.funding ? undefined : graphLayout.nonfinancialDashes
             }
           />
+          {link.amount && (
+            <g {...slot("graphAmountLabel")}>
+              <Text
+                x={link.labelX}
+                y={link.labelY - graphLayout.labelLineOffset}
+                {...componentOptions.graphAmountLabel}
+              >
+                {link.amount}
+              </Text>
+            </g>
+          )}
+          {link.amount && " "}
           <Text
             x={link.labelX}
-            y={link.labelY}
+            y={link.amount ? link.labelY + graphLayout.labelLineOffset : link.labelY}
             {...componentOptions.graphEvidenceLabel}
           >
             {link.label}
@@ -90,7 +103,7 @@ export function RelationshipGraphDrawing({
     );
   }
   return (
-    <div data-ui="RelationshipGraphDrawing" {...slot("graphDrawing")}>
+    <div data-ui="RelationshipGraphDrawing" data-graph-width={width} {...slot("graphDrawing")}>
       <ScaleSVG width={width} height={height} {...componentOptions.graphScale}>
         <MarkerArrow id={marker} {...componentOptions.graphArrow} />
         <Graph

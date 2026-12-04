@@ -7,6 +7,7 @@ export function ResearchPage({
   title,
   description,
   summary,
+  lead,
   reading = false,
   children,
 }: {
@@ -15,6 +16,7 @@ export function ResearchPage({
   description?: ReactNode;
   reading?: boolean;
   summary?: ReactNode;
+  lead?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -28,6 +30,7 @@ export function ResearchPage({
         <div>
           {section && <p {...slot("sectionLabel")}>{section}</p>}
           <h1 {...slot("pageTitle")}>{title}</h1>
+          {lead && <p {...slot("pageLead")}>{lead}</p>}
           {description && <BodyText>{description}</BodyText>}
         </div>
         {summary}
