@@ -151,13 +151,12 @@ configs.push({
 });
 const unsafe = rule(
   "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-  "Only the sanitized graph adapter accepts markup.",
+  "Render text and native components through React.",
 );
 const spread = rule("JSXSpreadAttribute", "Routes must pass named properties.");
 for (const [files, ignores, extra] of [
   [[web("app/**/*.{tsx,jsx}")], [], [rawRoute, spread, unsafe]],
-  [[web("ui/**/*.{tsx,jsx}")], [web(g.allowedAdapters.graphMarkup)], [unsafe]],
-  [[web(g.allowedAdapters.graphMarkup)], [], []],
+  [[web("ui/**/*.{tsx,jsx}")], [], [unsafe]],
 ])
   configs.push({
     files,

@@ -1,5 +1,7 @@
 # Retain Graphviz for bounded research views
 
+Superseded for rendering by the [dependency license decision](2026-12-04-graph-renderer-license.md). The interaction contract below still applies.
+
 Accepted for the PR #1 discovery slice. Section 13 proposes Cytoscape.js. The current server-rendered graph already provides identity-addressed node and edge links, a bounded reader query, a parallel relationship table and a maintained pan/zoom viewport. Retain that renderer behind RelationshipGraph. A person can open a network, choose a depth, select a relationship and follow its source without initializing a client-side graph model.
 
 | Section 13 interaction | Owner and implementation path |

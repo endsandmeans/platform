@@ -15,7 +15,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 4.2 Objectives | Verified | Exact quotations, publisher codes and distinct disclosure states share one governed profile/source component. Search links a literal match to its source entry. |
 | 4.3 Outcomes and beneficiaries | Verified | Profiles show dated official events with a timing notice and source-classified beneficiary statements. Historical source entries retain their citations. |
 | 4.4 Computation boundary | Verified locally | The required computation gate checks runtime dependency declarations, lockfile entries, product code and registered publisher paths. Every HTTP redirect is checked before it is followed. |
-| Addendum 1 §§5.2–5.16 | In progress | Resume the individual foundation items below after 4.4. |
+| Addendum 1 §§5.2–5.16 | Implemented and checked locally; scale budgets failed | See the individual results below. The publication projection requires its decision before scale. |
 | 5.1 Source selection | Pending | Publish provisional criteria and show weaker, absent and excluded coverage. |
 | 5.2 Reconciliation | Pending | Store publisher controls and tolerance, compare counts and financials, label mismatches. The first transaction import already exists. |
 | 5.3 Last documented | Pending | Show relationship date and age using the precision model and a registered threshold. |
@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| A permissively licensed wrapper can embed a renderer or native library under different terms | Before approving the dependency gate | Compare the lockfile, shipped notices and upstream licenses. Deny unknown components and record unresolved distribution decisions. |
 | A person withheld at the profile can still be reconstructed from shared citations, person-linked edges, URL parameters or exports | Before any demonstration of a person profile | Bind institutional capacity to a current reviewed primary source. Exercise source withdrawal, dependent reads, mixed networks and person-focused downloads. |
 | Formatting money as binary floats can change a cited amount, and local time can move a reported day | Before changing presentation | Exercise exact decimal strings, incomplete periods and two locales. Keep publisher quotations and machine-readable values intact. |
 | An internal schema change can silently change the public row shape or remove a reader grant | Before changing a published view or routine | Freeze the v1 columns, types, function signatures and read permissions. Exercise both reader roles after forward migrations. |
@@ -73,9 +74,15 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.13 Versioned data contract | Verified locally | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
 | 5.14 Central formatting | Verified locally | date and currency formatting in routes, components and copy | Centralize locale and precision handling. Enforce through UI checks. |
 | 5.15 Publication rules for people | Verified locally | core.entity, fixture director, search/graph/export | Require sourced public capacity. Exclude people from bulk exports. |
-| 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
+| 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Dependency gate verification
+
+The license gate checked 343 locked npm entries, five pinned Python packages and the installed bundled-library inventories. The npm audit and the release-specific PyPI check each returned zero advisories. Negative fixtures rejected an indirect package with no license, an incompatible conjunct, an unknown alternative and an unreviewed bundle upgrade. The historical scratch path for the headless executable was absent. With the installed headless runtime, `make DB=native test-http` passed 70 cases and all five HTTP flows. The remaining native gates passed, including 47 Python tests, 18 UI tests and the deterministic-computation checks. An earlier computation scan treated CI dependencies as runtime dependencies. They now have a separate allowlist and the ingestion import gate still rejects them.
+
+Parallel and self-transfer evidence paths are distinct in server-rendered HTML. Keyboard inspection and highlighted paths passed at both viewport sizes. The [graph decision](decisions/2026-12-04-graph-renderer-license.md) identifies the rendering library change and its effect on placement. The scheduled workflow and delivery of GitHub notifications require default-branch configuration. Neither has been observed on the host.
 
 ### Person publication verification
 

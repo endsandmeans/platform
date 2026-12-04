@@ -6,7 +6,7 @@ $headings-font-family: "Iowan Old Style", Georgia, serif;
 $color-mode-type: media-query;
 @import "bootstrap/scss/bootstrap";
 
-// Renderer-specific presentation. Graphviz owns geometry and native SVG links.
+// Renderer-specific presentation. Dagre routes directed edges. visx draws interactive SVG marks.
 [data-ui="RelationshipGraphViewport"] {
   --graph-viewport-min-height: 14rem;
   --graph-viewport-max-height: 32rem;
@@ -21,7 +21,7 @@ $color-mode-type: media-query;
   .graph-drawing {
     width: 100%;
   }
-  svg {
+  .graph-drawing > div > svg {
     width: 100%;
     height: clamp(
       var(--graph-viewport-min-height),
@@ -29,16 +29,13 @@ $color-mode-type: media-query;
       var(--graph-viewport-max-height)
     );
   }
-  .node polygon,
-  .node ellipse {
+  .visx-network-node rect {
     fill: var(--graph-node-fill);
     stroke: var(--graph-node-border);
   }
-  .edge path {
-    stroke: var(--graph-edge-stroke);
-  }
-  .edge polygon {
-    fill: var(--graph-edge-stroke);
+  .visx-network-link path {
+    fill: none;
+    stroke-width: 2;
     stroke: var(--graph-edge-stroke);
   }
   text {
@@ -60,9 +57,5 @@ $color-mode-type: media-query;
   path {
     stroke: var(--bs-link-color);
     stroke-width: 3;
-  }
-  polygon {
-    fill: var(--bs-link-color);
-    stroke: var(--bs-link-color);
   }
 }

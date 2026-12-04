@@ -123,8 +123,9 @@ def main():
             f"{name}: {error}" for error in check_python(path.read_text(), name)
         )
     for path, line in requirements(ROOT):
-        package = re.split(r"[\s<>=!~;\[]", line.strip(), 1)[0].lower()
-        if MODEL.search(package) or package not in POLICY["python_packages"]:
+        package = re.split(r"[\s<>=!~;\[]", line.strip(), maxsplit=1)[0].lower()
+        allowed = POLICY["python_check_packages"] if path == ROOT / "requirements-checks.txt" else POLICY["python_packages"]
+        if MODEL.search(package) or package not in allowed:
             errors.append(f"{path.name}: unregistered product dependency {package}")
     for method in POLICY["methods"]:
         if (

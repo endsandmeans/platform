@@ -25,6 +25,7 @@ export function ResearchLink({
   href,
   children,
   current,
+  accessibleName,
   presentation,
   download,
 }: {
@@ -32,6 +33,7 @@ export function ResearchLink({
   href: string;
   children: ReactNode;
   current?: boolean;
+  accessibleName?: string;
   presentation?: "skipLink" | "brandLink";
   download?: boolean;
 }) {
@@ -47,6 +49,7 @@ export function ResearchLink({
       data-ui="ResearchLink"
       data-control={control}
       href={href}
+      aria-label={accessibleName}
       aria-current={current ? "page" : undefined}
     >
       {children}

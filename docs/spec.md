@@ -1490,7 +1490,7 @@ The core software is licensed under AGPL-3.0.
 
 Maintain the existing license and appropriate copyright notices.
 
-Do not introduce dependencies incompatible with the project license.
+The required dependency gate checks the full JavaScript lock, active pinned Python dependencies and reviewed embedded libraries against the project’s AGPL-3.0-only admission policy. Unknown and incompatible licenses fail. See [dependency review](operations/dependency-review.md).
 
 Proposed licensing arrangements for other assets:
 

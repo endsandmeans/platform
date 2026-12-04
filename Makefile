@@ -13,7 +13,7 @@ setup: setup-python
 setup-python:
 	install -d -m 700 .local
 	$(PYTHON) -m venv .local/python
-	$(PROJECT_PYTHON) -m pip --disable-pip-version-check --cache-dir .scratch/pip install --only-binary=:all: -r requirements.txt
+	$(PROJECT_PYTHON) -m pip --disable-pip-version-check --cache-dir .scratch/pip install --only-binary=:all: -r requirements.txt -r requirements-checks.txt
 
 dev:
 	$(PROJECT_PYTHON) scripts/db.py web
@@ -21,7 +21,11 @@ dev:
 demo:
 	$(PROJECT_PYTHON) scripts/db.py demo
 
-test: test-computation test-ui test-data test-http
+test: test-licenses test-computation test-ui test-data test-http
+
+.PHONY: test-licenses
+test-licenses:
+	$(PROJECT_PYTHON) -m scripts.check_licenses
 
 .PHONY: test-computation
 test-computation:

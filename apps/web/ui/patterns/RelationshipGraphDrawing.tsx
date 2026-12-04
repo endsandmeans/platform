@@ -1,0 +1,56 @@
+"use client";
+import { useId } from "react";
+import { Graph } from "@visx/network";
+import { ScaleSVG } from "@visx/responsive";
+import { LinePath, Bar } from "@visx/shape";
+import { MarkerArrow } from "@visx/marker";
+import { Text } from "@visx/text";
+import { curveBasis } from "@visx/curve";
+import { slot, componentOptions } from "../appearance";
+import { ResearchLink } from "../primitives/ResearchContent";
+import { graphLayout } from "./graphSettings";
+
+type Point = { x: number; y: number };
+type Destination = { href: string; accessibleName: string };
+export type DrawingNode = Destination & Point & {
+  label: string; control: "inspect-network-node" | "open-graph-node";
+};
+export type DrawingLink = Destination & {
+  points: Point[]; funding: boolean; highlighted: boolean;
+  control: "inspect-network-edge" | "inspect-graph-edge";
+};
+
+function renderNode({node}: {node: DrawingNode}) {
+  return (
+    <ResearchLink control={node.control} href={node.href} accessibleName={node.accessibleName}>
+      <Bar x={-graphLayout.nodeWidth/2} y={-graphLayout.nodeHeight/2}
+        width={graphLayout.nodeWidth} height={graphLayout.nodeHeight} />
+      <Text {...componentOptions.graphNodeLabel}>{node.label}</Text>
+    </ResearchLink>
+  );
+}
+
+export function RelationshipGraphDrawing({nodes, links, width, height}: {
+  nodes: DrawingNode[]; links: DrawingLink[]; width: number; height: number;
+}) {
+  const marker = useId();
+  function renderLink({link}: {link: DrawingLink}) {
+    return (
+      <g {...slot(link.highlighted ? "networkPathEdge" : "graphEvidenceEdge")}>
+        <ResearchLink control={link.control} href={link.href} accessibleName={link.accessibleName}>
+          <LinePath data={link.points} x={point => point.x} y={point => point.y}
+            curve={curveBasis} markerEnd={"url(#" + marker + ")"}
+            strokeDasharray={link.funding ? undefined : graphLayout.nonfinancialDashes} />
+        </ResearchLink>
+      </g>
+    );
+  }
+  return (
+    <div data-ui="RelationshipGraphDrawing" {...slot("graphDrawing")}>
+      <ScaleSVG width={width} height={height} {...componentOptions.graphScale}>
+        <MarkerArrow id={marker} {...componentOptions.graphArrow} />
+        <Graph graph={{nodes,links}} linkComponent={renderLink} nodeComponent={renderNode}/>
+      </ScaleSVG>
+    </div>
+  );
+}

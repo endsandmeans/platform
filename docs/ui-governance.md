@@ -33,7 +33,7 @@ Controls repeated in multiple places keep the same action name. Use the enclosin
 | URL builders and preserved query fields | [Navigation](../apps/web/ui/navigation.ts) |
 | Product name, tagline and description | [Brand](../apps/web/ui/brand.ts) |
 
-React Bootstrap supplies form fields, buttons, responsive tables, alerts and containers. Bootstrap supplies its theme and utility scales. Native GET forms and hyperlinks retain keyboard and server-rendered navigation. Graphviz computes layout and SVG on the server. The renderer filters that SVG to drawing elements and local record links before rendering it. React Zoom Pan Pinch handles viewport interaction. See the [Bootstrap components](https://react-bootstrap.github.io/), [Viz.js API](https://viz-js.com/api/) and [viewport library](https://github.com/BetterTyped/react-zoom-pan-pinch).
+React Bootstrap supplies form fields, buttons, responsive tables, alerts and containers. Bootstrap supplies its theme and utility scales. Native GET forms and hyperlinks retain keyboard and server-rendered navigation. Dagre places nodes and routes distinct assertions on the server. The registered visx drawing renders those coordinates with escaped React labels and named local links. React Zoom Pan Pinch handles viewport interaction. See the [Bootstrap components](https://react-bootstrap.github.io/), [visx components](https://airbnb.io/visx/) and [viewport library](https://github.com/BetterTyped/react-zoom-pan-pinch).
 
 ## Contribution contract
 
@@ -60,7 +60,7 @@ The adapter exports Next Link and React Bootstrap form controls, navigation, lis
 - ResearchLink binds the maintained link to an action pointer. SourceMarker opens a full citation or calculation ledger. CitedValue pairs the marker with the value and its evidence class or uncertainty.
 - ResearchSection, BodyText and SupportingText own semantic section headings and paragraphs. RecordFields and MetricGroup use native definition lists for label/value associations. RelationshipTable owns column headers and cell scope inside the maintained table. React Bootstrap has no equivalent domain semantics.
 - RecordList and DiscoveryColumns compose maintained lists and responsive grids. AtlasShell and ResearchPage own document landmarks, headings and reading order. RecordProfile owns the campaign boundary and the placement of record evidence.
-- RelationshipGraph admits only known record destinations and drawing attributes from Graphviz. Its SVG and accessible table share record identities. See the [graph decision](decisions/2026-12-03-bounded-graph-rendering.md).
+- RelationshipGraph links only to registered record destinations. Dagre owns placement and visx owns drawing. For geometry and zoom limits use pointers such as `graphLayout.nodeWidth`, `graphLayout.spacing.ranksep` and `graphZoom.maximum`. Its SVG and accessible table share record identities. See the [graph decision](decisions/2026-12-04-graph-renderer-license.md).
 
 ## Enforcement and review
 

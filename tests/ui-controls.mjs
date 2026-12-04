@@ -289,3 +289,22 @@ test("a shortened graph label is part of its full accessible name", async () => 
   assert.ok(link.getAttribute("aria-label").includes(full));
   w.close();
 });
+
+test("parallel relationships and self-transfers have distinct directed evidence paths", () => {
+  const first = { id: "first", subject: "a", object: "b", src: "Alpha", dst: "Beta", predicate: "funds" };
+  const edges = [first, { ...first, id: "second" },
+    { ...first, id: "loop", object: "a", dst: "Alpha", predicate: "member_of" }];
+  const w = html(RelationshipGraph({ edges, highlighted: ["second"] }));
+  try {
+    const paths = edges.map(edge => w.document.querySelector('[href="/evidence/' + edge.id + '"] path'));
+    assert.equal(new Set(paths.map(path => path.getAttribute("d"))).size, 3);
+    for (const path of paths) {
+      assert.ok(path.getAttribute("d").length > 25);
+      assert.ok(w.document.getElementById(path.getAttribute("marker-end").slice(5, -1)));
+    }
+    assert.ok(paths[1].closest(".network-path-edge"));
+    assert.ok(paths[2].getAttribute("stroke-dasharray"));
+  } finally {
+    w.close();
+  }
+});

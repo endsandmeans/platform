@@ -3,16 +3,16 @@ import { copy } from "../copy";
 import { appearance, slot, componentOptions } from "../appearance";
 import { SourceMarker } from "../primitives/Citations";
 import { displayedRecordsCitation } from "../citations";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { Card, CardHeader, ButtonGroup, Button } from "../primitives/bootstrap";
 import { graphZoom } from "./graphSettings";
 export function RelationshipGraphViewport({
-  svg,
+  children,
   entities,
   relationships,
 }: {
-  svg: string;
+  children: ReactNode;
   entities: number;
   relationships: number;
 }) {
@@ -77,10 +77,7 @@ export function RelationshipGraphViewport({
                 tabIndex: 0,
               }}
             >
-              <div
-                {...slot("graphDrawing")}
-                dangerouslySetInnerHTML={{ __html: svg }}
-              />
+              {children}
             </TransformComponent>
           </>
         )}

@@ -51,6 +51,12 @@
       "rule": "Order edges by stable ID, cap neighbors at eight, and traverse up to the configured depth."
     },
     {
+      "id": "bounded-graph-layout",
+      "version": 1,
+      "owner": "apps/web/ui/patterns/RelationshipGraph.tsx",
+      "rule": "Lay out same-size nodes and each assertion separately using the pinned Dagre directed multigraph and registered spacing. Position conveys no ranking."
+    },
+    {
       "id": "visible-path",
       "version": 1,
       "owner": "apps/web/lib/networkPath.ts",
@@ -64,16 +70,22 @@
     }
   ],
   "reviewed_runtime_packages": [
-    "@viz-js/viz",
+    "@dagrejs/dagre",
+    "@visx/curve",
+    "@visx/marker",
+    "@visx/network",
+    "@visx/responsive",
+    "@visx/shape",
+    "@visx/text",
     "bootstrap",
     "next",
     "pg",
     "react",
     "react-bootstrap",
     "react-dom",
-    "react-zoom-pan-pinch",
-    "sanitize-html"
+    "react-zoom-pan-pinch"
   ],
+  "python_check_packages": ["boolean.py", "license-expression", "packaging"],
   "python_packages": ["psycopg", "psycopg-binary"],
   "publisher_origins": {
     "www.fec.gov": [

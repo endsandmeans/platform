@@ -14,15 +14,20 @@
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@viz-js/viz": "3.31.0",
+    "@dagrejs/dagre": "3.1.4",
+    "@visx/curve": "4.0.0",
+    "@visx/marker": "4.0.0",
+    "@visx/network": "4.0.0",
+    "@visx/responsive": "4.0.0",
+    "@visx/shape": "4.0.0",
+    "@visx/text": "4.0.0",
     "bootstrap": "5.3.9",
     "next": "16.5.0",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-bootstrap": "2.10.10",
     "react-dom": "19.3.1",
-    "react-zoom-pan-pinch": "4.4.0",
-    "sanitize-html": "2.18.2"
+    "react-zoom-pan-pinch": "4.4.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -31,7 +36,6 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@types/sanitize-html": "2.16.2",
     "@typescript-eslint/parser": "8.74.0",
     "eslint": "10.16.0",
     "jsdom": "29.1.1",

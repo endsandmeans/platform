@@ -2,6 +2,7 @@
 export const appearance = {
   metricMethodLink: "d-block text-body-secondary mb-1",
   publicationVersion: "ms-1 text-body-secondary text-break",
+  graphEvidenceEdge: "graph-evidence-edge",
   networkPathEdge: "network-path-edge",
   networkInspectForm: "d-flex flex-wrap align-items-center gap-2 mb-3",
   citationMarker: "citation-marker",
@@ -77,6 +78,9 @@ export const componentOptions = {
   directoryGrid: { xs: 1, sm: 2, lg: 3 },
   recordList: { variant: "flush" as const },
   emptyState: { variant: "light" as const },
+  graphNodeLabel: { textAnchor: "middle" as const, verticalAnchor: "middle" as const, fontSize: 12 },
+  graphArrow: { size: 6, strokeWidth: 1, fill: "context-stroke" },
+  graphScale: { preserveAspectRatio: "xMidYMid meet" },
   graphZoomButton: { size: "sm" as const },
   relationshipTable: { responsive: true, hover: true },
 };

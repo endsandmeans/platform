@@ -26,6 +26,23 @@ for (const [kind, map, file] of [
   ["copy", copyKeys, g.copy],
 ])
   for (const [name, line] of map) entries.push({ kind, name, file, line });
+const settings = ts.createSourceFile(g.graphSettings, readFileSync(join(root, g.graphSettings), "utf8"), ts.ScriptTarget.Latest, true);
+function recordSettings(prefix, object) {
+  if (ts.isAsExpression(object)) return recordSettings(prefix, object.expression);
+  if (!ts.isObjectLiteralExpression(object)) return;
+  for (const field of object.properties) {
+    if (!ts.isPropertyAssignment(field)) continue;
+    const name = prefix + "." + field.name.getText(settings);
+    entries.push({kind: "setting", name, file: g.graphSettings,
+      line: settings.getLineAndCharacterOfPosition(field.name.getStart(settings)).line + 1});
+    recordSettings(name, field.initializer);
+  }
+}
+for (const statement of settings.statements) {
+  if (!ts.isVariableStatement(statement)) continue;
+  for (const item of statement.declarationList.declarations)
+    if (item.initializer) recordSettings(item.name.getText(settings), item.initializer);
+}
 const formatter = ts.createSourceFile(g.displayFormat, readFileSync(join(root, g.displayFormat), "utf8"), ts.ScriptTarget.Latest, true);
 function formatEntries(node) {
   if (ts.isReturnStatement(node) && node.expression && ts.isObjectLiteralExpression(node.expression)) {

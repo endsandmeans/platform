@@ -37,5 +37,6 @@
   "PublishedDataScope": "ui/primitives/PublishedDataVersion.tsx",
   "PublishedDataVersion": "ui/primitives/PublishedDataVersion.tsx",
   "MetricMethodLink": "ui/primitives/ResearchContent.tsx",
-  "MetricDefinitionFields": "ui/patterns/MetricDefinitionFields.tsx"
+  "MetricDefinitionFields": "ui/patterns/MetricDefinitionFields.tsx",
+  "RelationshipGraphDrawing": "ui/patterns/RelationshipGraphDrawing.tsx"
 }
