@@ -10,7 +10,8 @@
     "documentation": "https://www.fec.gov/campaign-finance-data/committee-master-file-description/",
     "use_guidance": "https://www.fec.gov/updates/sale-or-use-contributor-information/",
     "terms_key": "fec",
-    "terms_manifest": "terms/fec.json"
+    "terms_manifest": "terms/fec.json",
+    "filing_jurisdiction_version": "00000000-0000-0000-0003-000000000001"
   },
   "irs": {
     "publisher": "Internal Revenue Service",
@@ -23,6 +24,7 @@
     "documentation": "https://www.irs.gov/charities-non-profits/form-990-series-downloads",
     "use_guidance": "https://www.irs.gov/pub/irs-pdf/p5891.pdf",
     "terms_key": "irs",
-    "terms_manifest": "terms/irs.json"
+    "terms_manifest": "terms/irs.json",
+    "filing_jurisdiction_version": "00000000-0000-0000-0003-000000000001"
   }
 }

@@ -61,6 +61,8 @@ export const copy = {
     "The drawing shows up to 12 documented relationships around the highest-ranked anchor in the selected scope.",
   filteredNetworkEmpty: "No documented networks match this scope.",
   rankedNetworkAnchorsHeading: "Networks by anchor",
+  geographicCode: (scheme: string, code: string) =>
+    scheme + " · " + code + " · ",
   networkRankingLabel: "Order network anchors",
   networkRankLabels: {
     documented_links: "Documented relationships",

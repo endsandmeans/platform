@@ -20,5 +20,15 @@
   "requires_legal_review": true,
   "open_questions": "Confirm third-party rights before expanding or publishing the index. Prepared status covers bounded local nonprofit index samples only. No returns, redistribution or export.",
   "official_government": true,
-  "bounded_sample_limit": 30
+  "bounded_sample_limit": 30,
+  "reference_geography": {
+    "scope": "One country-code mapping for the existing federal filing jurisdiction. No additional filing subjects or country list are collected.",
+    "reference_url": "https://www.irs.gov/instructions/i8975",
+    "locator": "Schedule A, Part I, Tax Jurisdiction Information",
+    "accessed_on": "2026-12-04",
+    "terms_url": "https://www.irs.gov/about-irs/use-of-content-from-irsgov",
+    "attribution": "Source: Internal Revenue Service, Instructions for Form 8975, Schedule A.",
+    "allow_display": "Bounded local sample only",
+    "allow_export": false
+  }
 }

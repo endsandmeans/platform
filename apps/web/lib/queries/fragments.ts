@@ -10,5 +10,5 @@ export const filtered = `SELECT r.* FROM api.relationship r WHERE
   AND ($3::date IS NULL OR r.effective_from <= $3)
   AND ($2::date IS NULL OR $3::date IS NULL OR $2 <= $3)
   AND (($4::text IS NULL AND $5::text IS NULL) OR EXISTS
-   (SELECT FROM api.place p WHERE p.assertion_id=r.id AND ($4 IS NULL OR p.place=$4)
+   (SELECT FROM api.place p WHERE p.assertion_id=r.id AND api.matches_place($4,p.place_id,p.place)
    AND ($5 IS NULL OR p.role=$5)))`;

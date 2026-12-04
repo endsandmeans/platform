@@ -66,7 +66,7 @@ export default async function Home({
       }
     >
       <RelationshipFilterForm params={p} options={options} />
-      <NetworkDiscoveryControls params={p} />
+      <NetworkDiscoveryControls params={p} options={options} />
       <DiscoveryColumns
         network={
           <ResearchSection

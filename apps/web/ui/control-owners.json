@@ -59,5 +59,6 @@
   "next-search-results": "app/search/page.tsx",
   "first-search-results": "app/search/page.tsx",
   "open-ranked-network": "app/page.tsx",
-  "select-network-ranking": "ui/patterns/NetworkDiscoveryControls.tsx"
+  "select-network-ranking": "ui/patterns/NetworkDiscoveryControls.tsx",
+  "open-geographic-reference": "ui/patterns/ResearchForms.tsx"
 }

@@ -1,3 +1,4 @@
+import type { FilterOption } from "../../lib/queries/getFilterOptions";
 import {
   anchorMetric,
   anchorMetrics,
@@ -13,13 +14,18 @@ import { NetworkDepthNavigation } from "./NetworkDepthNavigation";
 import { slot } from "../appearance";
 export function NetworkDiscoveryControls({
   params,
+  options,
   action = routes.atlas,
 }: {
   params: Params;
+  options: FilterOption[];
   action?: string;
 }) {
   const metric = anchorMetric(params),
     depth = networkDepth(params);
+  const place = param(params, "place");
+  const placeLabel =
+    options.find((o) => o.key === "place" && o.value === place)?.label ?? place;
   const from = date(param(params, "from")),
     to = date(param(params, "to"));
   return (
@@ -51,7 +57,7 @@ export function NetworkDiscoveryControls({
                 to || copy.periodOpen,
               )
             : copy.allRecordedDates,
-          param(params, "place") || copy.allRecordedPlaces,
+          placeLabel || copy.allRecordedPlaces,
           param(params, "role") || copy.allGeographicRoles,
           param(params, "category") || copy.allDocumentedRelationships,
         )}

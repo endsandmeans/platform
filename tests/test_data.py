@@ -130,6 +130,28 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(self.query(f"SELECT kind FROM api.entity WHERE id='{uid(8)}'"),"cluster")
         self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship WHERE predicate='member_of' AND object='{uid(8)}'"),"0")
 
+    def test_geographic_references_boundaries_and_legacy_filters(self):
+        version="00000000-0000-0000-0004-000000000002"
+        place="00000000-0000-0000-0002-000000000002"
+        self.assertEqual(self.query(f"SELECT p.code,r.code FROM api.geographic_reference p JOIN api.geographic_reference r ON r.place_id=p.parent_id WHERE p.version_id='{version}'"),"FC-N|FC")
+        for selector in [place,"Fictional North"]:
+            self.assertEqual(self.query(f"SELECT id FROM api.list_relationships('funds',NULL,NULL,'{selector}','funding_origin')"),uid(202))
+        self.assertEqual(self.query("SELECT count(*) FROM api.geographic_reference","em_reader"),"0")
+        for sql,reason in [
+            (f"UPDATE core.geographic_version SET valid_to='2000-01-01' WHERE id='{version}'","exclude an existing"),
+            (f"INSERT INTO core.geographic_version SELECT (jsonb_populate_record(NULL::core.geographic_version,to_jsonb(v)||jsonb_build_object('id','{uid(861)}','valid_from','2026-01-01'))).* FROM core.geographic_version v WHERE id='{version}'","overlap"),
+        ]:
+            with self.assertRaisesRegex(RuntimeError,reason):
+                psql(sql,self.db)
+        self.assertEqual(psql(f"""BEGIN;
+           UPDATE core.geographic_version SET valid_to='2025-12-31' WHERE id='{version}';
+           INSERT INTO core.geographic_version SELECT (jsonb_populate_record(NULL::core.geographic_version,
+             to_jsonb(v)||jsonb_build_object('id','{uid(861)}','name','Fictional Northern District','valid_from','2026-01-01','valid_to',NULL))).*
+             FROM core.geographic_version v WHERE id='{version}';
+           SET LOCAL ROLE em_demo_reader;
+           SELECT count(DISTINCT version_id),count(DISTINCT place_id) FROM api.geographic_reference WHERE place_id='{place}';
+           SELECT place FROM api.place WHERE role='funding_origin' AND assertion_id='{uid(202)}'; ROLLBACK""",self.db).stdout.strip(),"2|1\nFictional North")
+
     def test_filters_distinguish_geographic_roles_dates_and_categories(self):
         for role,claim in [("funding_origin",202),("activity",203)]:
             self.assertEqual(self.query(f"SELECT id FROM api.list_relationships('funds','2025-04-01','2025-04-01','Fictional North','{role}')"),uid(claim))

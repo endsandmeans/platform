@@ -504,12 +504,14 @@ if (demo)
     await expect(anchor).toHaveAttribute("href", /depth=2/);
     await page
       .locator('[data-control="filter-geography"]')
-      .selectOption("Fictional North");
+      .selectOption({ label: "Fictional North" });
     await page
       .locator('[data-control="filter-geographic-role"]')
       .selectOption("funding_origin");
     await page.locator('[data-control="apply-relationship-filters"]').click();
     await expect(anchors).toHaveCount(2);
+    await expect(page).toHaveURL(/place=00000000-0000-0000-0002-000000000002/);
+    await expect(page.getByText(/fictional · FC-N/)).toBeVisible();
     await anchor.click();
     await expect(
       page.getByRole("heading", {

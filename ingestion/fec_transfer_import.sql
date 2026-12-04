@@ -42,7 +42,7 @@ SELECT a.dataset,a.id,i.data->>'namespace',t.transaction_key,a.revision,t.amount
 FROM transfers t JOIN core.assertion a ON a.dataset='public_record' AND a.id=t.id CROSS JOIN incoming i;
 INSERT INTO core.citation SELECT 'public_record',a.id,t.bulk_id,'supports',t.bulk_locator FROM transfers t
 JOIN core.assertion a ON a.dataset='public_record' AND a.id=t.id;
-INSERT INTO core.geography SELECT 'public_record',a.id,'United States','filing_jurisdiction' FROM transfers t
+INSERT INTO core.geography(dataset,assertion_id,place_version_id,role) SELECT 'public_record',a.id,(i.data->>'filing_jurisdiction_version')::uuid,'filing_jurisdiction' FROM transfers t CROSS JOIN incoming i
 JOIN core.assertion a ON a.dataset='public_record' AND a.id=t.id;
 
 -- Keep the old assertion and transaction immutable. The standard latest-revision

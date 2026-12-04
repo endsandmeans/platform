@@ -26,5 +26,6 @@
     "sha256": "6eb4d1a12d99aada6424958638550aa12917f9f8a26ffec51c5127544a99fabe"
   },
   "terms_key": "fec",
-  "terms_manifest": "terms/fec.json"
+  "terms_manifest": "terms/fec.json",
+  "filing_jurisdiction_version": "00000000-0000-0000-0003-000000000001"
 }

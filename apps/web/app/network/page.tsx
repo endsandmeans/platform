@@ -80,7 +80,11 @@ export default async function Network({
         action={routes.network}
       />
       {param(p, "basis") === "documented" ? (
-        <NetworkDiscoveryControls params={p} action={routes.network} />
+        <NetworkDiscoveryControls
+          params={p}
+          options={options}
+          action={routes.network}
+        />
       ) : (
         <NetworkDepthNavigation params={p} depth={depth} />
       )}

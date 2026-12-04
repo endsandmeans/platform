@@ -103,7 +103,7 @@ INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,objec
  'Index or registration entry only. A transaction, objective or coordinated campaign requires separate evidence.',
  '1',s.id,{literal(key)} FROM core.source_record s WHERE s.dataset='public_record' AND s.id='{record_id}'
  ON CONFLICT (dataset,id) DO NOTHING;
-INSERT INTO core.geography VALUES ('public_record','{claim_id}','United States','filing_jurisdiction')
+INSERT INTO core.geography(dataset,assertion_id,place_version_id,role) VALUES ('public_record','{claim_id}',{literal(cfg['filing_jurisdiction_version'])}::uuid,'filing_jurisdiction')
  ON CONFLICT DO NOTHING;""")
     statements.append(f"""INSERT INTO core.import_run(dataset,source,period,jurisdiction,archive_sha256,
  sample_rule,eligible_count,selected_count,terms_key) VALUES ('public_record',{literal(source)},{literal(cfg['period'])},

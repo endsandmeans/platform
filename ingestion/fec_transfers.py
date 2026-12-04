@@ -434,7 +434,7 @@ def build_payload(register, eligible, selected, filings, details, config):
         "rule": SAMPLE_RULE,
         "namespace": "FEC Schedule B 2017-2018 24G",
         "limitations": "A reported committee transfer does not establish the original funding source, intent or campaign participation. Verified against the pinned filing-status and item snapshots.",
-        **{k: config[k] for k in ("source", "publisher", "period", "jurisdiction")},
+        **{k: config[k] for k in ("source", "publisher", "period", "jurisdiction", "filing_jurisdiction_version")},
     }
 
 

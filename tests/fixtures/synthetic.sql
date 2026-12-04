@@ -45,9 +45,9 @@ FROM (VALUES
     (203,'G2',1,100.00,'USD','research_grant'),(204,'G3',1,5.25,'USD','transfer'),
     (205,'G4',1,NULL,'USD','advocacy_grant'),(212,'C1',1,19.99,'EUR','government_contract')
 ) AS v(n,key,ver,amount,ccy,cat) ON CONFLICT DO NOTHING;
-INSERT INTO core.geography VALUES
-    ('synthetic',pg_temp.fixture_id(202),'Fictional North','funding_origin'),
-    ('synthetic',pg_temp.fixture_id(202),'Fictional South','activity'),
-    ('synthetic',pg_temp.fixture_id(203),'Fictional North','activity')
+INSERT INTO core.geography(dataset,assertion_id,place_version_id,role) VALUES
+    ('synthetic',pg_temp.fixture_id(202),'00000000-0000-0000-0004-000000000002','funding_origin'),
+    ('synthetic',pg_temp.fixture_id(202),'00000000-0000-0000-0004-000000000003','activity'),
+    ('synthetic',pg_temp.fixture_id(203),'00000000-0000-0000-0004-000000000002','activity')
 ON CONFLICT DO NOTHING;
 COMMIT;
