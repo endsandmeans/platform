@@ -28,5 +28,14 @@
     "definition": "code_definition",
     "status": "disclosure",
     "undisclosed_value": "Not disclosed"
+  },
+  "outcome_event_fields": {
+    "entries": "official_events",
+    "publishers": [
+      "Fictional civic register"
+    ]
+  },
+  "beneficiary_fields": {
+    "entries": "beneficiary_statements"
   }
 }

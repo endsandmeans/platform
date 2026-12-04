@@ -142,7 +142,7 @@ The original organization's documented strategic interest may concern the candid
 
 The platform should be capable of documenting and exploring the complete chain:
 
-Original funder → intermediary → advocacy organization → public messaging → political target → potential outcome.
+Trace source-documented transfers and activities through their named participants. Show an official dated event separately on a timeline. A financial or activity path never ends in an assertion that it caused an outcome.
 
 However, it must distinguish between:
 

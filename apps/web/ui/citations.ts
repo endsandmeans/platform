@@ -1,6 +1,6 @@
 import {
   routes,
-  objectiveEntryId,
+  sourceEntryId,
   filterFields,
   queryValue,
   type Params,
@@ -11,6 +11,11 @@ export type Citation =
   | { kind: "calculation"; href: string; partial: boolean; version: "1" };
 export function sourceCitation(row: SourcePointer): Citation | null {
   if (!row.source_id) return null;
+  const anchor =
+    row.source_anchor ??
+    (row.objective_ordinal
+      ? sourceEntryId("objective", row.objective_ordinal)
+      : null);
   return {
     kind: "source",
     sourceId: row.source_id,
@@ -20,9 +25,7 @@ export function sourceCitation(row: SourcePointer): Citation | null {
       (row.assertion_id
         ? "?assertion=" + encodeURIComponent(row.assertion_id)
         : "") +
-      (row.objective_ordinal
-        ? "#" + objectiveEntryId(row.objective_ordinal)
-        : ""),
+      (anchor ? "#" + anchor : ""),
   };
 }
 export function calculationCitation(

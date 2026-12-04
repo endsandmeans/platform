@@ -1,3 +1,5 @@
+import { getRecordedOutcomes } from "../../../lib/queries/getRecordedOutcomes";
+import { getBeneficiaryStatements } from "../../../lib/queries/getBeneficiaryStatements";
 import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
 import { getCampaignDeclarations } from "../../../lib/queries/getCampaignDeclarations";
 import { notFound } from "next/navigation";
@@ -19,17 +21,29 @@ export default async function Page({
   const [e] = await getEntity(id);
   if (!e) notFound();
   if (e.kind !== "campaign") notFound();
-  const [objectives, edges, identifiers, sources, totals, declarations] =
-    await Promise.all([
-      getStatedObjectives("entity", id),
-      getEntityRelationships(id),
-      getEntityIdentifiers(id),
-      getEntitySources(id),
-      getCampaignFinancialTotals(id),
-      getCampaignDeclarations(id),
-    ]);
+  const [
+    events,
+    beneficiaries,
+    objectives,
+    edges,
+    identifiers,
+    sources,
+    totals,
+    declarations,
+  ] = await Promise.all([
+    getRecordedOutcomes("entity", id),
+    getBeneficiaryStatements("entity", id),
+    getStatedObjectives("entity", id),
+    getEntityRelationships(id),
+    getEntityIdentifiers(id),
+    getEntitySources(id),
+    getCampaignFinancialTotals(id),
+    getCampaignDeclarations(id),
+  ]);
   return (
     <RecordProfile
+      events={events}
+      beneficiaries={beneficiaries}
       objectives={objectives}
       e={e}
       edges={edges}

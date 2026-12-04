@@ -13,7 +13,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | Revised local terms gate | Done | Distinguish prepared government samples from public deployment and distribution. Preserve the sampled rows and drift flags. |
 | 4.1 Computed networks | Verified | Homepage ranks documented connections without a campaign. The network ledger uses its displayed endpoints, filters and currency. Campaign pages require a source declaration. |
 | 4.2 Objectives | Verified | Exact quotations, publisher codes and distinct disclosure states share one governed profile/source component. Search links a literal match to its source entry. |
-| 4.3 Outcomes and beneficiaries | Pending | Require sourced official events and explicit beneficiary statements. Apply the standing timing note. |
+| 4.3 Outcomes and beneficiaries | Verified | Profiles show dated official events with a timing notice and source-classified beneficiary statements. Historical source entries retain their citations. |
 | 4.4 Computation boundary | Pending | Register deterministic methods and block model dependencies and service calls in application and ingestion CI. |
 | Addendum 1 §§5.2–5.16 | Pending | Resume the individual foundation items below after 4.4. |
 | 5.1 Source selection | Pending | Publish provisional criteria and show weaker, absent and excluded coverage. |
@@ -34,6 +34,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | --- | --- | --- |
 | A local review login could be reused for a hosted service | Before restoring any prepared source | Separate the local database grant and reject the local credential without an explicit loopback startup context. |
 | An objectives extractor could display a code definition from another publisher, publish a paraphrase or turn an empty field into a statement of nondisclosure | Before exposing an objective field | Read the source version’s exact permitted fields, require the publisher’s complete code definition and verify both missing and explicit nondisclosure. |
+| A dated event beside payments can imply causal success, and a third party’s statement can be mistaken for an official finding | Before showing events or beneficiaries | Restrict events to the issuing authority, disclose timing on every mixed profile, and carry the original publisher’s source type on each beneficiary statement. |
 | A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
 | Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
 | A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
@@ -60,6 +61,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Pending | .github/workflows/check.yml, package-lock and Python dependencies | Add the new dependency license gate and vulnerability alerts. Verify prohibited and unrecognized licenses fail. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Official event and beneficiary verification
+
+`make DB=native test` passed 12 UI tests, 20 database and connector tests, the production build, both HTTP research paths and 64 browser cases. An organization and a source-declared campaign both show the standing timing notice beside their financial information. Readers can open an event or a secondary-source beneficiary statement at its version and locator. Invalid dates, unsupported event types, unofficial publishers, missing statements and generic causal edges fail the publication checks. The original assertion schema lists control and coordination as available predicates. Neither ingestion module assigns either predicate, and the local database had zero such rows. A citation regression check caught a callback receiving an array index in place of a source fragment. Source fragments now belong to the source pointer.
 
 ### Objective verification
 

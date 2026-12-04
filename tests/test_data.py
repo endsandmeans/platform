@@ -44,7 +44,7 @@ class DataLayer(unittest.TestCase):
             source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
         source_terms.mirror(self.db)
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
-        self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|5")
+        self.assertEqual(self.query("SELECT bool_and(export_allowed),count(*) FROM api.source"),"t|7")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
     def test_migrations_repeat_and_reject_drift(self):

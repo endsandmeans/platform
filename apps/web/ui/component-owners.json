@@ -27,5 +27,7 @@
   "NetworkPathTrace": "ui/patterns/NetworkPathTrace.tsx",
   "NetworkDiscoveryControls": "ui/patterns/NetworkDiscoveryControls.tsx",
   "BoundaryFinancialMetrics": "ui/patterns/BoundaryFinancialMetrics.tsx",
-  "StatedObjectives": "ui/patterns/StatedObjectives.tsx"
+  "StatedObjectives": "ui/patterns/StatedObjectives.tsx",
+  "OfficialEventTimeline": "ui/patterns/OutcomeEvidence.tsx",
+  "BeneficiaryStatements": "ui/patterns/OutcomeEvidence.tsx"
 }

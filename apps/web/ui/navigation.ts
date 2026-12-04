@@ -59,4 +59,7 @@ export function networkInspectionLink(params: Params, selection?: string) {
     : base + "#network-inspector-select";
 }
 
-export const objectiveEntryId = (ordinal: string) => "objective-entry-" + ordinal;
+export const sourceEntryId = (
+  kind: "objective" | "event" | "beneficiary",
+  ordinal: string,
+) => kind + "-entry-" + ordinal;

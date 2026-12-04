@@ -1,7 +1,7 @@
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import { sourceCitation } from "../citations";
 import { copy } from "../copy";
-import { objectiveEntryId } from "../navigation";
+import { sourceEntryId } from "../navigation";
 import {
   RecordList,
   ResearchSection,
@@ -27,7 +27,7 @@ export function StatedObjectives({
             entries={records.map((record) => ({
               id: record.source_id + ":" + record.objective_ordinal,
               anchor: source
-                ? objectiveEntryId(record.objective_ordinal)
+                ? sourceEntryId("objective", record.objective_ordinal)
                 : undefined,
               label:
                 (source ? record.name + copy.separator : "") + record.locator,

@@ -88,7 +88,7 @@ INSERT INTO em_meta.migration(name, sha256) VALUES ('{name}', '{digest}');
 
 
 def load_demo_supplements(db):
-    for name in ("declared_campaigns.sql", "stated_objectives.sql"):
+    for name in ("declared_campaigns.sql", "stated_objectives.sql", "recorded_outcomes.sql"):
         psql((DEMO_SQL.parent / name).read_text(), db)
 
 

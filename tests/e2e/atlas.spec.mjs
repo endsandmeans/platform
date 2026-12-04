@@ -590,3 +590,39 @@ if (demo)
     await page.goto("/search?q=oceanic%20repository");
     await expect(result).toHaveCount(0);
   });
+
+if (demo)
+  test("official timelines and attributed beneficiaries keep funding separate", async ({
+    page,
+  }) => {
+    for (const path of ["/entity/" + id(2), "/campaign/" + id(5)]) {
+      await page.goto(path);
+      const timeline = page.locator('[data-ui="OfficialEventTimeline"]');
+      await expect(timeline).toContainText("Dates show timing only.");
+      await expect(timeline).toContainText("2025-04-24");
+      await expect(
+        page.locator('[data-ui="MetricGroup"]').first(),
+      ).toBeVisible();
+      const benefit = page.locator('[data-ui="BeneficiaryStatements"]');
+      await expect(benefit).toContainText(
+        "potentially benefits from · secondary",
+      );
+      await expect(benefit).toContainText("reported");
+      await benefit.locator('[data-control="inspect-value-source"]').click();
+      await expect(page.locator("#beneficiary-entry-1")).toContainText(
+        "may benefit",
+      );
+    }
+    await page.goto("/entity/" + id(2));
+    const events = page.locator('[data-ui="OfficialEventTimeline"] li');
+    await expect(events).toHaveCount(2);
+    await expect(events.first()).toContainText("2025-04-24");
+    await expect(events.last()).toContainText("2025-03-02");
+    await events
+      .last()
+      .locator('[data-control="inspect-value-source"]')
+      .click();
+    await expect(page.locator("#event-entry-2")).toContainText(
+      "official_events[1]",
+    );
+  });

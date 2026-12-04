@@ -1,3 +1,9 @@
+import {
+  OfficialEventTimeline,
+  BeneficiaryStatements,
+} from "../patterns/OutcomeEvidence";
+import type { RecordedOutcome } from "../../lib/queries/getRecordedOutcomes";
+import type { BeneficiaryStatement } from "../../lib/queries/getBeneficiaryStatements";
 import { StatedObjectives } from "../patterns/StatedObjectives";
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import type { CampaignDeclaration } from "../../lib/queries/getCampaignDeclarations";
@@ -32,6 +38,8 @@ export function RecordProfile({
   sources,
   totals,
   objectives,
+  events,
+  beneficiaries,
   transferTotals = [],
   declarations = [],
 }: {
@@ -41,6 +49,8 @@ export function RecordProfile({
   sources: SourceRecord[];
   totals: FinancialTotal[];
   objectives: StatedObjective[];
+  events: RecordedOutcome[];
+  beneficiaries: BeneficiaryStatement[];
   transferTotals?: EntityTransferTotal[];
   declarations?: CampaignDeclaration[];
 }) {
@@ -53,6 +63,8 @@ export function RecordProfile({
         title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
       >
         <StatedObjectives records={objectives} />
+        <OfficialEventTimeline events={events} />
+        <BeneficiaryStatements statements={beneficiaries} />
         {declarations.length > 0 && (
           <ResearchSection title={copy.campaignDeclarationHeading}>
             <RecordList

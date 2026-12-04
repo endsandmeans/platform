@@ -1,3 +1,9 @@
+import {
+  OfficialEventTimeline,
+  BeneficiaryStatements,
+} from "../../../ui/patterns/OutcomeEvidence";
+import { getRecordedOutcomes } from "../../../lib/queries/getRecordedOutcomes";
+import { getBeneficiaryStatements } from "../../../lib/queries/getBeneficiaryStatements";
 import { StatedObjectives } from "../../../ui/patterns/StatedObjectives";
 import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
 import { getSourceLocators } from "../../../lib/queries/getSourceLocators";
@@ -29,11 +35,14 @@ export default async function Page({
   if (!uuid(id)) notFound();
   const [s] = await getSourceRecord(id);
   if (!s) notFound();
-  const [history, details, objectives] = await Promise.all([
-    getSourceVersions(s.publisher, s.source_key),
-    getFilingFields(id),
-    getStatedObjectives("source", id),
-  ]);
+  const [history, details, events, beneficiaries, objectives] =
+    await Promise.all([
+      getSourceVersions(s.publisher, s.source_key),
+      getFilingFields(id),
+      getRecordedOutcomes("source", id),
+      getBeneficiaryStatements("source", id),
+      getStatedObjectives("source", id),
+    ]);
   const raw = (await searchParams).assertion;
   const assertion = typeof raw === "string" && raw.length <= 60 * 37 ? raw : "";
   const assertions = assertion.split(",");
@@ -90,6 +99,8 @@ export default async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      <OfficialEventTimeline events={events} source />
+      <BeneficiaryStatements statements={beneficiaries} source />
       <StatedObjectives records={objectives} source />
       {s.publisher_item_url && (
         <ResearchSection title={copy.publisherRecordsHeading}>

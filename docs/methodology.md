@@ -24,6 +24,10 @@ Geography attaches a role to a particular relationship. Filtering by activity, f
 
 A profile can show the exact words in a permitted primary source or an assigned code with that publisher’s label and definition. Each item links to the entry in its source version. Search matches literal text, ignoring case. Financial links, shared names and nearby activities cannot generate an objective. “Not disclosed” requires the source’s explicit disclosure status. “Not collected” means this reader has no eligible objective evidence for the subject. A newer source version supersedes its predecessor even when the new field is missing. The current real samples contain no collected objective fields. The [provisional evidence rule](decisions/2026-12-04-objective-evidence.md) applies before any real objective import.
 
+## Official events and beneficiaries
+
+An event needs an exact reported date, recognized event type, named subject and a primary record from the issuing authority. Timelines list events from newest to oldest. A funding record and an event shown together establish timing only. No ranking combines transfers with events. A beneficiary statement needs both named endpoints and the publisher’s own words. Its source type remains visible. Superseded source entries can still be inspected at the original version. The local demonstration uses fictional issuers. No real outcome source has been selected. [Provisional event and beneficiary rule](decisions/2026-12-04-outcome-evidence.md).
+
 ## Financial accounting, version 1
 
 A campaign boundary consists of current documented, unchallenged members. For each source transaction identity use its latest version and reviewed current, unchallenged financial assertion. A superseded entry never re-enters the calculation when its replacement is withheld. A transaction touching at least one member counts once in gross transfers. Outside-to-inside counts as external, inside-to-inside as internal, and inside-to-outside as outgoing. Date bounds select booking dates. Membership is the current boundary even for historical transaction dates.
