@@ -6,7 +6,7 @@ import {
   PublishedDataScope,
   PublishedDataVersion,
 } from "../primitives/PublishedDataVersion";
-import { ResearchLink, MetricMethodLink } from "../primitives/ResearchContent";
+import { BodyText, ResearchLink, MetricMethodLink } from "../primitives/ResearchContent";
 import { Container } from "../primitives/bootstrap";
 import { atlasBrand } from "../brand";
 import { copy } from "../copy";
@@ -16,9 +16,11 @@ import { slot } from "../appearance";
 export function PublishedDataFrame({
   version,
   credits,
+  unreconciled = false,
   children,
 }: {
   version: string | null;
+  unreconciled?: boolean;
   credits: (SourcePointer & { attribution: string })[];
   children?: ReactNode;
 }) {
@@ -30,6 +32,14 @@ export function PublishedDataFrame({
         data-ui="PublishedDataFrame"
         {...slot("mainContent")}
       >
+        {unreconciled && (
+          <BodyText>
+            {copy.unreconciledReaderNotice}{" "}
+            <ResearchLink control="review-import-checks" href={routes.methodology + "#publisher-checks"}>
+              {copy.reviewImportChecks}
+            </ResearchLink>
+          </BodyText>
+        )}
         {children}
       </Container>
       <footer {...slot("footer")}>

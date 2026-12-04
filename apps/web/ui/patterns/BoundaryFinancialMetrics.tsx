@@ -42,6 +42,7 @@ export function BoundaryFinancialMetrics({
         {totals.map((t) => (
           <MetricGroup
             key={t.currency}
+            unreconciled={t.unreconciled}
             title={t.currency}
             entries={(
               [

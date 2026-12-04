@@ -16,6 +16,7 @@ import zipfile
 
 from ingestion.source_terms import require
 from ingestion.source_http import download, fetch_bytes
+from ingestion.reconciliation import ParsedRows, mismatched_controls, publisher_row_count, require_matched_controls
 from ingestion.staging import copy_batch
 from scripts.db import writer, ROOT
 
@@ -122,9 +123,10 @@ def candidate(fields, register):
     )
 
 
-def sample(transactions, register):
+def sample(transactions, register, parsed=None):
+    parsed = parsed or ParsedRows()
     eligible = []
-    for fields in source_rows(transactions, "itoth.txt", 21):
+    for fields in parsed.observe(source_rows(transactions, "itoth.txt", 21)):
         item = candidate(fields, register)
         if item:
             eligible.append(item)
@@ -165,7 +167,7 @@ def api_page(endpoint, query):
     return json.loads(fetch_bytes(endpoint + "?" + query), parse_float=Decimal)
 
 
-def filing_snapshot(selected):
+def filing_snapshot(selected, *, with_controls=False):
     numbers = sorted({t.filing for t in selected})
     if not numbers:
         return []
@@ -175,9 +177,13 @@ def filing_snapshot(selected):
     payload = api_page(MANIFEST["filings"]["url"], query)
     if payload["pagination"]["pages"] > 1:
         raise ValueError("Filing-status response exceeds the bounded page")
-    result = [
-        {field: row[field] for field in FILING_FIELDS} for row in payload["results"]
-    ]
+    result = []
+    for row in payload["results"]:
+        selected_fields = {field: row[field] for field in FILING_FIELDS}
+        if with_controls:
+            value = row.get("total_disbursements")
+            selected_fields["total_disbursements"] = None if value is None else str(value)
+        result.append(selected_fields)
     if any(row["file_number"] not in numbers for row in result):
         raise ValueError("Filing-status response includes unrequested records")
     if len({row["file_number"] for row in result}) != len(result):
@@ -443,14 +449,23 @@ def ingest(transactions, master, filings=None, details=None, db=None, config=Non
     verify_file(transactions, config["transactions"]["sha256"])
     verify_file(master, config["committees"]["sha256"])
     register = committees(master)
-    eligible, selected = sample(transactions, register)
-    filing_rows = filing_snapshot(selected) if filings is None else filings
+    parsed = ParsedRows()
+    file_count = publisher_row_count(transactions, config["controls"]["archive_member"])
+    eligible, selected = sample(transactions, register, parsed)
+    raw_filings = filing_snapshot(selected, with_controls=True) if filings is None else filings
+    filing_rows = [{k: row[k] for k in FILING_FIELDS} for row in raw_filings]
+    summaries = [{"file_number": row["file_number"], "total_disbursements": row["total_disbursements"]}
+                 for row in raw_filings if "total_disbursements" in row]
+    if summaries and config.get("filing_controls_sha256") and snapshot_digest(summaries) != config["filing_controls_sha256"]:
+        raise ValueError("FEC filing control snapshot changed. Review the scope before importing.")
     items = detail_snapshot(selected) if details is None else details
     for records, key in [(filing_rows, "filings"), (items, "disbursements")]:
         if snapshot_digest(records) != config[key]["sha256"]:
             raise ValueError(
                 f"FEC {key} snapshot changed. Review the new version before importing."
             )
+    matched = verified_records(selected, filing_rows, items)
+    expected_usd = sum((Decimal(row["disbursement_amount"]) for _, _, row, _ in matched), Decimal(0))
     payload = build_payload(register, eligible, selected, filing_rows, items, config)
     groups = {key: payload[key] for key in ("documents", "organizations", "transfers")}
     groups["release"] = [
@@ -470,6 +485,13 @@ def ingest(transactions, master, filings=None, details=None, db=None, config=Non
             copy_batch(
                 connection, groups, Path(__file__).with_name("fec_transfer_import.sql")
             )
+        connection.execute(
+            "SELECT core.reconcile_official_import(%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb)",
+            (config["source"], config["transactions"]["sha256"], SAMPLE_RULE, payload["digest"],
+             file_count, parsed.count, len(matched), expected_usd, json.dumps(summaries)),
+        )
+        failures = mismatched_controls(connection, config["source"], payload["digest"])
+    require_matched_controls(failures)
     return eligible, len(selected), len(payload["transfers"])
 
 

@@ -10,6 +10,7 @@ The web application connects with a dedicated login using the PostgreSQL catalog
 | Inspect institutional capacity | `person_capacity` identifies the admitted person, institution, exact source field and reviewed role. |
 | Inspect an assertion and its source | `relationship`, `edge_record`, `evidence`, `entity_source`, `source`, `filing_field`, `source_conditions` |
 | Explore a network or calculate totals | `anchor_metric_records`, `walk`, `boundary_transfer_basis`, `boundary_totals`, `entity_transfer_basis` |
+| Check publisher controls | `coverage.reconciliation_status` and `coverage.reconciliation_checks` describe the visible receipt. `unreconciled_assertion` lists only visible contributing assertion IDs affected by failed controls. Exact filing control amounts stay private. |
 | Identify a release and method | `data_version`, `metric_definition`, `coverage`, `contract_version` |
 
 Use named columns. New views, distinct function signatures and columns appended to views can be additive. Preserve existing column names, ordinal positions, types, function inputs, defaults, result shapes and grants. Treat changes to units, scope, identity or the meaning of a field as breaking even when SQL types stay the same. Publish a breaking interface in a sibling schema (for example `api_v2`), migrate consumers explicitly and continue serving v1. Record corrections, withdrawals and editioned calculation changes through the existing review and methodology mechanisms.

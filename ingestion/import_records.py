@@ -12,6 +12,7 @@ from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
 from scripts.db import writer, ROOT
+from ingestion.reconciliation import ParsedRows, mismatched_controls, publisher_row_count, require_matched_controls
 from ingestion.staging import copy_batch
 from ingestion.source_terms import require
 from ingestion.source_http import download
@@ -21,10 +22,11 @@ SAMPLE_RULE = "v1: first 30 by SHA-256(source:record-id), then record ID"
 LIMIT = 30
 
 
-def records(source, path):
+def records(source, path, parsed=None):
+    parsed = parsed or ParsedRows()
     if source == "fec":
         with zipfile.ZipFile(path) as archive, archive.open("cm.txt") as raw:
-            for line in csv.reader(io.TextIOWrapper(raw, encoding="utf-8"), delimiter="|", quoting=csv.QUOTE_NONE):
+            for line in parsed.observe(csv.reader(io.TextIOWrapper(raw, encoding="utf-8"), delimiter="|", quoting=csv.QUOTE_NONE)):
                 if len(line) != 15 or not re.fullmatch(r"C\d{8}", line[0]):
                     raise ValueError("Unexpected committee master layout")
                 if line[1].strip():
@@ -35,7 +37,7 @@ def records(source, path):
             fields = ("OBJECT_ID","EIN","TAXPAYER_NAME","RETURN_TYPE","TAX_PERIOD","SUB_DATE")
             if not set(fields) <= set(rows.fieldnames or ()):
                 raise ValueError("Unexpected filing index layout")
-            for row in rows:
+            for row in parsed.observe(rows):
                 if row["RETURN_TYPE"] != "990" or not row["TAXPAYER_NAME"].strip():
                     continue
                 if not re.fullmatch(r"\d{9}",row["EIN"]) or not row["OBJECT_ID"].isdigit():
@@ -43,11 +45,11 @@ def records(source, path):
                 yield row["OBJECT_ID"],row["EIN"],row["TAXPAYER_NAME"].strip(),{k:row[k] for k in fields}
 
 
-def sample(source, file):
+def sample(source, file, parsed=None):
     count = 0
     def ranked():
         nonlocal count
-        for record in records(source,file):
+        for record in records(source,file,parsed):
             count += 1
             key = hashlib.sha256(f"{source}:{record[0]}".encode()).hexdigest()
             yield key,record
@@ -82,7 +84,9 @@ def ingest(source, file, db=None):
         raise ValueError(
             "Archive checksum changed. Review the source revision and update its manifest."
         )
-    count, selected = sample(source, file)
+    parsed = ParsedRows()
+    file_count = publisher_row_count(file, cfg["controls"]["archive_member"])
+    count, selected = sample(source, file, parsed)
     metadata = {
         **cfg,
         "source": source,
@@ -99,6 +103,12 @@ def ingest(source, file, db=None):
             },
             Path(__file__).with_name("register_import.sql"),
         )
+        connection.execute(
+            "SELECT core.reconcile_official_import(%s,%s,%s,%s,%s,%s,%s)",
+            (source, digest, SAMPLE_RULE, digest, file_count, parsed.count, len(selected)),
+        )
+        failures = mismatched_controls(connection, source, digest)
+    require_matched_controls(failures)
     return len(selected), count
 
 

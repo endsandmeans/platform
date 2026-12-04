@@ -1641,6 +1641,8 @@ Flag unresolved legal questions for qualified human review rather than assuming 
 
 # 30. SECURITY AND OPERATIONAL REQUIREMENTS
 
+Reconcile each import against declared publisher controls within the same population and currency. Persist comparison outcomes, display them on coverage, and mark affected totals when an exact count or amount differs. See [publisher reconciliation](methodology.md#publisher-reconciliation).
+
 Apply the roadmap pre-launch gate and its earlier legal-review triggers. Check dependency licenses and vulnerabilities in CI. Public deployment requires written founder approval.
 
 Implement appropriate security controls from the beginning.

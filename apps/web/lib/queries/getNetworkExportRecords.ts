@@ -12,6 +12,7 @@ type ExportRelationship = {
   statement_version: number;
   classification: string;
   challenged: boolean;
+  unreconciled: boolean;
   attribution: string;
   limitations: string;
   methodology: string;
@@ -83,7 +84,7 @@ export function getNetworkExportRecords(
     `
  WITH RECURSIVE people AS MATERIALIZED (SELECT id FROM api.entity WHERE kind='person'), candidates AS MATERIALIZED (
    SELECT r.id,r.claim_key,r.revision,r.subject,r.predicate,r.object,r.statement,r.statement_version,r.classification,r.challenged,r.attribution,r.limitations,
-          r.methodology,r.effective_from,r.effective_to,r.effective_start_period,r.effective_start_precision,r.effective_end_period,r.effective_end_precision,t.booking_period,t.booking_period_precision,r.source_id,t.amount::text,t.currency,w.ordinality
+          EXISTS(SELECT FROM api.unreconciled_assertion u WHERE u.id=r.id) unreconciled,r.methodology,r.effective_from,r.effective_to,r.effective_start_period,r.effective_start_precision,r.effective_end_period,r.effective_end_precision,t.booking_period,t.booking_period_precision,r.source_id,t.amount::text,t.currency,w.ordinality
    FROM unnest($2::uuid[]) WITH ORDINALITY AS w(id,ordinality)
    JOIN api.relationship r ON r.id=w.id LEFT JOIN api.transfer t ON t.assertion_id=r.id
    WHERE r.subject NOT IN (SELECT id FROM people) AND r.object NOT IN (SELECT id FROM people)

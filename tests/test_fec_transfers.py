@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from uuid import uuid4
 from zipfile import ZipFile
 
@@ -85,6 +86,7 @@ class CommitteeTransfers(unittest.TestCase):
                     "coverage_start_date": "2017-01-01",
                     "coverage_end_date": "2017-03-31",
                     "form_type": "F3X",
+                    "total_disbursements": "850.00",
                 }
             ]
             details = [
@@ -108,10 +110,12 @@ class CommitteeTransfers(unittest.TestCase):
                 for key, digest in (
                     ("transactions", connector.checksum(bulk)),
                     ("committees", connector.checksum(master)),
-                    ("filings", connector.snapshot_digest(history)),
+                    ("filings", connector.snapshot_digest([{k:r[k] for k in connector.FILING_FIELDS} for r in history])),
                     ("disbursements", connector.snapshot_digest(items)),
                 ):
                     manifest[key]["sha256"] = digest
+                manifest["filing_controls_sha256"] = connector.snapshot_digest([
+                    {k: r[k] for k in ("file_number", "total_disbursements")} for r in history])
                 return connector.ingest(
                     bulk, master, history, items, db=self.db, config=manifest
                 )
@@ -148,6 +152,12 @@ class CommitteeTransfers(unittest.TestCase):
                 ).stdout.strip(),
                 "0",
             )
+            self.assertEqual(reader("SELECT reconciliation_checks->>'sample_records' FROM api.coverage"), "matched")
+            self.assertEqual(reader("SELECT reconciliation_checks->>'itemized_amount' FROM api.coverage"), "matched")
+            self.assertEqual(reader("SELECT reconciliation_checks->>'filing_disbursements' FROM api.coverage"), "not_comparable")
+            self.assertEqual(psql("SELECT expected FROM core.import_control WHERE control='filing_disbursements'",self.db).stdout.strip(),"850.00")
+            self.assertEqual(reader("SELECT count(*) FROM api.unreconciled_assertion"), "0")
+            self.assertEqual(psql("SELECT count(*) FROM core.import_assessment",self.db).stdout.strip(),"1")
             withdrawn = [
                 {**filings[0], "is_amended": True, "most_recent_file_number": 124}
             ]
@@ -166,5 +176,21 @@ class CommitteeTransfers(unittest.TestCase):
                 ).stdout.strip(),
                 "3",
             )
+            published = reader("SELECT data_version FROM api.data_version")
+            build = connector.build_payload
+            def changed_amount(*args):
+                payload = build(*args)
+                payload["transfers"][0]["amount"] = "99.44"
+                return payload
+            altered = [{**details[0], "disbursement_amount": "100.44"}]
+            with patch.object(connector, "build_payload", side_effect=changed_amount):
+                with self.assertRaisesRegex(ValueError, "unreconciled.*itemized_amount"):
+                    release(filings, altered)
+            self.assertEqual(reader("SELECT amount FROM api.transfer"), "99.44")
+            self.assertEqual(reader("SELECT reconciliation_status FROM api.coverage"), "unreconciled")
+            self.assertEqual(reader("SELECT reconciliation_checks->>'itemized_amount' FROM api.coverage"), "mismatch")
+            self.assertEqual(reader("SELECT count(*) FROM api.unreconciled_assertion"), "1")
+            self.assertEqual(reader("SELECT count(*) FROM api.unreconciled_assertion", "em_demo_reader"), "0")
+            self.assertNotEqual(reader("SELECT data_version FROM api.data_version"), published)
             with self.assertRaisesRegex(ValueError, "checksum"):
                 connector.ingest(bulk, master, filings, details, self.db, {**connector.MANIFEST,"terms_key":install(self.db,"fec")})

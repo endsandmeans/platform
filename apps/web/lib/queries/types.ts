@@ -72,7 +72,11 @@ export type Claim = SourcePointer & {
   locator: string;
 };
 export type CitationRecord = SourceRecord & { locator: string; stance: string };
+export type ImportCheck = "archive_rows" | "sample_records" | "itemized_amount" | "filing_disbursements";
+export type ImportCheckStatus = "matched" | "not_comparable" | "unavailable" | "mismatch";
 export type ImportCoverage = SourcePointer & {
+  reconciliation_status: "unreconciled" | "unchecked" | "partial" | "matched";
+  reconciliation_checks: Partial<Record<ImportCheck, ImportCheckStatus>>;
   source: string;
   period: string;
   archive_sha256: string;
@@ -83,6 +87,7 @@ export type ImportCoverage = SourcePointer & {
   jurisdiction: string;
 };
 export type EntityTransferTotal = SourcePointer & {
+  unreconciled: boolean;
   direction: "incoming" | "outgoing" | "self";
   currency: string;
   entity_total: string | null;
@@ -90,6 +95,7 @@ export type EntityTransferTotal = SourcePointer & {
   entity_unknown: string;
 };
 export type FinancialTotal = SourcePointer & {
+  unreconciled: boolean;
   currency: string;
   gross_known: string | null;
   external_known: string | null;

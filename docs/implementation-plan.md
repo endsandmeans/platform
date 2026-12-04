@@ -17,7 +17,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 4.4 Computation boundary | Verified locally | The required computation gate checks runtime dependency declarations, lockfile entries, product code and registered publisher paths. Every HTTP redirect is checked before it is followed. |
 | Addendum 1 §§5.2–5.16 | Implemented and checked locally; scale budgets failed | See the individual results below. The publication projection requires its decision before scale. |
 | 5.1 Source selection | Verified locally | [Provisional criteria and two source assessments](source-selection.md). Methods & coverage distinguishes collection limits, reporting differences and absent evidence in both readers. |
-| 5.2 Reconciliation | Pending | Store publisher controls and tolerance, compare counts and financials, label mismatches. The first transaction import already exists. |
+| 5.2 Reconciliation | Verified locally with an unavailable historical archive control | Importers store scoped exact comparisons, backfill retained evidence and expose failed controls at affected totals. [Three receipts and archive drift](data-sources.md#publisher-control-results). |
 | 5.3 Last documented | Pending | Show relationship date and age using the precision model and a registered threshold. |
 | 5.4 Shared views | Pending | Bind filters, boundary, evidence, data version and limitations to links, captions, metadata and the existing demonstration download. |
 | 5.5 Independent review preparation | Pending | Produce the accounting packet, diagram, invariants, property tests and unpublished development disclosure. |
@@ -32,6 +32,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| A checksum proves file identity but cannot detect a dropped row or changed amount after parsing. A published control total could also reveal a withdrawn record. | Before using the first publisher controls | Compare scoped publisher inputs with persisted results in the import transaction. Publish statuses and keep sensitive control values private. Verify a deliberate mismatch in the actual reader. |
 | Sample visibility can be confused with activity across all sectors. Disclosure duties and the fields retained differ by source. | Before presenting source selection or coverage | Pair each source with its record type, periods, exclusions and publisher evidence. Keep the decision on a third source open. |
 | A permissively licensed wrapper can embed a renderer or native library under different terms | Before approving the dependency gate | Compare the lockfile, shipped notices and upstream licenses. Deny unknown components and record unresolved distribution decisions. |
 | A person withheld at the profile can still be reconstructed from shared citations, person-linked edges, URL parameters or exports | Before any demonstration of a person profile | Bind institutional capacity to a current reviewed primary source. Exercise source withdrawal, dependent reads, mixed networks and person-focused downloads. |
@@ -78,6 +79,12 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Publisher control verification
+
+A retained register row missing from normalized output and a transfer changed from the publisher's USD 100.44 to USD 99.44 each failed the real connector. The error was returned after the transaction committed the failed comparison. The corrected register replay cleared the flag. A synthetic failed control changed the data version, marked the affected organization, network, campaign, ranking and ledger, and identified the affected assertion in the download. A corrected comparison cleared the warning and changed the release again. Other readers could not obtain the fixture's assertion IDs.
+
+`make DB=native test-data` passed 47 tests. `npm run check:ui` passed 474 pointers and all 39 registered metric definitions. `npm run test:ui` passed 18 tests. `npm run build` and `.local/python/bin/python -m scripts.check_http` passed the production build, 70 headless cases and all six HTTP flows. `make test-computation` passed. The official receipts were read through the local-sample role after replaying only the checksum-matching IRS and transfer inputs. The IRS matched 728,719 rows; 29 FEC items matched USD 1,642,842.85. The 28 filing-wide totals cannot be compared to that sample. The FEC committee sample matched 30 retained records, but its original archive-wide count remains unavailable because the live file changed. No new population was imported.
 
 ### Source-selection verification
 

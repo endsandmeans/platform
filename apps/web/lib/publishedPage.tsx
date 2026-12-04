@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { hasUnreconciledImports } from "./queries/hasUnreconciledImports";
 import { getPublishedDataVersion } from "./queries/getPublishedDataVersion";
 import { getSourceAttributions } from "./queries/getSourceAttributions";
 import { withReaderSnapshot } from "./queries/withReaderSnapshot";
@@ -16,9 +17,10 @@ function publishedPage<P>(
       return await withReaderSnapshot(async () => {
         const version = await getPublishedDataVersion();
         const credits = await getSourceAttributions();
+        const unreconciled = await hasUnreconciledImports();
         readingPage = true;
         return (
-          <PublishedDataFrame version={version} credits={credits}>
+          <PublishedDataFrame version={version} credits={credits} unreconciled={unreconciled}>
             {await render(props)}
           </PublishedDataFrame>
         );

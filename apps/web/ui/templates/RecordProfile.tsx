@@ -109,6 +109,7 @@ export function RecordProfile({
                 {transferTotals.map((group) => (
                   <MetricGroup
                     key={group.direction + group.currency}
+                    unreconciled={group.unreconciled}
                     title={
                       copy.entityTransferDirections[group.direction] +
                       copy.separator +

@@ -7,6 +7,7 @@ import { getCalculationRecords } from "../../lib/queries/getCalculationRecords";
 import { param, type Params } from "../../lib/research";
 import { copy } from "../../ui/copy";
 import { sourceCitation, calculationCitation } from "../../ui/citations";
+import type { ImportCheck } from "../../lib/queries/types";
 import { getImportCoverage } from "../../lib/queries/getImportCoverage";
 import { ResearchPage } from "../../ui/templates/ResearchPage";
 import {
@@ -75,7 +76,7 @@ async function Methodology({
                     label: copy.calculationBasisLabels[r.basis],
                     citation: sourceCitation(r),
                     description: r.currency
-                      ? copy.calculationAmount(r.amount, r.currency)
+                      ? copy.markUnreconciled(copy.calculationAmount(r.amount, r.currency), r.unreconciled)
                       : undefined,
                   }))}
                 />
@@ -106,9 +107,8 @@ async function Methodology({
       </ResearchSection>
       <ResearchSection title={copy.coverageHeading}>
         <PublishedDataVersion />
-        {demo ? (
-          <BodyText>{copy.syntheticCoverageDescription}</BodyText>
-        ) : coverage.length ? (
+        {demo && <BodyText>{copy.syntheticCoverageDescription}</BodyText>}
+        {coverage.length ? (
           <RecordList
             order="import_order"
             entries={coverage.map((c) => ({
@@ -121,19 +121,30 @@ async function Methodology({
                 c.sample_rule +
                 copy.importedPrefix +
                 display.timestamp(c.imported_at),
-              description:
+              description: copy.markUnreconciled(
                 display.number(c.selected_count) +
                 copy.sampleSelectedFrom +
                 display.number(c.eligible_count) +
                 copy.sampleEligibleCoverage +
-                c.jurisdiction +
-                ".",
+                c.jurisdiction + ".", c.reconciliation_status === "unreconciled"),
             }))}
           />
         ) : (
           <BodyText>{copy.noImportsDescription}</BodyText>
         )}
         <BodyText>{copy.registrationCoverageLimit}</BodyText>
+      </ResearchSection>
+      <ResearchSection title={copy.reconciliationHeading} id="publisher-checks">
+        <BodyText>{copy.reconciliationLimit}</BodyText>
+        {coverage.map(c => (
+          <BodyText key={c.source + c.archive_sha256 + c.sample_rule}>
+            {c.source.toUpperCase() + copy.separator + c.period + copy.separator + copy.importResultLabels[c.reconciliation_status]}
+            {(Object.keys(copy.importCheckLabels) as ImportCheck[]).map(key => {
+              const status = c.reconciliation_checks[key];
+              return status ? copy.separator + copy.importCheckLabels[key] + " " + copy.importCheckStatuses[status] : "";
+            })}
+          </BodyText>
+        ))}
       </ResearchSection>
       <ResearchSection title={copy.sourceSelectionHeading} id="source-selection">
         <BodyText>{copy.provisionalSourceSelection}</BodyText>

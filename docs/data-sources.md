@@ -38,3 +38,16 @@ The command verifies the saved copies against the live policies, records the rev
 Run `.local/python/bin/python -m ingestion.source_terms check` to compare both live terms sets with the saved versions. The checker compares normalized article text and outbound links for HTML, and normalized Markdown for the API policies. A change, unreadable article or failed fetch flags the affected database policy. Setup preserves the flag. Re-review the new terms and preserve the replacement snapshots and decision in Git before clearing it.
 
 The [synthetic record](../ingestion/terms/synthetic.json) authorizes only project-authored demonstration data. Reader credentials cannot modify terms. Every displayed source supplies its required credit. The real-data export route is closed under the pre-launch gate.
+
+
+## Publisher control results
+
+The following are counts of the pinned publisher file or of its bounded matched items. They do not certify a whole reporting population.
+
+| Local source receipt | Publisher control and observed result | Remaining limit |
+| --- | --- | --- |
+| FEC 2023–2024 committee master | The retained sample contains 30 registrations and 30 persisted registration assertions. | The live archive checksum changed. The originally pinned full-file row count could not be independently reproduced. Its archive comparison is unavailable. Keep the original pin and retained sample until a source revision is reviewed. |
+| IRS 2024 submission index | 728,719 publisher CSV records and 728,719 rows read. The connector identified 363,100 eligible entries and persisted all 30 selected filings. | The index has no financial control totals. |
+| FEC 2017–2018 committee transfers | 1,015,198 publisher transaction rows and 1,015,198 rows read. The 29 matched items from 30 candidates produced 29 persisted transfers. Their exact itemized sum and the persisted sum each equal USD 1,642,842.85. | All 28 distinct filing summaries supplied total disbursements. The sample covers one class of outgoing transfers. Whole-filing totals are explicitly incomparable. |
+
+The 2023–2024 committee URL returned SHA-256 `2af4fcef1cae621a973fcbe0e70b86cbc497f345efbaeaebe3cb2883a353b780` on December 4, 2026. The retained manifest specifies `433a7694b0cd74dd6a9e54793afb28604b707f2f045c8a26679775bd207e2af7`. The check rejected the different archive. Whether the underlying rows changed is unknown. The normalized bounded IRS index, FEC transfer archive, 2017–2018 committee register and minimized filing and item responses matched their stored checksums. Do not update a pin merely to make a comparison pass.

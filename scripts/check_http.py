@@ -15,6 +15,7 @@ from tests.http_flow import check
 from tests.suppression_flow import check_suppression
 from tests.resolution_flow import check_resolution
 from tests.person_flow import check_people
+from tests.reconciliation_flow import check_reconciliation
 
 
 def run(mode, db=None):
@@ -53,6 +54,7 @@ def run(mode, db=None):
             subprocess.run(["npm","run","test:browser"],cwd=ROOT,check=True,
                 env={**os.environ,"ATLAS_TEST_URL":base,"ATLAS_TEST_MODE":mode})
             if mode=="demo" and db:
+                check_reconciliation(base,db)
                 check_suppression(base,db)
                 check_resolution(base,db)
                 check_people(base,db)

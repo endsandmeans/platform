@@ -66,7 +66,9 @@
       "sample_rule text",
       "eligible_count integer",
       "selected_count integer",
-      "imported_at timestamp with time zone"
+      "imported_at timestamp with time zone",
+      "reconciliation_status text",
+      "reconciliation_checks jsonb"
     ],
     "data_version": [
       "dataset text",
@@ -337,6 +339,9 @@
       "booked_on date",
       "booking_period text",
       "booking_period_precision text"
+    ],
+    "unreconciled_assertion": [
+      "id uuid"
     ]
   }
 }

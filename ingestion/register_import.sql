@@ -38,4 +38,8 @@ SELECT 'public_record',r.claim_id,(i.data->>'filing_jurisdiction_version')::uuid
 FROM staged_register r,incoming i ON CONFLICT DO NOTHING;
 INSERT INTO core.import_run(dataset,source,period,jurisdiction,archive_sha256,sample_rule,eligible_count,selected_count,terms_key)
 SELECT 'public_record',data->>'source',data->>'period',data->>'jurisdiction',data->>'digest',data->>'rule',
-    (data->>'eligible')::integer,(SELECT count(*) FROM staged_register),data->>'terms_key' FROM incoming ON CONFLICT DO NOTHING;
+    (data->>'eligible')::integer,(SELECT count(*) FROM staged_register),data->>'terms_key' FROM incoming
+ON CONFLICT(dataset,source,archive_sha256,sample_rule) DO UPDATE SET
+    eligible_count=excluded.eligible_count,selected_count=excluded.selected_count,imported_at=now()
+WHERE (core.import_run.eligible_count,core.import_run.selected_count)
+    IS DISTINCT FROM (excluded.eligible_count,excluded.selected_count);

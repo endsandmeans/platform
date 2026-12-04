@@ -41,7 +41,7 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Platform self-profile | When the platform has funding, an entity or institutional relationships to disclose | Entity profile using the standard evidence model |
 | Whole-graph cluster detection | After full transaction data is loaded, the metric registry exists and reconciliation passes | One documented, versioned, tested algorithm whose output is labeled as a computed cluster |
 | Optical character recognition | When a needed source exists only as scanned documents | Founder decision on the computation boundary, then a fixed-version open-source engine with output labeled as machine-extracted and held for review |
-| Reconciliation of financial totals | With the first transaction import | Publisher control totals declared in that connector |
+| Reconciliation of financial totals | Trigger met for the first bounded transaction import | Itemized counts and amounts are checked. The bounded sample cannot be compared with whole-filing disbursements. Repeat within the appropriate scope for any expanded import. |
 | Image and file export of graphs | When any export of a view is added | Caption, legend, data version and limitation embedded in the exported file |
 | Embeddable views | After the pre-launch gate | Embeds that carry the same caption and link back to the full evidence |
 | Audience-specific features | After the founder decides the first user | The first workflow for that audience |

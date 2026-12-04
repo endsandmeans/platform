@@ -60,6 +60,7 @@ async function Home({
       description={copy.discoveryDescription}
       summary={
         <MetricGroup
+          unreconciled={coverage.some(row => row.unreconciled)}
           entries={coverage.map((row) => [
             metricName(row.metric),
             display.number(row.value),
@@ -115,10 +116,7 @@ async function Home({
                     focus: a.id,
                     after: "",
                   }),
-                  description: copy.networkRankScore(
-                    a.score,
-                    metricName(metric),
-                  ),
+                  description: copy.markUnreconciled(copy.networkRankScore(a.score, metricName(metric)), a.unreconciled),
                 }))}
               />
             ) : (

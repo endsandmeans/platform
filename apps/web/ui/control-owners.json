@@ -19,6 +19,7 @@
   "open-discovery-atlas": "ui/templates/AtlasShell.tsx",
   "open-graph-node": "ui/patterns/RelationshipGraph.tsx",
   "open-profile-source": "ui/templates/RecordProfile.tsx",
+  "review-import-checks": "ui/templates/PublishedDataFrame.tsx",
   "open-disclosure-guidance": "app/methodology/page.tsx",
   "open-project-methodology": "app/methodology/page.tsx",
   "open-publisher-file": "app/source/[id]/page.tsx",

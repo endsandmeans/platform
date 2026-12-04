@@ -83,6 +83,14 @@ An organization’s transfer ledger uses its own stable entity ID. A transaction
 
 A calculation link lists the supporting claims for that exact group. The claim identifies the ledger namespace, transaction key, publisher transaction identifier when available, booking date, category, original amount and source version. Adding the incoming and outgoing sides across the atlas counts transfers between different organizations twice.
 
+## Publisher reconciliation
+
+**Methods & coverage → Publisher checks** shows the result for each reader-visible receipt. Version 1 uses zero tolerance for integer counts and exact decimal amounts in the same currency. The archive check counts records independently in the pinned publisher file and compares them with the parser's consumed records. This control is a count of the publisher's rows. No separate issuer-certified archive summary was available for these files. The selected-record check compares eligible selected input records with persisted assertions or transfers. A registration or filing index contains no transaction amounts.
+
+The FEC transfer connector compares persisted amounts with the exact disbursements on matched Schedule B items. It retains the publisher's whole-filing disbursement control privately for each filing that supplies it. A sample of one transaction class cannot reconcile the entire filing. “Not comparable” preserves the difference in population. “Unavailable” means the comparable input could not be verified. A run with matched controls and either condition has partial reconciliation. A discrepancy on any comparable control marks the run unreconciled.
+
+Comparison results, input edition and contributing assertion IDs are recorded in the same local database transaction as the import. The command exits with an error after retaining a mismatch. Each affected organization, network or campaign total and its contributing ledger carry the warning. The page also identifies a reader-wide count risk. The synthetic download identifies affected assertions. Original publisher figures, filing numbers and historical comparisons stay private in this control system. Correcting a failed register import appends a new assessment. An identical replay reuses the same assessment. A superseded transfer release cannot reinstate itself. Review the failed comparison, source scope and parser before accepting a revised edition. [Source controls and current results](data-sources.md#publisher-control-results).
+
 ## Public FEC transfer sample
 
 The 2017–2018 sample starts with outgoing 24G transactions in the FEC committee-to-committee bulk archive. Both endpoints must resolve to named committees in that cycle’s committee master. Require an electronic transaction ID, filing number, image locator, positive amount and in-cycle date. Exclude memo codes and free-text memo entries. Reject a filer/transaction identity repeated anywhere in the archive, including a reversal outside the candidate filter.

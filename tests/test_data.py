@@ -344,8 +344,13 @@ class DataLayer(unittest.TestCase):
                             ingest("irs",path,db)
                     self.assertEqual(psql("SELECT count(*) FROM core.source_record WHERE source_key='9876'",db).stdout.strip(),"0")
                     self.assertEqual(psql("SELECT count(*) FROM core.external_id WHERE identifier='000009876'",db).stdout.strip(),"0")
+                    with patch("ingestion.import_records.normalized", return_value=[]):
+                        with self.assertRaisesRegex(ValueError,"unreconciled.*sample_records"):
+                            ingest("irs",path,db)
+                    self.assertEqual(psql("SET SESSION AUTHORIZATION em_local_samples_reader; SELECT reconciliation_status FROM api.coverage",db).stdout.strip(),"unreconciled")
                     self.assertEqual(ingest("irs",path,db),(1,1))
                     self.assertEqual(ingest("irs",path,db),(1,1))
+                    self.assertEqual(psql("SET SESSION AUTHORIZATION em_local_samples_reader; SELECT selected_count,reconciliation_status FROM api.coverage",db).stdout.strip(),"1|matched")
                     result = psql("SELECT original->>'TAXPAYER_NAME' FROM core.source_record WHERE source_key='9876'",db)
                     self.assertEqual(result.stdout.rstrip("\n"),name)
             finally:

@@ -6,7 +6,8 @@ export function getNetworkFinancialTotals(
   params: Params,
 ): Promise<FinancialTotal[]> {
   return rows(
-    `SELECT t.*,(SELECT r.source_id FROM api.boundary_transfer_basis($1,$2,$3,$4,$5,$6) b
+    `SELECT t.*, EXISTS(SELECT FROM api.boundary_transfer_basis($1,$2,$3,$4,$5,$6) b
+      JOIN api.unreconciled_assertion u ON u.id=b.assertion_id WHERE b.currency=t.currency) unreconciled,(SELECT r.source_id FROM api.boundary_transfer_basis($1,$2,$3,$4,$5,$6) b
     JOIN api.relationship r ON r.id=b.assertion_id WHERE b.currency=t.currency /* metric:financial_group_order */ ORDER BY r.id LIMIT 1) source_id
     FROM api.boundary_totals($1,$2,$3,$4,$5,$6) t`,
     [members, ...filterArgs(params)],

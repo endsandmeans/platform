@@ -21,6 +21,12 @@
       "rule": "Select unique organization-level identities, reconcile exact filing, item, endpoints and date, and retain the original decimal amount."
     },
     {
+      "id": "publisher-control-comparison",
+      "version": 1,
+      "owner": "migrations/057_import_reconciliation.sql",
+      "rule": "Compare independently counted publisher rows, eligible selected records and exact-decimal itemized USD with the matching parser and persisted results. Zero tolerance within the same scope. Preserve unavailable and incomparable controls."
+    },
+    {
       "id": "exact-source-identifier",
       "version": 1,
       "owner": "migrations/043_entity_match_decisions.sql",

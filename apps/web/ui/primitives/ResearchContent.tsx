@@ -146,9 +146,11 @@ export function RecordFields({
 }
 export function MetricGroup({
   title,
+  unreconciled = false,
   entries,
 }: {
   title?: string;
+  unreconciled?: boolean;
   entries: ReadonlyArray<readonly [string, ReactNode, Citation | null]>;
 }) {
   const shared = sharedSourceCitation(entries.map((entry) => entry[2]));
@@ -156,6 +158,7 @@ export function MetricGroup({
     <div data-ui="MetricGroup">
       {shared && <CitedValue value={null} citation={shared} markerOnly />}
       {title && <h3 {...slot("metricHeading")}>{title}</h3>}
+      {unreconciled && <SupportingText>{copy.unreconciledTotals}</SupportingText>}
       <dl {...slot("metricList")}>
         {entries.map(([label, value, citation]) => (
           <div key={label} {...slot("metricEntry")}>
