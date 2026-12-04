@@ -26,12 +26,13 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 6.3 Cost | Measured and estimated | [Cost estimate](operations/cost-estimate.md). The two scenarios need 15.31–61.20 GiB of relational storage plus publisher archives. All four scale budgets still fail. |
 | 6.4 Election publishing | Uniform methods documented; counsel open | The methods apply throughout the cycle. The founder register records counsel before any public deployment and before seeking charitable status. |
 | 7.1 First user | Trigger deferred | The founder register, roadmap and audience-neutral plan agree. No first-user decision or options document exists. Draft it only after both foundations and MVP acceptance, when the next feature phase needs a choice. |
-| 7.2 Landscape | Pending | Describe official sources opened in-session and date the evidence. Leave unverified details explicit. |
+| 7.2 Landscape | Reviewed | [Five projects](landscape.md) compared against official product, access and rights material opened on 2026-12-04. Availability and rights gaps are explicit. No integration or source selection. |
 
 ### Raised in advance
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
+| A source-code license or an old API manual can be mistaken for current data rights or live service access. | Before classifying an outside project | Read official project documentation and label historical access, current licensing and unverified details separately. |
 | A filing index is much smaller than the actual returns. A synthetic transfer row may also understate receipt, review and amendment storage. | Before quoting scale cost | Measure local row and index bytes, count publisher archive members using directory metadata only, and price a low and high set of stated assumptions. |
 | Requiring sole-owner approval of that same owner’s PR can block all merges. A CODEOWNERS entry can also silently lack write eligibility. | Before documenting account controls | Verify a real repository maintainer and the actual CI job. Configure PR and check requirements separately from future independent approvals. |
 | Removing an accidental dump from a later commit can leave it downloadable from repository history. Renaming a file can hide its extension. | Before checking public repository artifacts | Scan staged Git blobs and committed trees, recognize dump and archive signatures, and exercise a file deleted before the PR tip. |
@@ -85,6 +86,10 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
 
 Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Existing-project review verification
+
+The landscape compares five relevant projects and assigns each one classification. Current OpenSecrets rights and service availability remain unverified after HTTP 403 responses. Its publisher’s guide is dated 2015. LittleSis’s live site returned an interstitial, and its official source repository supplied the database terms and bulk-page documentation. The review did not call a research-data endpoint or download outside records. The source-selection document and deferred integration row point to the dated comparison.
 
 ### Storage and cost verification
 

@@ -45,7 +45,7 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Image and file export of graphs | When any export of a view is added | Caption, legend, data version and limitation embedded in the exported file |
 | Embeddable views | After the pre-launch gate | Embeds that carry the same caption and link back to the full evidence |
 | Audience-specific features | After the founder decides the first user | The first workflow for that audience |
-| Integration of an outside project's data | After the landscape review and a terms record at founder review | Connector manifest and terms record |
+| Integration of an outside project's data | After the [landscape review](docs/landscape.md) and a source-specific terms record at founder review | Connector manifest and terms record |
 | Measured accuracy of entity matching | When matching goes beyond exact identifiers | A labeled test set and a reported error rate |
 
 ## Founder decisions and when they are needed
