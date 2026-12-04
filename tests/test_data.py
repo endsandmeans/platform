@@ -46,6 +46,28 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(self.query(f"SELECT unknown_amounts FROM api.campaign_totals('{uid(6)}') WHERE currency='USD'"),"1")
         self.assertEqual(self.query("SELECT amount IS NULL FROM api.transfer WHERE transaction_key='G4'"),"t")
 
+    def test_direct_transfer_boundary_currency_unknown_and_self(self):
+        def totals(entity):
+            return self.query(f"""SELECT direction,currency,count(*),sum(amount),count(*) FILTER(WHERE amount IS NULL)
+              FROM api.entity_transfer_basis('{uid(entity)}') GROUP BY direction,currency ORDER BY direction,currency""")
+        self.assertEqual(totals(2), "incoming|USD|2|105.25|0\noutgoing|USD|1|100.00|0")
+        self.assertEqual(totals(3), "incoming|EUR|1|19.99|0\nincoming|USD|1|100.00|0\noutgoing|USD|1|5.25|0")
+        self.assertEqual(totals(4), "incoming|USD|1||1")
+        self.assertEqual(self.query(f"SELECT count(*) FROM api.entity_transfer_basis('{uid(2)}')","em_reader"),"0")
+        # Transaction-local changes independently exercise a signed self-transfer and a challenge.
+        result=psql(f"""BEGIN;
+          INSERT INTO core.assertion SELECT (jsonb_populate_record(NULL::core.assertion,to_jsonb(a)||
+            jsonb_build_object('id','{uid(299)}','claim_key','{uid(299)}','object',a.subject))).*
+            FROM core.assertion a WHERE a.id='{uid(203)}';
+          INSERT INTO core.transfer SELECT dataset,'{uid(299)}',namespace,'self-correction',1,-2.50,currency,category,booked_on
+            FROM core.transfer WHERE assertion_id='{uid(203)}';
+          INSERT INTO core.citation VALUES('synthetic','{uid(203)}','{uid(103)}','challenges','Test challenge');
+          SET LOCAL ROLE em_demo_reader;
+          SELECT direction,amount FROM api.entity_transfer_basis('{uid(2)}')
+            WHERE assertion_id IN ('{uid(203)}','{uid(299)}');
+          ROLLBACK;""",self.db)
+        self.assertEqual(result.stdout.strip(),"self|-2.50")
+
     def test_no_inferred_control_or_automatic_merges(self):
         self.assertEqual(self.query("SELECT count(*) FROM api.relationship WHERE predicate IN ('coordinates_with','controls')"),"0")
         self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name LIKE 'Orvindle Relay%'"),"2")

@@ -20,6 +20,12 @@ A campaign boundary consists of current documented, unchallenged members. For ea
 
 Keep signed decimal amounts in their original reported currency. Sum each currency separately. Null amounts contribute to an unknown-amount count and do not increase a subtotal. An empty or entirely unknown subtotal stays null. Gross totals can include internal re-grants; they cannot identify the original source of particular dollars. The public reader now includes the verified FEC transfers below. Documented campaign membership and campaign totals remain synthetic examples in the current sample.
 
+### Organization profiles
+
+An organization’s transfer ledger uses its own stable entity ID. A transaction received from another entity is incoming. A transaction paid to another entity is outgoing. A transfer whose payer and payee are the same organization occupies its own group. Each current, documented and unchallenged transaction appears once per organization. Each direction and currency shows its signed known amount, transaction count and count of undisclosed amounts. A group containing only unknown amounts has no numeric sum. The profile shows a coverage message when the dataset contains no transfers for the organization.
+
+A calculation link lists the supporting claims for that exact group. The claim identifies the ledger namespace, transaction key, publisher transaction identifier when available, booking date, category, original amount and source version. Adding the incoming and outgoing sides across the atlas counts transfers between different organizations twice.
+
 ## Public FEC transfer sample
 
 The 2017–2018 sample starts with outgoing 24G transactions in the FEC committee-to-committee bulk archive. Both endpoints must resolve to named committees in that cycle’s committee master. Require an electronic transaction ID, filing number, image locator, positive amount and in-cycle date. Exclude memo codes and free-text memo entries. Reject a filer/transaction identity repeated anywhere in the archive, including a reversal outside the candidate filter.

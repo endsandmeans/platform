@@ -22,7 +22,14 @@ export function calculationCitation(
   partial = true,
 ): Citation {
   const query = new URLSearchParams({ metric });
-  for (const key of ["archive", "campaign", "currency", ...filterFields]) {
+  for (const key of [
+    "archive",
+    "campaign",
+    "entity",
+    "direction",
+    "currency",
+    ...filterFields,
+  ]) {
     const value = queryValue(p, key);
     if (value) query.set(key, value);
   }

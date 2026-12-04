@@ -169,7 +169,11 @@ if (!demo && !unavailable)
       .first()
       .getAttribute("href");
     await evidence.click();
-    await expect(page.locator('[data-ui="RecordFields"]')).toBeVisible();
+    await expect(
+      page
+        .locator('[data-ui="RecordFields"]')
+        .getByText("Evidence class", { exact: true }),
+    ).toBeVisible();
     expect(
       (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
     ).toEqual([]);
@@ -432,4 +436,44 @@ if (demo)
     await expect(
       page.getByText("No published records match", { exact: false }),
     ).toBeVisible();
+  });
+
+if (demo)
+  test("organization amounts reconcile to directional records with source locators", async ({
+    page,
+  }) => {
+    await page.goto("/entity/" + id(2));
+    const received = page
+      .locator('[data-ui="MetricGroup"]')
+      .filter({ has: page.getByRole("heading", { name: "Received · USD" }) });
+    await expect(received).toContainText("105.25");
+    await received
+      .locator('[data-control="inspect-calculation-records"]')
+      .first()
+      .click();
+    const records = page.locator('[data-control="open-calculation-record"]');
+    await expect(records).toHaveCount(2);
+    await expect(records.first()).toHaveAttribute(
+      "href",
+      "/evidence/" + id(202),
+    );
+    await records.first().click();
+    const detail = page.locator('[data-ui="ResearchSection"]').filter({
+      has: page.getByRole("heading", { name: "Documented transfer" }),
+    });
+    await expect(detail).toContainText("100.00 USD");
+    await expect(detail).toContainText("2025-04-01");
+    await expect(detail).toContainText("G1");
+    await detail.locator('[data-control="inspect-value-source"]').click();
+    await expect(page.getByText("Line 202", { exact: true })).toBeVisible();
+    await page.goto("/entity/" + id(4));
+    const unknown = page
+      .locator('[data-ui="MetricGroup"]')
+      .filter({ has: page.getByRole("heading", { name: "Received · USD" }) });
+    await unknown
+      .locator('[data-control="inspect-calculation-records"]')
+      .last()
+      .click();
+    await expect(records).toHaveCount(1);
+    await expect(records).toHaveAttribute("href", "/evidence/" + id(205));
   });

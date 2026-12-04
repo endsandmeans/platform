@@ -107,6 +107,11 @@ def check(base,demo,expect_imports,expect_transfers=False):
         transfers=get("/?category=funds")
         claim=get(transfers.first("/evidence/"))
         assert "reported a" in claim.text and "USD transfer" in claim.text
+        assert "Documented transfer" in claim.text and "Filing transaction identifier" in claim.text
+        payer=get(claim.controls["open-claim-subject"][0])
+        sent=next(h for h in payer.controls["inspect-calculation-records"] if "metric=entity_total" in h and "direction=outgoing" in h)
+        ledger=get(sent)
+        assert transfers.first("/evidence/") in ledger.controls["open-calculation-record"]
         source=get(claim.first("/source/"))
         assert "DISBURSEMENT_USD" in source.text and "Schedule B line" in source.text
         assert any(url.startswith("https://api.open.fec.gov/v1/schedules/schedule_b/") for url in source.links)

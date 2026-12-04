@@ -17,6 +17,7 @@ import { RelationshipTable } from "../patterns/RelationshipTable";
 import { human, type Entity, type Edge } from "../../lib/research";
 import type {
   EntityIdentifier,
+  EntityTransferTotal,
   FinancialTotal,
   SourceRecord,
 } from "../../lib/queries/types";
@@ -26,12 +27,14 @@ export function RecordProfile({
   identifiers,
   sources,
   totals,
+  transferTotals = [],
 }: {
   e: Entity;
   edges: Edge[];
   identifiers: EntityIdentifier[];
   sources: SourceRecord[];
   totals: FinancialTotal[];
+  transferTotals?: EntityTransferTotal[];
 }) {
   const campaign = e.kind === "campaign",
     id = e.id;
@@ -50,6 +53,42 @@ export function RecordProfile({
                 sourceCitation(item),
               ])}
             />
+          </ResearchSection>
+        )}
+        {e.kind === "organization" && (
+          <ResearchSection title={copy.entityTransfersHeading}>
+            {transferTotals.length ? (
+              <>
+                <SupportingText>{copy.entityTransferScope}</SupportingText>
+                {transferTotals.map((group) => (
+                  <MetricGroup
+                    key={group.direction + group.currency}
+                    title={
+                      copy.entityTransferDirections[group.direction] +
+                      copy.separator +
+                      group.currency
+                    }
+                    entries={(
+                      [
+                        "entity_total",
+                        "entity_count",
+                        "entity_unknown",
+                      ] as const
+                    ).map((metric) => [
+                      copy.entityTransferMetricLabels[metric],
+                      group[metric] ?? copy.noKnownAmount,
+                      calculationCitation(metric, {
+                        entity: id,
+                        direction: group.direction,
+                        currency: group.currency,
+                      }),
+                    ])}
+                  />
+                ))}
+              </>
+            ) : (
+              <EmptyState>{copy.noEntityTransfers}</EmptyState>
+            )}
           </ResearchSection>
         )}
         {campaign && (

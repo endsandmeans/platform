@@ -140,6 +140,28 @@ export const copy = {
   footerAtlasDescription: "Public research atlas",
   footerMethodologyLink: "Evidence & methodology",
   profileSectionSuffix: " profile",
+  entityTransfersHeading: "Transfers involving this organization",
+  entityTransferScope:
+    "These figures cover current, documented transfers in the atlas. Each group uses the original currency and counts a transaction once. The records may cover only part of the organization’s activity.",
+  noEntityTransfers:
+    "The atlas has no published transfer records for this organization.",
+  entityTransferDirections: {
+    incoming: "Received",
+    outgoing: "Sent",
+    self: "Self-transfers",
+  },
+  entityTransferMetricLabels: {
+    entity_total: "Sum of known amounts",
+    entity_count: "Transfer records",
+    entity_unknown: "Records with undisclosed amounts",
+  },
+  transferRecordHeading: "Documented transfer",
+  transferIdentifierLabel: "Ledger transaction key",
+  filingTransactionIdentifierLabel: "Filing transaction identifier",
+  transferRegisterLabel: "Transaction register",
+  transferCategoryLabel: "Source category",
+  transferBookingDateLabel: "Booking date",
+  transferOriginalAmountLabel: "Original amount",
   financialFlowsHeading: "Documented financial flows",
   financialBoundaryDescription:
     "Current documented membership · all recorded dates · original currencies. Each subtotal includes known amounts only.",
@@ -224,6 +246,12 @@ export const copy = {
   },
   calculationUnavailable: "Calculation unavailable",
   calculationDescriptions: {
+    entity_total:
+      "Method v1. Sum the known signed amounts for this organization, direction and currency. The ledger also lists any contributing records with an undisclosed amount.",
+    entity_count:
+      "Method v1. Count each current, documented transfer once within the organization, direction and currency shown on the profile. Self-transfers have their own group.",
+    entity_unknown:
+      "Method v1. Count current transactions with an undisclosed amount in the selected organization, direction and currency. An undisclosed amount has no numeric value.",
     import:
       "Method v1. The import manifest records the eligible rows in the original archive and its selection rule. These are the selected source records from the same archive checksum.",
     entities: "Count of published entity IDs visible to this reader.",

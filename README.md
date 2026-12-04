@@ -24,7 +24,7 @@ make dev
 
 These imports publish sampled committee registrations, nonprofit filing-index records and verified committee-to-committee transfers. The transfer import checks its electronic filings and precise amounts against two pinned OpenFEC responses using the public demonstration key. A changed input stops the import before any database writes. The public mode starts empty until records are imported. Local browsing requires neither an account nor an external service. The [source manifests](ingestion/manifests.json) and [transfer manifest](ingestion/fec_transfers_manifest.json), together with the [publication policy](docs/privacy.md), describe eligible records, original terms and retained fields.
 
-Enter a committee ID or EIN in the search box to open an organization and its cited official identifier. An EIN with or without a hyphen leads to the same record. An itemized transaction ID can lead to its financial claim and source versions. Use **Next search results** to continue a broad search with the same filters.
+Enter a committee ID or EIN in the search box to open an organization and its cited official identifier. An EIN with or without a hyphen leads to the same record. An itemized transaction ID can lead to its financial claim and source versions. Use **Next search results** to continue a broad search with the same filters. Organization profiles group transfers by direction and currency. Follow **Underlying records** to the individual transfer and its published evidence.
 
 Setup creates a local .env, private logins, a Compose volume and the database on 127.0.0.1:55432. Set EM_DB_PORT in the shell for a different database port and PORT for the web port. Run make stop to stop the database. Do not commit generated credentials.
 

@@ -56,6 +56,20 @@ export async function getCalculationRecords(
       FROM selected s WHERE EXISTS(SELECT FROM members m WHERE m.subject IN(s.subject,s.object))`;
     args = [...filterArgs(params), campaign];
   } else if (
+    ["entity_total", "entity_count", "entity_unknown"].includes(metric) &&
+    typeof params.entity === "string" &&
+    uuid(params.entity) &&
+    typeof params.direction === "string" &&
+    ["incoming", "outgoing", "self"].includes(params.direction) &&
+    typeof currency === "string" &&
+    /^[A-Z]{3}$/.test(currency)
+  ) {
+    sql = `SELECT r.id,r.statement title,'evidence' destination,r.source_id,r.id assertion_id,r.classification,
+      'transfer' basis,b.amount::text,b.currency
+      FROM api.entity_transfer_basis($1) b JOIN api.relationship r ON r.id=b.assertion_id
+      WHERE b.direction=$2 AND b.currency=$3 AND ($4 <> 'entity_unknown' OR b.amount IS NULL)`;
+    args = [params.entity, params.direction, currency, metric];
+  } else if (
     Object.hasOwn(buckets, metric) &&
     typeof campaign === "string" &&
     uuid(campaign) &&

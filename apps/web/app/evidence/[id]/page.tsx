@@ -70,6 +70,34 @@ export default async function Page({
           [copy.limitationsLabel, claim.limitations],
         ]}
       />
+      {claim.currency && (
+        <ResearchSection title={copy.transferRecordHeading}>
+          <RecordFields
+            citation={sourceCitation(claim)}
+            entries={[
+              [
+                copy.transferOriginalAmountLabel,
+                copy.calculationAmount(claim.amount, claim.currency),
+              ],
+              [
+                copy.transferBookingDateLabel,
+                claim.booked_on?.toISOString().slice(0, 10),
+              ],
+              [copy.transferCategoryLabel, claim.transaction_category],
+              [copy.transferRegisterLabel, claim.transaction_namespace],
+              [copy.transferIdentifierLabel, claim.transaction_key],
+              ...(claim.filing_transaction_id
+                ? [
+                    [
+                      copy.filingTransactionIdentifierLabel,
+                      claim.filing_transaction_id,
+                    ] as const,
+                  ]
+                : []),
+            ]}
+          />
+        </ResearchSection>
+      )}
       <ResearchSection title={copy.relatedCitationsHeading}>
         <RecordList
           control="open-cited-source"

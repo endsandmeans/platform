@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { RecordProfile } from "../../../ui/templates/RecordProfile";
 import { getEntity } from "../../../lib/queries/getEntity";
 import { getEntityIdentifiers } from "../../../lib/queries/getEntityIdentifiers";
+import { getEntityTransferTotals } from "../../../lib/queries/getEntityTransferTotals";
 import { getEntitySources } from "../../../lib/queries/getEntitySources";
 import { getEntityRelationships } from "../../../lib/queries/getEntityRelationships";
 
@@ -17,10 +18,13 @@ export default async function Page({
   const [e] = await getEntity(id);
   if (!e) notFound();
   if (e.kind === "campaign") redirect(routes.campaign(id));
-  const [edges, identifiers, sources] = await Promise.all([
+  const [edges, identifiers, sources, transferTotals] = await Promise.all([
     getEntityRelationships(id),
     getEntityIdentifiers(id),
     getEntitySources(id),
+    e.kind === "organization"
+      ? getEntityTransferTotals(id)
+      : Promise.resolve([]),
   ]);
   return (
     <RecordProfile
@@ -28,6 +32,7 @@ export default async function Page({
       edges={edges}
       identifiers={identifiers}
       sources={sources}
+      transferTotals={transferTotals}
       totals={[]}
     />
   );
