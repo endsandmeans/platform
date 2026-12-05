@@ -1,5 +1,500 @@
 # Working application plan
 
+## Explorer and disclosure
+
+[Addendum 4](addenda/004-explorer-and-disclosure.md) governs this sequence. The starting branch was `design/civic-ledger-redesign` at `3611832`. The supplied JSON, renderer, Make target and amended standing instructions were present in the working tree. The initial spec and private companion check passed. Use the existing synthetic reader and validate each checkpoint before committing it.
+
+| Checkpoint | State | Acceptance |
+| --- | --- | --- |
+| 4.1 Explorer layout | Verified on the synthetic reader | URL selection, two entry questions, responsive panel, no-script and print parity |
+| 4.2 Focus and trail | Verified on the synthetic reader | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
+| 4.3 Diagram content | Verified on the synthetic reader | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
+| 4.4 Comparable attributes | Verified on the synthetic reader | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
+| 4.5 Disclosure timing | Verified on the synthetic reader | Chosen-day replay, filing and publication timestamps, corrections and coverage |
+| 4.6 Infrastructure and contributor counts | Verified on the synthetic reader | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
+| 4.7 Mechanism labels | Verified on the synthetic reader | Registered thresholds, boundary cases, equivalent treatment and explainers |
+| 4.8 Watch feeds | Verified on the synthetic reader and exact million-transfer fixture | Edition caching, canonical filters, conditional requests, rate limits and route budgets |
+| 4.9 Acceptance fixtures | Verified through the production HTTP reader | Paired synthetic structures and documented private acceptance procedure |
+
+The specification foundation passed `make test-spec` and `make DB=native test`, including 57 Python checks and all 152 production browser cases. The new isolated Git fixture exercises malformed notes, stale rendering, documentation-only changes and a site commit following an earlier specification edit.
+
+### Explorer layout verification
+
+The before-and-after changes to the explorer are recorded against spec node `s13`. Choose a direction, open an organization, reload its selection and follow its source or profile. On the synthetic reader, Orvindle Relay received USD 105.25 and sent USD 100.00 among the displayed records. An organization with one undisclosed receipt and no outgoing record showed “No known amount USD” received and “0 USD” sent. The inspector distinguishes these two cases with a separate undisclosed count.
+
+`make DB=native test` passed with 36 official, 116 synthetic and four unavailable-reader production browser cases. After the final totals and layout adjustments, `npm run check:ui`, `make test-spec`, `npm run build` and 20 focused production browser checks passed. A separate axe and layout check at 390 and 1440 pixels in light and dark modes found zero violations and no page overflow. The no-JavaScript case also checked the print caption. The cross-type attribute strip and payer comparison are scheduled for 4.4.
+
+### Focus and trail verification
+
+The explorer reconstructs the breadcrumb from visible relationships and preserves its records in the bounded drawing alongside any separate directed transfer trace. Opening a breadcrumb restores that organization. Keyboard and pointer focus dim other links without changing the URL or removing table records. Additional branches stop two steps from the original anchor. Readers may still request the existing three-step initial view and directed trace.
+
+For spec node `s13`, the new tests cover a valid alternate path, disconnected or missing steps, limited drawing capacity, keyboard isolation, reopening a saved path and jumping to a drawn name. The 20 focused production-browser cases passed in four configurations. The full suite ran 25 UI tests, 57 Python tests and 160 production browser cases across the official, synthetic and unavailable readers.
+
+### Diagram verification
+
+The synthetic diagram filing contains two USD items from the same payer (999 and 1), a separate EUR payment and a receipt whose payer and EUR amount are explicitly undisclosed. The smaller-transfers row opens the 1 USD filing line. Its reported purpose and support indicator stay with that line. Home, profiles and the network use the same transfer marks. Network share links and exports carry the edition, comparison day, distribution scope and method version.
+
+The first withdrawal test assumed the old ledger supplied all transfers. With the independent filing present, the test now checks the exact surviving four assertion IDs and that withdrawing the independent filing also removes its quoted fields. Keyboard-accessible node names and descriptions are separate, and the visible amount label has a registered pointer target. On the bounded official sample, direct query measurement for 12 record IDs with `EXPLAIN (ANALYZE, FORMAT JSON)` took 13.01 seconds before and 1.02 seconds after using the admitted transfer set once and looking up the original filing by its primary key. This measurement does not establish million-transfer performance.
+
+The full `make DB=native test` passed 58 Python tests, 25 UI tests and 164 production browser cases (36 official, 124 synthetic and four unavailable). The browser test measured the three actual SVG stroke widths, checked the separate hollow dashed line, and opened the source-specific purpose from the small transfer on both viewport sizes and themes. The final build also passed the four focused cases with the explicitly undisclosed payer label.
+
+### Organization comparison verification
+
+At spec nodes `s13` and `s14`, the organization strip reuses source citations and original-currency transfer evidence across profile, search and both sides of a selected relationship. A reader can sort one filed attribute across the recorded type and jurisdiction. The trace follows receipts only. Unknown and inapplicable values are separate. Disclosure replay, infrastructure counts and feed rendering use this strip at their respective later checkpoints.
+
+In a five-member USD population the third value placed at 60%, with discrete distribution points of 1, 2, 3, 4 and 5. Filtering the period removed ineligible transactions. In a nine-payer test, eight displayed payers each retained their 11.1111% share of all nine receipts. Three PostgreSQL regression tests passed. The immutable v1 attribute definition remains available. Version 2 adds the ordered search query as a method owner. For the three first eligible IDs of the bounded official sample, the comparison read returned five rows in 2.52 s, with 29 transfers and 108 organizations visible.
+
+The complete `make DB=native test` passed 25 UI tests, 61 Python tests, both HTTP reader flows and 168 production browser cases (36 official, 128 synthetic and four unavailable). Four additional production cases followed the formation-date sort and source links.
+
+### Disclosure timing verification
+
+Open Mavreno Index, choose May 6, 2025 and compare the two columns. The chosen-day record has USD 1,000 of spending, the May 12 reporting deadline and no eligible funding receipt. The current record includes the receipt filed May 13 and first released May 15. May 14 still excludes it. The explicit filing reference links to the earlier spending line. The UTC cutoff, original filing locator and two clocks are shown with the facts.
+
+The PostgreSQL tests exercise separate filing and release days, month precision, absent release history, current withdrawal and an amendment that changes a 15 GBP historical item to 18 GBP on its release day. An initial official-sample query exceeded 10 seconds because the planner revisited the typed filing views within the clock join. Materializing the eligible records once reduced the measured read to 2.67 seconds for the sampled profile. The citation clock read took 0.91 seconds. This measurement covers the bounded sample. The first full run detected migration 066 changing while its disposable test database was active. On the final migration, a new isolated PostgreSQL cluster passed all five focused checks, including deliberate checksum drift, import rollback, immutable clocks on replay, amendment history and current withdrawal.
+
+The hosted 4.4 run was cancelled 15m16s into a job with a 15-minute ceiling. Its 128 synthetic browser cases had passed. The verification job now allows 25 minutes with the same assertions, database statement limits and route budgets. The [hosted 4.5 job](https://github.com/endsandmeans/platform/actions/runs/47548816755) passed in 16m17s. At 4.5 the filing locator also appears in the optional clock table. The ledger regression now checks the visible citation definition.
+
+The final `make DB=native test` passed 64 Python tests, 25 UI tests, both HTTP reader flows, withdrawal and reconciliation flows, and 172 production browser cases (36 official, 132 synthetic, four unavailable). The chosen-day and source-locator paths also passed four focused cases each.
+
+### Filing participant verification
+
+At spec nodes `s13`, `s14` and `s20`, the synthetic intake groups exact normalized contributor name, ZIP and employer inside one key version. The private key and original matching fields stay outside SQL. The CLI checks each line against its immutable minimized source and rejects a changed replay. Namespace-qualified organization matching requires the publisher's organization type. The existing official connectors keep their source-specific allowlists.
+
+Open the comparison between Mavreno Index and Velmora Register. Both report the same treasurer, address, bank and two payee roles. The custodian serves one committee. Both report two common contributor groups. Their amounts are 50 and 15 USD at the first committee, and 75 and 25 USD at the second. Each committee has 100 USD in total itemized contributions. Select the first 50 USD total to inspect both its 30 and 20 USD filing lines. The source also shows the four organization identifiers with their own numbered locators.
+
+Four database and CLI tests passed on a disposable database. A newer withheld filing also removed both kinds of earlier locator. A generated private name, employer, address and secret were absent from its data-only dump and from successful and rejected CLI output. Tests cover normalization, key separation, exact replay, withdrawal, an out-of-period query and active-reader isolation. Eight focused production browser cases passed across both widths and themes. The full suite initially caught an older isolation assertion that assumed no synthetic identifiers existed. Its replacement checks the active dataset and excludes both imported official identifiers explicitly. A separate production HTTP test inserted fresh private canaries, opened the profile, followed its filing locator and downloaded the synthetic network. The HTTP responses, export and running server log contained none of the private fields, code digests or test key. For three organizations on the bounded official reader, the identifier lookup took 0.176 s. The infrastructure query returned no rows in 0.229 s, and the comparison returned five rows in 2.122 s.
+
+The full `make DB=native test` passed 67 Python tests, 25 UI tests and 176 production browser cases (36 official, 136 synthetic and four unavailable), including the new privacy HTTP flow. The additional superseding-filing test passed in the separate four-test participant run. Official imports stayed within their existing sample.
+
+### Mechanism label verification
+
+At spec nodes `s13`, `s14` and `s32`, the diagram and comparison strip read the same four registered methods. Select a badge on the graph or open it from the organization profile. Its explainer gives the threshold. The strip provides the observed value, qualifying organization count and filing links. Shared views and the synthetic download record the label versions. The [threshold decision](decisions/2026-12-05-mechanism-thresholds.md) is due for review before public deployment.
+
+The PostgreSQL boundary cases cover formation before, on and after the 30-day boundary, donor disclosure before, on and after election day, exactly 80% and 79.99% funding in separate currencies, and incomplete receipts. Removing a cited filing changes the measured shares and can remove a chain label. Four focused production browser cases followed the badges to the registered explainers at 390 and 1440 pixels in both themes.
+
+The full `make DB=native test` passed 71 Python tests, 25 UI tests and 180 production browser cases (36 official, 140 synthetic and four unavailable). The independent three-test PostgreSQL run also verified that a cycle through the spender cannot supply a qualifying chain. The specification and private companion link the mechanism rule to note §16.
+
+Hosted checks at 4.6 and 4.7 timed out at the four-second server-start probe. Both jobs completed their Python suite and official-reader browser cases. The probe followed a redirect and attempted a cold homepage render before the synthetic research flow started. The startup check now probes the HTTP listener through a missing route. The research flow still opens the complete homepage with its normal HTTP checks. The separate three-second volume budget remains in force.
+
+### Explorer interaction timing
+
+The hosted readiness fix passed the official reader and reached the synthetic browser suite. Thirty-two interaction checks failed on the [hosted job](https://github.com/endsandmeans/platform/actions/runs/47552922190). Eleven failed in a concurrent local volume run. A selected transfer took 3.273 seconds on a single local HTTP request. The mechanism read spent 894 ms planning and the comparison read spent 440 ms planning. Reusing the two parameterized plans reduced subsequent planning to below 1 ms in the same database session. Independent executions still use the current reader and a fresh transaction snapshot. An empty participant lookup now ends before the two participant calculations. All 12 focused graph keyboard, branch and trace cases passed on the production build with the original assertion timeouts at both widths and themes. The [hosted run at `bef4cd4`](https://github.com/endsandmeans/platform/actions/runs/47555465382) passed the official cases and 116 of 140 synthetic cases. Twenty-four synthetic interaction checks exceeded their existing assertions across keyboard navigation, graph selections, branches, trace, filters, saved trails and diagram citations. Plan reuse alone did not resolve hosted timing. The local production measurements below include the subsequent join and filing-reader changes.
+
+### Watch feed verification
+
+The synthetic HTTP reader has organization and contest subscriptions and accepts the registered category, date and geographic filters. On the small fixture, two successive compiles produced the same edition and kept the static file timestamp. A matching ETag in weak form returned 304. Withdrawing a filing caused both the contest feed and organization feed to return 503 for their old ETags. Rebuilding removed the withdrawn filing. A separate transaction that acquired its ID before the build and committed afterward also invalidated the feed. An association with an export-restricted filing disabled an existing organization subscription. A separate digest of eligible content prevents reuse when filing bytes stay the same. Invalid and duplicate filters were rejected, the peer limit returned 429, and the private scope probe was absent from the server log.
+
+The million-transfer fixture contains 20,000 organizations, 120,000 filings and 1,000,000 accepted transfers. The canonical edition lookup took 0.956 s and the export-eligible organization count took 62.353 s. The first all-record compile was cancelled after PostgreSQL temporary files reached 46 GiB. The SQLite index was 14 MiB at that point. The temporary files returned to zero after cancellation. A serial bulk plan exceeded a 2 GiB per-backend temporary-file limit before emitting the full feed catalog. These are compiler measurements. Those attempts could not verify the feed routes. The final measurements below use a complete edition.
+
+On the disposable indexed reader, splitting the export into separate record families let the compiler finish in 379.013 seconds under a 6 GiB single-worker temporary-file ceiling. It produced 20,000 static organization feeds. The earlier 2 GiB run stopped in the organization comparison, after extracting the records. In the first production HTTP trial the static organization and contest responses met the two-second budget and honored their ETags. Both the full-year filter and an independent single-day filter returned HTTP 503 after about five seconds on all four attempts. The filter path recomputed every organization’s comparison to display one page. These figures describe the disposable indexed reader. The fresh canonical fixture independently reconciled to 20,000 organizations, 120,000 sources and one million accepted transfers.
+
+The canonical compiler exceeded 6 GiB of temporary space after 259.776 seconds on its first split build. The attribute plan joined eligible entities and documents before matching their filing attributes. Preserving the declared join order returned all 40,000 attributes in 2.323 seconds under a 1 GiB cap. The next bottleneck was an empty geographic-association query. Starting from the cited geographic assignments returned zero rows in 0.025 seconds on the canonical fixture. The current feed method preserves its first registry version. Its second version calculates scoped cash rows from the admitted original-currency ledger when the organization has no peer jurisdiction, committee calculation, shared item or qualifying chain. The PostgreSQL profile method and feed ledger agreed on all amounts and filing citations in four small-fixture scopes, including signed amounts, unknowns and a self-transfer.
+
+Materializing geographic assignments helped the empty million-transfer fixture but slowed the populated official sample. Six official browser cases failed. The geographic reader now checks for assignments once and preserves the original join when records exist. The cash reader also looks up each admitted transfer's immutable filing by its primary key. Its first 64 rows arrived in 12.049 seconds on the canonical fixture. The previous query had produced none after 195.432 seconds. Seven comparison and API contract checks passed, including comparison against the original reviewed relationship before and after withdrawal.
+
+On the bounded official sample, keeping the declared join order for the prepared comparison, disclosure, participant, trace and label reads preserved all five result digests. The production explorer took 1.114–1.128 seconds, the organization profile 2.601–3.345 seconds and the evidence page 0.390–0.399 seconds over two requests each. These timings cover the sampled pages only.
+
+The original volume load reconciled exactly. Reapplying the migrations subsequently recognized any synthetic entity as the demonstration dataset and inserted an additional 13 entities, 12 sources and five transfers. The 1,000,005-transfer compile ran for 1,048.853 seconds before cancellation during label calculation. Intermediate query timings on this database describe a mixed corpus and cannot establish the feed budgets. Migration replay now recognizes the original demonstration ledger explicitly. The isolated database regression preserved one independent synthetic entity and zero filings or assertions. Feed measurement also repeats all five count checks before building its edition.
+
+The final canonical build used the ordinary reader without the optional F2 projection. Checking eligible filings directly for a mapped expenditure indicator returned zero in 0.122 seconds. Expanding every transfer to prove the same absence was cancelled after 168.159 seconds. The method still runs in full whenever a committee or a possible qualifying expenditure exists. The final build and all four HTTP cases passed. Exact times and storage are in the [volume report](operations/volume-test.md#explorer-subscription-routes).
+
+The production suite passed all 25 UI checks, 36 official, 144 synthetic and four unavailable-reader browser cases, and the suppression, rights, citation and withdrawal HTTP flows. The final database suite passed 74 tests. A separate final production feed run verified the catalog against the database before and after an export restriction, returned 304 for matching ETags and reconciled filing citations and decimal amounts to the profile method in four scopes.
+
+**Raised in advance.** Before exposing a feed cache to another reader, verify the receipt against the database instance, including older transactions that commit after compilation. Before a larger local build, cap PostgreSQL temporary files and measure the compiled index and static files separately. The data-format review is recorded in the [Atom decision](decisions/2026-12-05-watch-format.md).
+
+### Paired disclosure acceptance
+
+[Addendum 4 verification report](addendum-4-report.md)
+
+The isolated corpus uses two different quoted objectives with matching organizational roles and filing histories. Each case includes a recently formed committee, a nested sole-funded committee and a diversified long-standing comparison. Two vendors also serve 200 committees without financial connections to the paired cases. [Private acceptance procedure](operations/private-disclosure-acceptance.md)
+
+The paired database contains 214 organizations and 18 transfers. Across both quoted causes the subjects had the same four labels, a 90% source share and a donor disclosure three days after the election. The nested committees had a 100% source share and a four-day delay. Neither long-standing control qualified. Each treasurer served two committees and each vendor served 204. Six dated profiles and six conditional feeds reconciled to filing evidence. The graph and search results used the same badge order. The official reader returned zero synthetic organizations.
+
+On this fixture the comparison query took 9.430 seconds with its default plan. Preserving the declared join order and preferring set joins took 0.876 seconds with the same results. Repeated relationship scans also exceeded the production five-second SQL limit. The revised reads returned the same four cited relationships in 46 milliseconds. The two bounded readers retained their comparison result digests. The private check of the admitted official sample found 108 organizations and 29 transfers. Missing publication clocks, election attributes, released participant details and quoted objectives limit which real-case checks can be made. No additional intake was needed.
+
+The final native suite passed 25 UI tests, 74 Python and database tests, 36 official, 144 synthetic and four unavailable-reader browser cases, and the paired HTTP workflow. The latter checks the ordered component and control presentation on both paired profiles and resolves a filing citation from every subject, child and control feed.
+
+The hosted 4.8 run passed 116 of 144 synthetic browser cases. Seven explorer interactions exceeded their five-second assertions in all four configurations. At `3add1be`, the hosted reader passed all 184 browser cases, the withdrawal checks and the conditional feeds. The paired committee search then returned HTTP 500. Its search plan budgeted three relationship lookups for each of 31 projected hits, including names and source records. PostgreSQL estimated 154,011.74 cost units for the search, above its 100,000 default JIT threshold. Native PostgreSQL lacked LLVM, and the hosted error did not include a compilation duration. [Hosted 4.8 result](https://github.com/endsandmeans/platform/actions/runs/47558900658) · [Hosted 4.9 result](https://github.com/endsandmeans/platform/actions/runs/47560681755)
+
+The search now resolves relationship evidence only for hits that open an evidence page. Its estimated cost for each exact committee name fell to 14,292.23. Category-filtered search still had an estimate above the JIT threshold. The interactive reader disables JIT for its five-second queries. Ten before-and-after searches and two additional cursor pages returned identical ordered fields, citations, documentation and amounts on the paired and official readers. The production acceptance flow passed both committee searches with and without the funding filter. Both reader logins reported JIT off and a five-second statement limit. At `d874d25`, the complete native and hosted suites passed, including all 184 browser cases, the paired filtered searches, and the earlier withdrawal and citation checks. The hosted artifact scan passed for 401 staged blobs and 1,652 blobs in repository history. [Passing hosted verification](https://github.com/endsandmeans/platform/actions/runs/47562314798)
+
+**Raised in advance.** When hundreds of committees share a filing participant, exercise the actual profile and evidence pages with the reader's five-second SQL limit. Check identical badge order, amounts, timing and source links on both sides. Before applying the procedure to an official sample, record which necessary inputs are present. Carry missing history through as unknown.
+
+### Mobile trace and zoom verification
+
+The [replacement PR run](https://github.com/endsandmeans/platform/actions/runs/47566653541) passed 143 of 144 synthetic browser cases. Its mobile trace inspection did not display the first transfer's evidence link within five seconds. The log lacked the request status and duration, so it could not distinguish a navigation failure from a slow render. The [preceding run](https://github.com/endsandmeans/platform/actions/runs/47566609289) failed the mobile keyboard zoom after applying filters. The zoom-in button was enabled in the server HTML before the viewport could process input.
+
+Both zoom controls now start disabled and become available according to the initialized viewport scale. The server-render test checks the initial state and the keyboard test exercises the first available zoom. The trace test records the selected URL state, response status and request timing on failure. Its evidence target and five-second assertion are unchanged.
+
+Opening the trace inspector also replanned financial totals, transfer marks and cited evidence. Those fixed statements, edition lookup and filter options now reuse PostgreSQL plans on each connection. Every selection executes the queries in the active reader snapshot. Two simultaneous mobile readers opened the expected citation on all six local selections before and after the change. The streamed responses took 0.73–1.11 seconds before and 0.52–1.07 seconds afterward. The local sample did not reproduce the hosted five-second failure.
+
+All 12 focused browser cases passed in the production build across mobile, desktop and both themes. They cover keyboard zoom, the cited two-transfer trace and the explorer without JavaScript.
+
+The full native run also exposed a slow official source page in both desktop themes. On that filing, the fact-clock and participant-locator queries took 1.44 and 0.92 seconds to execute even after a previous read, in addition to planning. The existing reader strategy for population queries reduced those execution times to 129 and 53 milliseconds. The same filing still returned the same two fact clocks and no participant locators. With two desktop readers following the actual citation, six source links became visible in 2.32–3.84 seconds after the change, within the existing five-second browser assertion.
+
+### Audit of completed work
+
+| Component | Conflict or missing evidence | Revision |
+| --- | --- | --- |
+| Network page and inspector | Traced chain precedes graph; controls live in separate cards | 4.1 consolidated the controls beside the diagram and retained inspection URLs and the accessible table. |
+| Graph drawing | Amount labels exist; a funding category uses one stroke width | 4.3 retains the printed amount, uses per-currency width steps and distinguishes an undisclosed amount with a hollow dashed line. |
+| Privacy policy and intake allowlists | Existing transfer imports discard private fields | 4.6 added a separate minimized synthetic intake, checked the database, exports and logs, and retained the official connector allowlists. |
+| Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | 4.5–4.9 added dated disclosures, participant roles, two replicated structures and long-standing controls. |
+| Mechanism labels | The diagram and comparison strip lacked threshold methods and filing links | 4.7 uses one reader query for all subjects. The four neutral badges open versioned definitions. Figure and table use the same results. |
+| Election rule | An unconditional alert ban conflicts with reader subscriptions | 4.8 limits subscriptions to reader-chosen scopes and preserves the restriction on site-chosen emphasis. The Addendum 3 reference and roadmap record that boundary. |
+| Volume fixture | Existing budgets cover four research routes | 4.8 verified separate organization, contest, full-year and single-day feed budgets on the canonical fixture. |
+
+**Raised in advance.** At 4.5, existing source retrieval and claim-review timestamps establish those events only. Before presenting historical comparisons, establish first site publication from a publication event, preserve the original filing precision and report unknown history explicitly. Exercise a late filing, amendment, delayed site publication and current withdrawal on separate dates. Before publishing an edition cache, exercise withdrawal and suppression against cached content. Before enabling keyed ingestion, define how a changed key affects comparability across editions.
+
+## Addendum 3 public layer
+
+Addenda 1 and 2 were present. The working tree was clean and incremental F2 was paused at checkpoint 1. The four publication decisions are recorded in [first user](decisions/first-user.md), [motive and cause](decisions/entity-motive-and-cause.md), [focus comparison](decisions/published-focus-comparison.md) and [race scope](decisions/race-as-scope.md). Work on the public layer uses synthetic records. Incremental F2 remains required before larger real imports.
+
+| Checkpoint | State | Acceptance |
+| --- | --- | --- |
+| 4.1 Plain-language summaries | Verified on the synthetic reader | Two connected transfers render in payment order with cited names, periods, exact amounts and a method per sentence. |
+| 4.2 Focus comparison | Pending | Versioned publisher-code crosswalk and scoped base rate with a minimum-count rule. |
+| 4.3 Pattern labels | Pending | Registered thresholds, edition counts and boundary tests. |
+| 4.4 Funding tree | Pending | Ledger reconciliation, repeats and cycles, equivalent accessible list and receipts-only treatment of pooled funds. |
+| 4.5 Mechanism explainers | Pending | Reviewed, sourced and versioned explanations for all six mechanisms. |
+| 4.6 Race pages | Pending | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
+| 4.7 Public entry point | Pending | Race selection, cited chains, counts, explainers and direct access to the research view. |
+
+### Checkpoint 4.1 verification
+
+Open the synthetic network, choose a destination and trace outgoing transfers. Each sentence names one payment. A name opens the cited name attribute. A period or amount opens the transfer’s source locator. The method link opens the definition. The existing directed path, ledger and evidence links remain available. [Local demonstration instructions](../README.md).
+
+The template group `public_chain_v1` and migration 062 give chain summaries their own immutable version. Existing claim templates keep version 1. The CI wording register owns the initial banned terms. Missing citations, challenged steps, missing amounts and disconnected steps suppress the summary. Uncited numeric literals fail validation. No elapsed-time claim appears.
+
+The desktop and mobile trace tests opened the two-transfer path and verified eight cited values and both method links. The retained demo was also checked over HTTP by following each link to its source locator, attribute anchor or method definition. The retained official HTTP research path passed. An intermediate check exercised a six-link build against the later eight-link period assertion. Rebuilding from the final source produced eight links on both viewports.
+
+The native gate (`source .local/native-review/environment.sh && make DB=native test`) exited 0 with 22 UI tests, 56 database tests, the production build, 76 headless cases and six HTTP workflows. The additional registry persistence test passed separately with `.local/python/bin/python -m unittest tests.test_data.DataLayer.test_public_chain_registry_preserves_its_own_version`. The first public slice is ready for reader feedback before extending the feature set.
+
+### Audit of existing surfaces
+
+The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.
+
+| Component | Conflict with Addendum 3 | Revision or implementation checkpoint |
+| --- | --- | --- |
+| Homepage and discovery | The current route opens on ranked networks. | Revised spec §§7–8. Checkpoint 4.7 moves the default entry and preserves the research view. |
+| Claim templates | Version 1 renders individual relationships. | At 4.1 extend the registry through a forward migration and verify each cited token. Retain version 1. |
+| Fixtures | The volume corpus has transfers and organizations, but no contest, candidate position or focus code. | Extend synthetic fixtures at 4.2 and 4.6. Keep real sources bounded. |
+| Entity profile and ledger | The profile already loads stated objectives and entity transfer totals independently. | At 4.4 reuse the ledger and citation queries for the tree and reconcile each level. |
+| Landscape | Expanded entries have a lower verification standard. | No expanded entry supports the four new decisions. Verify a primary source before relying on one. |
+| Volume checks | The current harness covers home, profile, search and graph. | Add each new public route and its budget as it is implemented. |
+| Publication governance | Earlier product documents deferred the first user and did not define the focus comparison. | Decisions, roadmap, founder actions, spec, methodology and standing instructions updated. |
+
+**Raised in advance.** When implementing 4.3, an expenditure might fall inside the windows of several receipts. Define the eligible denominator and count each expenditure once before testing the threshold. At 4.4, keep different currencies separate when calculating a share. At 4.6, distinguish an undisclosed funder from a contest with no filing in the edition.
+
+## F2 incremental publication experiment
+
+**Paused on 2026-12-04.** Resume here on `feat/session-1-data-foundation`. The completed [full-refresh prototype](decisions/2026-12-04-published-record-access.md) is at `33a5702`. Its four route budgets passed, but a withdrawal forced a 250.83-second rebuild and the live total exceeded the five-second statement limit. The [landscape review](landscape.md#expanded-scan) is also on this branch.
+
+The interrupted run generated and counted 1,000,000 transfers, 1,000,000 assertions, 1,000,000 accepted assertion reviews, 120,000 sources and 20,000 organizations. It stopped during initial projection construction. The disposable database and receipt were removed. Incremental maintenance is still at design stage. No concurrent workload ran, so there are no incremental availability, citation, writer-wait or disk measurements.
+
+**Resume at checkpoint 1.** Start in [the projection builder](../scripts/publication_projection/prototype.py). Its statement trigger invalidates every cached view after any core write, and its refresh takes shared locks on all core tables. Reuse [the fixture generator](../scripts/volume.py) and [the existing citation and amount controls](../scripts/publication_projection/volume_controls.py). The existing `make DB=native test-volume-projection` command exercises full refresh. Add a separate opt-in entry point for the incremental workload and start it with a fresh disposable database.
+
+1. Maintain affected filing and transfer rows in the writer transaction on a disposable synthetic database. Preserve the full reader for changes outside the supported write path.
+2. Overlap independent filing imports and withdrawals with continuous, snapshot-consistent reader checks. Compare the reader's count and decimal total with an independent fixture calculation, then verify individual citations and the complete surviving population.
+3. Record lock acquisition waits separately from transaction duration, sample database, temporary and WAL space during the run, and report any timeout, stale result or missing evidence before considering adoption.
+
+**Raised in advance.** A missed dependency could leave a withdrawn record visible. Limit the first experiment to isolated funding filings and fall back on other changes. Concurrent commits can make a two-query comparison invalid. Compare expected and observed results in one database snapshot.
+
+## F2 publication projection prototype
+
+The indexed demonstration reader passed all four million-transfer HTTP budgets. The slowest measured home, profile, search and depth-two graph requests were **1.416, 0.824, 0.905 and 0.781 seconds**, respectively. All 16 pages returned usable results. The initial projection added 2.39 GiB. The full transfer total still timed out during invalidation. Keep the prototype opt-in. Larger real imports and deployment retain their existing gates. [Measurements and withdrawal controls](operations/volume-test.md#publication-projection-prototype).
+
+1. Build a private indexed projection behind the existing reader contract. Preserve the authoritative publication rules and the original reader for comparison.
+2. Compare reader roles, citations, money and withdrawals with the original. Exercise interrupted refresh, amendments and identity changes. Reject stale reads after a committed source or review change.
+3. Run the same four production routes on the million-transfer fixture, with the original statement limit, sample sizes and budgets. Record build time, storage, write behavior and each result before deciding whether the prototype is suitable for adoption.
+
+All three checkpoints passed for the disposable prototype. The final run (`source .local/native-review/environment.sh && .local/python/bin/python -u -m scripts.publication_projection`) exited 0. Withdrawing one filing removed ten transfers. The 250.83 s rebuild reconciled all 999,990 surviving citations and endpoint pairs, and the total fell by exactly USD 0.65, from USD 404,088,767.30 to USD 404,088,766.65. During invalidation the full total exceeded the five-second statement limit. The next experiment is incremental maintenance under concurrent writes, measuring total availability, writer waits and peak disk usage.
+
+The complete `make DB=native test` gate passed after migrations 060 and 061. It checked 514 UI pointers and 39 metric definitions, ran 19 UI and 56 Python/database tests, built the production app and passed 76 headless cases and six HTTP workflows. The projection parity suite checked all three reader roles, exact citations, totals, amendments, held reviews, a withdrawn challenge, term removal, merge and split, refresh rollback and a competing writer. The scoped official test record was fictional. An additional projected HTTP run exercised suppression, release, evidence navigation and identity changes. The retained local reader counts and edition stamps matched the pre-prototype receipt.
+
+The first complete indexed route run returned 16 successful pages. Its slowest requests were 5.849 s for home, 1.531 s for the profile, 2.724 s for search and 1.912 s for the graph. Home and search missed budget. The final measurement used the same full fixture and reader settings with the default ranking and narrower search rows projected separately. A different search engine or incremental publication design would be a separate experiment.
+
+**Raised in advance.** A privileged refresh can admit the wrong records. Build as the intended reader, guard every read by its role, and check the other roles independently. Refresh racing with withdrawal can restore older evidence. Serialize refresh with writes and test both commit and rollback. A graph can still scan every eligible edge even with an index. Inspect the real route and preserve its fanout, order and citations when narrowing the query.
+
+## Active plan under Addenda 1 and 2
+
+[Addendum 2](addenda/002-product-definition-trust-and-exposure.md) controls the order of work and supersedes the terms and decision timing in [Addendum 1](addenda/001-foundations-and-source-terms.md). Earlier verification records below describe the pre-addendum baseline. PR #1 merged through network export. Subsequent commits are on the same feature branch. Addendum 2 supersedes the earlier blanket hold. Prepared terms permit the retained, bounded government samples on the loopback reader. Keep deployment and real exports closed. All committed examples and fixtures are synthetic.
+
+### Current sequence and audit under Addendum 2
+
+Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundation item was in progress when Addendum 2 arrived. The following checkpoints record the delivery order and distinguish local evidence from open gates.
+
+| Item | State | Existing behavior and required revision |
+| --- | --- | --- |
+| Revised local terms gate | Done | Distinguish prepared government samples from public deployment and distribution. Preserve the sampled rows and drift flags. |
+| 4.1 Computed networks | Verified | Homepage ranks documented connections without a campaign. The network ledger uses its displayed endpoints, filters and currency. Campaign pages require a source declaration. |
+| 4.2 Objectives | Verified | Exact quotations, publisher codes and distinct disclosure states share one governed profile/source component. Search links a literal match to its source entry. |
+| 4.3 Outcomes and beneficiaries | Verified | Profiles show dated official events with a timing notice and source-classified beneficiary statements. Historical source entries retain their citations. |
+| 4.4 Computation boundary | Verified locally | The required computation gate checks runtime dependency declarations, lockfile entries, product code and registered publisher paths. Every HTTP redirect is checked before it is followed. |
+| Addendum 1 §§5.2–5.16 | Implemented and checked locally | The original reader missed all four scale budgets. The indexed prototype met them with a current projection. Availability during updates remains open before scale. |
+| 5.1 Source selection | Verified locally | [Provisional criteria and two source assessments](source-selection.md). Methods & coverage distinguishes collection limits, reporting differences and absent evidence in both readers. |
+| 5.2 Reconciliation | Verified locally with an unavailable historical archive control | Importers store scoped exact comparisons, backfill retained evidence and expose failed controls at affected totals. [Three receipts and archive drift](data-sources.md#publisher-control-results). |
+| 5.3 Last documented | Verified locally | All relationship surfaces share source precision, the comparison day and the registered 730-day threshold. See the verification below. |
+| 5.4 Shared views | Verified locally | Canonical links pin the available edition, source-age day and destination scope. Captions retain context in print. Withdrawals invalidate old shares and synthetic downloads. |
+| 5.5 Independent review preparation | Prepared and tested locally; independent review open | [Worked ledger, schema and template review](review/accounting-schema-and-claims.md), generated accounting checks and a private draft disclosure. |
+| 6.1 Repository artifacts | Verified locally; hosted activation awaits merge | [Staged and historical object checks](operations/repository-artifacts.md) detect research data and dumps. The required workflow runs the historical check. |
+| 6.2 Continuity | Repository work verified; private account controls open | [Ownership and recovery](operations/continuity.md) and [exact owner steps](founder-actions.md#account-continuity-procedure). GitHub reported zero CODEOWNERS errors. |
+| 6.3 Cost | Measured and estimated | [Cost estimate](operations/cost-estimate.md). The two scenarios need 15.33–62.41 GiB of relational storage plus publisher archives. The unprojected baseline missed all four budgets. The F2 checkpoint records the indexed reader and its additional storage. |
+| 6.4 Election publishing | Uniform methods documented; counsel open | The methods apply throughout the cycle. The founder register records counsel before any public deployment and before seeking charitable status. |
+| 7.1 First user | Decided in Addendum 3 | The general public is the first audience. The race page and funding tree are its first workflow. |
+| 7.2 Landscape | Reviewed | [Five projects](landscape.md) compared against official product, access and rights material opened on 2026-12-04. An [expanded scan](landscape.md#expanded-scan) on the same date classifies about forty more at a lower verification standard. Availability and rights gaps are explicit. No integration or source selection. |
+
+The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit, §38 evidence, scale results, owner register and outstanding hosted check.
+
+### Review checkpoints
+
+1. Verify the integrated feature branch with native PostgreSQL, the production build, both reader modes, and the staged and historical artifact checks. Exercise the retained official sample independently of generated test databases.
+2. Reconcile the implementation with both addenda and specification §38. Record the differences between the bounded reader, the million-transfer fixture and the hosted baseline. Preserve the four failed scale measurements.
+3. Assemble the addenda report and PR for the existing branch. Keep source expansion, public launch, owner settings and the first audience at their stated triggers. A local or hosted test cannot substitute for the independent human review.
+
+### Raised in advance
+
+| Requirement or risk | Trigger | First step |
+| --- | --- | --- |
+| The original million-transfer measurement predates source receipts and editioned reads. | Before handing off the cost estimate | Reran all four routes on the current fixture. All 16 requests returned HTTP 500. The cost estimate now uses the measured tables and indexes. [Results](operations/volume-test.md#current-schema-and-reader). |
+| Moving a copy key into a versioned metric can break a documented maintenance command. | Before handing off registry ownership | Run the lookup examples against source lines and verify prior metric label and description pointers resolve to their present owners. |
+| A search for an earlier name, identifier or objective can display a current name alongside a citation for a different source field. | Before accepting point-of-use citations | Follow each marker in the search row, compare it with the displayed field, and exercise both the current and historical source locators. |
+| The development database contains the retained sample of an unavailable publisher edition and was initialized under a scratch directory subject to expiry. | Before leaving the review environment idle | Stop the dedicated local services, relocate the existing private cluster within the same filesystem, then compare the cluster identity, source and review counts, both reader editions and both HTTP paths. |
+| A synthetic download can admit a different evidence class when reopened from its own address. | Before relying on a saved or downloaded view | Reopen the download of a documented-only mixed-evidence network, compare every record, and retain only validated context that can be redistributed. |
+| The printed graph can misstate its evidence scope or reach after a reader expands a branch. | Before handing off a printable view | Compare a ranked graph, a mixed-evidence profile and an expanded network against the underlying records. Derive caption text from the admitted branches and filter, then test reopening and printing. |
+| A source-code license or an old API manual can be mistaken for current data rights or live service access. | Before classifying an outside project | Read official project documentation and label historical access, current licensing and unverified details separately. |
+| A filing index is much smaller than the actual returns. A synthetic transfer row may also understate receipt, review and amendment storage. | Before quoting scale cost | Measure local row and index bytes, count publisher archive members using directory metadata only, and price a low and high set of stated assumptions. |
+| Requiring sole-owner approval of that same owner’s PR can block all merges. A CODEOWNERS entry can also silently lack write eligibility. | Before documenting account controls | Verify a real repository maintainer and the actual CI job. Configure PR and check requirements separately from future independent approvals. |
+| Removing an accidental dump from a later commit can leave it downloadable from repository history. Renaming a file can hide its extension. | Before checking public repository artifacts | Scan staged Git blobs and committed trees, recognize dump and archive signatures, and exercise a file deleted before the PR tip. |
+| Fixed examples can miss a boundary that counts an amendment twice or treats an unknown amount as zero. | Before preparing independent review | Generate fictional ledgers, compute expectations outside SQL, compare published rows and sums, and record the human review as open. |
+| A copied graph can lose its filters, or an old URL can silently display a different release after withdrawal. | Before publishing shared links | Pin reader edition and comparison day, refuse unavailable editions, and check printed captions and neutral previews. |
+| A recently retrieved copy, a challenge, or a future filing period can make stale evidence look current. | Before labeling relationship age | Derive the most recent supporting source date at its stated precision. Disclose the comparison day, warn in words and exercise every relationship surface. |
+| A checksum proves file identity but cannot detect a dropped row or changed amount after parsing. A published control total could also reveal a withdrawn record. | Before using the first publisher controls | Compare scoped publisher inputs with persisted results in the import transaction. Publish statuses and keep sensitive control values private. Verify a deliberate mismatch in the actual reader. |
+| Sample visibility can be confused with activity across all sectors. Disclosure duties and the fields retained differ by source. | Before presenting source selection or coverage | Pair each source with its record type, periods, exclusions and publisher evidence. Keep the decision on a third source open. |
+| A permissively licensed wrapper can embed a renderer or native library under different terms | Before approving the dependency gate | Compare the lockfile, shipped notices and upstream licenses. Deny unknown components and record unresolved distribution decisions. |
+| A person withheld at the profile can still be reconstructed from shared citations, person-linked edges, URL parameters or exports | Before any demonstration of a person profile | Bind institutional capacity to a current reviewed primary source. Exercise source withdrawal, dependent reads, mixed networks and person-focused downloads. |
+| Formatting money as binary floats can change a cited amount, and local time can move a reported day | Before changing presentation | Exercise exact decimal strings, incomplete periods and two locales. Keep publisher quotations and machine-readable values intact. |
+| An internal schema change can silently change the public row shape or remove a reader grant | Before changing a published view or routine | Freeze the v1 columns, types, function signatures and read permissions. Exercise both reader roles after forward migrations. |
+| Migrating an applied database can rewrite checksums or silently replay DDL | Before changing the migration entry point | Compare maintained SQL runners against the existing transaction and ledger. Test fresh setup, replay, drift and rollback. |
+| A citation can carry a different release from its figures, or a withheld source can identify itself through a version | Before attaching the stamp | Fingerprint only the reader’s admitted release and test replay, role isolation, publication changes and consistency between HTML and JSON. |
+| A new ordering or formula can change what looks important without changing its citation | Before changing ranking or accounting | Register the version, eligible rows, formula and limitations. Link every user-facing ordered collection and computed figure to its definition and check the implementing queries. |
+| A local review login could be reused for a hosted service | Before restoring any prepared source | Separate the local database grant and reject the local credential without an explicit loopback startup context. |
+| An objectives extractor could display a code definition from another publisher, publish a paraphrase or turn an empty field into a statement of nondisclosure | Before exposing an objective field | Read the source version’s exact permitted fields, require the publisher’s complete code definition and verify both missing and explicit nondisclosure. |
+| A dated event beside payments can imply causal success, and a third party’s statement can be mistaken for an official finding | Before showing events or beneficiaries | Restrict events to the issuing authority, disclose timing on every mixed profile, and carry the original publisher’s source type on each beneficiary statement. |
+| A model SDK or configurable HTTP client can enter through a new dependency, and an official file URL can redirect to another host | Before the next release check | Inspect locked and declared packages, restrict product network calls, verify all publisher redirects and run negative fixtures. |
+| Replaying an older committee cycle can replace a newer name, or a withheld revision can reveal an obsolete name | Before changing the entity projection | Rank revisions by source period, preserve every cited name and test replay and withdrawal against all readers. |
+| An old place name can describe more than one jurisdiction or boundary, and a filing location can be mistaken for activity | Before converting the existing associations | Retain the reported role, bind each association to its reference version and consult the existing publisher’s country-code documentation for the sole real filing jurisdiction. |
+| A filing year or tax-period ending month can be mistaken for a transaction day or a full fiscal year | Before revising date queries | Preserve precision and distinguish filing dates, transaction dates and reporting boundaries. Test overlap on both sides of a period. |
+| A replay could grant publication after a later review withheld a claim | Before replacing review flags | Record the initial rule only on insertion, order subsequent decisions for the same target, and verify that a replay preserves a hold. |
+| Withdrawing a challenge or a raw filing field could expose the same claim through a total, an identifier search or an amended version | Before enabling suppression | Apply scope to the immutable record family, hide dependent records when their evidence is withheld and test the actual download and search routes. |
+| Merging on an identifier in the wrong register can combine unrelated organizations, and a cached permanent redirect can survive a later split | Before enabling a merge | Require two cited field observations in the same namespace, keep original endpoints, and verify a temporary redirect, split and corrected accounting. |
+| A copied field may contain template markers, and a template can accidentally rephrase the publisher’s objective or an attributed beneficiary statement | Before changing claim wording | Substitute structured values once, preserve quotations verbatim and verify that search, evidence and download use the same rendered sentence. |
+| A bulk write can retain an incomplete release, and generated volume can exhaust disk or hide reader costs behind a privileged connection | Before the first large synthetic load | Keep each connector release transactional, generate a disposable database and time the production HTTP routes with the normal reader limits. |
+| A changing graph boundary can change a financial total without any new records | Before publishing the first computed network total | Carry the exact node IDs and filters through the calculation citation. |
+| Historical examples or test IDs in a public repository can identify real records | Before the next checkpoint push | Remove retained real example identifiers from tests and use discovered values only in private local verification. |
+| A bounded sample may not have a comparable publisher filing total | At each reconciliation | Store “not comparable” with coverage and units instead of substituting a sample sum for a complete filing. |
+
+### Audit and resumable sequence
+
+| Item | Status | Existing component or conflict | Required revision and acceptance |
+| --- | --- | --- | --- |
+| 5.1 Structured source terms | Done | 001–013 migrations, both importer modules, transfer SQL, manifests, fixture, reader views and export | Backfill rights records. Permit a bounded local government sample under prepared terms. Require founder review before expansion or distribution. Check drift, attribution and export restrictions. |
+| 5.2 Sourced attributes | Verified | core.entity, core.alias, importers, fixtures, search and profiles | Backfill name/type evidence and revision history. Read current claims and display earlier names. |
+| 5.3 Reference geography | Verified | core.geography, filter queries, URL fields and fixtures | Replace text associations with time-aware geographic IDs and preserve legacy links. |
+| 5.4 Source date precision | Verified | source, assertion, transfer, geography and application dates | Migrate date and period evidence. Test overlap filters and faithful presentation. |
+| 5.5 Review records | Verified | core.assertion.reviewed, both connectors and publication views | Record reviewer, rule version, decision, rationale and time. Derive publication from the decision history. |
+| 5.6 Reversible suppression | Verified | entity, attribute, source, relationship, totals, graph and exports | Integrate append-only suppression and release into publication views and routes. |
+| 5.7 Entity resolution decisions | Verified | core.external_id, duplicate handling, profiles and profile links | Add evidenced exact-identifier decisions, reversible redirects and name-only negative cases. |
+| 5.8 Governed claim templates | Verified | free text in both importers and fixture, search, export and evidence | Use structured fields and shared registry templates for every rendered statement. |
+| 5.9 Bulk loading and volume budgets | Measured on the original reader and the F2 prototype | import_records.py, fec_transfers.py, fec_transfer_import.sql, profile/search/graph | Both connectors use transactional COPY with replay and rollback tests. [All four measurements and tuning trials](operations/volume-test.md) are recorded. Larger changes await review before scale. |
+| 5.10 Maintained database tooling | Verified on native PostgreSQL | scripts/db.py migration ledger and ingestion plumbing | [Database tooling decision](decisions/2026-12-04-database-tooling.md). Use Psycopg for parameters and COPY. Keep the atomic migration ledger and its file checksums. |
+| 5.11 Published data stamp | Verified locally | reader dataset, citations, footer, coverage and export | Footer, coverage and citations use one reader snapshot. The export returns its final rechecked release. Replay, changed inputs, reader isolation and a concurrent withdrawal are exercised. |
+| 5.12 Metric registry | Verified locally | queries, copy.calculationDescriptions, homepage, profiles and methodology | The registry owns computations and presentation ordering. Method links retain the ledger scope and edition. Static and database checks enforce ownership and immutable versions. |
+| 5.13 Versioned data contract | Verified locally | api SQL views/functions, lib/queries and read-only endpoints | Declare and document v1. Gate application SQL on the versioned surface. |
+| 5.14 Central formatting | Verified locally | date and currency formatting in routes, components and copy | Centralize locale and precision handling. Enforce through UI checks. |
+| 5.15 Publication rules for people | Verified locally | core.entity, fixture director, search/graph/export | Require sourced public capacity. Exclude people from bulk exports. |
+| 5.16 Dependency licenses and alerts | Verified locally; hosted activation awaits merge | npm lock, Python pins, embedded binaries, server-rendered graph and workflows | [License review](operations/dependency-review.md) rejects unrecognized or inadmissible obligations. Weekly updates and a daily advisory workflow are configured. |
+
+Finish each item and its regressions, update this table and commit before starting the next. Audit scope includes all migrations 001–013, the two connector paths and manifests, synthetic SQL, database/HTTP/browser tests, all routes and registries, operational scripts, dependency lock and project documentation. Past migrations stay immutable.
+
+### Retained local database
+
+The native cluster was relocated by same-filesystem rename after a clean stop. Its data and Unix socket are owner-only under the Git-ignored `.local/native-review/`. It accepts no TCP connections. The cluster system identifier, source, entity, assertion, transfer, review and assessment counts, and both reader editions matched before and after. The official and synthetic HTTP paths passed again. The corrected synthetic download reopened with the same two documented relationships. Temporary full archives and comparison extracts from the verification were discarded. This local retention check supplies no evidence of off-device recovery. Launch backup and restore gates remain open.
+
+### Existing-project review verification
+
+The landscape compares five relevant projects and assigns each one classification. Current OpenSecrets rights and service availability remain unverified after HTTP 403 responses. Its publisher’s guide is dated 2015. LittleSis’s live site returned an interstitial, and its official source repository supplied the database terms and bulk-page documentation. The review did not call a research-data endpoint or download outside records. The source-selection document and deferred integration row point to the dated comparison. A wider web scan on the same date added about forty projects across political money, grant flows, open-source tooling and non-US registers. Its rights and status claims are marked not verified. It found no project combining ranked network discovery, per-relationship citation, reconciled ledgers and non-causal outcomes.
+
+### Storage and cost verification
+
+At application commit `342ff8c`, the complete native gate passed 19 UI tests, 53 Python/database tests, 76 headless cases and six HTTP workflows. Both persistent review links passed after restarting the application. The separate million-transfer run returned HTTP 500 on all 16 requests and removed its disposable database. The retained cluster and both reader editions matched their pre-run receipt.
+
+The existing official sample accounted for 441,804 dataset-scoped row bytes across 89 accepted inputs. The separate million-transfer fixture included 799,358,976 bytes of tables and 403,382,272 bytes of indexes on the current schema. The 2017–2018 FEC master and OTH archives matched their pinned digests, publisher lengths and row counts. The 2024 IRS index held 728,719 rows. HTTP HEAD and ETag-checked range requests for all 12 IRS ZIP directories found exactly 728,719 XML files, totaling 24,040,940,815 expanded bytes. No return bodies were downloaded or imported. The four original input downloads total 4,518,029,891 bytes.
+
+The [estimate](operations/cost-estimate.md) separates measured publisher bytes, derived counts, assumed extraction density, indexes and private backups. Independent arithmetic reproduced 15.33 and 62.41 GiB, USD 33.80 and USD 129.89 monthly, and an 8.16 GiB increase per ten extra detail lines per filing. No hardware performance or legal conclusion follows from these prices.
+
+### Continuity verification
+
+The public repository reports `main` as its default branch. Its PR #1 merge record identifies the designated code owner. GitHub’s `GET /repos/endsandmeans/platform/codeowners/errors?ref=feat%2Fsession-1-data-foundation` returned an empty errors array after the ownership file was pushed at `f48171c`. The hosted active-rules endpoint returned empty rules and required checks. The integration could not read the collaborator ACL or classic status-check protection (HTTP 403). The local installation lacked GPG for independent signature verification. The public merge record and GitHub’s validation establish the repository evidence. Private account settings and future review notification delivery remain unverified. No account setting or invitation was changed.
+
+### Repository artifact verification
+
+`make test-repository-artifacts` inspected 287 distinct staged Git blobs. `.local/python/bin/python -m scripts.check_repository_artifacts --history` inspected the 1,056 distinct blobs reachable before this checkpoint. Two regression tests passed. One staged a fictional dump disguised as Markdown, replaced its working copy, committed the staged bytes, and removed the file in a later commit. The staged scan and historical scan both found it. The clean tip alone did not. Negative cases also exercised a renamed archive, publisher row/header, XML return, external data path, PDF, malformed lock and the 64 KiB limit. The detector reports Git object IDs and reasons. Visual and narrative content still require review.
+
+### Independent review preparation verification
+
+The review packet gives a new reviewer a synthetic financial ledger, two boundary calculations, a schema diagram, the wording registry, test locations and a disposition procedure. The launch gate still requires an independent human conclusion. The disclosure draft is private at `.local/review/development-disclosure.md` in the active checkout. It is ignored by Git and absent from the application and public repository.
+
+`make DB=native test-data` passed 51 tests, including two property tests that exercise the actual reader against a separate Decimal calculation. They generate up to 64 amended ledgers and 32 split-payment cases in addition to fixed counterexamples. Duplicate boundary members, signed and missing amounts, withdrawals by review, challenges, duplicate values, currencies and the exact cited IDs are checked. The worked USD 142.50 example is one of the executable examples. The complete UI paths for these accounting views passed at the immediately preceding checkpoint.
+
+`make test-licenses test-computation` passed for 343 npm entries, seven Python pins and the registered computation paths. The release-specific PyPI advisory check returned zero active reports. `pip check` found no broken requirements. Review identified a native extension in the latest Hypothesis distribution and an older spelling of Apache-2.0 in sortedcontainers. The test suite uses a reviewed universal Hypothesis wheel and verifies the exact sortedcontainers notice. [Dependency decision](operations/dependency-review.md#accounting-test-dependencies).
+
+### Shared-view verification
+
+An unrestricted synthetic download around a mixed-evidence anchor contains three eligible relationships. Its ranked, documented-only download contains two. At the earlier checkpoint the download’s own address dropped the basis and ranking, so reopening it returned the third, reported relationship. Download URLs now retain the registered ranking and evidence scope. Filter admission, traversal and the initial edition share one snapshot. Final eligibility and the edition are checked again immediately before serialization, including on bare requests. `make DB=native test` passed the 514-pointer and 39-metric gates, 18 UI tests, 53 Python/database tests, 76 headless checks and six HTTP flows. The concurrent withdrawal changed the final release and the query withheld the earlier selection.
+
+The handoff audit found that the unrestricted graph caption claimed all records were documented, and that a branch added a second-degree relationship while the caption still said “1 degree.” The shared graph now describes its evidence population, names the discovery metric where applicable and identifies the expanded branches in print. The governed copy and the admitted branch list are used across the homepage, profiles and explorer. Both viewport tests inspect the mixed-evidence profile and reopen an expanded network. `make test-ui` passed 514 pointers and 18 tests. `make DB=native test-http` passed the build, 74 headless cases and six HTTP flows.
+
+Copy the address or use **Share this view**, then reopen a filtered network, selected relationship or metric ledger. The address records the view’s period, scope, depth, filters, edition and age comparison day. Stamped source links retain exact locator fragments. Data withdrawal displays an edition-unavailable page and the file endpoint returns HTTP 409. Following the available-edition link uses the revised published population. [Method and limits](methodology.md#sharing-a-view).
+
+The initial share URL could encode a default ranking in two positions depending on the entry URL. It now resolves defaults before serialization. Earlier UI assertions required unversioned evidence URLs and the original short title. They now check exact record identity and the required evidence language. `make DB=native test-http` passed the build, 74 headless checks and all six HTTP flows, including print media, both social metadata families, withdrawal and a historical comparison day. The retained official sample passed `.local/python/bin/python -m tests.http_flow http://127.0.0.1:4386 --expect-imports --expect-transfers`. The UI gate verified 510 pointers and 39 metrics, 18 UI tests passed, and `make test-computation` passed.
+
+### Relationship documentation verification
+
+Open a relationship in the graph, evidence inspector or ledger. “Last documented” links to the supporting source dates. An interval that straddles the threshold remains uncertain. Withdrawing the newest supporting source changes the displayed date. The local official reader returned 89 relationships, including 29 older records, 30 uncertain at year precision and 30 with unknown dates on 2026-12-04.
+
+The initial HTTP check exceeded the reader’s five-second limit because the documentation view repeatedly expanded the underlying evidence and relationships. Migration 059 evaluates admitted records and their source IDs once per statement. The bounded official reader counted all 89 dates in 122 ms and joined dates to graph edges in 107 ms. These measurements apply to the sample. See the F2 prototype for the million-record measurements and adoption decision.
+
+`make DB=native test-data` passed 49 tests. `make DB=native test-http` passed the production build, 70 headless cases and six HTTP flows. Both local preview modes passed the HTTP research path. The UI gate verified 495 pointers and 39 metric definitions, and 18 UI tests passed.
+
+### Publisher control verification
+
+A retained register row missing from normalized output and a transfer changed from the publisher's USD 100.44 to USD 99.44 each failed the real connector. The error was returned after the transaction committed the failed comparison. The corrected register replay cleared the flag. A synthetic failed control changed the data version, marked the affected organization, network, campaign, ranking and ledger, and identified the affected assertion in the download. A corrected comparison cleared the warning and changed the release again. Other readers could not obtain the fixture's assertion IDs.
+
+`make DB=native test-data` passed 47 tests. `npm run check:ui` passed 474 pointers and all 39 registered metric definitions. `npm run test:ui` passed 18 tests. `npm run build` and `.local/python/bin/python -m scripts.check_http` passed the production build, 70 headless cases and all six HTTP flows. `make test-computation` passed. The official receipts were read through the local-sample role after replaying only the checksum-matching IRS and transfer inputs. The IRS matched 728,719 rows; 29 FEC items matched USD 1,642,842.85. The 28 filing-wide totals cannot be compared to that sample. The FEC committee sample matched 30 retained records, but its original archive-wide count remains unavailable because the live file changed. No new population was imported.
+
+### Source-selection verification
+
+From either reader, open **Methods & coverage** and read **How sources are chosen**. The local official reader also describes the bounded collection. Both modes link to the IRS disclosure exceptions. `npm run check:ui` verified 463 pointers. `make DB=native test-http` passed 70 headless cases and all five HTTP flows, including the new source-selection assertions. The [provisional decision](decisions/2026-12-04-source-selection.md) records the trigger before selecting a third source.
+
+### Dependency gate verification
+
+The license gate checked 343 locked npm entries, five pinned Python packages and the installed bundled-library inventories. The npm audit and the release-specific PyPI check each returned zero advisories. Negative fixtures rejected an indirect package with no license, an incompatible conjunct, an unknown alternative and an unreviewed bundle upgrade. The historical scratch path for the headless executable was absent. With the installed headless runtime, `make DB=native test-http` passed 70 cases and all five HTTP flows. The remaining native gates passed, including 47 Python tests, 18 UI tests and the deterministic-computation checks. An earlier computation scan treated CI dependencies as runtime dependencies. They now have a separate allowlist and the ingestion import gate still rejects them.
+
+Parallel and self-transfer evidence paths are distinct in server-rendered HTML. Keyboard inspection and highlighted paths passed at both viewport sizes. The [graph decision](decisions/2026-12-04-graph-renderer-license.md) identifies the rendering library change and its effect on placement. The scheduled workflow and delivery of GitHub notifications require default-branch configuration. Neither has been observed on the host.
+
+### Person publication verification
+
+Open the fictional director's profile and follow the leadership-role citation to the exact appointment field. A withdrawn role or superseding source removes the profile, its search matches, incident relationships and private appointment source. The fictional institution retains its profile. Person-focused downloads return 404. Mixed-network files retain only connected eligible records, omit person-specific citations and remove person trace targets. Unrecognized filter text cannot be echoed into the download.
+
+The native checks passed 44 database/connector/policy tests, 17 UI/contract tests, 70 headless cases and the built public, synthetic, suppression, resolution and person HTTP flows. The local official reader retained 168 entities, 89 relationships, 504 attributes and 166 sources. Its person count was zero. [Current policy and withdrawal procedure](privacy.md#people-and-institutional-capacity).
+
+### Display formatting verification
+
+The shared display module owns every structured number, currency and period in the research interface. Its default locale preserves year-first dates, original currency codes and the source's decimal scale. The evidence title, inspector, search and ledger receive typed amount tokens from the governed statement template. The canonical statement, export data, source quotations and identifiers keep their original values. A reader can follow a total to its ledger, inspect the claim and compare its displayed amount with the original field.
+
+`make DB=native test` passed 42 database tests, 17 UI/contract tests, 70 production-build headless cases and the HTTP flows. Tests cover two locales, a signed amount beyond JavaScript integer precision, more than 100 decimal places, unknowns, a UTC date boundary, partial dates and direct component formatting. `npm run ui:where -- format.currency` resolved the formatter owner.
+
+### Public data contract verification
+
+The [v1 contract](public-data-contract.md) covers 27 views and 18 functions. Both readers opened every view. A second schema and an appended column preserved compatibility. Changing a column name, changing a function signature and revoking a reader grant each failed the contract check. Application queries name v1 objects and the pool validates the major version before serving records. Prior contract editions are compared with the pull request base or pre-push head in CI.
+
+The initial HTTP run reached the persistent preview a second before migration 054 committed and returned its unavailable state. The HTTP harness now applies the migrations before exercising that database. The native run passed 42 database tests and 14 UI/contract tests. After setup, the production build passed all 70 headless cases and the public, synthetic, withdrawal and redirect HTTP flows.
+
+### Metric registry verification
+
+The [metric and ordering registry](../apps/web/ui/metric-registry.json) defines 39 methods. Both ranking choices derive from their registered owner. Each ordered record list names its method. Amount and count citations retain their contributing rows and link to a versioned definition. The synthetic export identifies its order and path methods. New unregistered aggregations and sorts failed the static gate. PostgreSQL rejected a changed definition under its original version, retained both editions of a test successor and advanced the release identifier. The local gate passed 39 Python and database tests, 13 UI and metric tests and 70 headless cases.
+
+### Published data version verification
+
+Both loopback readers displayed the governed identifier on the homepage, individual figures and coverage. The synthetic download matched the HTML. An unchanged replay retained the identifier. A review, suppression, new import or active methodology change advanced it. The generic reader did not disclose synthetic changes. A held application read transaction kept its original citation and figure while a second connection withdrew the claim. The next read saw the new stamp and the withdrawal. Immutable source content receipts live outside the source row type, preserving existing whole-row amendment imports. The full local gate passed 38 Python and database tests, 12 UI tests and 68 headless cases.
+
+### Database tooling verification
+
+The local database had 49 applied migration names, checksums and original timestamps. Their combined digest was identical before and after the driver switch. A fresh batch with a failure in its second file rolled back the first table and the ledger. Both connector replays, partial-failure rollback and the million-transfer generator passed through the driver. The normal production build and 66 headless cases passed. All 37 final Python and database tests passed, including loopback-only Compose port selection. Docker is unavailable on this host, so the actual container startup and connection await the hosted gate. [Tool evaluation](decisions/2026-12-04-database-tooling.md)
+
+### Bulk-loading and volume checkpoint
+
+Use a disposable synthetic database with 20,000 organizations, 120,000 supporting source versions, one million current documented relationships and one million matching transfers. Ten transfers cite different line locators in each synthetic filing. Record source, heap and index sizes before cleanup. No official sample is enlarged. Budgets set before measurement on the local production build are 3 seconds for the homepage, 2 seconds for an organization profile, 2 seconds for an organization-name search and 2 seconds for a depth-two graph. Measure full loopback HTTP responses after warmup, report the slowest of three measured requests and retain the ordinary five-second reader statement limit. A timeout, error page or missing records fails the route. Try query and index corrections first, and record any larger proposal with the failing evidence.
+
+Release rows enter a temporary COPY stage, then set-based inserts and review decisions commit together. A failing geography reference rolled back the source and identity writes. A quoted multiline field survived import and replay byte-for-byte. The normal gate passed 35 database and Python tests and 66 headless checks, and the two loopback previews passed their research flows. The [measured results](operations/volume-test.md) and [scale proposal](decisions/2026-12-04-published-record-access.md) record the separate scale failure and the remaining decision.
+
+### Claim template verification
+
+The versioned [claim copy registry](../apps/web/ui/claim-templates.json) owns every rendered relationship and attribute statement and the source-entry templates. The database substitutes each publisher value once. Both connectors and the fixtures now insert structured assertions. The original wording of older extractions is private. All 89 official relationships and 504 official attributes produced governed statements. `npm run ui:where -- claim-template.relationship.funds` located the funding template. The HTTP test searched for the exact sentence from a synthetic download and opened the same evidence record. Missing template types, changed content under an existing version and attempts to insert hand-written claim text were rejected.
+
+An initial implementation expanded the same publication joins several times. Reading structured edges once reduced the local register from 908 ms to 89 ms and the depth-two graph from 2,838 ms to 42 ms. The citation and exact-identifier joins separately exceeded the five-second reader limit. Restricting citations to the selected record and matching original filing evidence before canonicalizing identities reduced those lookups to 61 ms and 130 ms respectively. The required local checks passed with the reader timeout unchanged.
+
+`make DB=native test` passed the computation gate, 12 UI tests, 34 database/connector/policy tests, the production build, 66 isolated browser cases and the HTTP investigation, suppression and resolution checks. Both stable review previews also passed `tests/http_flow.py`, including the dedicated official-sample checks for identifiers, filing precision and itemized transfers.
+
+### Entity resolution verification
+
+Only a pair of independently cited, exact identifiers from the same namespace can create a match candidate. An explicit operator decision merges groups or splits them. Profiles, search, attributes, source entries, network focus and financial endpoints use the surviving organization. The source assertions retain their original endpoints. Withholding match evidence removes the redirect. The bounded local sample has 108 identifier observations and zero candidates. Its 168 entities, 89 relationships and 29 transfers remained visible.
+
+An initial canonical endpoint join exceeded four seconds on the local sample. Testing endpoint membership once and joining just the active redirects reduced the relationship count to 102 ms including the client invocation. The local homepage returned HTTP 200 in 0.91 s. A separate execution plan showed the campaign calculation repeatedly solving membership for each amount. Materializing its boundary once reduced synthetic execution from 25.8 s to 28.8 ms. An early disposable test correctly detected an in-development migration checksum change; the fresh final run used the settled files.
+
+`make DB=native test` passed the computation gate, 12 UI tests, 33 database/connector/policy tests, the build, 66 isolated browser cases and all HTTP flows. The HTTP fixture merged two organizations, followed the earlier profile URL to its survivor, counted the underlying transfer once as a self-transfer, split the match and reopened the original profile and graph. No existing official organizations were merged.
+
+### Suppression verification
+
+A private event can withhold or release a claim family, attribute series, entity or publisher source family. The same reader projections govern search, graph traversal, totals and exports. Withholding a challenge withholds its dependent relationship. The source, evidence and profile routes show a neutral notice only when the decision authorizes one. The validator serializes transitions. No original record is deleted.
+
+The built HTTP test follows an amended transfer, withdraws it through its earlier revision, checks its evidence notice, removes it from search, the explorer and the JSON download, verifies the changed campaign gross, then releases it and checks that all values return. A privately withheld entity returned 404 from both profile and export. The tests use a disposable synthetic database. A separate bounded-format fixture verified that official identifiers, raw names and source links are withheld together and unrelated records survive. On the local sample the unsuppressed relationship count executed in 10.4 ms, and the homepage returned HTTP 200. `make DB=native test` passed the computation gate, 12 UI tests, 31 database/connector/policy tests, the production build, 66 isolated browser cases and all HTTP flows.
+
+### Claim review verification
+
+The assertion and attribute tables no longer contain a review flag. The evidence page shows the accepting rule, version, basis and timestamp. Existing records received a provenance-preserving backfill. The prior flag did not identify an original reviewer or decision time. New imports write named decisions only when inserting a new revision. Withholding a later revision never republishes its predecessor. Source quotations, objective codes, official events, beneficiary statements and campaign declarations also require a decision for their exact entry.
+
+The backfill covered 89 official assertions and 504 official attribute revisions. The synthetic dataset has 14 assertion decisions, 20 attribute decisions and eight typed entry or declaration decisions. No assertion or attribute lacked a review after migration. The local reader retained 89 relationships and 29 transfers. The generic reader saw zero relationships. `make DB=native test` passed the computation gate, 12 UI tests, 28 database/connector/policy tests, the production build, both HTTP flows and 66 isolated browser cases. The HTTP evidence route displayed the accepting review. The regression suite rejects edits to decision history, verifies a hold removes a transfer from totals and confirms that readmission is a new decision.
+
+### Source date precision verification
+
+All 30 bounded IRS filings retain the source submission year and tax-period ending month. None supplies a fiscal year, calendar year or start date. All 29 verified FEC transfers retain their exact booking day. The evidence and source routes, official timelines, geographic version checks and synthetic export carry the reported precision. Inclusive overlap tests cover a quarter-only booking across discovery, the relationship list and arbitrary-boundary totals. Leap-day tests distinguish valid and invalid dates. Unknown dates are visible only in an unbounded period.
+
+`make DB=native test` passed the computation checks, 12 UI tests, 26 database/connector/policy tests, the production build, both HTTP flows and 66 isolated browser cases. The additional `tests/http_flow.py` check on the local government sample followed a filing relationship to its source and compared the displayed year and ending month against the publisher fields. The synthetic investigation and official transfer ledger also passed over HTTP.
+
+### Geographic reference verification
+
+All 89 local filing-jurisdiction associations and three fictional associations now point to verified boundary versions. The generic reader sees zero references. The sole real country mapping uses existing IRS reference documentation under the prepared IRS terms. Filling this gap added no third publisher or investigative dataset. Field names and parent hierarchies make no country assumption. The tests preserve historical names and earlier shared links, reject overlapping boundaries and prevent closing a version in a way that invalidates an existing association. The filtered browser flow now carries a stable place ID into the network and underlying transfer ledger. `make DB=native test` passed the computation gate, 12 UI tests, 24 database/connector/policy tests, the production build, both HTTP paths and 66 browser cases.
+
+### Sourced attribute verification
+
+A historical-name search formerly displayed the current name with a marker for the earlier source field. Search rows now use the current name marker independently of the matching earlier name, identifier or objective. Search results, directory entries and profile headings cite the exact entity type field. On both viewport sizes the historical-name test opens the name, earlier name and type markers and reads the exact field at each destination. `make test-ui` passed 514 pointers and 18 tests. `make DB=native test-http` passed the production build, 76 headless cases and six HTTP paths.
+
+The registration importer previously replaced the stored name, and the graph inferred name provenance from a general source link. Names and types now come from separately classified, append-only field claims. Historical names remain searchable. Both source IDs and reproducible attribute locators accompany exported node identities. The source and profile routes share the attribute component.
+
+All 168 local sample entities and all nine fictional entities resolved both current fields to their matching evidence. The generic reader returned zero. Replaying the fixture kept both name-revision IDs. A reported name retained its class and a withheld successor removed its campaign declaration and incident relationships. A provisional query joined name and type rows repeatedly. Grouping current identity fields once reduced the measured local entity count from 21.3 ms to 3.2 ms and the relationship count from 21.5 ms to 3.8 ms. The reader required an explicit execute grant on the pure citation-ID function. The full `make DB=native test` then passed the computation gate, 12 UI tests, 23 database/connector/policy tests, the production build, both HTTP research paths and 66 browser cases. No real sample was expanded.
+
+### Computation verification
+
+`make test-computation` passed the application and connector gates and their negative examples. `python3 -m unittest tests.test_computation` verified a blocked unregistered redirect without contacting its destination. `make DB=native test` passed the computation gate, 12 UI tests, 22 database/connector/policy tests, the production build, both HTTP flows and 64 browser cases. `python3 -m ingestion.source_terms check` matched all five saved policy inputs. Downloading the pinned registration archive through the official FEC redirect reproduced its manifest checksum. The temporary download was removed. The active workflow invokes this gate through `make test`; the hosted feature-branch run still requires a pull request or workflow-dispatch access.
+
+### Official event and beneficiary verification
+
+`make DB=native test` passed 12 UI tests, 20 database and connector tests, the production build, both HTTP research paths and 64 browser cases. An organization and a source-declared campaign both show the standing timing notice beside their financial information. Readers can open an event or a secondary-source beneficiary statement at its version and locator. Invalid dates, unsupported event types, unofficial publishers, missing statements and generic causal edges fail the publication checks. The original assertion schema lists control and coordination as available predicates. Neither ingestion module assigns either predicate, and the local database had zero such rows. A citation regression check caught a callback receiving an array index in place of a source fragment. Source fragments now belong to the source pointer.
+
+### Objective verification
+
+`make DB=native test` passed 12 UI tests, 17 database and connector tests, the production build, both HTTP research paths and 62 browser cases. Tests reject unsourced objective nodes and generic assertions, missing definitions, withdrawn field permissions and cross-reader publication. A superseding source closes earlier values on profiles while the cited historic version retains its own text. Browser checks follow a literal search through the profile to the exact source entry and distinguish absent evidence from a published nondisclosure. Objective text is kept separate from evidence of an entity's name. No real objective source was imported.
+
+### Computed network verification
+
+`make DB=native test` passed all 12 UI tests, 14 database and connector tests, the production build, both HTTP research paths and 60 browser cases across two viewport sizes. A reader can change the ordering and depth, filter by date and place, open a network and follow a subtotal to the contributing claims. The local sample exercised discovery with zero campaigns. The first browser run caught a citation link inside the anchor link on the homepage. The shared record list now renders them as independently operable links. The database tests compare campaign and explicit boundaries, repeated members, distinct ranking bases and an undeclared campaign.
+
+### Prepared government samples
+
+The dedicated local database login sees 168 entities, 89 relationships and 166 source versions. The generic deployment reader sees zero in all three projections. The demonstration reader remains isolated. Thirteen database tests passed, including the 30-candidate boundary, larger and non-local scope refusals, drift and generic-reader isolation. The ownership gate, 12 UI tests and production build passed. The first local HTTP check hit the five-second database timeout because permission joins expanded repeatedly for each endpoint. Reusing the permitted endpoint and source sets within each statement reduced the local relationship-count execution from 205 ms to 1.03 ms and the identity-source count from 168 ms to 0.95 ms. Both HTTP flows and all 56 browser checks passed. The retained sample passed `tests/http_flow.py --expect-imports --expect-transfers` with identifiers derived from source records. No human review level was granted.
+
+### Verified addendum checkpoints
+
+**5.1, original Addendum 1 checkpoint (superseded for bounded local access).** [Source review packet and founder command](data-sources.md). Five live policy documents matched their saved copies. All three real connector commands stopped before download. The owner counted 166 retained real source versions. The public reader counted zero sources, entities, claims and coverage rows. The synthetic reader retained its three published source versions. Previously valid real entity, claim and source URLs returned HTTP 404. The real-data API is closed. The pre-existing private demonstration source remains excluded from the demonstration export. Current real holds require qualified legal review. The final `make DB=native test` passed 12 UI/governance/network tests, 13 database/connector tests, the production build, both HTTP flows and all 56 browser checks. `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-withheld` passed against the retained local records.
+
+### Governance and decisions
+
+The current ownership lookup found a stale documented financial-label pointer after metrics moved, and its text search missed the line of the generic snapshot query. Lookup now uses TypeScript declarations for functions, runtime literals for named controls and the active versioned definition for metric fields. Prior financial and coverage labels and calculation-description keys resolve to their current fields. The gate runs the published examples and checks that every lookup has a source line. `make test-ui` passed 514 checked registry pointers, 39 metrics and 19 tests; `npm run --silent ui:where` listed 956 named locations including nested metric fields, formatting and settings.
+
+The branch already contains all nine original UI governance tasks, including the registered profile template, stock lint rules, maintained primitives, query/copy/citation registries, graph decision and two-viewport accessibility gate. The new work extends those owners with sourced attributes, data stamps, metrics, claim statements, versioned queries and formatting. The [founder register](founder-actions.md) owns the deferred contributor, people, name and source decisions. Prepare options at their decide-by triggers. The central display name and tagline are in `apps/web/ui/copy.ts`. The application consumes them through `apps/web/ui/brand.ts`, which also owns the download filename. The [roadmap](../ROADMAP.md) records all deferred triggers and the launch gate. The local real API/export path stays closed under Addendum 2. No public deployment or new source import is in scope until its gate is met.
+
 [Specification §41](spec.md#41-first-implementation-session) now defines one sequence through the interface and ingestion. The deliverable is a locally runnable, evidence-backed research path. Review and merge are separate decisions.
 
 | Checkpoint | Acceptance evidence | Status |
@@ -9,7 +504,7 @@
 | Discovery (§41.12–15) | Arrive without a query, see ranked database results and their metric, search across record types and change geography, role, category or dates. | Local HTTP checks passed for discovery, multi-type search, category, date and geographic role. |
 | Investigation (§41.16–19) | Open a campaign and entity, expand a network, inspect a claim and follow its citation to a versioned source. Show synthetic status at every step. | Synthetic campaign and multi-hop graph checks passed. Public organization, claim and source checks passed. |
 | Ingestion (§41.20–21) | Establish FEC and IRS manifests, test idempotence, attempt a bounded, neutrally selected organization-level sample under the source terms. Record provenance and coverage. | Both pinned official archives imported. FEC selected 30 of 20,937 registration rows; IRS selected 30 of 363,100 eligible Form 990 index rows. Duplicate import and source-version checks passed. |
-| Verification and review (§41.22–23) | Exercise the user path over local HTTP and PostgreSQL, run applicable §33 regression checks, document gaps, submit a feature-branch PR. | Integrated native build, both reader HTTP paths and secret scan passed. [PR #1](https://github.com/endsandmeans/platform/pull/1) is open for review. [Hosted Compose CI](https://github.com/endsandmeans/platform/actions/runs/47251258376) passed, including the production build and both HTTP research paths. |
+| Verification and review (§41.22–23) | Exercise the user path over local HTTP and PostgreSQL, run applicable §33 regression checks, document gaps, submit a feature-branch PR. | Integrated native build, both reader HTTP paths and secret scan passed. [PR #1](https://github.com/endsandmeans/platform/pull/1) merged through the network-export checkpoint on December 4. [Hosted Compose CI](https://github.com/endsandmeans/platform/actions/runs/47251258376) passed, including the production build and both HTTP research paths. |
 
 ## Scope beyond the first vertical slice
 
@@ -26,11 +521,13 @@ Use §38 to assess the full MVP. §37 sequences deeper financial tracing, automa
 | `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-imports` | Real homepage-to-evidence-to-source navigation and exclusion of synthetic records passed. |
 | `npm audit --audit-level=high` | Zero reported vulnerabilities. |
 
-The §33 data checks cover shared donors (1), external versus gross flows (2), similar names (3), null amounts (4), geographic roles (5), filing history (6), synthetic isolation (7), mandatory citations (8), separate cluster identity (9), restricted projections (10), cycles (11), filters (12), operation without AI (13), reader permissions (14), and duplicate imports (15). Public export endpoints and an automated cluster-discovery algorithm remain future work; their guardrails are tested at the data boundary.
+The §33 data checks cover shared donors (1), external versus gross flows (2), similar names (3), null amounts (4), geographic roles (5), filing history (6), synthetic isolation (7), mandatory citations (8), separate cluster identity (9), restricted projections (10), cycles (11), filters (12), operation without AI (13), reader permissions (14), and duplicate imports (15). At the first checkpoint, export and automated discovery were tested only at the data boundary. The network-export checkpoint below adds the first public export endpoint.
 
 At the first delivery, verification used HTTP and database checks. The governance checkpoint below adds isolated headless browser coverage. Responsive styles, semantic HTML, native forms and accessible graph tables are implemented; visual layout, pointer zoom and screen-reader behavior await interactive review. The pull-request workflow exercised Docker Compose on Ubuntu. Local verification used native PostgreSQL.
 
 ## UI governance checkpoint
+
+The [civic ledger inventory and verification](review/2026-12-04-civic-ledger.md) tracks the cross-route design system, the governance gate and the production browser matrix. The [entity introduction and graph label review](review/2026-12-04-stated-objective-design.md) records the completed checkpoint for batched objectives, edition-specific citations and graph layout v3. All 152 production browser cases passed. The four-width review covered 120 route and theme combinations with zero axe violations.
 
 1. Inventory the routes, duplicate controls and rendering dependencies. Preserve GET form fields, stable URLs, evidence links, responsive layouts, both color modes and no-JavaScript reading.
 2. Wire the application to named page templates, reusable research patterns, maintained control and graph libraries, and one theme. Give rendered controls stable inspection pointers and document their owners.
@@ -48,7 +545,7 @@ On the existing feature branch, first isolate query functions and retire the pro
 | Provenance | Open a value’s document or a total’s contributing records and versioned method. Preserve distinct assertion locators when sharing a citation. | Implemented. The shared SQL transfer basis preserves the previous accounting boundary. |
 | Verification | Exercise both readers, all route families, mobile/desktop axe, keyboard and citation navigation. Publish the checkpoint on PR #1. | Passed locally on the production build. The PR workflow runs the same checks in Compose. |
 
-The graph decision records how to add branch expansion, evidence panels and highlighted paths within the existing pattern. Those features remain future work under §13.
+The graph decision records how to add branch expansion, evidence panels and highlighted paths within the existing pattern. The subsequent network investigation checkpoints below implement those features under §13.
 
 ### Verification for PR #1
 
@@ -84,3 +581,31 @@ The path checkpoint passed `make DB=native test`: 12 UI/governance/network tests
 Deliver the §13/§32 export for one bounded network view. Reuse the explorer’s actual filters, reader, branch budgets and path ordering. Export a versioned JSON representation with source references, locators, methodology, uncertainty and per-source reuse conditions. Exercise the HTTP download in both reader modes, compare its relationships to the visible table, and verify excluded records and original source bodies stay absent.
 
 The v1 JSON download passed the native production-build suite with 12 UI/governance/network tests, ten database tests and 52 browser checks. The export test downloads the file, reconciles assertion IDs with the table, follows source IDs, preserves an undisclosed amount as null, and checks that private sources and unpublished assertions stay excluded. The public reader rejects a demonstration focus. Local public tests exercised the actual FEC/IRS records.
+
+## Organization-level FEC transfers
+
+The 2017–2018 cycle is the latest completed cycle whose committee-to-committee archive fits the existing 120 MB per-download budget. Use only one direction and transaction type for the first sample: outgoing affiliated-committee transfers (24G). Require two cycle-matched registered committee IDs, a source locator and a current electronic filing verified against the FEC filings index. Exclude memo entries, negative or ambiguous items and individual contributor records. Pin the bulk archive, committee register and minimized filing-status snapshot before publication.
+
+Checkpoints are neutral sample reconciliation, transactional/idempotent ingestion in a disposable database, and a real public-reader investigation from transfer amount to source. Record the denominator and the number surviving filing checks. Verify the public download and demonstration boundary again after the real import.
+
+`make DB=native import-fec-transfers` admitted 29 transfers from 30 sampled rows and 9,367 eligible rows. All sampled filings were current in the pinned filing index. One candidate lacked a unique matching Schedule B item and was excluded. Thirteen accepted amounts had fractional dollars absent from the bulk file. All 29 published payer/payee pairs, filing numbers, transaction IDs and decimal amounts matched the minimized item snapshot.
+
+`make DB=native test` passed 12 UI/governance/network tests, 11 database/connector tests, the production build, both HTTP reader flows and 52 browser checks. A disposable database verified idempotence, retirement, replay and restoration through a new reviewed release. `python3 tests/http_flow.py http://127.0.0.1:4382 --expect-imports --expect-transfers` followed a real transaction to its itemized evidence. The local public reader now exposes 89 relationships and 166 source versions. Two sampled FEC filing-image URLs returned HTTP 403 from this environment. The source page and export retain the filing locator and include the FEC itemized-record URL. A direct API request returned the matching item and amount.
+
+## Search and identity
+
+Section 10 calls for a single search entry point. The register already stores official identifiers, but search and profiles do not expose their source. Search also stops after sixty rows.
+
+1. Publish source-backed FEC committee IDs and IRS EINs on organization profiles. Match the identifier, publisher and field in a source the active reader may open. Keep similarly named organizations distinct.
+2. Match exact official identifiers, transaction and filing identifiers alongside existing name, alias, statement and source text searches. Keep result navigation and citations tied to the matching record. Add deterministic continuation links and preserve the active filters.
+3. Exercise search through both published and demonstration readers. Verify source navigation, normalized EIN input, distinct results across pages, filtered matches and isolation of restricted data.
+
+The published reader exposes 78 FEC committee IDs and 30 IRS EINs with source pointers. A full search traversed all 423 current entities, relationships and source versions in eight pages without duplication. The real public HTTP flow opened an organization by a lowercase committee ID and a hyphenated EIN, followed the supporting source, and found a filtered transfer by its filing transaction ID. The native suite passed 12 UI/governance/network tests, 11 database/connector tests and 54 browser checks. Exact synthetic transaction lookup and unmatched filters passed at both viewport sizes.
+
+## Organization transfer ledgers
+
+1. Define a direct transfer boundary for one organization. Separate incoming, outgoing and self-transfers in original currency. Keep null values, signed adjustments, amendments and challenged assertions consistent with the existing public transfer projection.
+2. Add the totals to the governed profile. Each total opens the exact supporting ledger and each row opens an evidence page showing the filing's transaction identifier, booking date, category, amount and source.
+3. Reconcile incoming and outgoing aggregates against the imported public records. Verify currencies, unknown amounts, withheld records and the existing campaign boundary on the demonstration reader.
+
+All 29 real transfers reconciled to USD 1,642,842.85 on the incoming side and independently to the same amount on the outgoing side. Each side counts the same inter-organization transactions. The public HTTP check followed a payer's total through the ledger to the filing transaction ID and original source. The native run passed 12 UI/governance/network tests, 12 database/connector tests and the production build. Two browser checks initially selected every metadata panel after the evidence page gained a transfer panel. Changing the assertion to select the evidence-class field resolved the ambiguity. The complete HTTP and browser suite then passed all 56 checks at both viewport sizes, including negative adjustments, unknown amounts and source navigation across the combined database and application checks.

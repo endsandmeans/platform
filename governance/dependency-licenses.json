@@ -1,0 +1,46 @@
+{
+  "sortedcontainers_notice_sha256": "1db7cae7fce6452e2e608e401a0f953e0133e4c2d75db69fb8ae851d2086f5b6",
+  "project": "AGPL-3.0-only",
+  "admitted": [
+    "0BSD", "Apache-2.0", "BlueOak-1.0.0", "BSD-2-Clause", "BSD-3-Clause",
+    "CC0-1.0", "ISC", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only",
+    "LGPL-3.0-or-later", "MIT", "MIT-0", "MPL-2.0", "Unlicense", "Zlib"
+  ],
+  "scoped": {
+    "caniuse-lite": ["CC-BY-4.0"],
+    "image-worker-notice": ["IJG", "Unicode-3.0"],
+    "image-library": ["FTL", "IJG", "libpng-2.0", "libtiff", "HPND-sell-variant"]
+  },
+  "bundled_versions": {
+    "next": "16.5.0",
+    "@next/swc-*": "16.5.0",
+    "@next/safe-image-optimization*": "0.0.5",
+    "sharp": "0.35.6",
+    "@img/sharp-libvips-*": "1.3.5",
+    "@img/sharp-darwin-*": "0.35.6",
+    "@img/sharp-linux*": "0.35.6",
+    "@img/sharp-win32-*": "0.35.6",
+    "@img/sharp-freebsd-*": "0.35.6",
+    "@img/sharp-webcontainers-*": "0.35.6",
+    "@img/sharp-wasm32": "0.35.6",
+    "psycopg-binary": "3.3.9"
+  },
+  "image_libraries": {
+    "aom": "BSD-2-Clause", "archive": "BSD-2-Clause", "cairo": "LGPL-2.1-only",
+    "cgif": "MIT", "emscripten": "MIT", "exif": "LGPL-3.0-or-later", "expat": "MIT",
+    "ffi": "MIT", "fontconfig": "HPND-sell-variant", "freetype": "FTL",
+    "fribidi": "LGPL-3.0-or-later", "glib": "LGPL-3.0-or-later", "harfbuzz": "MIT",
+    "heif": "LGPL-3.0-or-later", "highway": "BSD-3-Clause", "imagequant": "BSD-2-Clause",
+    "lcms": "MIT", "mozjpeg": "Zlib AND IJG AND BSD-3-Clause", "pango": "LGPL-3.0-or-later",
+    "pixman": "MIT", "png": "libpng-2.0", "proxy-libintl": "LGPL-3.0-or-later", "resvg": "MIT",
+    "rsvg": "LGPL-3.0-or-later", "tiff": "libtiff", "uhdr": "MIT", "vips": "LGPL-3.0-or-later",
+    "webp": "BSD-3-Clause", "xml2": "MIT", "zlib-ng": "Zlib"
+  },
+  "database_libraries": {
+    "libcom_err": "Kerberos error support", "libcrypt": "system crypt library",
+    "libcrypto": "OpenSSL", "libgssapi_krb5": "MIT Kerberos", "libk5crypto": "MIT Kerberos",
+    "libkeyutils": "Linux keyutils library", "libkrb5": "MIT Kerberos", "libkrb5support": "MIT Kerberos",
+    "liblber": "OpenLDAP", "libldap": "OpenLDAP", "libpq": "PostgreSQL",
+    "libsasl2": "Cyrus SASL", "libssl": "OpenSSL"
+  }
+}

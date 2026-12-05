@@ -1,0 +1,93 @@
+# Local volume test
+
+Run `make test-volume` after the regular setup. For a native cluster, use the same libpq settings as setup and run `make DB=native test-volume`. The command builds the normal application, creates a fresh database, and starts a loopback demonstration reader. It returns a failing exit code when any route misses its budget. The ordinary small-fixture gate is `make test`.
+
+The fixture generates 20,000 fictional organizations, a separate identity source for each, 100,000 ten-line filings and one million reviewed financial relationships. Each relationship cites a different source line with both endpoints, date, amount and currency. Each organization has 50 outgoing transfers. The load preserves all database triggers and foreign keys. It represents an organization-only network with uniform degree and no amendment history. A deployment with concentrated hubs, more versions or remote storage needs separate measurements.
+
+## Reproduce a measurement
+
+The reader runs with a maximum of six database connections, a three-second connection wait and a five-second statement limit. Each normal HTML page gets one warmup followed by three complete requests. Timing includes HTML parsing. Success requires a synthetic page with the expected research controls, record links and a matching name on the profile and search pages. An error page fails even when it returns HTTP 200. The slowest timed request must meet the budget set before loading the fixture.
+
+For query work, build once, then run `.local/python/bin/python -m scripts.volume prepare`, `.local/python/bin/python -m scripts.volume measure` and `.local/python/bin/python -m scripts.volume cleanup` in order. Measurement can be repeated. Results live under `.scratch/volume/`. A receipt identifies the disposable database. A second prepare refuses to overwrite the receipt. Setup, measurement and cleanup use the same cluster configuration. The single-command run cleans up after either a passing or failing benchmark.
+
+## December 4 measurements
+
+### Original schema and query trials
+
+Local PostgreSQL 16.16, 4 MiB work memory, production Next.js build and dedicated demo reader. Source versions totaled 120,000 and all one million assertions had a transfer and an accepted review. Database size at baseline was 1,176,288,279 bytes. Across core tables, table storage including TOAST and ancillary forks used 775,929,856 bytes and indexes used 390,299,648 bytes. The original JSON fields measured 179,796,762 bytes within table storage. Sizes vary with PostgreSQL maintenance. The 166 bounded government source versions in the ordinary local database contained 35,327 stored original-field bytes. This is an extraction size, not a measurement of full publisher documents.
+
+The source count returned in 80 ms, one published name in 199 ms and the million-row latest-review count in 163 ms. Counting published relationships and filtering the graph to one endpoint both reached the statement timeout. The relationship count's plan estimated one eligible row and nested a scan of eligible source identifiers inside its joins. The graph materializes the filtered edge set before applying its per-node fanout limit. Search includes rendered relationship statements in its population. These costs affect even an exact organization-name search.
+
+| Production route | Budget | Baseline | Endpoint joins | Endpoint joins and covering review index |
+| --- | ---: | ---: | ---: | ---: |
+| Homepage | 3 s | 5.008 s | 5.012 s | 5.011 s |
+| Organization profile | 2 s | 5.498 s | 6.668 s | 6.872 s |
+| Exact organization-name search | 2 s | 5.010 s | 5.359 s | 5.010 s |
+| Depth-two network | 2 s | 5.011 s | 5.010 s | 5.011 s |
+
+Every listed time is the slowest of three timed requests. Every request, including warmups, returned HTTP 500. The server recorded statement cancellation. In the endpoint-join trial, one homepage request exhausted the three-second pool wait while other reads remained busy. An elapsed HTTP time above five seconds includes request processing and connection acquisition. These are times to failure, so successful response latency at this scale is unknown.
+
+The first trial joined the eligible endpoint names once instead of looking up both names per relationship. The second also used an indexed latest-review lookup covering decision, rule and timestamp. Neither delivered a successful page. The experiments were discarded with the disposable database. Larger imports remain blocked on performance and the separate source review and cost gates. See the [indexed publication projection proposal](../decisions/2026-12-04-published-record-access.md).
+
+### Current schema and reader
+
+At application commit `342ff8c`, the same fixture and budgets ran against migrations through 059, including dated evidence, source-review receipts and editioned reads. PostgreSQL held 20,000 organizations, 120,000 source versions, one million transfers and one million accepted relationship reviews. The fixture contains no amendments. The database occupied 1,213,234,199 bytes. Core tables including TOAST and ancillary forks used 799,358,976 bytes. Indexes used 403,382,272 bytes. Original JSON fields accounted for 179,796,762 bytes within the tables.
+
+| Route | Budget | Slowest of three timed requests | Successful responses including warmup |
+| --- | ---: | ---: | ---: |
+| Homepage | 3 s | 7.099 s | 0/4 |
+| Organization profile | 2 s | 9.169 s | 0/4 |
+| Exact organization-name search | 2 s | 6.862 s | 0/4 |
+| Depth-two network | 2 s | 7.173 s | 0/4 |
+
+All 16 requests returned HTTP 500. PostgreSQL reported statement cancellations at the configured timeout. The measurements include other request work and cannot attribute the extra elapsed time to individual queries. The command exited 1 and removed its disposable database. Successful latency at this scale remains unknown. The [cost estimate](cost-estimate.md) uses this fixture’s storage. Larger real imports still require an approved performance approach and a passing representative run.
+
+## Publication projection prototype
+
+Run `make test-volume-projection` or `make DB=native test-volume-projection`. The target builds the ordinary production app, prepares a fresh synthetic database, installs its indexed reader and runs the same four HTTP cases and limits. It then checks every generated transfer, withdraws the source for the first ten lines, measures the fallback and rebuild, verifies the remaining lines, and removes the database. Normal setup does not install the indexed copies.
+
+The first indexed implementation still expanded dates for every eligible edge before choosing a page. PostgreSQL’s graph plan materialized roughly 981,000 rows per loop to return 50 links. Fetching details by selected edge ID reduced the measured depth-two SQL execution to 18.724 ms in that diagnostic database. That measurement excludes HTTP, financial queries and page rendering. Supporting dates now use the requested comparison day, including for printed or shared historical views.
+
+On the first complete four-route run with those changes, all 16 HTTP requests returned a valid reader page. The slowest times were 5.849 s for home, 1.531 s for the profile, 2.724 s for search and 1.912 s for the graph. The homepage still grouped anchor records at request time and search still traversed wide relationship rows. The next build projected the default rankings and the narrow text and transaction fields used for matching. Filtered rankings retain the governed financial or relationship ledger. Search still performs literal substring matching and resolves financial presentation and citations for the selected page.
+
+The ordinary official reader initially timed out on a no-match search with the new live search input. Its unbounded join took 3.973 s to count 89 rows. Migration 061 evaluates the existing admitted claim and transfer sets once before joining. The same count took 0.157 s and the real HTTP search returned its correct empty result in 0.799 s.
+
+### Final production HTTP results
+
+PostgreSQL 16.16, migrations through 061, 20,000 organizations, 120,000 source versions and one million transfers. Each route used the dedicated demonstration login, normal production build and unchanged five-second statement limit. The first request warmed the route. The budget applies to the slowest of the next three.
+
+| Route | Budget | Warmup | Timed requests | Slowest | Result |
+| --- | ---: | ---: | --- | ---: | --- |
+| Homepage | 3 s | 1.442 s | 1.312, 1.275, 1.416 s | 1.416 s | Pass |
+| Organization profile | 2 s | 0.965 s | 0.824, 0.790, 0.712 s | 0.824 s | Pass |
+| Exact organization search | 2 s | 0.741 s | 0.773, 0.905, 0.840 s | 0.905 s | Pass |
+| Depth-two graph | 2 s | 1.080 s | 0.781, 0.670, 0.768 s | 0.781 s | Pass |
+
+All 16 requests returned valid pages. A separate HTTP check followed the USD 0.43 transfer to filing 5, line locator `lines[1]`. The independent full-population check regenerated every expected citation, source key, locator, endpoint, currency and amount. It reconciled 1,000,000 rows to USD 404,088,767.30.
+
+The initial projection took 164.49 s to install, populate and prepare for reads. Its tables used 1,973,649,408 bytes and its indexes used 594,460,672 bytes, together **2.39 GiB in addition to the original database**. The complete fixture database occupied 3,781,794,839 bytes. Temporary files and WAL during refresh are outside those figures.
+
+### Withdrawal and availability
+
+Withdrawing the first ten-line filing committed in 0.004 s. A fresh reader confirmed that the source was hidden and the old projection was ineligible in 1.369 s. During invalidation the full live transfer total exceeded the five-second statement limit in 5.010 s. The reader did not return the previous total. On the smaller mixed fixture, the original and indexed paths agreed exactly under withdrawals, amendments, held reviews and identity changes. Those checks include citation locators, original currencies, self-transfers and boundary totals.
+
+The rebuild took 250.83 s. The independent control verified all 999,990 remaining filing lines, citations and endpoint pairs. Their total was USD 404,088,766.65, exactly USD 0.65 below the original. Immediately after the rebuild the projection occupied 3,946,856,448 table bytes and 890,912,768 index bytes (4.51 GiB combined). Those sizes include space occupied by old row versions. Steady-state space reuse after vacuum remains unmeasured. The run exited 0 and removed its disposable database.
+
+Keep the projection opt-in. Before expanding imports, test incremental maintenance under concurrent withdrawals and writes, measure how long a correct total takes throughout the update, and repeat on concentrated hubs and amendment histories. Include writer waits and peak disk use in the adoption decision.
+
+### Explorer subscription routes
+
+The synthetic volume register explicitly assigns filing 5 to a fictional contest. This adds a source locator to one existing register document and preserves 20,000 organizations, 120,000 sources and one million accepted transfers. The watch cases exercise an organization subscription, its contest counterpart, a full-year category filter and a single-day category filter. Each has a two-second budget for three timed HTTP reads after one warm-up. A result must have Atom entries, filing links, edition metadata and a working conditional request.
+
+Use `.local/python/bin/python -m scripts.volume feeds` on a prepared disposable fixture. The four original research-route checks remain independent. Feed compilation, including temporary disk use and failure before a route can be served, is reported separately from HTTP latency.
+
+On December 5 the canonical reader generated edition `em1-def6f64ae8ab5d62c533b0bb` in 252.807 seconds. The private SQLite index occupied 1,206,665,216 bytes. The 20,000 compressed organization pages occupied 540,296,471 bytes and the contest page occupied 6,330 bytes. The highest five-second sample of cluster temporary files during compilation was 1,974,377,096 bytes. The compiler enforced a 6 GiB single-backend limit. This measurement excludes the optional F2 projection.
+
+| Feed | First request | Three subsequent requests | Two-second budget |
+| --- | ---: | ---: | --- |
+| Organization | 0.019 s | 0.003 s each | Passed |
+| Contest | 0.002 s | 0.001 s each | Passed |
+| Full-year funding filter | 0.029 s | 0.001 s each | Passed |
+| Single-day funding filter | 0.017 s | 0.001 s each | Passed |
+
+Every request returned a populated Atom page and its matched ETag returned 304. For both filtered results, the first filing locator, date, currency, original amount and both organizations' scoped spending and receipts reconciled to the independent ledger. The fixture contains ordinary organizations. Timing for a million-transfer population with committees, peer jurisdictions, contested filings or concentrated vendors remains unmeasured. The migration replay and premeasurement counts both returned 20,000 entities, 120,000 sources, one million assertions, one million transfers and one million accepted assertion reviews.

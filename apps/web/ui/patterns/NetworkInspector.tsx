@@ -1,5 +1,14 @@
 "use client";
-import { useEffect, useRef } from "react";
+import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
+import { OfficialName, useFiledName } from "../primitives/OfficialName";
+import { FilingParticipants } from "./FilingParticipants";
+import type { ParticipantDetails } from "../../lib/queries/getParticipantDetails";
+import { OrganizationAttributes, CommitteeTimeline, CommitteeReceiptTrace } from "./OrganizationAttributes";
+import type { AttributeValue } from "../../lib/queries/getOrganizationComparison";
+import type { ReceiptStep } from "../../lib/queries/getCommitteeReceiptTrace";
+import { LastDocumented } from "./LastDocumented";
+import { display } from "../format";
+import { useEffect, useRef, useState } from "react";
 import { copy } from "../copy";
 import {
   routes,
@@ -7,19 +16,23 @@ import {
   networkInspectionLink,
   type Params,
 } from "../navigation";
-import { sourceCitation } from "../citations";
+import type { getVisibleTransferTotals } from "../../lib/queries/getVisibleTransferTotals";
+import { displayedRecordsCitation, sourceCitation } from "../citations";
 import { type Edge, type Entity, profile } from "../../lib/research";
 import type { Claim } from "../../lib/queries/types";
 import { slot } from "../appearance";
-import { Form, FormSelect, FormLabel, Button } from "../primitives/bootstrap";
+import { Form, FormSelect, FormControl, FormLabel, Button } from "../primitives/bootstrap";
 import {
   BodyText,
+  MetricGroup,
   RecordFields,
   ResearchLink,
   ResearchSection,
 } from "../primitives/ResearchContent";
 import { CitedValue } from "../primitives/Citations";
 import { PreservedFields } from "./ResearchForms";
+import { EntityPurposes, StatedPurpose } from "./StatedObjectives";
+import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 
 export function NetworkInspector({
   params,
@@ -27,13 +40,26 @@ export function NetworkInspector({
   selected,
   entity,
   claim,
+  diagram,
+  labels=[], participants, compared = [], attributes = [], receiptTrace = [],
+  drawnNames = [],
+  totals = [],
+  objectives = [],
 }: {
   params: Params;
   edges: Edge[];
   selected: string;
   entity?: Entity;
   claim?: Claim;
+  diagram?: Edge["diagram"];
+  labels?:MechanismLabel[]; participants?:ParticipantDetails;
+  compared?: string[]; attributes?: AttributeValue[]; receiptTrace?: ReceiptStep[];
+  drawnNames?: string[];
+  totals?: Awaited<ReturnType<typeof getVisibleTransferTotals>>;
+  objectives?: StatedObjective[];
 }) {
+  const filedName=useFiledName();
+  const [search, setSearch] = useState("");
   const region = useRef<HTMLElement>(null);
   const selector = useRef<HTMLSelectElement>(null);
   useEffect(() => {
@@ -52,6 +78,11 @@ export function NetworkInspector({
     names.set(edge.subject, edge.src);
     names.set(edge.object, edge.dst);
   }
+  const needle = search.trim().toLowerCase();
+  const matchingNames = [...names].filter(([id, name]) =>
+    !needle || (drawnNames.includes(id) && name.toLowerCase().includes(needle))
+  );
+  const initialRecord = needle && matchingNames.length ? "entity." + matchingNames[0][0] : selected;
   if (!edges.length && !selected) return null;
   return (
     <section
@@ -69,33 +100,36 @@ export function NetworkInspector({
           {...slot("networkInspectForm")}
         >
           <PreservedFields params={params} names={queryFields} />
+          <FormLabel htmlFor="explorer-jump">{copy.explorerJump}</FormLabel>
+          <FormControl id="explorer-jump" type="search" data-control="search-visible-nodes" value={search}
+            onChange={event => setSearch(event.currentTarget.value)} aria-controls="network-inspector-select" />
           <FormLabel htmlFor="network-inspector-select">
             {copy.inspectNetworkRecordLabel}
           </FormLabel>
           <FormSelect
             ref={selector}
             id="network-inspector-select"
-            key={selected}
+            key={selected + search}
             name="inspect"
             data-control="select-network-record"
-            defaultValue={selected}
+            defaultValue={initialRecord}
           >
             <option value="">{copy.chooseNetworkRecord}</option>
             <optgroup label={copy.inspectNetworkEntities}>
-              {[...names].map(([id, name]) => (
+              {matchingNames.map(([id, name]) => (
                 <option key={id} value={"entity." + id}>
-                  {name}
+                  {filedName(id,name)}
                 </option>
               ))}
             </optgroup>
             <optgroup label={copy.inspectNetworkRelationships}>
-              {edges.map((edge) => (
+              {!needle && edges.map((edge) => (
                 <option key={edge.id} value={"claim." + edge.id}>
                   {copy.networkEdgeLabel(
-                    edge.src,
+                    filedName(edge.subject,edge.src),
                     edge.predicate.replaceAll("_", " "),
-                    edge.dst,
-                  )}
+                    filedName(edge.object,edge.dst),
+                  ) + copy.separator + copy.documentationLabel(edge.documentation, true)}
                 </option>
               ))}
             </optgroup>
@@ -104,14 +138,29 @@ export function NetworkInspector({
             {copy.inspectNetworkAction}
           </Button>
         </Form>
+        <OrganizationAttributes labels={labels} ids={compared} rows={attributes} />
+        {entity && <CommitteeTimeline id={entity.id} rows={attributes} />}
+        {participants && <FilingParticipants ids={compared} names={Object.fromEntries(names)} details={participants}/>}
+        <CommitteeReceiptTrace steps={receiptTrace} />
         {entity && (
           <>
             <BodyText>
               <CitedValue
-                value={entity.name}
+                value={<OfficialName entity={entity.id} name={entity.name}/>}
                 citation={sourceCitation(entity)}
               />
             </BodyText>
+            <BodyText>
+              <StatedPurpose records={objectives} entity={entity.id} />
+            </BodyText>
+            {totals.map(row => (
+              <MetricGroup key={row.currency} title={copy.explorerTotalsHeading + copy.separator + row.currency} entries={[
+                [copy.entityTransferDirections.incoming, display.currency(row.received, row.currency, copy.noKnownAmount), displayedRecordsCitation("visible_transfer_totals", "explorer-records", true)],
+                [copy.entityTransferDirections.outgoing, display.currency(row.sent, row.currency, copy.noKnownAmount), displayedRecordsCitation("visible_transfer_totals", "explorer-records", true)],
+                [copy.entityTransferDirections.incoming + copy.separator + copy.explorerUnknownAmounts, display.number(row.unknown_received), displayedRecordsCitation("visible_transfer_totals", "explorer-records", true)],
+                [copy.entityTransferDirections.outgoing + copy.separator + copy.explorerUnknownAmounts, display.number(row.unknown_sent), displayedRecordsCitation("visible_transfer_totals", "explorer-records", true)],
+              ]} />
+            ))}
             <ResearchLink
               href={profile(entity)}
               control="open-inspected-network-entity"
@@ -122,10 +171,16 @@ export function NetworkInspector({
         )}
         {claim && (
           <>
+            <EntityPurposes entities={claim.participants} records={objectives} />
+            <BodyText><LastDocumented date={claim.documentation} citedSourceId={claim.source_id} assertionId={claim.id} /></BodyText>
             <RecordFields
               citation={sourceCitation(claim)}
               entries={[
-                [copy.networkClaimStatement, claim.statement],
+                [copy.networkClaimStatement, display.statement(claim.statement_parts, claim.statement)],
+                ...(claim.currency ? [[copy.transferOriginalAmountLabel, display.currency(claim.amount, claim.currency, copy.amountUndisclosed)] as const] : []),
+                ...(diagram?.category ? [[copy.transferCategoryLabel, diagram.category_label ?? diagram.category] as const] : []),
+                ...(diagram?.quoted_purpose ? [[copy.filedPurpose, diagram.quoted_purpose] as const] : []),
+                ...(diagram?.indicator ? [[copy.filedIndicator, diagram.indicator] as const] : []),
                 [copy.evidenceClassLabel, claim.classification],
                 [copy.attributedToLabel, claim.attribution],
                 [

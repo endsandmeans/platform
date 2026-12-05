@@ -115,6 +115,8 @@ test("server graph includes named record links and its zoom buttons operate the 
   const w = html(tree);
   const graph = w.document.querySelector("svg");
   assert.ok(graph.getAttribute("viewBox"));
+  assert.ok(w.document.querySelector('[data-control="zoom-network-in"]').disabled);
+  assert.ok(w.document.querySelector('[data-control="zoom-network-out"]').disabled);
   assert.equal(
     graph
       .querySelector('[data-control="inspect-graph-edge"]')
@@ -174,7 +176,7 @@ test("every independent value has its source or an explicit uncertainty label", 
   for (const tree of [
     createElement(MetricGroup, { entries }),
     createElement(RecordFields, { entries }),
-    createElement(RecordList, {
+    createElement(RecordList, { order: "record_order",
       entries: entries.map(([id, title, citation]) => ({
         id,
         title,
@@ -217,7 +219,7 @@ test("a shared document marker preserves every contributing assertion locator", 
   for (const tree of [
     createElement(MetricGroup, { entries }),
     createElement(RecordFields, { entries }),
-    createElement(RecordList, {
+    createElement(RecordList, { order: "record_order",
       entries: entries.map(([id, title, citation]) => ({
         id,
         title,
@@ -260,7 +262,7 @@ test("a partial total exposes the matching records and versioned method", () => 
     w.document
       .querySelector('[data-control="inspect-calculation-method"]')
       .getAttribute("href"),
-    records + "#calculation-method",
+    records + "&metric_version=1#calculation-method",
   );
   assert.match(w.document.body.textContent, /Method v1.*Partial/);
   w.close();
@@ -288,4 +290,34 @@ test("a shortened graph label is part of its full accessible name", async () => 
   assert.ok(link.getAttribute("aria-label").startsWith(visible));
   assert.ok(link.getAttribute("aria-label").includes(full));
   w.close();
+});
+
+test("parallel relationships and self-transfers have distinct directed evidence paths", () => {
+  const first = { id: "first", subject: "a", object: "b", src: "Alpha", dst: "Beta", predicate: "funds",
+    documentation: {sources: [{source_id: "source", period: "2019-Q3", precision: "quarter"}],
+      status: "older", age_min_days: 800, age_max_days: 891}
+  };
+  const edges = [first, { ...first, id: "second" },
+    { ...first, id: "loop", object: "a", dst: "Alpha", predicate: "member_of" }];
+  const w = html(RelationshipGraph({ edges, highlighted: ["second"] }));
+  try {
+    const paths = edges.map(edge => w.document.querySelector('[href="/evidence/' + edge.id + '"] path'));
+    assert.equal(new Set(paths.map(path => path.getAttribute("d"))).size, 3);
+    for (const path of paths) {
+      const points = [...path.getAttribute("d").matchAll(/[ML]([-\d.]+),([-\d.]+)/g)].map(m => m.slice(1).map(Number));
+      assert.ok(points.length >= 2);
+      assert.ok(points.every(([x, y], i) => !i || x === points[i - 1][0] || y === points[i - 1][1]),
+        "All connector segments, including self-transfers, must follow an axis");
+      assert.ok(w.document.getElementById(path.getAttribute("marker-end").slice(5, -1)));
+    }
+    for (const path of paths) {
+      const link = path.closest("a");
+      assert.match(link.textContent, /Last documented 2019-Q3.*Older record/);
+      assert.match(link.getAttribute("aria-label"), /2019-Q3/);
+    }
+    assert.ok(paths[1].closest(".network-path-edge"));
+    assert.ok(paths[2].getAttribute("stroke-dasharray"));
+  } finally {
+    w.close();
+  }
 });

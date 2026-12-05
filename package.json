@@ -6,23 +6,28 @@
   "packageManager": "npm@11.9.0",
   "scripts": {
     "build": "next build apps/web --webpack",
-    "dev": "next dev apps/web --hostname 127.0.0.1 --webpack",
-    "start": "next start apps/web --hostname 127.0.0.1",
-    "check:ui": "eslint apps/web && node scripts/check-ui.mjs",
-    "test:ui": "TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx --test tests/ui-controls.mjs tests/ui-governance.mjs tests/network-branches.mjs",
+    "dev": "node --require ./scripts/watch-transport.cjs node_modules/next/dist/bin/next dev apps/web --hostname 127.0.0.1 --webpack",
+    "start": "node --require ./scripts/watch-transport.cjs node_modules/next/dist/bin/next start apps/web --hostname 127.0.0.1",
+    "check:ui": "eslint apps/web && node scripts/check-ui.mjs && node scripts/check-metrics.mjs && node scripts/check-api-contract.mjs && node scripts/check-public-wording.mjs",
+    "test:ui": "TSX_TSCONFIG_PATH=apps/web/tsconfig.json node --import tsx --test tests/ui-controls.mjs tests/ui-governance.mjs tests/network-branches.mjs tests/metrics.mjs tests/api-contract.mjs tests/format.mjs tests/public-chain.mjs",
     "ui:where": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/ui-where.mjs",
     "test:browser": "playwright test"
   },
   "dependencies": {
-    "@viz-js/viz": "3.31.0",
+    "@dagrejs/dagre": "3.1.4",
+    "@visx/curve": "4.0.0",
+    "@visx/marker": "4.0.0",
+    "@visx/network": "4.0.0",
+    "@visx/responsive": "4.0.0",
+    "@visx/shape": "4.0.0",
+    "@visx/text": "4.0.0",
     "bootstrap": "5.3.9",
     "next": "16.5.0",
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-bootstrap": "2.10.10",
     "react-dom": "19.3.1",
-    "react-zoom-pan-pinch": "4.4.0",
-    "sanitize-html": "2.18.2"
+    "react-zoom-pan-pinch": "4.4.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -31,7 +36,6 @@
     "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@types/sanitize-html": "2.16.2",
     "@typescript-eslint/parser": "8.74.0",
     "eslint": "10.16.0",
     "jsdom": "29.1.1",

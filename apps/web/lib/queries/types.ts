@@ -1,7 +1,16 @@
+export type NamedEntity = SourcePointer & { id: string; name: string };
+
 export type SourcePointer = {
   source_id: string | null;
+  source_anchor?: string;
+  attribute_id?: string | null;
+  objective_ordinal?: string;
   assertion_id?: string | null;
   classification?: string;
+};
+export type EntityIdentifier = SourcePointer & {
+  namespace: string;
+  identifier: string;
 };
 export type SourceRecord = SourcePointer & {
   id: string;
@@ -9,16 +18,42 @@ export type SourceRecord = SourcePointer & {
   source_key: string;
   version: number;
   original_url: string;
+  publisher_item_url: string | null;
+  publisher_filed_at?: Date|null; first_published_at?: Date|null;
   retrieved_at: Date;
   published_on: Date | null;
   filed_on: Date | null;
+  publication_period: string | null;
+  filing_period: string | null;
+  reporting_start: string | null;
+  reporting_end: string | null;
+  fiscal_year: number | null;
+  calendar_year: number | null;
   license: string;
+  attribution: string;
+  terms_url: string;
+  source_scope: string;
+  personal_data: string;
+  commercial_use: string;
+  redistribution_allowed: boolean;
+  export_allowed: boolean;
   source_kind: string;
   extraction: string;
   transformation: string;
   checksum_sha256: string | null;
 };
+export type Documentation = {
+  sources: { source_id: string; period: string; precision: string }[];
+  as_of: string;
+  threshold_days: number;
+  policy_version: number;
+  age_min_days: number | null;
+  age_max_days: number | null;
+  status: "unknown" | "dated" | "older" | "uncertain" | "future";
+};
 export type Claim = SourcePointer & {
+  participants: NamedEntity[];
+  documentation: Documentation;
   id: string;
   revision: number;
   subject: string;
@@ -26,17 +61,36 @@ export type Claim = SourcePointer & {
   src: string;
   dst: string;
   statement: string;
+  statement_parts: import("../../ui/format").DisplayPart[] | null;
   classification: string;
   predicate: string;
   challenged: boolean;
+  transaction_key: string | null;
+  transaction_namespace: string | null;
+  filing_transaction_id: string | null;
+  booked_on: Date | null;
+  booking_period: string | null;
+  amount: string | null;
+  currency: string | null;
+  transaction_category: string | null;
   attribution: string;
   methodology: string;
   limitations: string;
   effective_from: Date | null;
+  effective_start_period: string | null;
+  effective_end_period: string | null;
+  review_rule: string | null;
+  review_rule_version: number | null;
+  review_rule_basis: string | null;
+  review_time: Date;
   locator: string;
 };
 export type CitationRecord = SourceRecord & { locator: string; stance: string };
+export type ImportCheck = "archive_rows" | "sample_records" | "itemized_amount" | "filing_disbursements";
+export type ImportCheckStatus = "matched" | "not_comparable" | "unavailable" | "mismatch";
 export type ImportCoverage = SourcePointer & {
+  reconciliation_status: "unreconciled" | "unchecked" | "partial" | "matched";
+  reconciliation_checks: Partial<Record<ImportCheck, ImportCheckStatus>>;
   source: string;
   period: string;
   archive_sha256: string;
@@ -46,7 +100,16 @@ export type ImportCoverage = SourcePointer & {
   eligible_count: number;
   jurisdiction: string;
 };
+export type EntityTransferTotal = SourcePointer & {
+  unreconciled: boolean;
+  direction: "incoming" | "outgoing" | "self";
+  currency: string;
+  entity_total: string | null;
+  entity_count: string;
+  entity_unknown: string;
+};
 export type FinancialTotal = SourcePointer & {
+  unreconciled: boolean;
   currency: string;
   gross_known: string | null;
   external_known: string | null;

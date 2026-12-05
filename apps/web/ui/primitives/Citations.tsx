@@ -1,9 +1,10 @@
+import { metricName } from "../../lib/metrics";
+import { PublishedDataVersion } from "./PublishedDataVersion";
 import type { ReactNode } from "react";
 import type { Citation } from "../citations";
 import { ResearchLink } from "./ResearchContent";
 import { copy } from "../copy";
 import { slot } from "../appearance";
-import { routes } from "../navigation";
 export function SourceMarker({ citation }: { citation: Citation | null }) {
   return (
     <small data-ui="SourceMarker" {...slot("citationMarker")}>
@@ -24,13 +25,12 @@ export function SourceMarker({ citation }: { citation: Citation | null }) {
             {copy.separator}
             <ResearchLink
               control="inspect-calculation-method"
-              href={
-                (citation.href.startsWith("#")
-                  ? routes.methodology
-                  : citation.href.split("#")[0]) + "#calculation-method"
-              }
+              href={citation.methodHref}
             >
-              {copy.calculationMethodVersion(citation.version)}
+              {copy.namedMetricVersion(
+                metricName(citation.metric, citation.version),
+                citation.version,
+              )}
             </ResearchLink>
             {citation.partial
               ? copy.calculationPartial
@@ -40,6 +40,7 @@ export function SourceMarker({ citation }: { citation: Citation | null }) {
       ) : (
         copy.valueUnverified
       )}
+      {citation && <PublishedDataVersion />}
     </small>
   );
 }
@@ -55,7 +56,9 @@ export function CitedValue({
   return (
     <span data-ui="CitedValue">
       {!markerOnly && (value ?? copy.valueUnknown)}{" "}
-      {citation?.kind === "source" && <small>{citation.classification}</small>}
+      {citation?.kind === "source" && (
+        <small {...slot("evidenceClassification")}>{citation.classification}</small>
+      )}
       <SourceMarker citation={citation} />
     </span>
   );

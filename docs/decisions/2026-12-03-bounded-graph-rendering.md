@@ -1,5 +1,7 @@
 # Retain Graphviz for bounded research views
 
+Superseded for rendering by the [dependency license decision](2026-12-04-graph-renderer-license.md). The interaction contract below still applies.
+
 Accepted for the PR #1 discovery slice. Section 13 proposes Cytoscape.js. The current server-rendered graph already provides identity-addressed node and edge links, a bounded reader query, a parallel relationship table and a maintained pan/zoom viewport. Retain that renderer behind RelationshipGraph. A person can open a network, choose a depth, select a relationship and follow its source without initializing a client-side graph model.
 
 | Section 13 interaction | Owner and implementation path |
@@ -11,3 +13,5 @@ Accepted for the PR #1 discovery slice. Section 13 proposes Cytoscape.js. The cu
 | Bound progressive loading | The current traversal admits up to eight neighbors per step, three degrees, fifty table rows and sixteen network drawing edges. Branch requests also enforce a global fifty-edge and three-degree budget across roots. At the cap, offer a page or narrower view and disclose omissions. |
 
 Re-layout may move nodes between expansions. Keep the focused record anchored by identity, preserve the viewport, and announce additions. Clustering remains section 13 work. The network view offers a versioned JSON export of its filtered table and source references. Verify stable focus, retained shared branches, a disclosed truncation boundary and evidence-linked highlighted paths before shipping them. Revisit the renderer if measured re-layout latency or loss of spatial stability prevents those interactions within the bounded view. The query, evidence and route contracts survive a renderer change.
+
+[Addendum 4 §4.2](../addenda/004-explorer-and-disclosure.md) limits additional branch expansion to the second order from the anchor. The initial graph and directed trace retain the three-step limit.

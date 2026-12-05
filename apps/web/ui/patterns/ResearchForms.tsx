@@ -1,3 +1,7 @@
+import { EditionFormFields } from "../primitives/PublishedDataVersion";
+import { MetricMethodLink } from "../primitives/ResearchContent";
+import type { FilterOption } from "../../lib/queries/getFilterOptions";
+import { ResearchLink, SupportingText } from "../primitives/ResearchContent";
 import { copy } from "../copy";
 import { slot, componentOptions } from "../appearance";
 import {
@@ -43,7 +47,7 @@ export function PreservedFields({
   params: Params;
   names: readonly string[];
 }) {
-  return names.map(
+  return <><EditionFormFields />{names.map(
     (name) =>
       queryValue(params, name) && (
         <FormControl
@@ -54,7 +58,7 @@ export function PreservedFields({
           value={queryValue(params, name)}
         />
       ),
-  );
+  )}</>;
 }
 export function AtlasSearchForm({
   params = {},
@@ -96,9 +100,15 @@ export function RelationshipFilterForm({
   action = routes.atlas,
 }: {
   params: Params;
-  options: { key: string; value: string }[];
+  options: FilterOption[];
   action?: string;
 }) {
+  const place = queryValue(params, "place");
+  const selectedPlace = options.find(
+    (option) =>
+      option.key === "place" &&
+      (option.value === place || option.label === place),
+  );
   return (
     <Row
       as="form"
@@ -107,7 +117,11 @@ export function RelationshipFilterForm({
       action={action}
       {...slot("filterForm")}
     >
-      <PreservedFields params={params} names={["q", "focus", "depth"]} />
+      {options.length > 1 && <MetricMethodLink metric="filter_order" />}
+      <PreservedFields
+        params={params}
+        names={["q", "focus", "depth", "order", "basis"]}
+      />
       {fields.map((f) => (
         <Col
           {...componentOptions.filterFieldColumn}
@@ -128,17 +142,39 @@ export function RelationshipFilterForm({
               data-control={f.control}
               id={f.control}
               name={f.name}
-              defaultValue={queryValue(params, f.name)}
+              defaultValue={
+                f.name === "place"
+                  ? (selectedPlace?.value ?? place)
+                  : queryValue(params, f.name)
+              }
             >
               <option value="">{copy.allFilterOption}</option>
               {options
                 .filter((o) => o.key === f.name)
                 .map((o) => (
                   <option key={o.value} value={o.value}>
-                    {o.value.replaceAll("_", " ")}
+                    {(o.label ?? o.value).replaceAll("_", " ")}
                   </option>
                 ))}
             </FormSelect>
+          )}
+          {f.name === "place" && selectedPlace?.code && (
+            <SupportingText>
+              {copy.geographicCode(
+                selectedPlace.code_scheme!,
+                selectedPlace.code,
+              )}
+              {selectedPlace.reference_url?.startsWith("https://") ? (
+                <ResearchLink
+                  control="open-geographic-reference"
+                  href={selectedPlace.reference_url}
+                >
+                  {selectedPlace.locator}
+                </ResearchLink>
+              ) : (
+                selectedPlace.locator
+              )}
+            </SupportingText>
           )}
         </Col>
       ))}

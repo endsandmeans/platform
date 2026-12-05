@@ -1,4 +1,7 @@
+import { publishedPage } from "../lib/publishedPage";
 import { StatusPage } from "../ui/templates/StatusPage";
-export default function Missing() {
+function Missing() {
   return <StatusPage />;
 }
+
+export default publishedPage(Missing);

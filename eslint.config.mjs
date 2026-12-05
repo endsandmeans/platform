@@ -151,13 +151,12 @@ configs.push({
 });
 const unsafe = rule(
   "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-  "Only the sanitized graph adapter accepts markup.",
+  "Render text and native components through React.",
 );
 const spread = rule("JSXSpreadAttribute", "Routes must pass named properties.");
 for (const [files, ignores, extra] of [
   [[web("app/**/*.{tsx,jsx}")], [], [rawRoute, spread, unsafe]],
-  [[web("ui/**/*.{tsx,jsx}")], [web(g.allowedAdapters.graphMarkup)], [unsafe]],
-  [[web(g.allowedAdapters.graphMarkup)], [], []],
+  [[web("ui/**/*.{tsx,jsx}")], [], [unsafe]],
 ])
   configs.push({
     files,
@@ -190,3 +189,21 @@ configs.push({
   },
 });
 export default configs;
+
+// Presentation localizes values only in its registered formatter. Input validation
+// and canonical wire serialization may still use Date and toISOString.
+const formatMessage = "Use the registered display formatter.";
+const formatRules = ["toLocaleString", "toLocaleDateString", "toLocaleTimeString", "toFixed", "toPrecision"]
+  .map(property => ({ property, message: formatMessage }));
+const sharedFormatRules = ["error", { object: "Intl", message: formatMessage }, ...formatRules];
+configs.push({
+  files: [web("**/*.{ts,tsx}")],
+  ignores: [web(g.displayFormat)],
+  rules: { "no-restricted-properties": sharedFormatRules },
+}, {
+  files: [web("app/**/*.tsx"), web("ui/**/*.tsx"), web(g.copy)],
+  rules: {
+    "no-restricted-globals": ["error", { name: "Date", message: formatMessage }],
+    "no-restricted-properties": [...sharedFormatRules, { property: "toISOString", message: formatMessage }],
+  },
+});

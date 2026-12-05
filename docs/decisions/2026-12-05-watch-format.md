@@ -1,0 +1,5 @@
+# Atom subscriptions and assertion versions
+
+Addendum 4 §4.8 selects Atom for subscriptions. This is the second local machine-readable format after the bounded network JSON download. FollowTheMoney statements can represent the source entity, property, value, dataset and observation metadata. An Ends & Means assertion also carries a revision, review decision, correction history and filing locator. Aggregating its values into a current entity would lose the distinction between a superseded assertion and a withdrawn one unless the mapping preserved those records separately. [Statement model](https://followthemoney.tech/docs/statements/)
+
+Use Atom entries with stable filing and record identifiers and links to the existing evidence. Retain the current assertion model. A future interchange mapping requires a round-trip fixture for an amendment and withdrawal before adoption. The FollowTheMoney tooling has MIT terms. The OpenSanctions dataset has separate terms and is outside the scope of the feed. [Software and data terms](https://www.opensanctions.org/docs/opensource/) · [Atom format](https://www.rfc-editor.org/rfc/rfc4287.html)

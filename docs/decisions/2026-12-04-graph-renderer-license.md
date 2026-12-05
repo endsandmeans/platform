@@ -1,0 +1,7 @@
+# Bounded relationship graph renderer
+
+Dagre 3.1.4 computes a left-to-right directed multigraph on the server. Nodes have equal size. Each assertion ID gets an independent route, including parallel edges and self-transfers. Position carries no analytical meaning. Visx 4 renders the SVG, with the same registered node and evidence links as the table. Pan, zoom, branch expansion, keyboard selection and directed-path highlighting keep their existing owners. The evidence routes remain operable in server-rendered HTML. [Dagre](https://github.com/dagrejs/dagre) · [visx license](https://github.com/airbnb/visx/blob/master/LICENSE).
+
+The former MIT wrapper shipped Graphviz 16.1.0 inside its WebAssembly distribution. The renderer declares EPL-2.0. Its release contains Appendix A's secondary-license template with unfilled placeholders. The project found no affirmative grant covering the shipped renderer that established an applicable secondary license. The dependency gate therefore rejects this combination. ECharts server rendering was also exercised. In the bounded test its parallel assertions occupied the same path. [Graphviz release license](https://gitlab.com/graphviz/graphviz/-/raw/16.1.0/LICENSE) · [Eclipse secondary-license guidance](https://www.eclipse.org/legal/epl-2.0/faq/).
+
+The [original interaction decision](2026-12-03-bounded-graph-rendering.md) identifies each bounded investigation control. The [dependency policy](../operations/dependency-review.md) applies to future renderer or bundled-library changes.

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "owner": "apps/web/lib/queries/getWatchRecords.ts",
+  "queries": {
+    "organizationName": "SELECT name FROM org WHERE id=?",
+    "raceName": "SELECT name FROM race WHERE id=?",
+    "organizationEntries": "SELECT e.* FROM member m JOIN entry e ON e.id=m.entry WHERE m.org=? ORDER BY e.updated DESC,e.source,e.kind LIMIT ? OFFSET ?",
+    "raceEntries": "SELECT e.* FROM entry e WHERE e.source IN (SELECT source FROM race_source WHERE race=?) ORDER BY e.updated DESC,e.source,e.kind LIMIT ? OFFSET ?",
+    "filterEntries": "SELECT e.* FROM entry e WHERE (:category IS NULL OR e.category=:category) AND (:first IS NULL OR e.last>=:first) AND (:last IS NULL OR e.first<=:last)\n AND ((:place IS NULL AND :role IS NULL) OR EXISTS (SELECT 1 FROM geography g WHERE g.record=e.record AND (:role IS NULL OR g.role=:role) AND (:place IS NULL OR g.place=:place)))\n ORDER BY e.updated DESC,e.source,e.kind LIMIT :size OFFSET :skip",
+    "categoryExists": "SELECT 1 FROM entry WHERE category=? LIMIT 1",
+    "placeExists": "SELECT 1 FROM geography WHERE place=? LIMIT 1",
+    "roleExists": "SELECT 1 FROM geography WHERE role=? LIMIT 1",
+    "entryOrganizations": "SELECT o.* FROM org o JOIN member m ON m.org=o.id WHERE m.entry=? ORDER BY o.id",
+    "sourceEligible": "SELECT 1 FROM source WHERE id=?",
+    "assertionEligible": "SELECT 1 FROM entry WHERE record=? AND kind LIKE 'assertion/%' LIMIT 1",
+    "organizations": "SELECT id FROM org ORDER BY id",
+    "races": "SELECT id FROM race ORDER BY id",
+    "scopedCash": "SELECT c.payer,c.payee,c.currency,c.amount,c.known_payer,e.record AS assertion_id,e.source AS source_id\nFROM member m JOIN cash c ON c.entry=m.entry JOIN entry e ON e.id=c.entry\nWHERE m.org=:org AND (:category IS NULL OR e.category=:category) AND (:first IS NULL OR e.last>=:first)\nAND (:last IS NULL OR e.first<=:last) AND ((:place IS NULL AND :role IS NULL) OR EXISTS\n(SELECT 1 FROM geography g WHERE g.record=e.record AND (:place IS NULL OR g.place=:place) AND (:role IS NULL OR g.role=:role)))\nORDER BY e.record LIMIT :size"
+  }
+}

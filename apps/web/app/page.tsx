@@ -1,10 +1,17 @@
-import { CitedValue } from "../ui/primitives/Citations";
+import {getMechanismLabels} from "../lib/queries/getMechanismLabels";
+import { OfficialName } from "../ui/primitives/OfficialName";
+import { display } from "../ui/format";
+import { metricName, metricHref } from "../lib/metrics";
+import { publishedPage } from "../lib/publishedPage";
 import { copy } from "../ui/copy";
 import { sourceCitation, calculationCitation } from "../ui/citations";
 import { getRelationshipRegister } from "../lib/queries/getRelationshipRegister";
-import { getRankedCampaigns } from "../lib/queries/getRankedCampaigns";
+import { getRankedNetworkAnchors } from "../lib/queries/getRankedNetworkAnchors";
+import { anchorMetric, networkDepth } from "../lib/discovery";
+import { NetworkDiscoveryControls } from "../ui/patterns/NetworkDiscoveryControls";
 import { getFilterOptions } from "../lib/queries/getFilterOptions";
-import { getFeaturedNetwork } from "../lib/queries/getFeaturedNetwork";
+import { getDiagramTransfers } from "../lib/queries/getDiagramTransfers";
+import { getNetworkRelationships } from "../lib/queries/getNetworkRelationships";
 import { getHomepageCoverageCounts } from "../lib/queries/getHomepageCoverageCounts";
 import { getDirectoryEntities } from "../lib/queries/getDirectoryEntities";
 import { atlasBrand } from "../ui/brand";
@@ -24,31 +31,36 @@ import { RelationshipTable } from "../ui/patterns/RelationshipTable";
 import { RelationshipFilterForm } from "../ui/patterns/ResearchForms";
 import { param, profile, type Params } from "../lib/research";
 import { demo } from "../lib/dataset";
-export default async function Home({
+import { getStatedObjectives } from "../lib/queries/getStatedObjectives";
+import { StatedPurpose } from "../ui/patterns/StatedObjectives";
+async function Home({
   searchParams,
 }: {
   searchParams: Promise<Params>;
 }) {
   const p = await searchParams;
-  const [edges, campaigns, options, featured, coverage, entities] =
-    await Promise.all([
-      getRelationshipRegister(p),
-      getRankedCampaigns(p),
-      getFilterOptions(),
-      getFeaturedNetwork(p),
-      getHomepageCoverageCounts(),
-      getDirectoryEntities(),
-    ]);
-  const counts = new Map<string, number>();
-  featured.forEach((edge) =>
-    [edge.subject, edge.object].forEach((id) =>
-      counts.set(id, (counts.get(id) ?? 0) + 1),
-    ),
-  );
-  const commonNode = [...counts].sort(
-    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
-  )[0]?.[0];
-
+  const metric = anchorMetric(p),
+    depth = networkDepth(p);
+  const [edges, anchors, options, coverage, entities] = await Promise.all([
+    getRelationshipRegister(p),
+    getRankedNetworkAnchors(p),
+    getFilterOptions(),
+    getHomepageCoverageCounts(),
+    getDirectoryEntities(),
+  ]);
+  const anchor = anchors[0];
+  const scope = {
+    ...p,
+    basis: "documented",
+    depth: String(depth),
+    order: metric,
+  };
+  const [featured, objectives] = await Promise.all([
+    anchor ? getNetworkRelationships(scope, anchor.id, depth) : [],
+    getStatedObjectives("entity", [...anchors.map(e => e.id), ...entities.map(e => e.id), ...edges.slice(0, 24).flatMap(e => [e.subject, e.object])]),
+  ]);
+  const drawing = await getDiagramTransfers(featured.slice(0,12),scope);
+  const labels=await getMechanismLabels(drawing.flatMap(e=>[e.subject,e.object]),scope,param(p,"data_version"));
   return (
     <ResearchPage
       section={copy.discoverySection}
@@ -56,15 +68,17 @@ export default async function Home({
       description={copy.discoveryDescription}
       summary={
         <MetricGroup
+          unreconciled={coverage.some(row => row.unreconciled)}
           entries={coverage.map((row) => [
-            copy.coverageMetricLabels[row.metric],
-            row.value,
+            metricName(row.metric),
+            display.number(row.value),
             calculationCitation(row.metric),
           ])}
         />
       }
     >
       <RelationshipFilterForm params={p} options={options} />
+      <NetworkDiscoveryControls params={p} options={options} />
       <DiscoveryColumns
         network={
           <ResearchSection
@@ -73,8 +87,8 @@ export default async function Home({
               featured.length > 0 && (
                 <ResearchLink
                   control="explore-featured-network"
-                  href={researchLink(routes.network, p, {
-                    focus: commonNode,
+                  href={researchLink(routes.network, scope, {
+                    focus: anchor.id,
                     after: "",
                   })}
                 >
@@ -85,7 +99,7 @@ export default async function Home({
           >
             {featured.length ? (
               <>
-                <RelationshipGraph edges={featured} />
+                <RelationshipGraph labels={labels} anchorLabel={anchor.name} anchorId={anchor.id} edges={drawing} objectives={objectives} graphParams={scope} placeLabel={options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined} />
                 <SupportingText>{copy.featuredNetworkScope}</SupportingText>
               </>
             ) : (
@@ -93,32 +107,34 @@ export default async function Home({
             )}
           </ResearchSection>
         }
-        campaigns={
-          <ResearchSection title={copy.rankedCampaignsHeading}>
-            <SupportingText>{copy.campaignRankingDescription}</SupportingText>
-            {campaigns.length ? (
+        anchors={
+          <ResearchSection title={copy.rankedNetworkAnchorsHeading}>
+            <SupportingText>{copy.networkRankDescription}</SupportingText>
+            {anchors.length ? (
               <RecordList
+                order={metric}
                 ranked
-                control="open-ranked-campaign"
-                entries={campaigns.map((c) => ({
-                  id: c.id,
-                  citation: calculationCitation("rank", {
-                    ...p,
-                    campaign: c.id,
+                control="open-ranked-network"
+                entries={anchors.map((a) => ({
+                  id: a.id,
+                  citation: calculationCitation(metric, { ...p, anchor: a.id }),
+                  title: <OfficialName entity={a.id} name={a.name}/>,
+                  titleCitation: sourceCitation(a),
+                  href: researchLink(routes.network, scope, {
+                    focus: a.id,
+                    after: "",
                   }),
-                  title: (
-                    <CitedValue value={c.name} citation={sourceCitation(c)} />
-                  ),
-                  href: profile(c),
-                  description: c.links + copy.campaignLinksSuffix,
+                  description: copy.markUnreconciled(copy.networkRankScore(a.score, metricName(metric)), a.unreconciled),
+                  detail: <StatedPurpose records={objectives} entity={a.id} />,
+                  measure: { value: a.score, max: anchors[0].score },
                 }))}
               />
             ) : (
-              <EmptyState>{copy.campaignRankingEmpty}</EmptyState>
+              <EmptyState>{copy.noRankedNetworks}</EmptyState>
             )}
             <ResearchLink
               control="open-ranking-methodology"
-              href={routes.methodology}
+              href={metricHref(metric)}
             >
               {copy.rankingMethodLink}
             </ResearchLink>
@@ -126,7 +142,7 @@ export default async function Home({
         }
       />
       <ResearchSection title={copy.relationshipRegisterHeading}>
-        <RelationshipTable edges={edges.slice(0, 24)} />
+        <RelationshipTable objectives={objectives} params={p} edges={edges.slice(0, 24)} />
         {edges.length === 25 && (
           <ResearchLink
             control="next-relationships-page"
@@ -144,14 +160,17 @@ export default async function Home({
           </SupportingText>
           {entities.length ? (
             <RecordList
+              order="name_order"
               directory
               control="open-directory-entity"
               entries={entities.map((e) => ({
                 id: e.id,
-                citation: sourceCitation(e),
+                titleCitation: sourceCitation(e),
+                citation: sourceCitation(e.type_evidence),
                 title: e.name,
                 href: profile(e),
                 description: e.kind,
+                detail: <StatedPurpose records={objectives} entity={e.id} />,
               }))}
             />
           ) : (
@@ -162,3 +181,5 @@ export default async function Home({
     </ResearchPage>
   );
 }
+
+export default publishedPage(Home, routes.atlas);

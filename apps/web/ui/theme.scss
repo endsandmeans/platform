@@ -1,68 +1,1342 @@
-// Bootstrap owns both palettes, component styles, spacing scale and breakpoints.
-$primary: #07685d;
-$link-color-dark: #88dfc8;
-$font-family-sans-serif: "Inter", system-ui, sans-serif;
-$headings-font-family: "Iowan Old Style", Georgia, serif;
+// Bootstrap owns component styles, the spacing scale and breakpoints. This file owns the palette,
+// type, both color modes and renderer-specific presentation. Selectors bind to data-ui and data-slot pointers.
+
+@use "sass:map";
+@use "sass:color";
+
+// Layout: grey page, white cards, slate masthead and text. Periwinkle marks money and actions.
+// Lime marks a traced path. Text uses a deeper slate so small and secondary type stays legible
+// on both the white cards and the grey page; the supplied slate stays on the masthead,
+// the focus entity and the path stroke.
+$em-light: (
+  "page": #d9d9d9, "paper": #ffffff, "canvas": #f3f4f6,
+  "ink": #262c38, "muted": #454d5d,
+  "rule": #e3e5e9, "rule-strong": #c3c7cf,
+  "blue": #262c38, "blue-hover": #000000, "blue-soft": #eceef6,
+  "action": #5266bd, "action-hover": #4254a6,
+  "funds": #6579cf, "funds-ink": #4a5cb8, "other": #a0a4ad,
+  "highlight": #f3f81b, "highlight-ink": #2f3646, "path": #485266,
+  "notice-bg": #f3f81b, "notice-ink": #2f3646,
+  "band": #ffffff, "band-accent": #485266,
+  "masthead": #485266, "masthead-text": #ffffff, "masthead-muted": #f1f3f7,
+  "action-text": #ffffff, "shadow-ink": #20252e, "focus-node": #485266, "focus-label": #ffffff,
+);
+$em-dark: (
+  "page": #15181e, "paper": #20252e, "canvas": #2a303b,
+  "ink": #eef0f4, "muted": #b0b6c2,
+  "rule": #333a46, "rule-strong": #4a5262,
+  "blue": #c8ced9, "blue-hover": #e1e5ea, "blue-soft": #2e3541,
+  "action": #6579cf, "action-hover": #7d8fdb,
+  "funds": #8193dc, "funds-ink": #a9b6ea, "other": #6e7689,
+  "highlight": #f3f81b, "highlight-ink": #2f3646, "path": #f3f81b,
+  "notice-bg": #f3f81b, "notice-ink": #2f3646,
+  "band": #20252e, "band-accent": #b0b6c2,
+  "masthead": #0f1116, "masthead-text": #ffffff, "masthead-muted": #d6dae3,
+  "action-text": #101116, "shadow-ink": #000000, "focus-node": #485266, "focus-label": #ffffff,
+);
+$em-control-radius: 0.25rem;
+$em-panel-radius: 0.375rem;
+
+$primary: map.get($em-light, "action");
+$body-color: map.get($em-light, "ink");
+$body-bg: map.get($em-light, "page");
+$border-color: map.get($em-light, "rule");
+$link-color-dark: map.get($em-dark, "blue");
+$body-bg-dark: map.get($em-dark, "page");
+$body-color-dark: map.get($em-dark, "ink");
+$border-color-dark: map.get($em-dark, "rule");
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+$headings-font-family: null;
+$headings-font-weight: 700;
+$border-radius: $em-control-radius;
+$border-radius-sm: $em-control-radius;
+$border-radius-lg: $em-panel-radius;
+$border-radius-pill: $em-control-radius;
+$border-radius-xl: $em-panel-radius;
+$border-radius-xxl: $em-panel-radius;
 $color-mode-type: media-query;
 @import "bootstrap/scss/bootstrap";
 
-// Renderer-specific presentation. Graphviz owns geometry and native SVG links.
+@function em-rgb($color) {
+  @return color.channel($color, "red", $space: rgb) + ", " + color.channel($color, "green", $space: rgb) + ", " + color.channel($color, "blue", $space: rgb);
+}
+@function svg-color($value) {
+  @return "rgb(#{color.channel($value, 'red', $space: rgb)}%20#{color.channel($value, 'green', $space: rgb)}%20#{color.channel($value, 'blue', $space: rgb)})";
+}
+@mixin em-tokens($tokens) {
+  $motifInk: svg-color(map.get($tokens, "rule-strong"));
+  $motifRule: svg-color(map.get($tokens, "rule"));
+  $motifPaper: svg-color(map.get($tokens, "paper"));
+  --em-band-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 560 280' fill='none'%3E%3Cg stroke='#{$motifInk}' stroke-opacity='.18' stroke-width='1.5'%3E%3Cpath d='M150 90Q260 40 380 60'/%3E%3Cpath d='M260 170Q330 90 380 60'/%3E%3Cpath d='M380 60Q470 60 540 110'/%3E%3Cpath d='M470 190Q520 160 540 110'/%3E%3Cpath d='M260 170Q280 230 330 250'/%3E%3Cpath d='M40 200Q160 260 330 250'/%3E%3C/g%3E%3Cpath d='M40 200Q70 110 150 90T260 170T470 190' stroke='#{$motifRule}' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M40 200Q70 110 150 90T260 170T470 190' stroke='#{$motifInk}' stroke-width='2' stroke-linecap='round'/%3E%3Cg stroke='#{$motifInk}' stroke-opacity='.45' stroke-width='1.5' fill='#{$motifPaper}'%3E%3Ccircle cx='380' cy='60' r='7'/%3E%3Ccircle cx='540' cy='110' r='7'/%3E%3Ccircle cx='330' cy='250' r='7'/%3E%3C/g%3E%3Cg fill='#{$motifInk}'%3E%3Ccircle cx='40' cy='200' r='9'/%3E%3Ccircle cx='150' cy='90' r='7'/%3E%3Ccircle cx='260' cy='170' r='7'/%3E%3Ccircle cx='470' cy='190' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  --em-graph-shadow: #{color.change(map.get($tokens, "shadow-ink"), $alpha: 0.12)};
+  @each $name, $value in $tokens {
+    --em-#{$name}: #{$value};
+  }
+  --em-shadow: 0 1px 2px #{color.change(map.get($tokens, "ink"), $alpha: 0.08)}, 0 1px 1px #{color.change(map.get($tokens, "ink"), $alpha: 0.05)};
+  --em-lift: 0 10px 30px -14px #{color.change(map.get($tokens, "ink"), $alpha: 0.35)}, 0 2px 6px #{color.change(map.get($tokens, "ink"), $alpha: 0.08)};
+  --bs-body-color-rgb: #{em-rgb(map.get($tokens, "ink"))};
+  --bs-emphasis-color-rgb: #{em-rgb(map.get($tokens, "ink"))};
+  --bs-link-color-rgb: #{em-rgb(map.get($tokens, "blue"))};
+  --bs-link-hover-color-rgb: #{em-rgb(map.get($tokens, "blue-hover"))};
+}
+
+// Design tokens
+:root {
+  @include em-tokens($em-light);
+  --em-radius: #{$em-panel-radius};
+  --em-radius-sm: #{$em-control-radius};
+  --bs-body-color: var(--em-ink);
+  --bs-body-bg: var(--em-page);
+  --bs-secondary-color: var(--em-muted);
+  --bs-tertiary-bg: var(--em-canvas);
+  --bs-border-color: var(--em-rule);
+  --bs-link-color: var(--em-blue);
+  --bs-link-hover-color: var(--em-blue-hover);
+  --bs-primary-text-emphasis: var(--em-blue);
+  --bs-body-font-family: #{$font-family-sans-serif};
+  --bs-emphasis-color: var(--em-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include em-tokens($em-dark);
+    --em-shadow: none;
+    --em-lift: 0 10px 30px -12px #{color.change(map.get($em-dark, "shadow-ink"), $alpha: 0.6)};
+  }
+}
+
+@mixin paper-panel {
+  background: var(--em-paper);
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
+  box-shadow: var(--em-shadow);
+}
+
+// Base type and links
+body {
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "kern";
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 {
+  letter-spacing: -0.015em;
+  color: var(--em-ink);
+}
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+:focus-visible {
+  outline: 2px solid var(--em-blue);
+  outline-offset: 2px;
+}
+.btn-primary {
+  --bs-btn-bg: var(--em-action);
+  --bs-btn-border-color: var(--em-action);
+  --bs-btn-color: var(--em-action-text);
+  --bs-btn-hover-bg: var(--em-action-hover);
+  --bs-btn-hover-border-color: var(--em-action-hover);
+  --bs-btn-hover-color: var(--em-action-text);
+  --bs-btn-active-bg: var(--em-action-hover);
+  --bs-btn-active-border-color: var(--em-action-hover);
+  --bs-btn-active-color: var(--em-action-text);
+  --bs-btn-disabled-bg: var(--em-action);
+  --bs-btn-disabled-border-color: var(--em-action);
+  --bs-btn-disabled-color: var(--em-action-text);
+  --bs-btn-font-weight: 600;
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--em-blue);
+  --bs-btn-border-color: var(--em-muted);
+  --bs-btn-hover-color: var(--em-paper);
+  --bs-btn-hover-bg: var(--em-ink);
+  --bs-btn-hover-border-color: var(--em-ink);
+  --bs-btn-active-color: var(--em-paper);
+  --bs-btn-active-bg: var(--em-ink);
+  --bs-btn-active-border-color: var(--em-ink);
+}
+.form-control,
+.form-select {
+  border-color: var(--em-rule-strong);
+  background-color: var(--em-paper);
+  color: var(--em-ink);
+}
+.form-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--em-muted);
+  margin-bottom: 0.3rem;
+}
+.list-group {
+  --bs-list-group-bg: transparent;
+  --bs-list-group-border-color: var(--em-rule);
+  --bs-list-group-color: var(--em-ink);
+}
+.alert-light {
+  --bs-alert-bg: var(--em-canvas);
+  --bs-alert-border-color: var(--em-rule);
+  --bs-alert-color: var(--em-muted);
+}
+
+// The slate masthead redefines the tokens so the navigation and search inside it adapt.
+[data-slot="masthead"] {
+  --em-ink: var(--em-masthead-text);
+  --em-muted: var(--em-masthead-muted);
+  --em-canvas: color-mix(in srgb, var(--em-masthead-text) 14%, transparent);
+  --em-rule: color-mix(in srgb, var(--em-masthead-text) 16%, transparent);
+  background-color: var(--em-masthead);
+  color: var(--em-ink);
+}
+// The page header and footer are white bands on the grey page. Content sits on white cards.
+[data-slot="pageHeader"],
+[data-slot="footer"] { background-color: var(--em-band); }
+[data-ui="NetworkInspector"],
+[data-slot="networkPathPanel"],
+.table-responsive:has(> [data-ui="RelationshipTable"]) {
+  background-color: var(--em-paper);
+}
+
+// Shell
+[data-slot="demonstrationBanner"] {
+  background: repeating-linear-gradient(-45deg, var(--em-notice-bg) 0 12px, color-mix(in srgb, var(--em-notice-bg) 70%, var(--em-notice-ink) 6%) 12px 24px);
+  color: var(--em-notice-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding-block: 0.375rem;
+}
+[data-slot="masthead"] {
+  border-bottom: 1px solid var(--em-rule);
+}
+[data-slot="mastheadNavigation"] {
+  padding-block: 0.875rem !important;
+}
+[data-slot="brandLink"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--em-ink);
+  font-size: 1.25rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  text-decoration: none;
+  &:hover { color: var(--em-ink); }
+  &::before {
+    content: "";
+    inline-size: 1.875rem;
+    block-size: 1.875rem;
+    border-radius: var(--em-radius-sm);
+    background:
+      radial-gradient(circle at 28% 70%, var(--em-focus-node) 0 3.5px, transparent 4px),
+      radial-gradient(circle at 72% 30%, var(--em-focus-node) 0 3.5px, transparent 4px),
+      linear-gradient(-45deg, transparent 45%, var(--em-focus-node) 45% 55%, transparent 55%),
+      var(--em-highlight);
+  }
+}
+[data-slot="mainNavigationLinks"] {
+  a {
+    color: var(--em-muted);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--em-radius-sm);
+    &:hover { color: var(--em-ink); background: var(--em-canvas); }
+  }
+}
+[data-slot="searchForm"] {
+  gap: 0 !important;
+  flex: 0 1 22rem;
+  @media (max-width: 575.98px) { flex: 1 1 100%; }
+  .form-control {
+    border-radius: var(--em-radius-sm) 0 0 var(--em-radius-sm);
+    flex: 1 1 0;
+    min-inline-size: 0;
+    background: var(--em-canvas);
+    border-color: transparent;
+    color: var(--em-ink);
+    &::placeholder { color: var(--em-muted); }
+    &:focus { border-color: var(--em-blue); box-shadow: none; }
+  }
+  .btn {
+    flex: none;
+    white-space: nowrap;
+    border-radius: 0 var(--em-radius-sm) var(--em-radius-sm) 0;
+    padding-inline: 1.125rem;
+  }
+}
+[data-slot="mainContent"] {
+  padding-block: 0 4rem;
+}
+[data-slot="footer"] {
+  font-size: 0.8125rem;
+  color: var(--em-muted);
+}
+[data-slot="footerContents"] {
+  justify-content: flex-start !important;
+  column-gap: 1.5rem !important;
+  row-gap: 0.5rem !important;
+  padding-block: 2.25rem !important;
+  align-items: center;
+  a { color: var(--em-muted); }
+  a:hover { color: var(--em-ink); }
+}
+
+// Page header: a full-bleed paper band. The page's key figures sit inside it.
+[data-slot="pageHeader"] {
+  position: relative;
+  align-items: flex-end !important;
+  column-gap: 3rem !important;
+  row-gap: 2rem !important;
+  margin: 0 0 2.5rem !important;
+  padding-block: 3rem 3rem;
+  box-shadow: 0 0 0 100vmax var(--em-band);
+  clip-path: inset(0 -100vmax);
+  background-color: var(--em-band);
+  background-image: var(--em-band-motif);
+  background-repeat: no-repeat;
+  background-position: right -1rem top 1.5rem;
+  background-size: auto 11rem;
+  > div:first-child { max-inline-size: 44rem; }
+  [data-ui="BodyText"] {
+    font-size: 1.125rem;
+    color: var(--em-muted);
+    margin: 0.875rem 0 0;
+    max-inline-size: 58ch;
+  }
+  @media (max-width: 767.98px) {
+    background-image: none;
+    padding-block: 2rem;
+  }
+}
+[data-slot="pageHeader"]:has(+ [data-slot="filterForm"]) {
+  padding-bottom: 5.5rem;
+  margin-bottom: 0 !important;
+}
+[data-slot="sectionLabel"] {
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--em-band-accent);
+  margin-bottom: 0.625rem;
+}
+[data-slot="pageTitle"] {
+  font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  margin: 0;
+  text-wrap: balance;
+}
+[data-slot="headlineFigures"] {
+  flex: 1 1 100%;
+}
+[data-slot="pageHeader"] [data-ui="MetricGroup"] {
+  flex: 1 1 24rem;
+  [data-slot="metricHeading"] { color: var(--em-band-accent); margin-top: 0; }
+  [data-slot="metricValue"] { font-size: clamp(1.375rem, 0.9rem + 0.9vw, 1.875rem); font-weight: 780; }
+  [data-slot="metricEntry"] { padding: 1rem 1.25rem; }
+}
+[data-slot="headlineFigures"] [data-ui="MetricGroup"]:first-of-type [data-slot="metricEntry"]:first-child {
+  box-shadow: inset 0 0 0 1px var(--em-funds);
+  [data-slot="metricValue"] { color: var(--em-funds-ink); }
+}
+
+// Citations: classification and source markers read as small chips, not running text.
+[data-slot="evidenceClassification"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  vertical-align: 0.2em;
+
+  padding: 0.05rem 0.55rem;
+  border-radius: var(--em-radius-sm);
+  background: var(--em-canvas);
+  border: 1px solid var(--em-rule);
+  color: var(--em-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  white-space: nowrap;
+  &::before {
+    content: "";
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-radius: var(--em-radius-sm);
+    background: var(--em-muted);
+  }
+}
+.citation-marker {
+  position: relative;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--em-muted);
+  letter-spacing: 0;
+  line-height: 1.4;
+  vertical-align: 0.2em;
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    color: var(--em-muted);
+    text-decoration-style: dotted;
+    &:hover { color: var(--em-blue); text-decoration-style: solid; }
+  }
+  a[data-control="inspect-value-source"] {
+    justify-content: center;
+
+    padding: 0 0.55rem;
+    min-block-size: 1.375rem;
+    border-radius: var(--em-radius-sm);
+    border: 1px solid var(--em-rule);
+    color: var(--em-blue);
+    font-weight: 650;
+    text-decoration: none;
+    &:hover { background: var(--em-blue); border-color: var(--em-blue); color: var(--em-paper); }
+  }
+}
+// Citations keep their data version in the accessible text. The footer and graph caption show it.
+main [data-slot="citationMarker"] [data-slot="publicationVersion"],
+footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-slot="publicationVersion"] {
+  font-variant-numeric: tabular-nums;
+  color: var(--em-muted);
+}
+[data-slot="metricMethodLink"] {
+  font-size: 0.75rem;
+  a { color: var(--em-muted); text-decoration-style: dotted; }
+  a:hover { color: var(--em-blue); }
+}
+
+// Sections
+[data-slot="researchSection"] { margin-bottom: 3rem !important; }
+[data-slot="sectionHeader"] { margin-bottom: 0.875rem; }
+[data-slot="sectionHeading"] {
+  font-size: 1.625rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+[data-slot="supportingText"] {
+  color: var(--em-muted);
+  font-size: 0.875rem;
+  max-inline-size: 75ch;
+}
+[data-slot="emptyState"] {
+  border-radius: var(--em-radius);
+  border-style: dashed !important;
+}
+
+// Filters: a raised card that overlaps the header band.
+[data-slot="filterForm"] {
+  --bs-gutter-x: 1rem;
+  --bs-gutter-y: 0.875rem;
+  position: relative;
+  z-index: 1;
+  margin: 0 0 2rem !important;
+  padding: 0.25rem 0.625rem 1rem;
+  background: var(--em-paper);
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
+  box-shadow: var(--em-lift);
+  > [data-slot="metricMethodLink"] {
+    order: 10;
+    text-align: end;
+    margin: 0 !important;
+  }
+}
+[data-slot="pageHeader"] + [data-slot="filterForm"] {
+  margin-top: -3.75rem !important;
+}
+
+// Segmented choices for ranking and depth
+[data-slot="networkDepthChoices"] {
+  display: inline-flex !important;
+  flex-wrap: nowrap;
+  gap: 0.125rem !important;
+  padding: 0.25rem;
+  margin: 0 0.75rem 1rem 0 !important;
+  border-radius: var(--em-radius-sm);
+  background: var(--em-canvas);
+  border: 1px solid var(--em-rule);
+  max-inline-size: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
+  a {
+    flex: none;
+    padding: 0.375rem 1rem;
+    border-radius: var(--em-radius-sm);
+    color: var(--em-muted);
+    font-size: 0.875rem;
+    font-weight: 650;
+    text-decoration: none;
+    &:hover { color: var(--em-ink); }
+  }
+  [data-slot="currentNavigationLink"] {
+    background: var(--em-focus-node);
+    color: var(--em-focus-label);
+    &:hover { color: var(--em-focus-label); }
+  }
+}
+
+[data-ui="NetworkInspector"], [data-slot="networkPathPanel"] {
+  scroll-margin-top: 1rem;
+  [data-slot="sectionHeading"] { font-size: 1.1875rem; }
+}
+[data-ui="NetworkInspector"] [data-slot="networkInspectForm"] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 28rem) max-content;
+  justify-content: start;
+  column-gap: 0.5rem !important;
+  align-items: center;
+  .form-label { grid-column: 1 / -1; }
+  .form-select { margin-bottom: 0; }
+}
+[data-ui="NetworkBranchNavigation"] [data-slot="researchSection"] { margin-bottom: 1.5rem !important; }
+[data-slot="networkInspectForm"] {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 0 !important;
+  margin-bottom: 1rem !important;
+  .form-select { margin-bottom: 0.875rem; }
+  .btn { align-self: flex-start; }
+}
+
+// The trace shares the explorer detail panel.
+[data-slot="networkPathFeatured"] {
+  position: relative;
+  scroll-margin-top: 1rem;
+  [data-slot="researchSection"] { margin-bottom: 1rem !important; }
+  [data-slot="sectionHeading"] { font-size: 1.25rem; }
+  [data-slot="pathControls"] {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--em-rule);
+  }
+  [data-slot="networkInspectForm"] {
+    @media (min-width: 768px) {
+      display: grid !important;
+      grid-auto-flow: column;
+      grid-template-rows: auto auto;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: 0.75rem !important;
+      max-inline-size: 48rem;
+      align-items: end;
+      .form-select { margin-bottom: 0; }
+      .btn { grid-row: 2; justify-self: start; white-space: nowrap; }
+    }
+  }
+
+}
+[data-slot="pathFlow"] {
+  display: flex !important;
+  flex-flow: row wrap;
+  align-items: center;
+  row-gap: 1rem;
+  margin: 1.25rem 0 1.5rem;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+[data-slot="pathStep"] {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0 !important;
+  background: transparent;
+  color: inherit;
+}
+[data-slot="pathNode"] {
+  padding: 0.75rem 1.125rem;
+  border-radius: var(--em-radius-sm);
+  background: var(--em-paper);
+  border: 2px solid var(--em-focus-node);
+  font-size: 1.0625rem;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+[data-slot="pathStep"]:first-child > [data-slot="pathNode"]:first-child {
+  background: var(--em-focus-node);
+  color: var(--em-focus-label);
+}
+[data-slot="pathEdge"] {
+  display: grid;
+  grid-template-rows: auto 0.75rem auto auto;
+  justify-items: center;
+  min-inline-size: 11rem;
+  max-inline-size: 16rem;
+  padding-inline: 0.5rem;
+  text-align: center;
+  &::before {
+    content: "";
+    grid-row: 2;
+    grid-column: 1;
+    align-self: center;
+    justify-self: stretch;
+    block-size: 0.375rem;
+    margin-inline-end: 0.5rem;
+    border-radius: var(--em-radius-sm);
+    background: var(--em-highlight);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--em-path) 40%, transparent);
+  }
+  &::after {
+    content: "";
+    grid-row: 2;
+    grid-column: 1;
+    align-self: center;
+    justify-self: end;
+    border-block: 0.5rem solid transparent;
+    border-inline-start: 0.75rem solid var(--em-path);
+  }
+  > [data-control="inspect-network-path-step"] {
+    grid-row: 1;
+    padding-bottom: 0.25rem;
+    color: var(--em-ink);
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+[data-slot="pathEdgeMeta"] {
+  grid-row: 3;
+  padding-top: 0.25rem;
+  color: var(--em-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  .citation-marker { vertical-align: baseline; }
+  & + & { grid-row: 4; font-weight: 650; }
+}
+@media (max-width: 767.98px) {
+  [data-slot="pathFlow"] { flex-direction: column; align-items: stretch; row-gap: 0; }
+  [data-slot="pathStep"] { flex-direction: column; align-items: stretch; }
+  [data-slot="pathEdge"] {
+    grid-template-columns: 2.5rem 1fr;
+    grid-template-rows: auto auto auto;
+    max-inline-size: none;
+    justify-items: start;
+    text-align: start;
+    padding: 0.5rem 0;
+    &::before {
+      grid-row: 1 / -1;
+      grid-column: 1;
+      justify-self: center;
+      align-self: stretch;
+      block-size: auto;
+      inline-size: 0.375rem;
+      margin: 0 0 0.5rem;
+    }
+    &::after {
+      grid-row: 1 / -1;
+      grid-column: 1;
+      justify-self: center;
+      align-self: end;
+      border-inline: 0.5rem solid transparent;
+      border-block-start: 0.75rem solid var(--em-path);
+      border-block-end: 0;
+    }
+    > [data-control="inspect-network-path-step"] { grid-row: 1; grid-column: 2; }
+  }
+  [data-slot="pathEdgeMeta"] { grid-column: 2; grid-row: 2; & + & { grid-row: 3; } }
+}
+
+// Cited chain sentences read as highlighted passages.
+[data-ui="PublicChainSummary"] {
+  margin-block: 0.5rem 1rem;
+  [data-ui="BodyText"] {
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    margin-bottom: 0.625rem;
+    max-inline-size: 70ch;
+  }
+  [data-control="inspect-chain-token"] {
+    color: var(--em-highlight-ink);
+    font-weight: 650;
+    text-decoration: none;
+    background: var(--em-highlight);
+    border-radius: var(--em-radius-sm);
+    padding: 0 0.2em;
+    box-decoration-break: clone;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+// Graph
 [data-ui="RelationshipGraphViewport"] {
-  --graph-viewport-min-height: 14rem;
-  --graph-viewport-max-height: 32rem;
-  --graph-node-fill: var(--bs-tertiary-bg);
-  --graph-node-border: var(--bs-primary-text-emphasis);
-  --graph-edge-stroke: var(--bs-secondary-color);
-  --graph-label-color: var(--bs-body-color);
+  --graph-viewport-min-height: 18rem;
+  --graph-viewport-max-height: 38rem;
+  --graph-node-fill: var(--em-paper);
+  --graph-node-border: var(--em-focus-node);
+  --graph-edge-stroke: var(--em-other);
+  --graph-label-color: var(--em-ink);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
+  overflow: hidden;
+  margin-bottom: 2rem !important;
+  background: var(--em-paper);
+  box-shadow: var(--em-shadow);
+  @media (max-width: 575.98px) { --graph-viewport-min-height: 10rem; }
+  .card-header {
+    background: var(--em-paper);
+    border-bottom: 1px solid var(--em-rule);
+  }
+  // Toolbar grid: counts and their citation on the left, zoom pinned right, key on its own row.
+  [data-slot="networkToolbar"] {
+    order: 1;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem !important;
+    row-gap: 0.625rem !important;
+    align-items: start !important;
+    padding: 0.75rem 1rem 0.75rem 1.125rem;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    > span:first-child {
+      grid-column: 1;
+      grid-row: 1;
+      line-height: 1.35;
+      > .citation-marker {
+        display: block;
+        margin-top: 0.125rem;
+        font-weight: 500;
+        vertical-align: baseline;
+      }
+    }
+    > [data-slot="networkZoomControls"] {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+  [data-slot="graphZoomFrame"] {
+    order: 2;
+    background-color: var(--em-canvas);
+    background-image: radial-gradient(color-mix(in srgb, var(--em-muted) 30%, transparent) 1px, transparent 1.2px);
+    background-size: 20px 20px;
+  }
+  [data-slot="graphCaption"] {
+    order: 3;
+    border-top: 1px solid var(--em-rule);
+    border-bottom: 0;
+    color: var(--em-muted) !important;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    padding: 0.75rem 1.125rem;
+  }
+  [data-slot="networkZoomControls"] .btn {
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    font-weight: 600;
+  }
   .graph-zoom-frame,
-  .graph-zoom-content {
+  .graph-zoom-content { width: 100%; }
+  .graph-zoom-frame { overflow: auto; max-height: var(--graph-viewport-max-height); }
+  .graph-zoom-content { width: max-content; min-width: 100%; }
+  .graph-drawing { width: attr(data-graph-width px); min-width: 100%; }
+  // Height follows the drawing's aspect ratio so short networks do not leave empty space.
+  .graph-drawing > div > svg {
     width: 100%;
+    height: auto;
+    min-height: var(--graph-viewport-min-height);
+    box-sizing: content-box;
+    padding-block: 0.5rem;
   }
-  .graph-drawing {
-    width: 100%;
+  .visx-network-node {
+    a { text-decoration: none; }
+    rect {
+      fill: var(--graph-node-fill);
+      stroke: var(--graph-node-border);
+      stroke-width: 1;
+      rx: var(--em-radius-sm);
+      ry: var(--em-radius-sm);
+      filter: drop-shadow(0 1px 1.5px var(--em-graph-shadow));
+    }
+    text { font-weight: 650; font-size: 14px; }
+    a:hover rect { stroke: var(--em-blue); stroke-width: 2; }
   }
-  svg {
-    width: 100%;
-    height: clamp(
-      var(--graph-viewport-min-height),
-      40vw,
-      var(--graph-viewport-max-height)
-    );
+  [data-slot="graphAnchorNode"] {
+    rect { fill: var(--em-focus-node); stroke: var(--em-focus-node); }
+    text { fill: var(--em-focus-label); }
   }
-  .node polygon,
-  .node ellipse {
-    fill: var(--graph-node-fill);
-    stroke: var(--graph-node-border);
+  .visx-network-link {
+    a { text-decoration: none; }
+    path {
+      fill: none;
+      stroke-width: 1.5;
+      stroke: var(--graph-edge-stroke);
+    }
+    path:not([stroke-dasharray]) { stroke: var(--em-funds); stroke-width: 2.25; }
+    text {
+      font-size: 12px;
+      fill: var(--em-muted);
+      paint-order: stroke;
+      stroke: var(--em-canvas);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+    }
+    a:hover text { fill: var(--em-blue); }
   }
-  .edge path {
-    stroke: var(--graph-edge-stroke);
-  }
-  .edge polygon {
-    fill: var(--graph-edge-stroke);
-    stroke: var(--graph-edge-stroke);
+  text { fill: var(--graph-label-color); }
+  a:focus-visible { outline: 2px solid var(--em-blue); }
+}
+[data-ui="RelationshipGraphViewport"] .network-path-edge {
+  path,
+  path:not([stroke-dasharray]) {
+    stroke: var(--em-path);
+    stroke-width: 3.5;
+    filter: drop-shadow(0 0 2px var(--em-highlight)) drop-shadow(0 0 4px var(--em-highlight));
   }
   text {
-    fill: var(--graph-label-color);
+    fill: var(--em-highlight-ink);
+    font-weight: 650;
+    stroke: var(--em-highlight);
+    stroke-width: 7px;
   }
-  a:focus-visible,
-  a:hover {
-    outline: 2px solid var(--graph-node-border);
+}
+[data-slot="graphLegend"] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.125rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--em-rule);
+  color: var(--em-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.graph-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  &::before {
+    content: "";
+    inline-size: 1.375rem;
+    block-size: 3px;
+    border-radius: var(--em-radius-sm);
+  }
+}
+[data-slot="graphLegendFocus"]::before {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border-radius: var(--em-radius-sm);
+  background: var(--em-focus-node);
+  border: 1px solid var(--em-muted);
+}
+[data-slot="graphLegendFunding"]::before { background: var(--em-funds); }
+[data-slot="graphLegendOther"]::before {
+  background: repeating-linear-gradient(90deg, var(--em-other) 0 5px, transparent 5px 8px);
+}
+[data-slot="graphLegendPath"]::before {
+  block-size: 6px;
+  background: var(--em-highlight);
+  box-shadow: inset 0 0 0 1px var(--em-path);
+}
+
+// Relationship table
+.table-responsive:has(> [data-ui="RelationshipTable"]) {
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
+  margin-bottom: 3rem;
+}
+[data-ui="RelationshipTable"] {
+  --bs-table-color: var(--em-ink);
+  --bs-table-hover-color: var(--em-ink);
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: var(--em-canvas);
+  --bs-table-border-color: var(--em-rule);
+  margin: 0;
+  caption-side: top;
+  > caption {
+    padding: 0.875rem 1.125rem;
+    color: var(--em-muted);
+    font-size: 0.8125rem;
+    border-bottom: 1px solid var(--em-rule);
+    [data-slot="metricMethodLink"] { display: inline !important; margin-inline-end: 0.5rem; }
+  }
+  th {
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--em-muted);
+    background: var(--em-canvas);
+    padding: 0.625rem 1.125rem;
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.875rem 1.125rem;
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  [data-control="open-relationship-subject"],
+  [data-control="open-relationship-object"] {
+    color: var(--em-ink);
+    font-weight: 650;
+    text-decoration: none;
+    &:hover { color: var(--em-blue); text-decoration: underline; }
+  }
+  [data-control="inspect-relationship-evidence"] {
+    display: inline-block;
+    padding: 0.1rem 0.65rem;
+    border-radius: var(--em-radius-sm);
+    border: 1px solid var(--em-rule-strong);
+    color: var(--em-ink);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    text-decoration: none;
+    &:hover { border-color: var(--em-blue); color: var(--em-blue); }
+  }
+  [data-ui="LastDocumented"] { font-size: 0.875rem; color: var(--em-muted); }
+}
+[data-slot="relationshipAmount"] {
+  margin-top: 0.125rem;
+  color: var(--em-funds-ink);
+  font-size: 1rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+// Figures: one strip with dividers, label above value.
+[data-slot="metricHeading"] {
+  font-size: 0.8125rem;
+  font-weight: 750;
+  color: var(--em-muted);
+  margin: 1rem 0 0.5rem;
+}
+[data-slot="metricList"] {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 1px !important;
+  margin: 0;
+  background: var(--em-rule);
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
+  overflow: hidden;
+}
+[data-slot="metricEntry"] {
+  flex-direction: column !important;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  padding: 0.875rem 1.125rem 0.75rem;
+  background: var(--em-paper);
+}
+[data-slot="metricLabel"] {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--em-muted) !important;
+  &::first-letter { text-transform: uppercase; }
+}
+[data-slot="metricValue"] {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  .citation-marker {
+    display: block;
+    margin-top: 0.375rem;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    line-height: 1.3;
   }
 }
 
-.citation-marker a {
+// Ranked networks: a leaderboard of cards. The first anchor has a stronger outline.
+[data-slot="rankedRecordList"] {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.875rem;
+  border: 0;
+  > li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--em-rule) !important;
+    border-radius: var(--em-radius) !important;
+    background: var(--em-paper);
+    &::before {
+      position: absolute;
+      inset-block-start: 0.75rem;
+      inset-inline-end: 1rem;
+      color: var(--em-muted);
+      font-size: 1.5rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    > [data-slot="recordTitleRow"] > [data-ui="ResearchLink"] {
+      color: var(--em-ink);
+      font-size: 1.125rem;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+
+      &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+      &:hover { text-decoration: underline; }
+    }
+    [data-ui="CitedValue"] a { position: relative; z-index: 1; }
+    > [data-slot="recordTitleRow"] { padding-inline-end: 2.25rem; }
+    > [data-ui="CitedValue"]:last-child .citation-marker { font-size: 0.75rem; }
+  }
+  > li:first-child {
+    border: 2px solid var(--em-ink) !important;
+    &::before { color: var(--em-ink); }
+  }
+}
+[data-slot="recordMeasure"] {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 0.375rem;
+  margin-block: 0.5rem 0.25rem;
+  border: 0;
+  border-radius: var(--em-radius-sm);
+  background: var(--em-canvas);
+  &::-webkit-meter-bar { background: var(--em-canvas); border: 0; border-radius: var(--em-radius-sm); block-size: 0.375rem; }
+  &::-webkit-meter-optimum-value { background: var(--em-ink); border-radius: var(--em-radius-sm); }
+  &::-moz-meter-bar { background: var(--em-ink); border-radius: var(--em-radius-sm); }
+}
+[data-slot="recordList"] {
+  @include paper-panel;
+  > li { padding: 0.875rem 1rem; }
+}
+[data-slot="recordRow"] > [data-slot="recordTitleRow"] > [data-ui="ResearchLink"] { font-weight: 650; }
+[data-slot="recordDescription"] { margin-top: 0.125rem; }
+[data-slot="directoryList"] {
+  > li > [data-slot="recordTitleRow"] > [data-ui="ResearchLink"] { font-weight: 700; color: var(--em-ink); text-decoration: none; }
+  > li > [data-slot="recordTitleRow"] > [data-ui="ResearchLink"]:hover { text-decoration: underline; }
+}
+// Directory entries: name and its citation chips on one wrapping row, type and its chips on the next.
+// Citation wrappers flatten into the row so every chip shares one gap, with no stray inline spacing.
+[data-slot="directoryEntry"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: var(--em-citation-gap);
+  > [data-ui="CitedValue"] { display: contents; }
+  > [data-ui="CitedValue"] > *,
+  > [data-ui="CitedValue"] .citation-marker a { margin: 0; }
+  > [data-slot="recordTitleRow"],
+  > [data-slot="recordTitleRow"] > [data-ui="CitedValue"] { display: contents; }
+  &::before {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    block-size: 0;
+  }
+  > [data-slot="recordDescription"],
+  > [data-slot="recordDescription"] ~ * ,
+  > [data-slot="recordDescription"] ~ [data-ui="CitedValue"] > * { order: 2; }
+  > [data-slot="recordDescription"] {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.375rem;
+    margin: 0;
+    padding: 0 0.5rem;
+    border-radius: var(--em-radius-sm);
+    background: var(--em-canvas);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+}
+[data-slot="directoryList"] > li {
+  position: relative;
+  padding-block: 1rem;
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
+}
+[data-ui="RecordFields"] {
+  @include paper-panel;
+  padding: 0.75rem 1rem;
+  margin-block: 1rem;
+}
+[data-slot="fieldsList"] {
+  margin: 0;
+  > [data-slot="fieldRow"] { margin-inline: 0; }
+  > :last-child { border-bottom: 0 !important; }
+}
+[data-slot="fieldName"] { color: var(--em-muted); font-size: 0.875rem; font-weight: 650; }
+[data-control="download-network-records"] {
+  display: inline-flex;
+  justify-self: start;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--em-rule-strong);
+  border-radius: var(--em-radius-sm);
+  font-weight: 650;
+  text-decoration: none;
+  &:hover { border-color: var(--em-blue); background: var(--em-blue-soft); }
+}
+
+[data-ui="MetricDefinitionFields"] {
+  background: var(--em-canvas);
+  border: 1px solid var(--em-rule-strong);
+  border-radius: var(--em-radius-sm);
+  padding: 1rem;
+  margin-block: 0.75rem;
+  > :last-child { margin-bottom: 0; }
+}
+[data-ui="AtlasShell"] {
+  min-block-size: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+[data-ui="AtlasShell"] > [data-ui="PublishedDataScope"] {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+[data-slot="mainContent"] { flex: 1 0 auto; }
+// Sections compose the same surfaces for profiles, evidence, search and methods.
+[data-slot="researchSection"] {
+  @include paper-panel;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  min-width: 0;
+  [data-slot="researchSection"] { box-shadow: none; }
+}
+[data-slot="networkPathFeatured"], [data-slot="networkPathPanel"], [data-ui="NetworkInspector"] {
+  > [data-slot="researchSection"] { border: 0; padding: 0; box-shadow: none; }
+}
+[data-slot="readingColumn"] {
+  @include paper-panel;
+  padding: clamp(1rem, 3vw, 2rem);
+  padding-top: 0;
+  margin-inline: auto;
+  > [data-slot="researchSection"] { padding: 1rem 0; border: 0; border-top: 1px solid var(--em-rule); box-shadow: none; }
+}
+[data-slot="emptyState"] { background: var(--em-paper); color: var(--em-muted); }
+[data-slot="directoryEntry"] { background: var(--em-paper); }
+[data-slot="pageHeader"] > *,
+[data-slot="sectionHeader"] > *,
+[data-slot="recordRow"],
+[data-slot="pathStep"] { min-inline-size: 0; }
+[data-slot="pageHeader"] .citation-marker { font-size: 0.75rem; }
+[data-ui="StatusPage"] [data-control="open-available-edition"],
+[data-ui="StatusPage"] [data-control="return-to-atlas"] {
   display: inline-block;
-  min-block-size: 24px;
-  min-inline-size: 24px;
+  background: var(--em-action);
+  color: var(--em-action-text);
+  border-radius: var(--em-radius-sm);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+}
+[data-ui="ResearchPage"] > [data-slot="searchForm"] {
+  @include paper-panel;
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  .form-control { background: var(--em-canvas); }
+}
+@media print {
+  [data-slot="graphCaption"] {
+    display: block;
+    break-after: avoid;
+  }
+  [data-slot="networkZoomControls"] {
+    display: none;
+  }
+  [data-slot="pageHeader"] { box-shadow: none; clip-path: none; background-image: none; }
+  main [data-slot="citationMarker"] [data-slot="publicationVersion"] {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+  }
 }
 
-[data-ui="RelationshipGraphViewport"] .network-path-edge {
-  path {
-    stroke: var(--bs-link-color);
-    stroke-width: 3;
-  }
-  polygon {
-    fill: var(--bs-link-color);
-    stroke: var(--bs-link-color);
+// Citation chips that follow a name inside a list entry share one gap, start flush with the
+// name and wrap without inline indentation.
+li > [data-ui="CitedValue"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--em-citation-gap);
+  > *,
+  .citation-marker a { margin: 0; }
+}
+.citation-marker { text-wrap: pretty; }
+
+// Transfer amounts on graph lines: the recorded figure above the evidence label.
+[data-ui="RelationshipGraphViewport"] .graph-amount-label text {
+  fill: var(--em-funds-ink);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="RelationshipGraphViewport"] .network-path-edge .graph-amount-label text {
+  fill: var(--em-highlight-ink);
+}
+
+// Table cells: a name's source chip always sits on its own line beneath the name.
+[data-ui="RelationshipTable"] td > .citation-marker {
+  display: block;
+  margin-top: 0.25rem;
+  line-height: 1;
+  a { margin: 0; }
+}
+
+// Stated objective: the entity's own quoted or coded objective, labeled and cited, wherever the
+// entity is introduced (page header, inspector, ranked cards, directory).
+[data-slot="statedPurposeLabel"] {
+  display: block;
+  margin-bottom: 0.125rem;
+  color: var(--em-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+[data-slot="statedPurpose"] [data-ui="CitedValue"] { color: var(--em-ink); }
+[data-slot="statedPurposeEmpty"] { color: var(--em-muted); }
+[data-slot="statedPurposeMore"] {
+  margin-inline-start: 0.375rem;
+  color: var(--em-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+[data-slot="pageLead"] {
+  margin: 1rem 0 0;
+  padding: 0.875rem;
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
+  max-inline-size: 60ch;
+  font-size: 1.125rem;
+  font-weight: 550;
+  line-height: 1.45;
+}
+[data-slot="recordDetail"] {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--em-rule);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+[data-slot="directoryEntry"] > [data-slot="recordDetail"] {
+  order: 2;
+  flex-basis: 100%;
+}
+
+// A shared gap belongs to the introduction, including when its chips wrap.
+:root { --em-citation-gap: 0.375rem; }
+[data-ui="CitedValue"], [data-slot="recordTitleRow"] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  max-inline-size: 100%;
+  gap: var(--em-citation-gap);
+}
+[data-slot="recordTitleRow"] > [data-ui="CitedValue"] { display: contents; }
+[data-slot="recordTitleRow"] > a { min-inline-size: 0; overflow-wrap: anywhere; }
+[data-slot="recordDetail"]:empty { display: none; }
+[data-slot="entityPurposes"] { display: grid; gap: 0.75rem; }
+[data-slot="statedPurpose"] {
+  display: block;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+[data-slot="pathNode"] {
+  max-inline-size: 16rem;
+  [data-slot="statedPurpose"] {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border-radius: var(--em-radius-sm);
+    background: var(--em-paper);
+    color: var(--em-ink);
+    font-size: 0.875rem;
   }
 }
+[data-ui="RelationshipTable"] td [data-slot="statedPurpose"] {
+  margin-top: 0.5rem;
+  min-inline-size: 9rem;
+  max-inline-size: 19rem;
+  font-size: 0.875rem;
+}
+:where([data-ui="AtlasShell"]) small { font-size: max(0.75rem, 0.875em); }
+[data-ui="RelationshipGraphViewport"] .graph-amount-label text { font-size: 14px; }
+
+[data-slot="explorerQuestions"] { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+[data-slot="explorerLayout"] {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+[data-slot="explorerOrientation"], [data-slot="explorerRecords"] { grid-column: 1 / -1; }
+[data-slot="explorerOrientation"] { margin: 0; font-weight: 650; }
+[data-slot="explorerDiagram"] { min-inline-size: 0; }
+[data-slot="explorerDiagram"] > input, [data-slot="explorerDiagram"] > label { display: none; }
+[data-slot="explorerDetails"] { @include paper-panel; padding: 1rem; min-inline-size: 0; }
+[data-slot="explorerDetails"] [data-slot="researchSection"] { border: 0; box-shadow: none; margin: 0; padding: 0.5rem 0; }
+[data-slot="explorerDetails"] > details { margin-block-start: 1rem; }
+[data-slot="explorerDiagram"] [data-slot="graphCaption"] { display: none; }
+@media screen and (min-width: 48rem) {
+  [data-slot="explorerDetails"] { position: sticky; top: 1rem; max-block-size: calc(100dvh - 2rem); overflow: auto; }
+}
+@media screen and (max-width: 47.99rem) {
+  [data-slot="explorerLayout"] { display: flex; flex-direction: column; align-items: stretch; }
+  [data-slot="explorerDetails"] > [data-slot="networkPathFeatured"] { order: -1; }
+  [data-slot="explorerDetails"] { display: flex; flex-direction: column; order: 1; border-radius: var(--em-radius); }
+  [data-slot="explorerDetails"]:has(#network-inspector:target) { position: sticky; bottom: 0; max-block-size: 65dvh; overflow-y: auto; z-index: 2; }
+  [data-slot="explorerRecords"] { order: 2; min-inline-size: 0; }
+  [data-slot="explorerDiagram"] { order: 3; }
+  [data-slot="explorerDiagram"] > input, [data-slot="explorerDiagram"] > label { display: inline-block; }
+  [data-slot="explorerDiagram"] > label { margin-inline-start: 0.5rem; }
+  [data-slot="explorerDiagram"] > input:not(:checked) ~ #explorer-diagram { display: none; }
+}
+@media print {
+  [data-slot="explorerLayout"] { display: block; }
+  [data-slot="explorerDiagram"] [data-slot="graphCaption"] { display: block; }
+}
+
+[data-slot="explorerBreadcrumbs"] { grid-column: 1 / -1; gap: var(--em-citation-gap); }
+[data-slot="explorerBreadcrumbs"] a + a { padding-inline-start: var(--em-citation-gap); border-inline-start: 1px solid var(--em-rule); }
+[data-ui="RelationshipGraphDrawing"] g[data-muted="true"] rect { fill: var(--em-paper); stroke: var(--em-muted); }
+[data-ui="RelationshipGraphDrawing"] g[data-muted="true"] path { opacity: 0.4; }
+[data-ui="RelationshipGraphDrawing"] g[data-trail="true"] path { stroke: var(--em-path); }
+
+[data-slot="diagramSmallTransfers"] { padding: 0.5rem; }
+[data-slot="diagramSmallTransfers"] details { margin-block-end: 0.5rem; }
+[data-slot="diagramObjective"] { pointer-events: none; }
+[data-ui="RelationshipGraphDrawing"] [data-slot="diagramObjective"] text { font-size: 11px; font-weight: 400; }
+[data-ui="RelationshipGraphViewport"] .visx-network-link g[data-amount-band] path { stroke-width: var(--diagram-line-width); }
+[data-amount-band="small"] { --diagram-line-width: 1.5px; }
+[data-amount-band="medium"] { --diagram-line-width: 3px; }
+[data-amount-band="large"] { --diagram-line-width: 5px; }
+[data-amount-band="undisclosed"] { --diagram-line-width: 4px; }
+[data-ui="RelationshipGraphViewport"] .visx-network-link g[data-amount-band] path[data-slot="diagramUndisclosedInterior"] { stroke: var(--em-canvas); stroke-width: 1.5px; }
+
+[data-slot="graphLabelHitTarget"] { fill: transparent; pointer-events: all; }
+
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band="undisclosed"] path:first-child { stroke: var(--em-funds); }
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band][data-trail="true"] path:first-child,
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band][data-slot="networkPathEdge"] path:first-child { stroke: var(--em-path); }
+
+[data-slot="organizationAttributeStrip"] { max-width: 100%; overflow-x: auto; }
+[data-slot="organizationAttributeStrip"] table { font-size: .875rem; }
+[data-slot="organizationAttributeValue"] { overflow-wrap: anywhere; }
+[data-slot="peerDistribution"] { display: grid; gap: var(--em-citation-gap); color: var(--em-muted); }
+[data-slot="peerDistribution"] meter { width: 100%; height: .75rem; background: transparent; border: none; }
+[data-slot="peerDistribution"] meter::-webkit-meter-bar { background: linear-gradient(var(--em-rule),var(--em-rule)) center / 100% 2px no-repeat; border: none; }
+[data-slot="peerDistribution"] meter::-webkit-meter-optimum-value { background: radial-gradient(circle at right center,var(--em-ink) 0 4px,transparent 4.5px); }
+[data-slot="peerDistribution"] meter::-moz-meter-bar { background: radial-gradient(circle at right center,var(--em-ink) 0 4px,transparent 4.5px); }
+
+[data-slot="officialIdentifierSuffix"] { color: var(--em-muted); overflow-wrap: anywhere; }
+[data-slot="graphOfficialIdentifier"] { font-size: 9px; fill: var(--em-ink); }
+[data-slot="contributorShareBar"] { display: block; width: 100%; accent-color: var(--em-ink); }
+
+[data-slot="mechanismLabel"] { border: 1px solid var(--em-rule); padding-inline: .3em; color: var(--em-ink); }
+[data-slot="graphMechanismLabels"] text { fill: var(--em-ink); font-size: 12px; text-decoration: underline; }

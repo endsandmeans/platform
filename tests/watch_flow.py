@@ -1,0 +1,125 @@
+"""Exercise publication, invalidation and privacy through the production HTTP reader."""
+import json
+import sqlite3
+import subprocess
+from contextlib import closing
+from unittest.mock import patch
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+from xml.etree import ElementTree as ET
+
+from scripts.build_watch import build, directory
+from scripts.db import ROOT, psql, reader_environment, writer
+from tests.test_data import uid
+from tests.test_suppression import decision
+
+ATOM = {"a": "http://www.w3.org/2005/Atom", "em": "urn:endsandmeans:watch:v1"}
+
+
+def request(base, query, tag=None):
+    headers = {"If-None-Match": tag} if tag else {}
+    try:
+        response = urlopen(Request(base + "/api/v1/watch" + query, headers=headers), timeout=15)
+    except HTTPError as error:
+        response = error
+    with response:
+        return response.status, response.headers, response.read()
+
+
+def check_watch(base, db, server_log):
+    edition, _ = build(db)
+    root = directory(db)
+    receipt = json.loads((root / "current.json").read_text())
+    static = root / (receipt["instance"] + "-" + edition + "-" + receipt["revision"]) / "organization" / (uid(18001) + ".atom.gz")
+    stamp = static.stat().st_mtime_ns
+    def verify_catalog():
+        receipt = json.loads((root / "current.json").read_text())
+        path = root / "-".join(receipt[key] for key in ("instance", "edition", "revision"))
+        with writer(db) as connection, closing(sqlite3.connect(path / "records.sqlite")) as index:
+            connection.execute("SET LOCAL ROLE em_demo_reader")
+            expected = {str(row[0]) for row in connection.execute("SELECT id FROM api.watch_organization")}
+            assert expected == {row[0] for row in index.execute("SELECT id FROM org")}
+    verify_catalog()
+    assert build(db) == (edition, False) and static.stat().st_mtime_ns == stamp
+    # An empty write dirties the receipt without changing any filing. Its
+    # recompilation must reuse the edition files and their update times.
+    psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false",db)
+    assert build(db) == (edition, False) and static.stat().st_mtime_ns == stamp
+    org = "?organization=" + uid(18001)
+    race = "?race=" + uid(18301)
+    statuses = {}
+    for scope in [org, race, "?category=funds&from=2025-01-01", "?from=2025-01-01&category=funds"]:
+        status, headers, body = request(base, scope)
+        assert status == 200, (scope, status)
+        assert headers["Content-Type"].startswith("application/atom+xml")
+        tree = ET.fromstring(body)
+        assert tree.find("em:edition",ATOM).text == edition
+        assert "Data current through" in tree.findtext("a:subtitle", namespaces=ATOM)
+        entries = tree.findall("a:entry",ATOM)
+        assert entries and all(e.find("a:link",ATOM).get("href").startswith("/source/") for e in entries)
+        assert all(e.find("a:summary",ATOM) is not None for e in entries)
+        for tag in [headers["ETag"],"W/" + headers["ETag"]]:
+            assert request(base,scope,tag)[::2] == (304,b"")
+        statuses[scope] = (headers["ETag"],body)
+    assert statuses["?category=funds&from=2025-01-01"] == statuses["?from=2025-01-01&category=funds"]
+    assert uid(18202).encode() in statuses[race][1]
+    other_race = "?race=" + uid(18302)
+    def ids(body):
+        return [entry.text for entry in ET.fromstring(body).findall("a:entry/a:id",ATOM)]
+    assert ids(request(base,other_race)[2]) == ids(statuses[race][1])
+    for invalid in ["?q=private-scope-probe", "?category=funds&category=funds", "?from=2025-02-30", "?category=absent", org+"&from=2025-01-01"]:
+        assert request(base,invalid)[0] == 400
+    assert request(base,"?organization="+uid(999999))[0] == 404
+    psql(decision("source", uid(18202)),db)
+    assert request(base,race,statuses[race][0])[0] == 503
+    assert request(base,org,statuses[org][0])[0] == 503
+    new, changed = build(db)
+    assert changed and new != edition
+    status, headers, body = request(base,race,statuses[race][0])
+    assert status == 200 and headers["ETag"] != statuses[race][0] and uid(18202).encode() not in body
+    assert ids(request(base,other_race)[2]) == ids(body)
+    # A transaction can acquire its ID before the saved snapshot and commit
+    # after it. The same freshness test must catch that interleaving.
+    with writer(db) as older:
+        older.execute("SELECT pg_current_xact_id()")
+        psql(decision("source",uid(18202),"release"),db)
+        build(db)
+        older.execute(decision("source",uid(18202)))
+    assert request(base,race)[0] == 503
+    psql(decision("source",uid(18202),"release"),db)
+    build(db)
+    # A filing that is visible but excluded from export can be associated with
+    # an existing organization without changing the original source bytes.
+    # That organization's previously generated file must disappear.
+    psql("INSERT INTO core.entity_source VALUES ('synthetic','" + uid(18001) + "','" + uid(114) + "')", db)
+    assert request(base,org,statuses[org][0])[0] == 503
+    build(db)
+    assert request(base,org,statuses[org][0])[0] == 404
+    verify_catalog()
+    for _ in range(65):
+        status, headers, _ = request(base,race)
+        if status == 429:
+            assert int(headers["Retry-After"]) > 0
+            break
+    else:
+        raise AssertionError("The socket peer did not reach its feed limit")
+    assert "private-scope-probe" not in Path(server_log).read_text()
+    check_cash_comparison(db)
+
+
+def check_cash_comparison(db):
+    from tests.test_accounting_properties import Line, write_filing
+    with writer(db) as connection:
+        for number, line in enumerate([
+            Line(3,4,"USD",250,"accepted"), Line(4,4,"EUR",100,"accepted"),
+            Line(3,4,"EUR",None,"accepted"), Line(4,3,"CAD",-24,"accepted"),
+        ], 350):
+            write_filing(connection,number,1,line)
+    build(db)
+    root = directory(db)
+    receipt = json.loads((root/"current.json").read_text())
+    edition = root / "-".join(receipt[key] for key in ("instance","edition","revision"))
+    with patch.dict("os.environ", PGDATABASE=db):
+        subprocess.run(["node","--import","tsx","tests/watch-cash.mjs",str(edition)],
+                       cwd=ROOT,env=reader_environment("demo"),check=True)

@@ -5,11 +5,13 @@ export const routes = {
   search: "/search",
   methodology: "/methodology",
   network: "/network",
+  watchFeed: "/api/v1/watch",
   networkExport: "/api/v1/network",
   entity: (id: string) => "/entity/" + encodeURIComponent(id),
   campaign: (id: string) => "/campaign/" + encodeURIComponent(id),
   evidence: (id: string) => "/evidence/" + encodeURIComponent(id),
   source: (id: string) => "/source/" + encodeURIComponent(id),
+  contributorDisclosureGuidance: "https://www.irs.gov/charities-non-profits/public-disclosure-and-availability-of-exempt-organizations-returns-and-applications-contributors-identities-not-subject-to-disclosure",
   repository: "https://github.com/endsandmeans/platform",
 } as const;
 export const filterFields = [
@@ -21,10 +23,14 @@ export const filterFields = [
 ] as const;
 export const queryFields = [
   "q",
+  "order",
+  "basis",
   ...filterFields,
   "focus",
   "depth",
   "branches",
+  "trail",
+  "smaller",
   "traceTo",
   "traceMode",
   "after",
@@ -32,7 +38,9 @@ export const queryFields = [
 export function queryValue(p: Params, key: string) {
   const value = p[key];
   return typeof value === "string"
-    ? value.trim().slice(0, key === "branches" ? 512 : 150)
+    ? value
+        .trim()
+        .slice(0, key === "members" ? 4096 : key === "branches" || key === "trail" ? 512 : 150)
     : "";
 }
 export function researchLink(
@@ -54,3 +62,8 @@ export function networkInspectionLink(params: Params, selection?: string) {
     ? base + "&inspect=" + encodeURIComponent(selection) + "#network-inspector"
     : base + "#network-inspector-select";
 }
+
+export const sourceEntryId = (
+  kind: "objective" | "event" | "beneficiary" | "attribute",
+  ordinal: string,
+) => kind + "-entry-" + ordinal;

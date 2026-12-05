@@ -1,0 +1,1035 @@
+{
+  "entities": {
+    "1": {
+      "name": "entities",
+      "definition": "Count of published entity IDs visible to this reader.",
+      "formula": "Count rows in api.entity.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "Aliases and merged origins do not add an entity.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getHomepageCoverageCounts",
+        "getCalculationRecords"
+      ]
+    }
+  },
+  "records": {
+    "1": {
+      "name": "records",
+      "definition": "Count of source versions permitted for display to this reader.",
+      "formula": "Count rows in api.source.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "Versions of one document count separately.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getHomepageCoverageCounts",
+        "getCalculationRecords"
+      ]
+    }
+  },
+  "claims": {
+    "1": {
+      "name": "claims",
+      "definition": "Count of current published relationship IDs visible to this reader.",
+      "formula": "Count rows in api.relationship.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "The population can include disputed and lower-confidence claims. A citation provides the evidence class.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getHomepageCoverageCounts",
+        "getCalculationRecords"
+      ]
+    }
+  },
+  "documented_links": {
+    "1": {
+      "name": "Documented relationships",
+      "definition": "Count distinct documented, unchallenged relationships incident to an anchor in the selected scope.",
+      "formula": "Count rows for each anchor in api.anchor_metric_records. Sort descending by count, then by stable anchor ID.",
+      "inclusion": "Selected relationship category, overlapping date range, geography and role. A self-link counts once.",
+      "limitations": "Only eight anchors are shown. A higher count does not imply coordination, control or intent.",
+      "methodologyVersion": "1",
+      "kind": "ranking",
+      "owners": [
+        "getRankedNetworkAnchors",
+        "getCalculationRecords"
+      ],
+      "database": [
+        "api.anchor_metric_records"
+      ]
+    }
+  },
+  "documented_transfers": {
+    "1": {
+      "name": "Documented transfers",
+      "definition": "Count distinct eligible documented transfers incident to an anchor in the selected scope.",
+      "formula": "Count rows for each anchor in api.anchor_metric_records. Sort descending by count, then by stable anchor ID.",
+      "inclusion": "Selected relationship category, overlapping date range, geography and role. A self-link counts once.",
+      "limitations": "Only eight anchors are shown. A higher count does not imply coordination, control or intent.",
+      "methodologyVersion": "1",
+      "kind": "ranking",
+      "owners": [
+        "getRankedNetworkAnchors",
+        "getCalculationRecords"
+      ],
+      "database": [
+        "api.anchor_metric_records"
+      ]
+    }
+  },
+  "rank": {
+    "1": {
+      "name": "Campaign member connections",
+      "definition": "Count distinct matching relationships touching at least one documented, unchallenged campaign member.",
+      "formula": "Count distinct relationship IDs touching the sourced membership boundary.",
+      "inclusion": "Current documented membership and the selected relationship filters.",
+      "limitations": "Historical campaign metric. Membership requires an explicit source.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getCalculationRecords"
+      ]
+    }
+  },
+  "gross_known": {
+    "1": {
+      "name": "Gross transfers",
+      "definition": "Sum the known signed decimal amounts once per current transfer identity where either endpoint is inside.",
+      "formula": "Sum the known signed decimal amounts once per current transfer identity in each original currency using api.boundary_transfer_basis or api.campaign_transfer_basis.",
+      "inclusion": "Documented, unchallenged transfers touching the visible network or the source-declared campaign membership. Network filters apply to the displayed scope.",
+      "limitations": "A missing amount stays unknown. A bounded network can omit other transfers and entities.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getNetworkFinancialTotals",
+        "getCampaignFinancialTotals",
+        "getCalculationRecords"
+      ],
+      "labels": {
+        "campaign": "Gross transfers",
+        "network": "Gross transfers"
+      },
+      "database": [
+        "api.boundary_totals",
+        "api.campaign_totals",
+        "api.boundary_transfer_basis",
+        "api.campaign_transfer_basis"
+      ]
+    }
+  },
+  "external_known": {
+    "1": {
+      "name": "Incoming external funding",
+      "definition": "Sum the known signed decimal amounts once per current transfer identity where only the receiving endpoint is inside.",
+      "formula": "Sum the known signed decimal amounts once per current transfer identity in each original currency using api.boundary_transfer_basis or api.campaign_transfer_basis.",
+      "inclusion": "Documented, unchallenged transfers touching the visible network or the source-declared campaign membership. Network filters apply to the displayed scope.",
+      "limitations": "A missing amount stays unknown. A bounded network can omit other transfers and entities.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getNetworkFinancialTotals",
+        "getCampaignFinancialTotals",
+        "getCalculationRecords"
+      ],
+      "labels": {
+        "campaign": "Incoming external funding",
+        "network": "Incoming external funding"
+      },
+      "database": [
+        "api.boundary_totals",
+        "api.campaign_totals",
+        "api.boundary_transfer_basis",
+        "api.campaign_transfer_basis"
+      ]
+    }
+  },
+  "internal_known": {
+    "1": {
+      "name": "Internal transfers",
+      "definition": "Sum the known signed decimal amounts once per current transfer identity where both endpoints are inside.",
+      "formula": "Sum the known signed decimal amounts once per current transfer identity in each original currency using api.boundary_transfer_basis or api.campaign_transfer_basis.",
+      "inclusion": "Documented, unchallenged transfers touching the visible network or the source-declared campaign membership. Network filters apply to the displayed scope.",
+      "limitations": "A missing amount stays unknown. A bounded network can omit other transfers and entities.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getNetworkFinancialTotals",
+        "getCampaignFinancialTotals",
+        "getCalculationRecords"
+      ],
+      "labels": {
+        "campaign": "Internal transfers",
+        "network": "Within the boundary"
+      },
+      "database": [
+        "api.boundary_totals",
+        "api.campaign_totals",
+        "api.boundary_transfer_basis",
+        "api.campaign_transfer_basis"
+      ]
+    }
+  },
+  "outgoing_known": {
+    "1": {
+      "name": "Outgoing funding",
+      "definition": "Sum the known signed decimal amounts once per current transfer identity where only the paying endpoint is inside.",
+      "formula": "Sum the known signed decimal amounts once per current transfer identity in each original currency using api.boundary_transfer_basis or api.campaign_transfer_basis.",
+      "inclusion": "Documented, unchallenged transfers touching the visible network or the source-declared campaign membership. Network filters apply to the displayed scope.",
+      "limitations": "A missing amount stays unknown. A bounded network can omit other transfers and entities.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getNetworkFinancialTotals",
+        "getCampaignFinancialTotals",
+        "getCalculationRecords"
+      ],
+      "labels": {
+        "campaign": "Leaving the campaign",
+        "network": "Leaving the boundary"
+      },
+      "database": [
+        "api.boundary_totals",
+        "api.campaign_totals",
+        "api.boundary_transfer_basis",
+        "api.campaign_transfer_basis"
+      ]
+    }
+  },
+  "unknown_amounts": {
+    "1": {
+      "name": "Records with unknown amounts",
+      "definition": "Count the distinct current transfer identities where either endpoint is inside and the amount is undisclosed.",
+      "formula": "Count the distinct current transfer identities in each original currency using api.boundary_transfer_basis or api.campaign_transfer_basis.",
+      "inclusion": "Documented, unchallenged transfers touching the visible network or the source-declared campaign membership. Network filters apply to the displayed scope.",
+      "limitations": "A missing amount stays unknown. A bounded network can omit other transfers and entities.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getNetworkFinancialTotals",
+        "getCampaignFinancialTotals",
+        "getCalculationRecords"
+      ],
+      "labels": {
+        "campaign": "Records with unknown amounts",
+        "network": "Records with unknown amounts"
+      },
+      "database": [
+        "api.boundary_totals",
+        "api.campaign_totals",
+        "api.boundary_transfer_basis",
+        "api.campaign_transfer_basis"
+      ]
+    }
+  },
+  "transaction_count": {
+    "1": {
+      "name": "Boundary transfer records",
+      "definition": "Count the distinct current transfer identities where either endpoint is inside.",
+      "formula": "Count the distinct current transfer identities in each original currency using api.boundary_transfer_basis or api.campaign_transfer_basis.",
+      "inclusion": "Documented, unchallenged transfers touching the visible network or the source-declared campaign membership. Network filters apply to the displayed scope.",
+      "limitations": "A missing amount stays unknown. A bounded network can omit other transfers and entities.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getNetworkFinancialTotals",
+        "getCampaignFinancialTotals",
+        "getCalculationRecords"
+      ],
+      "database": [
+        "api.boundary_totals",
+        "api.campaign_totals",
+        "api.boundary_transfer_basis",
+        "api.campaign_transfer_basis"
+      ]
+    }
+  },
+  "entity_total": {
+    "1": {
+      "name": "Sum of known amounts",
+      "definition": "Sum the known signed amounts for the selected organization, direction and original currency.",
+      "formula": "Sum the known signed amounts from api.entity_transfer_basis.",
+      "inclusion": "Current documented, unchallenged transfer records. Count each identity once. Self-transfers occupy their own direction.",
+      "limitations": "Coverage reflects the admitted sources and sample. Absence of a record does not establish inactivity.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getEntityTransferTotals",
+        "getCalculationRecords"
+      ],
+      "database": [
+        "api.entity_transfer_basis"
+      ]
+    }
+  },
+  "entity_count": {
+    "1": {
+      "name": "Transfer records",
+      "definition": "Count all contributing transfer identities for the selected organization, direction and original currency.",
+      "formula": "Count all contributing transfer identities from api.entity_transfer_basis.",
+      "inclusion": "Current documented, unchallenged transfer records. Count each identity once. Self-transfers occupy their own direction.",
+      "limitations": "Coverage reflects the admitted sources and sample. Absence of a record does not establish inactivity.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getEntityTransferTotals",
+        "getCalculationRecords"
+      ],
+      "database": [
+        "api.entity_transfer_basis"
+      ]
+    }
+  },
+  "entity_unknown": {
+    "1": {
+      "name": "Records with undisclosed amounts",
+      "definition": "Count contributing transfer identities with an undisclosed amount for the selected organization, direction and original currency.",
+      "formula": "Count contributing transfer identities with an undisclosed amount from api.entity_transfer_basis.",
+      "inclusion": "Current documented, unchallenged transfer records. Count each identity once. Self-transfers occupy their own direction.",
+      "limitations": "Coverage reflects the admitted sources and sample. Absence of a record does not establish inactivity.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getEntityTransferTotals",
+        "getCalculationRecords"
+      ],
+      "database": [
+        "api.entity_transfer_basis"
+      ]
+    }
+  },
+  "import": {
+    "1": {
+      "name": "Import sample coverage",
+      "definition": "Selected and eligible records in a release.",
+      "formula": "Read selected_count and eligible_count from the import receipt, using its archived sampling rule.",
+      "inclusion": "One admitted archive and one sampling rule.",
+      "limitations": "Only selected source records have individual citations. Some sampled transactions may lack a matching item.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getImportCoverage",
+        "getCalculationRecords"
+      ]
+    }
+  },
+  "search_page_count": {
+    "1": {
+      "name": "Results on this page",
+      "definition": "Number of matching records displayed on this page.",
+      "formula": "Count the returned rows after removing the pagination lookahead.",
+      "inclusion": "Up to 60 hits after applying the reader scope, filters, literal search and cursor.",
+      "limitations": "Other matching pages may exist.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "searchRecords"
+      ]
+    }
+  },
+  "drawn_graph_counts": {
+    "1": {
+      "name": "Drawn entities and relationships",
+      "definition": "Number of distinct endpoints and relationship records in the drawing.",
+      "formula": "Count edges selected for drawing and distinct subject and object IDs in those edges.",
+      "inclusion": "Only the visible drawing subset after node, edge and path limits.",
+      "limitations": "The evidence table can contain more relationships.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "ui/patterns/RelationshipGraph.tsx"
+      ]
+    }
+  },
+  "name_order": {
+    "1": {
+      "name": "Entity name order",
+      "definition": "Order by current sourced name, then stable entity ID. Show up to twelve directory entries.",
+      "formula": "Order by current sourced name, then stable entity ID. Show up to twelve directory entries.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getDirectoryEntities"
+      ]
+    }
+  },
+  "search_order": {
+    "1": {
+      "name": "Search result order",
+      "definition": "Exact identifier matches come first, followed by exact current names, source keys or transaction fields, then other literal matches. Break ties by title, kind, ID and destination.",
+      "formula": "Exact identifier matches come first, followed by exact current names, source keys or transaction fields, then other literal matches. Break ties by title, kind, ID and destination.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "Ordering is literal. It does not express evidence strength or influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "searchRecords"
+      ]
+    }
+  },
+  "record_order": {
+    "1": {
+      "name": "Relationship record order",
+      "definition": "Use stable assertion ID within the selected relationship population and page limits. A bounded traversal visits at most eight edges per node before the displayed table is assembled.",
+      "formula": "Use stable assertion ID within the selected relationship population and page limits. A bounded traversal visits at most eight edges per node before the displayed table is assembled.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getRelationshipRegister",
+        "getEntityRelationships",
+        "getNetworkRelationships",
+        "getNetworkBranchRelationships"
+      ]
+    }
+  },
+  "ledger_order": {
+    "1": {
+      "name": "Calculation record order",
+      "definition": "Page through the contributing records by stable record ID.",
+      "formula": "Page through the contributing records by stable record ID.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getCalculationRecords"
+      ]
+    }
+  },
+  "document_order": {
+    "1": {
+      "name": "Source record order",
+      "definition": "Order by publisher, source identifier and descending source version.",
+      "formula": "Order by publisher, source identifier and descending source version.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getEntitySources"
+      ]
+    }
+  },
+  "version_order": {
+    "1": {
+      "name": "Source version order",
+      "definition": "Order the versions of one publisher record by version, newest first.",
+      "formula": "Order the versions of one publisher record by version, newest first.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getSourceVersions"
+      ]
+    }
+  },
+  "import_order": {
+    "1": {
+      "name": "Import release order",
+      "definition": "Order admitted import receipts by import time, newest first.",
+      "formula": "Order admitted import receipts by import time, newest first.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getImportCoverage"
+      ]
+    }
+  },
+  "attribute_order": {
+    "1": {
+      "name": "Attribute revision order",
+      "definition": "Group by entity, attribute and series. Show the current value first, then earlier revision numbers in descending order.",
+      "formula": "Group by entity, attribute and series. Show the current value first, then earlier revision numbers in descending order.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getEntityAttributes"
+      ]
+    }
+  },
+  "citation_order": {
+    "1": {
+      "name": "Evidence citation order",
+      "definition": "Group citations by stance and order by source ID. Within a source the locator identifies the cited field or item.",
+      "formula": "Group citations by stance and order by source ID. Within a source the locator identifies the cited field or item.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getClaimCitations",
+        "getSourceLocators"
+      ]
+    }
+  },
+  "declaration_order": {
+    "1": {
+      "name": "Campaign declaration order",
+      "definition": "Order explicit campaign declarations by their source-version ID.",
+      "formula": "Order explicit campaign declarations by their source-version ID.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getCampaignDeclarations"
+      ]
+    }
+  },
+  "source_entry_order": {
+    "1": {
+      "name": "Publisher entry order",
+      "definition": "Order by source-version ID, then by the entry position published in that source.",
+      "formula": "Order by source-version ID, then by the entry position published in that source.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getStatedObjectives",
+        "getBeneficiaryStatements"
+      ]
+    }
+  },
+  "event_order": {
+    "1": {
+      "name": "Official event date order",
+      "definition": "Order by the start of the reported event period, most recent first, then source ID and entry position.",
+      "formula": "Order by the start of the reported event period, most recent first, then source ID and entry position.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getRecordedOutcomes"
+      ]
+    }
+  },
+  "field_order": {
+    "1": {
+      "name": "Publisher field order",
+      "definition": "Order the permitted field names alphabetically.",
+      "formula": "Order the permitted field names alphabetically.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getFilingFields"
+      ]
+    }
+  },
+  "identifier_order": {
+    "1": {
+      "name": "Official identifier order",
+      "definition": "Order by issuing namespace and identifier.",
+      "formula": "Order by issuing namespace and identifier.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getEntityIdentifiers"
+      ]
+    },
+    "2": {
+      "name": "Official identifier order",
+      "definition": "Order by issuing namespace and identifier.",
+      "formula": "Order by issuing namespace and identifier.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getEntityIdentifiers",
+        "getPageIdentifiers"
+      ]
+    }
+  },
+  "filter_order": {
+    "1": {
+      "name": "Filter option order",
+      "definition": "Select the latest admitted reference for each value, then order options by group, label and stable value.",
+      "formula": "Select the latest admitted reference for each value, then order options by group, label and stable value.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getFilterOptions"
+      ]
+    }
+  },
+  "attribution_order": {
+    "1": {
+      "name": "Publisher credit order",
+      "definition": "Group equal credit strings and order them by attribution text. A stable source ID supplies each credit citation.",
+      "formula": "Group equal credit strings and order them by attribution text. A stable source ID supplies each credit citation.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getSourceAttributions"
+      ]
+    }
+  },
+  "export_order": {
+    "1": {
+      "name": "Export record order",
+      "definition": "Preserve the requested relationship order. Order node and source arrays by stable ID and citation arrays by stance, source and locator.",
+      "formula": "Preserve the requested relationship order. Order node and source arrays by stable ID and citation arrays by stance, source and locator.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getNetworkExportRecords"
+      ]
+    }
+  },
+  "financial_group_order": {
+    "1": {
+      "name": "Financial group order",
+      "definition": "Group figures by original currency and, for organization totals, direction. Never combine currencies.",
+      "formula": "Group figures by original currency and, for organization totals, direction. Never combine currencies.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getNetworkFinancialTotals",
+        "getCampaignFinancialTotals",
+        "getEntityTransferTotals"
+      ]
+    }
+  },
+  "path_order": {
+    "1": {
+      "name": "Network path order",
+      "definition": "Choose a shortest matching path in the bounded table using breadth-first search and stable relationship ID for ties.",
+      "formula": "Choose a shortest matching path in the bounded table using breadth-first search and stable relationship ID for ties.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "lib/networkPath.ts"
+      ]
+    }
+  },
+  "branch_order": {
+    "1": {
+      "name": "Branch expansion order",
+      "definition": "Restore admitted branches by path length and canonical branch key. Apply the configured per-branch page and global limits.",
+      "formula": "Restore admitted branches by path length and canonical branch key. Apply the configured per-branch page and global limits.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "lib/networkBranches.ts"
+      ]
+    }
+  },
+  "member_order": {
+    "1": {
+      "name": "Network boundary member order",
+      "definition": "Deduplicate the visible endpoint IDs and include the anchor. Sort member IDs before forming the boundary citation.",
+      "formula": "Deduplicate the visible endpoint IDs and include the anchor. Sort member IDs before forming the boundary citation.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "app/network/page.tsx"
+      ]
+    }
+  },
+  "cited_chain_summary": {
+    "1": {
+      "name": "Documented transfer chain",
+      "definition": "Read each documented transfer in payment order. Each sentence links the names and amount to their reported records.",
+      "formula": "Render one sentence for each transfer on a connected path with complete citations.",
+      "inclusion": "Documented, unchallenged transfers with known amounts in their original currencies.",
+      "limitations": "An intermediary’s receipts and payments do not establish an earmark.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "lib/publicChain.ts"
+      ]
+    }
+  },
+  "visible_transfer_totals": {
+    "1": {
+      "name": "Transfers in this view",
+      "definition": "Sum eligible transfers displayed for the selected organization, by original currency and direction.",
+      "formula": "Sum known values separately and count undisclosed values in each direction.",
+      "inclusion": "Only eligible transfer assertions in the filtered relationship table. A self-transfer appears on both sides.",
+      "limitations": "The visible network is bounded. An undisclosed value makes that direction incomplete.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getVisibleTransferTotals"
+      ]
+    }
+  },
+  "transfer_diagram": {
+    "1": {
+      "name": "Transfer line thickness and small transfers",
+      "kind": "amount",
+      "definition": "Three steps use absolute known amounts from the same edition and currency. The lower step includes the first tercile and the middle step includes the second. An unknown amount has its own hollow dashed line.",
+      "formula": "The discrete one-third and two-thirds quantiles of absolute amounts define the cutoffs. Group lines strictly below 2% of the payer’s gross, known outflow in the selected currency and scope only when all amounts are known.",
+      "inclusion": "Current eligible transfers, one per filing transaction. Thresholds are edition-wide. The share denominator applies the selected period and filters.",
+      "limitations": "Widths compare amounts within one currency. Refunds keep their signed labels. A grouped transfer retains its own source and may be reopened.",
+      "methodologyVersion": "1",
+      "owners": [
+        "getDiagramTransfers"
+      ],
+      "parameters": {
+        "divisions": 3,
+        "collapseShare": "0.02"
+      }
+    }
+  },
+  "organization_attributes": {
+    "1": {
+      "kind": "amount",
+      "name": "Standardized organization attributes",
+      "owners": [
+        "getOrganizationComparison",
+        "ui/patterns/OrganizationAttributes.tsx"
+      ],
+      "formula": "Use empirical cumulative placement, discrete quartiles and the known-value population. Place only values with five or more comparable records.",
+      "inclusion": "Current documented, unchallenged reader-eligible records under the selected filters and period.",
+      "definition": "Compare one filed or calculated attribute at a time for organizations with the same recorded type and jurisdiction. Show original currencies separately.",
+      "parameters": {
+        "rows": [
+          "name",
+          "organization_class",
+          "jurisdiction",
+          "objective",
+          "formation",
+          "age_at_first_spending",
+          "spending",
+          "receipts",
+          "top_source_share",
+          "committee_layers",
+          "shared_infrastructure",
+          "candidate_supported",
+          "candidate_opposed"
+        ],
+        "types": {
+          "committee": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "age_at_first_spending",
+            "spending",
+            "receipts",
+            "top_source_share",
+            "committee_layers",
+            "shared_infrastructure",
+            "candidate_supported",
+            "candidate_opposed"
+          ],
+          "foundation": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "spending",
+            "receipts",
+            "top_source_share"
+          ],
+          "organization": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "spending",
+            "receipts",
+            "top_source_share"
+          ]
+        },
+        "timeline": [
+          "formation",
+          "first_receipt",
+          "first_spending",
+          "scheduled_election",
+          "report_due",
+          "donor_disclosure"
+        ],
+        "committeeOnly": [
+          "age_at_first_spending",
+          "committee_layers",
+          "shared_infrastructure",
+          "candidate_supported",
+          "candidate_opposed"
+        ],
+        "minimumPopulation": 5
+      },
+      "limitations": "An unknown amount or missing field is retained as unknown. Shared participants and the order of filings do not establish causation.",
+      "methodologyVersion": "1"
+    },
+    "2": {
+      "name": "Standardized organization attributes",
+      "definition": "Compare one filed or calculated attribute at a time for organizations with the same recorded type and jurisdiction. Show original currencies separately.",
+      "formula": "Use empirical cumulative placement, discrete quartiles and the known-value population. Place only values with five or more comparable records.",
+      "inclusion": "Current documented, unchallenged reader-eligible records under the selected filters and period.",
+      "limitations": "An unknown amount or missing field is retained as unknown. Shared participants and the order of filings do not establish causation.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getOrganizationComparison",
+        "ui/patterns/OrganizationAttributes.tsx",
+        "getOrderedOrganizationAttribute"
+      ],
+      "parameters": {
+        "rows": [
+          "name",
+          "organization_class",
+          "jurisdiction",
+          "objective",
+          "formation",
+          "age_at_first_spending",
+          "spending",
+          "receipts",
+          "top_source_share",
+          "committee_layers",
+          "shared_infrastructure",
+          "candidate_supported",
+          "candidate_opposed"
+        ],
+        "committeeOnly": [
+          "age_at_first_spending",
+          "committee_layers",
+          "shared_infrastructure",
+          "candidate_supported",
+          "candidate_opposed"
+        ],
+        "minimumPopulation": 5,
+        "timeline": [
+          "formation",
+          "first_receipt",
+          "first_spending",
+          "scheduled_election",
+          "report_due",
+          "donor_disclosure"
+        ],
+        "types": {
+          "committee": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "age_at_first_spending",
+            "spending",
+            "receipts",
+            "top_source_share",
+            "committee_layers",
+            "shared_infrastructure",
+            "candidate_supported",
+            "candidate_opposed"
+          ],
+          "foundation": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "spending",
+            "receipts",
+            "top_source_share"
+          ],
+          "organization": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "spending",
+            "receipts",
+            "top_source_share"
+          ]
+        }
+      }
+    }
+  },
+  "committee_receipt_trace": {
+    "1": {
+      "name": "Receipts by committee layer",
+      "definition": "Follow receipts to a reported non-committee organization, a repeated committee or a three-step boundary.",
+      "formula": "For each recipient and original currency separately, divide each payer’s receipts by its complete nonnegative receipts in the same scope.",
+      "inclusion": "Current documented, unchallenged reader-eligible records under the selected filters and period.",
+      "limitations": "Display the first eight payers in stable identifier order per recipient and currency. Shares use all eligible receipts. A trace ending at the boundary can omit original sources.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getCommitteeReceiptTrace"
+      ],
+      "parameters": {
+        "maximumSteps": 3,
+        "payersPerRecipientAndCurrency": 8
+      }
+    }
+  },
+  "disclosure_timing": {
+    "1": {
+      "name": "Disclosure timing",
+      "definition": "Read filed facts on the chosen UTC day beside the current edition.",
+      "formula": "Sum each currency and direction independently. Use the latest eligible revision as of the cutoff. A missing amount leaves the total unknown.",
+      "inclusion": "A historical fact needs a publisher filing date and an independent site release receipt on or before the cutoff.",
+      "limitations": "Historical coverage is partial. A later filing links back only through an explicit filed reference. Timing alone does not establish cause.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getOrganizationDisclosure",
+        "getDisclosureLinks",
+        "getFilingCoverage",
+        "getSourceFactClocks"
+      ]
+    }
+  },
+  "filing_participants": {
+    "1": {
+      "name": "Filed infrastructure and contributor counts",
+      "definition": "Group exact keyed filing fields or identical publisher organization identifiers within the selected period. Count distinct committees and display each anonymous contributor’s recorded amounts in the original currency.",
+      "formula": "Shares use all recorded individual contributions to that committee in the period and currency. The overlap requires contributions to every selected committee.",
+      "inclusion": "Current eligible committee registration and report lines. The service-wide figure counts every eligible committee in the edition.",
+      "limitations": "A person filing under two employers counts twice. Shared filing fields alone do not identify a person or establish collaboration.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getParticipantDetails",
+        "getParticipantLocators"
+      ]
+    }
+  },
+  "recent_formation": {
+    "1": {
+      "name": "Formed within 30 days of first spending",
+      "definition": "The first documented spending day is 0 through 30 days after the filed formation date.",
+      "formula": "First spending day minus formation day, inclusive of zero and 30.",
+      "inclusion": "Use a reviewed formation date and the earliest dated outgoing transfer. An undated outgoing transfer makes the first day unknown.",
+      "limitations": "Uses the current edition and selected scope. Other filings may change the result. Each matching organization receives the same label.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "maximumDays": 30
+      }
+    }
+  },
+  "post_election_disclosure": {
+    "1": {
+      "name": "Donors first disclosed after a scheduled election",
+      "definition": "The first filing identifying a donor in the available records was filed later than the official election day.",
+      "formula": "Compare the first exact publisher filing day for a disclosed donor with the sourced election day. The difference must exceed zero.",
+      "inclusion": "Include eligible named organization receipts and minimized individual contributor filings. Unknown filing time leaves the comparison unavailable.",
+      "limitations": "Uses the current edition and selected scope. Other filings may change the result. Each matching organization receives the same label.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "minimumDaysAfter": 1
+      }
+    }
+  },
+  "single_source_committee": {
+    "1": {
+      "name": "Single-source committee",
+      "definition": "At least 80% of documented receipts in one currency and scope came from one source.",
+      "formula": "Compare 100 times the largest source amount with 80 times all eligible receipts, before rounding.",
+      "inclusion": "Include itemized individual groups and documented organizational receipts. Unknown amounts, unidentified funders, signed items or a zero total prevent a percentage.",
+      "limitations": "Uses the current edition and selected scope. Other filings may change the result. Each matching organization receives the same label.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "minimumPercent": 80
+      }
+    }
+  },
+  "multi_step_chain": {
+    "1": {
+      "name": "Multi-step chain",
+      "definition": "At least three documented payment steps lead to an expenditure with filed support or oppose.",
+      "formula": "Find two dated funding links followed by a filed expenditure in the same currency. Require distinct organizations and nondecreasing payment dates.",
+      "inclusion": "The cited sequence is a documented path. It does not allocate a particular receipt to a later expenditure.",
+      "limitations": "Uses the current edition and selected scope. Other filings may change the result. Each matching organization receives the same label.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "minimumSteps": 3
+      }
+    }
+  },
+  "watch_publication": {
+    "1": {
+      "kind": "order",
+      "name": "Filing updates",
+      "definition": "List export-eligible synthetic filings and records for the chosen organization, contest or registered filters.",
+      "formula": "Order by entry update time, filing identifier and record key. Page every scope at the same size.",
+      "inclusion": "Current export-eligible source and record evidence. A contest requires a cited filing assignment.",
+      "limitations": "A retrieval timestamp can date entry metadata when the first site publication is unknown. Publication order carries no interpretation.",
+      "methodologyVersion": "1",
+      "owners": [
+        "getWatchEdition",
+        "getWatchSubscriptions",
+        "getWatchRecords"
+      ],
+      "parameters": {
+        "pageSize": 10,
+        "requestsPerMinute": 60,
+        "cachedFilterPages": 32
+      }
+    },
+    "2": {
+      "kind": "order",
+      "name": "Filing updates",
+      "definition": "List export-eligible synthetic filings and records for the chosen organization, contest or registered filters.",
+      "formula": "Order by entry update time, filing identifier and record key. Page every scope at the same size. Use original-currency postings for a scoped cash row when all its evidence is eligible and no peer distribution or committee calculation applies.",
+      "inclusion": "Current export-eligible source and record evidence. A contest requires a cited filing assignment.",
+      "limitations": "A retrieval timestamp can date entry metadata when the first site publication is unknown. Publication order carries no interpretation.",
+      "methodologyVersion": "1",
+      "owners": [
+        "getWatchEdition",
+        "getWatchSubscriptions",
+        "getScopedWatchPage",
+        "getWatchRecords"
+      ],
+      "parameters": {
+        "pageSize": 10,
+        "requestsPerMinute": 60,
+        "cachedFilterPages": 32,
+        "maximumScopedCashRows": 4096
+      }
+    }
+  }
+}

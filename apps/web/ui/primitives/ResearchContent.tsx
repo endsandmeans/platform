@@ -1,3 +1,11 @@
+import {
+  metricHref,
+  metricName,
+  metricVersion,
+  type MetricId,
+} from "../../lib/metrics";
+import { ResearchLink } from "./ResearchLink";
+export { ResearchLink };
 import { copy } from "../copy";
 import { CitedValue } from "./Citations";
 import { sharedSourceCitation, type Citation } from "../citations";
@@ -5,7 +13,6 @@ import { slot, componentOptions } from "../appearance";
 import type { ReactNode } from "react";
 import type { ControlName } from "../registry";
 import {
-  RouteLink,
   Row,
   Col,
   ListGroup,
@@ -14,39 +21,6 @@ import {
   Alert,
 } from "./bootstrap";
 
-export function ResearchLink({
-  control,
-  href,
-  children,
-  current,
-  presentation,
-  download,
-}: {
-  control: ControlName;
-  href: string;
-  children: ReactNode;
-  current?: boolean;
-  presentation?: "skipLink" | "brandLink";
-  download?: boolean;
-}) {
-  return (
-    <RouteLink
-      prefetch={false}
-      download={download}
-      {...(presentation
-        ? slot(presentation)
-        : current
-          ? slot("currentNavigationLink")
-          : undefined)}
-      data-ui="ResearchLink"
-      data-control={control}
-      href={href}
-      aria-current={current ? "page" : undefined}
-    >
-      {children}
-    </RouteLink>
-  );
-}
 export function ResearchSection({
   title,
   action,
@@ -137,16 +111,21 @@ export function RecordFields({
 }
 export function MetricGroup({
   title,
+  headline = false,
+  unreconciled = false,
   entries,
 }: {
   title?: string;
+  headline?: boolean;
+  unreconciled?: boolean;
   entries: ReadonlyArray<readonly [string, ReactNode, Citation | null]>;
 }) {
   const shared = sharedSourceCitation(entries.map((entry) => entry[2]));
   return (
     <div data-ui="MetricGroup">
       {shared && <CitedValue value={null} citation={shared} markerOnly />}
-      {title && <h3 {...slot("metricHeading")}>{title}</h3>}
+      {title && (headline ? <h2 {...slot("metricHeading")}>{title}</h2> : <h3 {...slot("metricHeading")}>{title}</h3>)}
+      {unreconciled && <SupportingText>{copy.unreconciledTotals}</SupportingText>}
       <dl {...slot("metricList")}>
         {entries.map(([label, value, citation]) => (
           <div key={label} {...slot("metricEntry")}>
@@ -165,19 +144,26 @@ export function MetricGroup({
   );
 }
 export type ListEntry = {
+  anchor?: string;
   id: string;
   title: ReactNode;
+  titleCitation?: Citation | null;
   citation: Citation | null;
   description?: ReactNode;
+  // A ranked score drawn relative to the first entry. The description states the value.
+  measure?: { value: number; max: number };
+  detail?: ReactNode;
   label?: ReactNode;
   href?: string;
 };
 export function RecordList({
+  order,
   entries,
   control,
   ranked = false,
   directory = false,
 }: {
+  order: MetricId;
   entries: ListEntry[];
   control?: ControlName;
   ranked?: boolean;
@@ -188,6 +174,7 @@ export function RecordList({
   const Item = directory ? Col : ListGroupItem;
   return (
     <div data-ui="RecordList">
+      <MetricMethodLink metric={order} />
       {shared && <CitedValue value={null} citation={shared} markerOnly />}
       <List
         as={ranked ? "ol" : "ul"}
@@ -206,23 +193,41 @@ export function RecordList({
         {entries.map((e) => (
           <Item
             as="li"
+            id={e.anchor}
             {...slot(directory ? "directoryEntry" : "recordRow")}
             key={e.id}
           >
             {e.label && <small {...slot("recordLabel")}>{e.label}</small>}
-            {e.href && control ? (
-              <ResearchLink href={e.href} control={control}>
-                {e.title}
-              </ResearchLink>
-            ) : (
-              e.title
-            )}
+            <span {...slot("recordTitleRow")}>
+              {e.href && control ? (
+                <ResearchLink href={e.href} control={control}>
+                  {e.title}
+                </ResearchLink>
+              ) : (
+                e.title
+              )}
+              {e.titleCitation !== undefined && (
+                <CitedValue value={null} citation={e.titleCitation} markerOnly />
+              )}
+              {!shared && !e.titleCitation && !e.description && (
+                <CitedValue value={null} citation={e.citation} markerOnly />
+              )}
+            </span>
             {e.description && (
               <div {...slot("recordDescription")}>{e.description}</div>
             )}
-            {!shared && (
+            {e.measure && (
+              <meter
+                {...slot("recordMeasure")}
+                aria-hidden="true"
+                value={e.measure.value}
+                max={e.measure.max}
+              />
+            )}
+            {!shared && (e.titleCitation || e.description) && (
               <CitedValue value={null} citation={e.citation} markerOnly />
             )}
+            {e.detail && <div {...slot("recordDetail")}>{e.detail}</div>}
           </Item>
         ))}
       </List>
@@ -231,25 +236,35 @@ export function RecordList({
 }
 export function DiscoveryColumns({
   network,
-  campaigns,
+  anchors,
 }: {
   network: ReactNode;
-  campaigns: ReactNode;
+  anchors: ReactNode;
 }) {
   return (
     <Row data-ui="DiscoveryColumns" {...slot("discoveryColumns")}>
+      <Col
+        {...componentOptions.rankedNetworkAnchorsColumn}
+        {...slot("rankedNetworkAnchorsColumn")}
+      >
+        {anchors}
+      </Col>
       <Col
         {...componentOptions.featuredNetworkColumn}
         {...slot("featuredNetworkColumn")}
       >
         {network}
       </Col>
-      <Col
-        {...componentOptions.rankedCampaignsColumn}
-        {...slot("rankedCampaignsColumn")}
-      >
-        {campaigns}
-      </Col>
     </Row>
+  );
+}
+
+export function MetricMethodLink({ metric }: { metric: MetricId }) {
+  return (
+    <small data-ui="MetricMethodLink" {...slot("metricMethodLink")}>
+      <ResearchLink control="open-metric-definition" href={metricHref(metric)}>
+        {copy.namedMetricVersion(metricName(metric), metricVersion(metric))}
+      </ResearchLink>
+    </small>
   );
 }

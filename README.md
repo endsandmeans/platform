@@ -1,6 +1,6 @@
 # Ends & Means
 
-See how influence works. Ends & Means is an open-source research atlas for exploring public records and inspecting the evidence for each connection.
+See how influence works. Ends & Means is an open-source site that makes it easy for everyone to see the ways seemingly disconnected organizations create influence everywhere, from politics to philanthropy. It aggregates, organizes and connects publicly available records, and every connection links to its evidence.
 
 ## Run locally
 
@@ -11,23 +11,35 @@ make setup
 make demo
 ```
 
-Open <http://127.0.0.1:3000>. Select a campaign to see documented membership and original-currency totals, open a connected entity, expand the network to two degrees, then follow an evidence link to its source and version. Every demonstration page is labeled synthetic. Stop the server with Ctrl-C.
+Setup installs the pinned database driver into `.local/python`. Make targets use that environment. For direct Python commands, activate it with `source .local/python/bin/activate`. See the [database tooling decision](docs/decisions/2026-12-04-database-tooling.md).
 
-To use the public-record dataset:
+The planned public walkthrough begins on a synthetic race page and follows a spender’s funding tree to its filings. Race pages are pending at [checkpoint 4.6](docs/implementation-plan.md#addendum-3-public-layer).
 
-```sh
-make import-fec
-make import-irs
-make dev
-```
+To read a synthetic chain now, open the [two-transfer demonstration](http://127.0.0.1:3000/network?focus=00000000-0000-0000-0000-000000000001&depth=2&category=funds&traceTo=00000000-0000-0000-0000-000000000003&traceMode=outgoing-transfers#network-path) in demonstration mode. Open a name to reach its filed attribute, or a payment amount or period to reach the corresponding transfer locator. Each sentence links to its versioned method.
 
-These commands download pinned official archives, choose up to 30 records per source, and expose registration and filing relationships. No API key is required. A changed archive stops the import. The public mode starts empty until records are imported. Local browsing requires neither an account nor an external service. The [source manifests](ingestion/manifests.json) and [publication policy](docs/privacy.md) describe eligible records, original terms and retained fields.
+For the working evidence-layer demonstration, open <http://127.0.0.1:3000>. Choose a ranked network, change its metric or depth, then follow its financial total to the contributing records. Source-declared campaigns are available through search and the entity directory. Search for “Orvindle Reading Room” to follow a historical name to its source field. Search the demonstration for “tidal archive” to open a verbatim objective and its source entry. Geographic filters display a reference code and keep the place ID in shared links. The Orvindle Relay demonstration profile has a dated official event timeline and a separately attributed beneficiary statement. Every demonstration page is labeled synthetic. Use **Share this view** or copy the address to preserve the filters, comparison day and data edition. An unavailable edition offers a link to the available one. Stop the server with Ctrl-C.
+
+In demonstration mode, open the [shared filing comparison](http://127.0.0.1:3000/network?focus=00000000-0000-0000-0000-000000004651&inspect=claim.00000000-0000-0000-0000-0000000046b5). Select a contributor amount and follow its source to the numbered filing line. The two committees share two contributor groups. The percentage uses the full itemized contributions to each committee in that currency.
+
+A [synthetic committee profile](http://127.0.0.1:3000/entity/00000000-0000-0000-0000-000000004651) shows its documented mechanisms in the attribute table. Open a label to read the threshold or a source marker to inspect the filing.
+
+Each ranking, calculated figure and ordered record list links to its method. Use `npm run ui:where -- metric.gross_known` to locate a metric definition and its calculation owners.
+
+Use `npm run ui:where -- claim-template.relationship.funds` to locate the wording shared by search, evidence and the synthetic export.
+
+Run `make dev` for the local public reader. Prepared official FEC and IRS terms permit up to 30 candidates per pinned local sample. The dedicated local reader can inspect these records. The footer, coverage section and each citation display the same data version. The synthetic network download includes it. Open a relationship’s evidence page to inspect its publication review. Open a filing relationship and its source to see the reported submission year and tax-period ending month. A date filter includes records whose reported period overlaps the selected dates. The generic deployment reader and real-data export route remain closed. Use `make demo` for the working investigation, search and transfer-ledger examples.
+
+Each relationship’s **Last documented** label dates its supporting sources at the precision they supply. Older records have a text label in the drawing, table and evidence page. [Age and unknown dates](docs/methodology.md#last-documented-and-older-records).
+
+Open **Methods & coverage → Publisher checks** to inspect each import’s count and amount comparisons. A failed check is marked on affected totals. [Results and limits for the current samples](docs/data-sources.md#publisher-control-results).
+
+The [provisional source-selection criteria](docs/source-selection.md) and **Methods & coverage** explain which activity is visible and where disclosure is weaker. The [source terms packet](docs/data-sources.md) lists the FEC and IRS review records, restrictions, approval command and drift check. Founder review and qualified legal review are distinct decisions. The public API and real-data downloads are closed until the [pre-launch gate](ROADMAP.md#pre-launch-gate).
 
 Setup creates a local .env, private logins, a Compose volume and the database on 127.0.0.1:55432. Set EM_DB_PORT in the shell for a different database port and PORT for the web port. Run make stop to stop the database. Do not commit generated credentials.
 
 ### Native PostgreSQL alternative
 
-Use a dedicated PostgreSQL 16.16 cluster. Set PGHOST, PGPORT, PGDATABASE and PGUSER for the local database owner. The database must already exist and the setup user needs role creation and database ownership. Tests also need permission to create disposable databases. The web uses a separate generated login. Configure scram-sha-256 authentication for the reader groups when using a Unix socket with peer authentication for the owner.
+Use a dedicated PostgreSQL 16.16 cluster. Keep its data directory on private storage outside temporary and scratch directories. A retained publisher edition may be unavailable for a fresh download. Set PGHOST, PGPORT, PGDATABASE and PGUSER for the local database owner. The database must already exist and the setup user needs role creation and database ownership. Tests also need permission to create disposable databases. The web uses a separate generated login. Configure scram-sha-256 authentication for the reader groups when using a Unix socket with peer authentication for the owner.
 
 ```sh
 make DB=native setup
@@ -42,14 +54,18 @@ Use DB=native on import-fec, import-irs and dev too. The mode-specific web proce
 
 Install the pinned headless browser with `npx playwright install chromium --only-shell` (add `--with-deps` on a fresh Linux runner). Desktop and mobile Playwright/axe checks run against the built app.
 
-`make test` runs integration tests on a disposable database, builds the web app, loads labeled synthetic fixtures and exercises actual HTTP navigation with both database readers. `make test-data` runs the database and connector checks alone. CI uses the same Compose entry points, npm dependency auditing and secret scanning. A live source refresh belongs to an explicit import, outside ordinary CI.
+`make test` runs integration tests on a disposable database, builds the web app, loads labeled synthetic fixtures and exercises actual HTTP navigation with both database readers. `make test-data` runs the database and connector checks alone. CI uses the same Compose entry points, npm dependency auditing and secret scanning. The [license and advisory gate](docs/operations/dependency-review.md) covers the npm lock, Python pins and reviewed bundled libraries. A live source refresh belongs to an explicit import, outside ordinary CI.
 
-Work on feature branches and submit a PR. Keep schema changes in numbered SQL migrations, provide regression evidence and update the implementation plan. For an evidence correction, supply the record identifier, version, locator and proposed correction. Keep private material out of public issues.
+Work on feature branches and submit a PR. Keep schema changes in numbered SQL migrations, provide regression evidence and update the implementation plan. For an evidence correction, supply the record identifier, version, locator and proposed correction. Keep private material out of public issues. Exact organization identifiers create reviewable candidates. A recorded merge redirects the earlier profile and a split restores it. [Match decision procedure](docs/architecture.md#reviewing-an-exact-identifier-match). The private [suppression and release procedure](docs/privacy.md#withholding-and-releasing-a-record) covers withdrawal from search, graphs, financial totals and downloads.
 
 ## Project records
 
-* [UI ownership and change map](docs/ui-governance.md) · `npm run ui:where -- filter-geographic-role` locates a named control.
-* [Implementation plan and checkpoint evidence](docs/implementation-plan.md)
+Open a transfer in the explorer to compare the payer and recipient in the same rows. Select a cited attribute to sort comparable organizations by that one field. On an organization profile, choose a day under **What was on file** to compare its dated filings with the current record.
+
+The [explorer and disclosure checkpoints](docs/implementation-plan.md#explorer-and-disclosure) track Addendum 4. The [verification report](docs/addendum-4-report.md) covers both fictional cases, filing-link checks, million-transfer feed budgets and outstanding review gates. After building the web app, run `EM_DB_BACKEND=native .local/python/bin/python -m tests.paired_flow` with the native database settings above to exercise the paired cases. Edit the [specification data](docs/spec.json), then run `node scripts/spec.mjs render` and `make test-spec`.
+
+* [UI ownership and change map](docs/ui-governance.md) · [Design system](docs/ui-governance.md#design-system) · [Entity introductions and graph labels](docs/review/2026-12-04-stated-objective-design.md) · `npm run ui:where -- filter-geographic-role` locates a named control.
+* [Implementation plan and checkpoint evidence](docs/implementation-plan.md) · [December 4 addenda review](docs/addenda-review-2026-12-04.md)
 * [Roadmap and limitations](ROADMAP.md)
 * [Architecture and local recovery](docs/architecture.md) · [Stack decision](docs/decisions/2026-12-03-local-research-stack.md)
 * [Evidence and accounting methodology](docs/methodology.md) · [Source privacy](docs/privacy.md)
@@ -57,10 +73,28 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 
 The software is licensed under [AGPL-3.0](LICENSE). Source data retains its own conditions.
 
-In the network explorer, select a node or relationship in the drawing or use **Inspect this network**. The selection URL retains the filters and depth. Open its source or full record, or close inspection to return to the selector.
+In the network explorer, choose **Where did the money go?** or **Who funded this?**. Select an organization or transfer in the diagram or the detail panel. The selection URL keeps the filters and depth. The panel links to evidence and shows amounts sent and received among the displayed records, separately by currency. On a narrow screen, the records appear before the optional diagram. Reopen any breadcrumb to return to that organization, or find a name currently drawn using the detail panel. Open a smaller-transfers row to see each filing line and amount, or draw those lines individually.
 
 To expand a single branch, inspect an entity and choose **Expand this entity’s connections**. The branch list lets you load another page or collapse the branch. Reloading the URL restores admitted branches under the same reader and filters.
 
 Choose **Trace a path**, a target and a direction to inspect the shortest matching path in the current network table. The graph highlights the same ordered assertions shown in the cited step list. Transfer paths retain the reported amounts and currencies, including undisclosed amounts.
 
-The network page can download its filtered table and citations as JSON. The HTTP contract is documented in [Network export v1](docs/network-export.md).
+The demonstration network page can download its filtered table and citations as JSON. The HTTP contract is documented in [Network export v1](docs/network-export.md).
+
+Run `make test-computation` to check registered product methods, runtime dependencies, model service calls and publisher destinations.
+
+Run the [million-transfer benchmark](docs/operations/volume-test.md) with `make test-volume`. To build the indexed publication prototype in a disposable database, time the same four routes and verify a withdrawal against every cited transfer, run `make test-volume-projection` (or `make DB=native test-volume-projection` on the native cluster). Normal setup uses the existing v1 reader. See the [prototype decision](docs/decisions/2026-12-04-published-record-access.md) before expanding imports.
+
+The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
+
+The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.
+
+Use `npm run ui:where -- format.currency` for monetary display and `format.period` for partial dates. The same formatter serves research pages, tables and metrics.
+
+A synthetic person profile requires a cited institutional role. Downloads exclude people and their incident relationships. The [people policy](docs/privacy.md#people-and-institutional-capacity) documents correction and withdrawal.
+
+### Local filing subscriptions
+
+Run `make DB=native watch-feeds` after changing the synthetic edition. `make DB=native demo` also builds the current edition before starting the reader. Open a synthetic organization profile and use **Subscribe to this organization’s filings**, or save the subscription from the explorer’s filters. A source that assigns a filing to a contest links to that contest’s subscription. Paste the link into a feed reader that can reach the loopback server. The [volume report](docs/operations/volume-test.md#explorer-subscription-routes) records the verified organization, contest and saved-filter budgets.
+
+The compiler writes private artifacts under `.local/watch/` for the local demo. A committed input change invalidates the old files immediately. Until the next successful build, the endpoint returns HTTP 503 with a retry interval. The official reader has no subscription endpoint.

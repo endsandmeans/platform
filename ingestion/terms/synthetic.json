@@ -1,0 +1,48 @@
+{
+  "key": "synthetic",
+  "publisher": "Fixture register",
+  "terms_url": "urn:endsandmeans:synthetic-terms:1",
+  "saved_copy": "synthetic.txt",
+  "sha256": "a2bad839b10152d51d25d28cbef5803407b66ecdc1d4891c372f360009590df8",
+  "summarized_on": "2026-12-04",
+  "license_name": "Project demonstration terms v1",
+  "attribution": "Source: Ends & Means synthetic demonstration records.",
+  "scope": "Generated examples only",
+  "allow_display": true,
+  "allow_redistribution": true,
+  "allow_export": true,
+  "rate_limits": "Local fixture only",
+  "personal_data": "Fictional entities only",
+  "commercial_use": "Local demonstration use only",
+  "review_level": "demonstration",
+  "reviewer": "Addendum 1 §5.1",
+  "review_date": null,
+  "requires_legal_review": false,
+  "open_questions": null,
+  "objective_fields": {
+    "entries": "objective_entries",
+    "subject": "subject_uuid",
+    "quote": "statement",
+    "code": "assigned_code",
+    "label": "code_label",
+    "definition": "code_definition",
+    "status": "disclosure",
+    "undisclosed_value": "Not disclosed"
+  },
+  "outcome_event_fields": {
+    "entries": "official_events",
+    "publishers": [
+      "Fictional civic register"
+    ]
+  },
+  "beneficiary_fields": {
+    "entries": "beneficiary_statements"
+  },
+  "diagram_fields": {
+    "lines": "transfer_lines",
+    "label": "label",
+    "purpose": "purpose",
+    "indicator": "indicator",
+    "payer_status": "payer_status"
+  }
+}

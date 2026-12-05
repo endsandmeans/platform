@@ -9,7 +9,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -23,6 +23,8 @@ jobs:
           echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  .scratch/ci/scan.tgz' | sha256sum -c -
           tar -xzf .scratch/ci/scan.tgz -C .scratch/ci gitleaks
           .scratch/ci/gitleaks git --redact --no-banner .
+      - name: Check repository history for research data
+        run: python3 -m scripts.check_repository_artifacts --history
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version

@@ -1,0 +1,71 @@
+import unittest
+from uuid import uuid4
+from scripts.db import load_demo, migrate, psql, start
+from tests.test_data import uid
+from tests.test_suppression import decision as suppress
+
+
+def observe(entity, source, identifier):
+    return f"""
+    INSERT INTO core.source_record SELECT (jsonb_populate_record(NULL::core.source_record,to_jsonb(s)||
+       jsonb_build_object('id','{uid(source)}','source_key','Fictional registration {source}','version',1,
+       'original',jsonb_build_object('fixture_registration_id','{identifier}')))).*
+       FROM core.source_record s WHERE id='{uid(102)}';
+    INSERT INTO core.entity_source VALUES ('synthetic','{uid(entity)}','{uid(source)}');
+    SELECT core.record_entity_attribute('synthetic','{uid(entity)}','registration_detail','fictional-id',
+       '{identifier}','{uid(source)}','fixture_registration_id',203001,'documented','accept');
+    """
+
+
+def decide(action, survivor=2):
+    return f"""INSERT INTO core.entity_match_decision(dataset,candidate_id,decision,survivor,decided_by,basis)
+        SELECT dataset,id,'{action}','{uid(survivor)}','Fixture editor','Compared the two independent register entries'
+        FROM core.entity_match_candidate WHERE identifier='FX-42';"""
+
+
+class EntityResolution(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        start()
+        cls.db="em_test_"+uuid4().hex
+        psql("CREATE DATABASE "+cls.db,"postgres")
+        cls.addClassCleanup(psql,"DROP DATABASE "+cls.db,"postgres")
+        migrate(cls.db)
+        load_demo(cls.db)
+
+    def test_identifier_evidence_merge_provenance_and_split(self):
+        result=psql(f"""BEGIN;
+          SELECT count(*) FROM core.entity_match_candidate;
+          {observe(2,851,'FX-42')}{observe(3,852,'FX-42')}
+          SELECT method,method_version FROM core.entity_match_candidate;
+          {decide('merge')}
+          SET LOCAL ROLE em_demo_reader;
+          SELECT origin,survivor FROM api.entity_redirect;
+          SELECT count(*) FROM api.entity WHERE id='{uid(3)}';
+          SELECT subject=object,amount FROM api.relationship JOIN api.transfer ON assertion_id=id WHERE id='{uid(203)}';
+          SELECT count(*) FROM api.entity_attribute WHERE entity_id='{uid(2)}' AND value='Orvindle Relays' AND NOT is_current;
+          SELECT count(*) FROM api.stated_objective WHERE entity_id='{uid(2)}';
+          RESET ROLE;
+          {suppress('source',uid(852))}
+          SET LOCAL ROLE em_demo_reader; SELECT count(*) FROM api.entity_redirect; RESET ROLE;
+          {suppress('source',uid(852),'release')}
+          {decide('split')}
+          SET LOCAL ROLE em_demo_reader;
+          SELECT count(*) FROM api.entity_redirect;
+          SELECT count(*) FROM api.entity WHERE id='{uid(3)}';
+          SELECT subject=object,amount FROM api.relationship JOIN api.transfer ON assertion_id=id WHERE id='{uid(203)}';
+          RESET ROLE;
+          SELECT string_agg(decision,',' ORDER BY revision) FROM core.entity_match_decision;
+          ROLLBACK;""",self.db)
+        lines=result.stdout.strip().splitlines()
+        self.assertEqual(lines[0],"0")
+        self.assertEqual(lines[3:],["exact-source-identifier|1",uid(3)+"|"+uid(2),"0","t|100.00","1","2","0","0","1","f|100.00","merge,split"])
+
+    def test_distinct_identifiers_and_uncited_names_never_merge(self):
+        result=psql(f"""BEGIN; {observe(2,851,'FX-42')}{observe(3,852,'FX-43')}
+            SELECT count(*) FROM core.entity_match_candidate; ROLLBACK;""",self.db)
+        self.assertEqual(result.stdout.strip().splitlines()[-1],"0")
+        with self.assertRaisesRegex(RuntimeError,"two independently cited"):
+            psql("""BEGIN; INSERT INTO core.entity_match_candidate(dataset,left_attribute,right_attribute,left_entity,right_entity,namespace,identifier)
+                SELECT a.dataset,a.id,b.id,a.entity_id,b.entity_id,'Name','Orvindle' FROM core.entity_attribute a,core.entity_attribute b
+                WHERE a.attribute='name' AND b.attribute='name' AND a.entity_id<b.entity_id LIMIT 1; ROLLBACK""",self.db)

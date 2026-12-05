@@ -1,3 +1,4 @@
+import { displayLocale } from "../format";
 import { copy } from "../copy";
 import { atlasBrand } from "../brand";
 import { slot } from "../appearance";
@@ -13,7 +14,7 @@ export function AtlasShell({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang={displayLocale}>
       <body data-ui="AtlasShell">
         <ResearchLink
           control="skip-to-research"
@@ -27,7 +28,15 @@ export function AtlasShell({
             {copy.demonstrationBanner}
           </aside>
         )}
-        <header {...slot("masthead")}>
+        {children}
+      </body>
+    </html>
+  );
+}
+
+export function AtlasNavigation() {
+  return (
+<header data-ui="AtlasNavigation" {...slot("masthead")}>
           <Container
             as="nav"
             aria-label={copy.mainNavigationLabel}
@@ -54,21 +63,5 @@ export function AtlasShell({
             <AtlasSearchForm placement="navigation" />
           </Container>
         </header>
-        <Container as="main" id="main" {...slot("mainContent")}>
-          {children}
-        </Container>
-        <footer {...slot("footer")}>
-          <Container {...slot("footerContents")}>
-            {atlasBrand.name} <span>{copy.footerAtlasDescription}</span>
-            <ResearchLink
-              control="open-atlas-methodology"
-              href={routes.methodology}
-            >
-              {copy.footerMethodologyLink}
-            </ResearchLink>
-          </Container>
-        </footer>
-      </body>
-    </html>
   );
 }

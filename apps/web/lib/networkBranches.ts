@@ -4,7 +4,7 @@ export const branchLimits = {
   branches: 4,
   pages: 3,
   pageSize: 8,
-  distance: 3,
+  distance: 2,
   rows: 50,
 } as const;
 export type Branch = { path: string[]; pages: number };
@@ -29,7 +29,7 @@ export function readBranches(value: string): Branch[] {
       continue;
     result.set(chain, { path, pages: Number(count) });
   }
-  return [...result.values()].sort(
+  return [...result.values()] /* metric:branch_order */.sort(
     (a, b) =>
       a.path.length - b.path.length ||
       a.path.join(".").localeCompare(b.path.join(".")),

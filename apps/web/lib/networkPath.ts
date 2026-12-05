@@ -1,5 +1,5 @@
 import type { Edge } from "./research";
-import { branchLimits } from "./networkBranches";
+import { maximumNetworkDepth } from "./discovery";
 
 export const traceModes = [
   "outgoing",
@@ -24,7 +24,7 @@ export function findVisiblePath(
   const incoming = mode.startsWith("incoming"),
     money = mode.endsWith("-transfers");
   const adjacent = new Map<string, Edge[]>();
-  for (const edge of [...edges].sort((a, b) => a.id.localeCompare(b.id))) {
+  for (const edge of [...edges] /* metric:path_order */.sort((a, b) => a.id.localeCompare(b.id))) {
     if (
       money &&
       (!edge.currency ||
@@ -40,7 +40,7 @@ export function findVisiblePath(
   const seen = new Set([focus]),
     queue = [{ node: focus, steps: [] as Edge[] }];
   for (const { node, steps } of queue) {
-    if (steps.length >= branchLimits.distance) continue;
+    if (steps.length >= maximumNetworkDepth) continue;
     for (const edge of adjacent.get(node) ?? []) {
       const next = incoming ? edge.subject : edge.object;
       if (seen.has(next)) continue;
