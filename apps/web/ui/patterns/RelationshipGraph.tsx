@@ -1,6 +1,9 @@
+import { diagramLines } from "../../lib/diagramLines";
 import { graphlib, layout } from "@dagrejs/dagre";
+import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
+import { SmallTransferGroup } from "./SmallTransferGroup";
 import type { Edge } from "../../lib/research";
-import { networkInspectionLink, routes, type Params } from "../navigation";
+import { networkInspectionLink, queryValue, routes, type Params } from "../navigation";
 import { selectionTrail } from "../../lib/selectionTrail";
 import { graphDescription } from "../graphDescription";
 import { type OpenBranch } from "../../lib/networkBranches";
@@ -67,9 +70,11 @@ function elbowRoute(
 }
 
 export function RelationshipGraph({
-  edges,
+  edges: inputEdges,
+  objectives = [],
   networkParams,
   graphParams = networkParams ?? {},
+  destination = networkParams ? routes.network : routes.atlas,
   placeLabel,
   anchorLabel,
   anchorId,
@@ -79,8 +84,10 @@ export function RelationshipGraph({
   openBranches = [],
 }: {
   edges: Edge[];
+  objectives?: StatedObjective[];
   networkParams?: Params;
   graphParams?: Params;
+  destination?: string;
   placeLabel?: string;
   anchorLabel?: string;
   anchorId?: string;
@@ -89,12 +96,14 @@ export function RelationshipGraph({
   highlighted?: string[];
   openBranches?: OpenBranch[];
 }) {
-  if (!edges.length) return null;
+  if (!inputEdges.length) return null;
+  const expanded = graphParams.smaller === "show";
+  const { smaller, edges } = diagramLines(inputEdges,expanded,queryValue(graphParams,"inspect"),highlighted,trail);
   const graph = new graphlib.Graph({ directed: true, multigraph: true });
   graph.setGraph({ ...graphLayout.spacing });
   const names = new Map<string, string>();
   for (const edge of edges) {
-    names.set(edge.subject, edge.src);
+    names.set(edge.subject, edge.diagram?.undisclosed_payer ? copy.undisclosedPayerNode : edge.src);
     names.set(edge.object, edge.dst);
   }
   for (const id of names.keys())
@@ -104,7 +113,7 @@ export function RelationshipGraph({
     });
   for (const edge of edges) {
     const age = copy.documentationLabel(edge.documentation, true);
-    const label = [edge.classification + (edge.challenged ? copy.relationshipChallengeSuffix : ""), age].filter(Boolean).join(copy.separator);
+    const label = [edge.diagram?.category_label ?? edge.diagram?.category, edge.classification + (edge.challenged ? copy.relationshipChallengeSuffix : ""), age].filter(Boolean).join(copy.separator);
     const amount = edge.currency ? display.currency(edge.amount, edge.currency, copy.amountUndisclosed) : null;
     const width = Math.max(graphLayout.evidenceLabel.width,
       label.length * graphLayout.labelCharacterWidth, (amount?.length ?? 0) * graphLayout.amountCharacterWidth
@@ -123,6 +132,7 @@ export function RelationshipGraph({
       y,
       label,
       id,
+      objective: objectives.find(record => record.entity_id === id && record.form !== "not_disclosed")?.statement,
       anchor: id === anchorId,
       accessibleName:
         label === name ? name : copy.graphAccessibleName(label, name),
@@ -137,6 +147,7 @@ export function RelationshipGraph({
     const { amount, label } = route;
     return {
       from: edge.subject, to: edge.object,
+      band: edge.diagram?.band,
       amount,
       points: elbowRoute(
         route.points,
@@ -146,9 +157,10 @@ export function RelationshipGraph({
         route.width,
       ),
       label,
+      labelWidth: route.width,
       labelX: route.x,
       labelY: route.y,
-      funding: edge.predicate === "funds",
+      funding: Boolean(edge.currency) || edge.predicate === "funds",
       highlighted: highlighted.includes(edge.id),
       control: networkParams ? "inspect-network-edge" : "inspect-graph-edge",
       href: networkParams
@@ -158,12 +170,14 @@ export function RelationshipGraph({
         [edge.src, edge.predicate.replaceAll("_", " "), edge.dst].join(" ") +
         (amount ? copy.separator + amount : "") +
         copy.separator +
-        label,
+        [label,edge.diagram?.quoted_purpose,edge.diagram?.indicator].filter(Boolean).join(copy.separator),
     };
   });
   const { width, height } = graph.graph();
   return (
     <div data-ui="RelationshipGraph">
+      <SmallTransferGroup edges={smaller} params={graphParams} expanded={expanded} destination={destination} />
+      {edges.length > 0 && (
       <RelationshipGraphViewport
         summary={graphDescription(graphParams, anchorLabel, placeLabel, openBranches)}
         entities={nodes.length}
@@ -180,6 +194,7 @@ export function RelationshipGraph({
           height={height}
         />
       </RelationshipGraphViewport>
+      )}
     </div>
   );
 }

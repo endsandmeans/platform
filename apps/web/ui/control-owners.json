@@ -73,5 +73,7 @@
   "open-network-guide": "ui/patterns/NetworkExplorer.tsx",
   "toggle-network-diagram": "ui/patterns/NetworkExplorer.tsx",
   "reopen-explorer-step": "ui/patterns/NetworkTrail.tsx",
-  "search-visible-nodes": "ui/patterns/NetworkInspector.tsx"
+  "search-visible-nodes": "ui/patterns/NetworkInspector.tsx",
+  "list-smaller-transfers": "ui/patterns/SmallTransferGroup.tsx",
+  "toggle-smaller-transfer-lines": "ui/patterns/SmallTransferGroup.tsx"
 }

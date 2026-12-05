@@ -1,5 +1,9 @@
 // Semantic presentation slots. Values come from Bootstrap or the graph theme.
 export const appearance = {
+  graphLabelHitTarget: "",
+  diagramSmallTransfers: "",
+  diagramObjective: "",
+  diagramUndisclosedInterior: "",
   explorerBreadcrumbs: "",
   explorerQuestions: "",
   explorerLayout: "",

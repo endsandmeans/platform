@@ -54,6 +54,7 @@ async function Page({
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
     <RecordProfile
+      graphParams={await searchParams}
       attributes={attributes}
       events={events}
       beneficiaries={beneficiaries}

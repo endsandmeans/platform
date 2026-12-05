@@ -29,6 +29,7 @@ export const queryFields = [
   "depth",
   "branches",
   "trail",
+  "smaller",
   "traceTo",
   "traceMode",
   "after",

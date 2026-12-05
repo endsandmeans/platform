@@ -32,7 +32,7 @@ import {
 } from "../primitives/ResearchContent";
 import { RelationshipGraph } from "../patterns/RelationshipGraph";
 import { RelationshipTable } from "../patterns/RelationshipTable";
-import { human, type Entity, type Edge } from "../../lib/research";
+import { human, profile, type Params, type Entity, type Edge } from "../../lib/research";
 import type {
   EntityIdentifier,
   EntityTransferTotal,
@@ -49,6 +49,7 @@ export function RecordProfile({
   objectives,
   events,
   beneficiaries,
+  graphParams = {},
   transferTotals = [],
   declarations = [],
 }: {
@@ -61,6 +62,7 @@ export function RecordProfile({
   objectives: StatedObjective[];
   events: RecordedOutcome[];
   beneficiaries: BeneficiaryStatement[];
+  graphParams?: Params;
   transferTotals?: EntityTransferTotal[];
   declarations?: CampaignDeclaration[];
 }) {
@@ -165,7 +167,7 @@ export function RecordProfile({
             )
           }
         >
-          <RelationshipGraph anchorLabel={e.name} anchorId={e.id} edges={edges.slice(0, 12)} />
+          <RelationshipGraph graphParams={graphParams} destination={profile(e)} objectives={objectives} anchorLabel={e.name} anchorId={e.id} edges={edges.slice(0, 12)} />
           <RelationshipTable objectives={objectives} edges={edges} />
         </ResearchSection>
         <ResearchSection title={copy.profileSourcesHeading}>

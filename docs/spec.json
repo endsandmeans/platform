@@ -49,6 +49,13 @@
       "nodes": [
         "s13"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Render currency-specific transfer widths, preserve filing-line purpose and expand small flows separately for each payer and currency.",
+      "nodes": [
+        "s13"
+      ]
     }
   ],
   "nodes": [

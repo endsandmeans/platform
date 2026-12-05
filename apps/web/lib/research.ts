@@ -14,6 +14,7 @@ export function date(v: string) {
 }
 export type Entity = SourcePointer & { id: string; name: string; kind: string; type_evidence: SourcePointer };
 export type Edge = SourcePointer & {
+  diagram?: import("./queries/getDiagramTransfers").TransferMark;
   documentation: Documentation;
   id: string;
   subject: string;

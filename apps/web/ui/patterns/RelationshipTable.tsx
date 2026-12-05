@@ -48,7 +48,7 @@ export function RelationshipTable({ edges, params = {}, objectives = [] }: { obj
                 control="open-relationship-subject"
                 href={routes.entity(e.subject)}
               >
-                {e.src}
+                {e.diagram?.undisclosed_payer ? copy.undisclosedPayerNode : e.src}
               </ResearchLink>
               {e.src_source_id && (
                 <SourceMarker
@@ -63,6 +63,7 @@ export function RelationshipTable({ edges, params = {}, objectives = [] }: { obj
             </td>
             <td>
               {e.predicate.replaceAll("_", " ")}
+              {e.diagram && <small {...slot("relationshipAmount")}>{[e.diagram.category_label ?? e.diagram.category,e.diagram.quoted_purpose,e.diagram.indicator].filter(Boolean).join(copy.separator)}</small>}
               {e.currency && (
                 <small {...slot("relationshipAmount")}>
                   {display.currency(e.amount, e.currency, copy.amountUndisclosed)}

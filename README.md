@@ -67,7 +67,7 @@ The [explorer and disclosure checkpoints](docs/implementation-plan.md#explorer-a
 
 The software is licensed under [AGPL-3.0](LICENSE). Source data retains its own conditions.
 
-In the network explorer, choose **Where did the money go?** or **Who funded this?**. Select an organization or transfer in the diagram or the detail panel. The selection URL keeps the filters and depth. The panel links to evidence and shows amounts sent and received among the displayed records, separately by currency. On a narrow screen, the records appear before the optional diagram. Reopen any breadcrumb to return to that organization, or find a name currently drawn using the detail panel.
+In the network explorer, choose **Where did the money go?** or **Who funded this?**. Select an organization or transfer in the diagram or the detail panel. The selection URL keeps the filters and depth. The panel links to evidence and shows amounts sent and received among the displayed records, separately by currency. On a narrow screen, the records appear before the optional diagram. Reopen any breadcrumb to return to that organization, or find a name currently drawn using the detail panel. Open a smaller-transfers row to see each filing line and amount, or draw those lines individually.
 
 To expand a single branch, inspect an entity and choose **Expand this entity’s connections**. The branch list lets you load another page or collapse the branch. Reloading the URL restores admitted branches under the same reader and filters.
 

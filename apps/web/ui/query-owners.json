@@ -35,5 +35,6 @@
   "getEntityAttributes": "lib/queries/getEntityAttributes.ts",
   "withReaderSnapshot": "lib/queries/withReaderSnapshot.ts",
   "getPublishedDataVersion": "lib/queries/getPublishedDataVersion.ts",
-  "getVisibleTransferTotals": "lib/queries/getVisibleTransferTotals.ts"
+  "getVisibleTransferTotals": "lib/queries/getVisibleTransferTotals.ts",
+  "getDiagramTransfers": "lib/queries/getDiagramTransfers.ts"
 }

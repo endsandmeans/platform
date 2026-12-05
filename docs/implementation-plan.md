@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 4.1 Explorer layout | Verified on the synthetic reader | URL selection, two entry questions, responsive panel, no-script and print parity |
 | 4.2 Focus and trail | Verified on the synthetic reader | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
-| 4.3 Diagram content | Pending | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
+| 4.3 Diagram content | Verified on the synthetic reader | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
 | 4.4 Comparable attributes | Pending | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
 | 4.5 Disclosure timing | Pending | Chosen-day replay, filing and publication timestamps, corrections and coverage |
 | 4.6 Infrastructure and contributor counts | Pending | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
@@ -30,12 +30,20 @@ The explorer reconstructs the breadcrumb from visible relationships and preserve
 
 For spec node `s13`, the new tests cover a valid alternate path, disconnected or missing steps, limited drawing capacity, keyboard isolation, reopening a saved path and jumping to a drawn name. The 20 focused production-browser cases passed in four configurations. The full suite ran 25 UI tests, 57 Python tests and 160 production browser cases across the official, synthetic and unavailable readers.
 
+### Diagram verification
+
+The synthetic diagram filing contains two USD items from the same payer (999 and 1), a separate EUR payment and a receipt whose payer and EUR amount are explicitly undisclosed. The smaller-transfers row opens the 1 USD filing line. Its reported purpose and support indicator stay with that line. Home, profiles and the network use the same transfer marks. Network share links and exports carry the edition, comparison day, distribution scope and method version.
+
+The first withdrawal test assumed the old ledger supplied all transfers. With the independent filing present, the test now checks the exact surviving four assertion IDs and that withdrawing the independent filing also removes its quoted fields. Keyboard-accessible node names and descriptions are separate, and the visible amount label has a registered pointer target. On the bounded official sample, direct query measurement for 12 record IDs with `EXPLAIN (ANALYZE, FORMAT JSON)` took 13.01 seconds before and 1.02 seconds after using the admitted transfer set once and looking up the original filing by its primary key. This measurement does not establish million-transfer performance.
+
+The full `make DB=native test` passed 58 Python tests, 25 UI tests and 164 production browser cases (36 official, 124 synthetic and four unavailable). The browser test measured the three actual SVG stroke widths, checked the separate hollow dashed line, and opened the source-specific purpose from the small transfer on both viewport sizes and themes. The final build also passed the four focused cases with the explicitly undisclosed payer label.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |
 | --- | --- | --- |
 | Network page and inspector | Traced chain precedes graph; controls live in separate cards | 4.1 consolidated the controls beside the diagram and retained inspection URLs and the accessible table. |
-| Graph drawing | Amount labels exist; a funding category uses one stroke width | Preserve the printed amount and register three per-currency steps at 4.3. |
+| Graph drawing | Amount labels exist; a funding category uses one stroke width | 4.3 retains the printed amount, uses per-currency width steps and distinguishes an undisclosed amount with a hollow dashed line. |
 | Privacy policy and intake allowlists | Existing transfer imports discard private fields | Keep official import gated. Exercise keyed synthetic intake and inspect every sink at 4.6. |
 | Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | Extend fixtures with each feature and verify balanced cases at 4.9. |
 | Election rule | An unconditional alert ban conflicts with reader subscriptions | Amend the Addendum 3 reference, election scope decision and roadmap. Keep site-chosen emphasis prohibited. |

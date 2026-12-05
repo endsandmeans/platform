@@ -97,6 +97,12 @@
       "version": 1,
       "owner": "apps/web/lib/queries/searchRecords.ts",
       "rule": "Literal case-insensitive text and exact identifiers, with stable title, kind and ID tie breakers."
+    },
+    {
+      "id": "transfer-diagram",
+      "version": 1,
+      "owner": "apps/web/lib/queries/getDiagramTransfers.ts",
+      "rule": "Compute discrete per-currency edition terciles for admitted absolute amounts. Group only complete payer outflows. Keep original signed amounts and publisher fields on each cited transfer."
     }
   ],
   "reviewed_runtime_packages": [
@@ -115,8 +121,17 @@
     "react-dom",
     "react-zoom-pan-pinch"
   ],
-  "python_check_packages": ["boolean.py", "hypothesis", "license-expression", "packaging", "sortedcontainers"],
-  "python_packages": ["psycopg", "psycopg-binary"],
+  "python_check_packages": [
+    "boolean.py",
+    "hypothesis",
+    "license-expression",
+    "packaging",
+    "sortedcontainers"
+  ],
+  "python_packages": [
+    "psycopg",
+    "psycopg-binary"
+  ],
   "publisher_origins": {
     "www.fec.gov": [
       "/files/bulk-downloads/",

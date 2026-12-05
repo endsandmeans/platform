@@ -8,6 +8,7 @@ import { getRankedNetworkAnchors } from "../lib/queries/getRankedNetworkAnchors"
 import { anchorMetric, networkDepth } from "../lib/discovery";
 import { NetworkDiscoveryControls } from "../ui/patterns/NetworkDiscoveryControls";
 import { getFilterOptions } from "../lib/queries/getFilterOptions";
+import { getDiagramTransfers } from "../lib/queries/getDiagramTransfers";
 import { getNetworkRelationships } from "../lib/queries/getNetworkRelationships";
 import { getHomepageCoverageCounts } from "../lib/queries/getHomepageCoverageCounts";
 import { getDirectoryEntities } from "../lib/queries/getDirectoryEntities";
@@ -56,6 +57,7 @@ async function Home({
     anchor ? getNetworkRelationships(scope, anchor.id, depth) : [],
     getStatedObjectives("entity", [...anchors.map(e => e.id), ...entities.map(e => e.id), ...edges.slice(0, 24).flatMap(e => [e.subject, e.object])]),
   ]);
+  const drawing = await getDiagramTransfers(featured.slice(0,12),scope);
   return (
     <ResearchPage
       section={copy.discoverySection}
@@ -94,7 +96,7 @@ async function Home({
           >
             {featured.length ? (
               <>
-                <RelationshipGraph anchorLabel={anchor.name} anchorId={anchor.id} edges={featured.slice(0, 12)} graphParams={scope} placeLabel={options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined} />
+                <RelationshipGraph anchorLabel={anchor.name} anchorId={anchor.id} edges={drawing} objectives={objectives} graphParams={scope} placeLabel={options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined} />
                 <SupportingText>{copy.featuredNetworkScope}</SupportingText>
               </>
             ) : (

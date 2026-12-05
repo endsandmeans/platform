@@ -101,6 +101,11 @@ export async function GET(request: Request) {
         href: editionLink(routes.methodology, edition),
         scope: copy.networkExplorerLimits,
         path_selection: copy.networkPathMethod,
+        transfer_diagram: {
+          version: metricVersion("transfer_diagram"),
+          href: editionLink(metricHref("transfer_diagram"), edition),
+          distribution_scope: "reader-edition-per-original-currency",
+        },
         ordering: (
           [
             "export_order",

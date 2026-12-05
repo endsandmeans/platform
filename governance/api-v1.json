@@ -374,6 +374,17 @@
       "booking_period text",
       "booking_period_precision text"
     ],
+    "transfer_diagram_entry": [
+      "dataset text",
+      "assertion_id uuid",
+      "category text",
+      "source_id uuid",
+      "locator text",
+      "category_label text",
+      "quoted_purpose text",
+      "indicator text",
+      "undisclosed_payer boolean"
+    ],
     "unreconciled_assertion": [
       "id uuid"
     ]

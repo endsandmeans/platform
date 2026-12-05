@@ -3,6 +3,13 @@ import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  undisclosedPayerNode: explorerWording.undisclosedPayerNode,
+  smallerTransferCount: (n: number) => display.number(n) + (n === 1 ? explorerWording.smallerSingular : explorerWording.smallerPlural),
+  collapseSmallerLines: explorerWording.collapseSmallerLines,
+  drawSmallerLines: explorerWording.drawSmallerLines,
+  filedPurpose: explorerWording.filedPurpose,
+  filedIndicator: explorerWording.filedIndicator,
+
   explorerTrail: explorerWording.explorerTrail,
   explorerJump: explorerWording.explorerJump,
   explorerQuestionHeading: explorerWording.explorerQuestionHeading,
@@ -21,7 +28,7 @@ export const copy = {
   openAvailableEdition: "Open this view in the available data edition",
   editionUnavailableHeading: "This data edition is unavailable",
   editionUnavailableDescription: "The requested data edition or comparison day is unavailable. Opening the available view may change or remove records.",
-  graphEvidenceLegend: "Solid arrows show funding. Dashed arrows show other relationships. Documented means supported by primary evidence, reported means attributed to a reporting source, inferred means a stated inference, disputed means contested, and unknown means the evidence classification is unknown. Challenges are labeled separately.",
+  graphEvidenceLegend: explorerWording.graphEvidenceLegendV2,
   connectionLimitation: "Connections do not establish coordination, control or intent.",
   previewEvidence: "Evidence classifications include documented, reported, inferred, disputed and unknown.",
   graphAnchor: (name: string) => "Connections around " + name,
@@ -221,7 +228,7 @@ export const copy = {
   networkExplorerDescription:
     "Explore incoming and outgoing connections. Line direction follows each recorded claim.",
   networkExplorerLimits:
-    "The initial view follows up to 8 relationships per step. Expand up to four branches in pages of eight, up to three pages per branch and two degrees from the focus. The view shows up to 50 table rows and 16 graph edges. Solid lines indicate funding. Select a line to inspect its evidence.",
+    "The initial view follows up to 8 relationships per step. Expand up to four branches in pages of eight, up to three pages per branch and two degrees from the focus. The view shows up to 50 table rows and 16 graph edges. Select a line to inspect its evidence.",
   officialEventTimelineHeading: "Official event timeline",
   eventTimingLimitation:
     "Dates show timing only. Financial activity alongside an event does not establish that a payment, activity or network caused the event.",

@@ -11,6 +11,7 @@ export function ResearchLink({
   children,
   current,
   accessibleName,
+  describedBy,
   presentation,
   download,
 }: {
@@ -19,6 +20,7 @@ export function ResearchLink({
   children: ReactNode;
   current?: boolean;
   accessibleName?: string;
+  describedBy?: string;
   presentation?: "skipLink" | "brandLink";
   download?: boolean;
 }) {
@@ -36,6 +38,7 @@ export function ResearchLink({
       data-control={control}
       href={destination}
       aria-label={accessibleName}
+      aria-describedby={describedBy}
       aria-current={current ? "page" : undefined}
     >
       {children}

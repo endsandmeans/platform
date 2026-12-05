@@ -15,5 +15,13 @@
     "steps": " steps"
   },
   "explorerTrail": "Path from the anchor",
-  "explorerJump": "Find a name in the diagram"
+  "explorerJump": "Find a name in the diagram",
+  "smallerSingular": " smaller transfer",
+  "smallerPlural": " smaller transfers",
+  "collapseSmallerLines": "Collapse smaller transfer lines",
+  "drawSmallerLines": "Show smaller transfer lines",
+  "filedPurpose": "Purpose as filed",
+  "filedIndicator": "Support or oppose as filed",
+  "graphEvidenceLegendV2": "Transfer width shows the recorded amount within its currency. Hollow dashed arrows mean the amount was not disclosed. Dashed arrows without an amount show other relationships. Documented means supported by primary evidence, reported means attributed to a reporting source, inferred means a stated inference, disputed means contested, and unknown means the evidence classification is unknown. Challenges are labeled separately.",
+  "undisclosedPayerNode": "Not disclosed"
 }

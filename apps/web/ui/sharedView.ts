@@ -1,4 +1,5 @@
 import { date, type Params } from "../lib/research";
+import { metricVersion } from "../lib/metrics";
 import { networkDepth, anchorMetric } from "../lib/discovery";
 import { queryFields, filterFields, routes } from "./navigation";
 
@@ -17,7 +18,7 @@ function viewScope(path: string, params: Params) {
   if (path === routes.search)
     return { name: "search", fields: ["q", ...filterFields, "after"], depth: "none" };
   if (path.startsWith(routes.entity("")) || path.startsWith(routes.campaign("")))
-    return { name: "profile", fields: [], depth: "1" };
+    return { name: "profile", fields: ["smaller"], depth: "1" };
   return { name: "record", fields: path.startsWith(routes.source("")) ? ["assertion"] : [], depth: "none" };
 }
 
@@ -41,6 +42,10 @@ export function sharedViewHref(path: string, params: Params, edition: Edition) {
   }
   query.set("period", query.get("from") || query.get("to") ? "selected" : "all-recorded");
   query.set("scope", scope.name);
+  if (scope.name === "anchor-network") {
+    query.set("diagram_version", metricVersion("transfer_diagram"));
+    query.set("distribution_scope", "reader-edition-per-original-currency");
+  }
   query.set("data_version", edition.version);
   query.set("as_of", edition.day);
   return path + "?" + query;

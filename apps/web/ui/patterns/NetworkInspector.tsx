@@ -33,6 +33,7 @@ export function NetworkInspector({
   selected,
   entity,
   claim,
+  diagram,
   drawnNames = [],
   totals = [],
   objectives = [],
@@ -42,6 +43,7 @@ export function NetworkInspector({
   selected: string;
   entity?: Entity;
   claim?: Claim;
+  diagram?: Edge["diagram"];
   drawnNames?: string[];
   totals?: Awaited<ReturnType<typeof getVisibleTransferTotals>>;
   objectives?: StatedObjective[];
@@ -161,6 +163,9 @@ export function NetworkInspector({
               entries={[
                 [copy.networkClaimStatement, display.statement(claim.statement_parts, claim.statement)],
                 ...(claim.currency ? [[copy.transferOriginalAmountLabel, display.currency(claim.amount, claim.currency, copy.amountUndisclosed)] as const] : []),
+                ...(diagram?.category ? [[copy.transferCategoryLabel, diagram.category_label ?? diagram.category] as const] : []),
+                ...(diagram?.quoted_purpose ? [[copy.filedPurpose, diagram.quoted_purpose] as const] : []),
+                ...(diagram?.indicator ? [[copy.filedIndicator, diagram.indicator] as const] : []),
                 [copy.evidenceClassLabel, claim.classification],
                 [copy.attributedToLabel, claim.attribution],
                 [

@@ -21,9 +21,11 @@ import {
 } from "../../ui/primitives/ResearchContent";
 import { NetworkDiscoveryControls } from "../../ui/patterns/NetworkDiscoveryControls";
 import { NetworkDepthNavigation } from "../../ui/patterns/NetworkDepthNavigation";
+import { diagramLines } from "../../lib/diagramLines";
 import { selectionTrail, trailDrawingEdges } from "../../lib/selectionTrail";
 import { NetworkTrail } from "../../ui/patterns/NetworkTrail";
 import { NetworkExplorer, NetworkEntryQuestions } from "../../ui/patterns/NetworkExplorer";
+import { getDiagramTransfers } from "../../lib/queries/getDiagramTransfers";
 import { getVisibleTransferTotals } from "../../lib/queries/getVisibleTransferTotals";
 import { RelationshipGraph } from "../../ui/patterns/RelationshipGraph";
 import { RelationshipTable } from "../../ui/patterns/RelationshipTable";
@@ -49,7 +51,7 @@ async function Network({
     id,
     entity,
     depth,
-    edges,
+    edges: rawEdges,
     open,
     origins,
     limited,
@@ -57,6 +59,7 @@ async function Network({
     mode,
     path,
   } = view;
+  const edges = await getDiagramTransfers(rawEdges,p);
   const members = Array.from(
     new Set([id, ...edges.flatMap((e) => [e.subject, e.object])]),
   ) /* metric:member_order */.sort();
@@ -79,7 +82,8 @@ async function Network({
 
   const trail = selectionTrail(id, selectedEntity?.id ?? selectedEdge?.subject ?? id, edges, param(p, "trail"));
   const drawing = networkDrawing(edges, trailDrawingEdges(edges, trail, path), 16);
-  const drawnNames = [...new Set(drawing.flatMap(e => [e.subject, e.object]))];
+  const shown = diagramLines(drawing,p.smaller === "show",selected,path.map(edge => edge.id),trail);
+  const drawnNames = [...new Set(shown.edges.flatMap(e => [e.subject, e.object]))];
   const visibleTotals = selectedEntity ? await getVisibleTransferTotals(selectedEntity.id, edges.map(edge => edge.id)) : [];
   const placeLabel = options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined;
   return (
@@ -125,6 +129,7 @@ async function Network({
             anchorLabel={entity.name}
             anchorId={id}
             openBranches={open}
+            objectives={objectives}
             edges={drawing}
             selection={selectedEntity?.id}
             trail={trail}
@@ -141,6 +146,7 @@ async function Network({
               selected={selected}
               entity={selectedEntity}
               claim={claim}
+              diagram={selectedEdge?.diagram}
               drawnNames={drawnNames}
               totals={visibleTotals}
               objectives={objectives}

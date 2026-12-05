@@ -671,5 +671,23 @@
         "getVisibleTransferTotals"
       ]
     }
+  },
+  "transfer_diagram": {
+    "1": {
+      "name": "Transfer line thickness and small transfers",
+      "kind": "amount",
+      "definition": "Three steps use absolute known amounts from the same edition and currency. The lower step includes the first tercile and the middle step includes the second. An unknown amount has its own hollow dashed line.",
+      "formula": "The discrete one-third and two-thirds quantiles of absolute amounts define the cutoffs. Group lines strictly below 2% of the payer’s gross, known outflow in the selected currency and scope only when all amounts are known.",
+      "inclusion": "Current eligible transfers, one per filing transaction. Thresholds are edition-wide. The share denominator applies the selected period and filters.",
+      "limitations": "Widths compare amounts within one currency. Refunds keep their signed labels. A grouped transfer retains its own source and may be reopened.",
+      "methodologyVersion": "1",
+      "owners": [
+        "getDiagramTransfers"
+      ],
+      "parameters": {
+        "divisions": 3,
+        "collapseShare": "0.02"
+      }
+    }
   }
 }

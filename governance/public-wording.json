@@ -32,7 +32,15 @@
       "explorerUnknownAmounts",
       "orientationV1",
       "explorerTrail",
-      "explorerJump"
+      "explorerJump",
+      "smallerSingular",
+      "smallerPlural",
+      "collapseSmallerLines",
+      "drawSmallerLines",
+      "filedPurpose",
+      "filedIndicator",
+      "graphEvidenceLegendV2",
+      "undisclosedPayerNode"
     ]
   }
 }

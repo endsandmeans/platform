@@ -24,7 +24,7 @@ The active work uses reversible defaults. No founder decision is needed now. The
 | Seeking charitable status | With qualified counsel, revisit candidate-related publication and any limits charitable status would impose. Record the decision before filing or relying on that status. | Uniform methodology and no charitable status assumed. |
 | Before any public deployment | Review the pattern definitions and thresholds, focus crosswalk and wording list. Obtain legal review of the explainers, summary templates, label names and focus wording. | Use the provisional rules in Addendum 3 on synthetic fixtures. |
 | Before attributing downstream spending to an origin through pooled funds | Decide whether to enable proportional attribution and approve a registered allocation method. | Show receipts and spending separately. |
-| Before deploying the explorer publicly | Confirm per-currency thickness boundaries, distribution minimum population and mechanism thresholds. Review the terms for each daily filing feed before publishing disclosure timing. | Synthetic thresholds and edition-specific currency terciles. |
+| Before deploying the explorer publicly | Confirm per-currency thickness boundaries, the small-transfer share, distribution minimum population and mechanism thresholds. Review the terms for each daily filing feed before publishing disclosure timing. | Synthetic thresholds and edition-specific currency terciles. |
 | After watch feed uptake is reviewed | Decide whether to add email and its retention model. | Reader-chosen Atom feeds only. |
 | Before importing real individual contributions | Review eligible sources and approve keyed-code intake. | Synthetic counts. Private individuals remain unnamed. |
 

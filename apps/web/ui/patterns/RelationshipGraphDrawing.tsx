@@ -8,13 +8,14 @@ import { Text } from "@visx/text";
 import { curveLinear } from "@visx/curve";
 import { slot, componentOptions } from "../appearance";
 import { ResearchLink } from "../primitives/ResearchContent";
-import { graphLayout } from "./graphSettings";
+import { graphLayout, objectiveLines } from "./graphSettings";
 
 type Point = { x: number; y: number };
 type Destination = { href: string; accessibleName: string };
 export type DrawingNode = Destination &
   Point & {
     id: string;
+    objective?: string;
     label: string;
     anchor: boolean;
     control: "inspect-network-node" | "open-graph-node";
@@ -23,7 +24,9 @@ export type DrawingLink = Destination & {
   label: string;
   from: string;
   to: string;
+  band?: import("../../lib/queries/getDiagramTransfers").TransferMark["band"];
   amount: string | null;
+  labelWidth: number;
   labelX: number;
   labelY: number;
   points: Point[];
@@ -32,10 +35,13 @@ export type DrawingLink = Destination & {
   control: "inspect-network-edge" | "inspect-graph-edge";
 };
 
-function renderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
+function RenderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
+  const descriptionId = useId();
   return (
     <g data-node={node.id} data-muted={node.muted} {...(node.anchor ? slot("graphAnchorNode") : undefined)}>
+      {node.objective && <desc id={descriptionId}>{node.objective}</desc>}
       <ResearchLink
+        describedBy={node.objective ? descriptionId : undefined}
         control={node.control}
         href={node.href}
         accessibleName={node.accessibleName}
@@ -46,8 +52,11 @@ function renderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
           width={graphLayout.nodeWidth}
           height={graphLayout.nodeHeight}
         />
-        <Text {...componentOptions.graphNodeLabel}>{node.label}</Text>
+        <Text {...componentOptions.graphNodeLabel} y={node.objective ? -14 : 0}>{node.label}</Text>
       </ResearchLink>
+      {node.objective && <g aria-hidden="true" {...slot("diagramObjective")}>{objectiveLines(node.objective).map((line, index) =>
+          <Text key={index} textAnchor="middle" y={4 + index * 13}>{line}</Text>
+        )}</g>}
     </g>
   );
 }
@@ -55,7 +64,7 @@ function renderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
 
 function renderLink({link}: { link: DrawingLink & {onTrail:boolean; muted:boolean; marker:string} }) {
     return (
-      <g data-trail={link.onTrail} data-muted={link.muted} {...slot(link.highlighted ? "networkPathEdge" : "graphEvidenceEdge")}>
+      <g data-amount-band={link.band} data-trail={link.onTrail} data-muted={link.muted} {...slot(link.highlighted ? "networkPathEdge" : "graphEvidenceEdge")}>
         <ResearchLink
           control={link.control}
           href={link.href}
@@ -68,9 +77,14 @@ function renderLink({link}: { link: DrawingLink & {onTrail:boolean; muted:boolea
             curve={curveLinear}
             markerEnd={"url(#" + link.marker + ")"}
             strokeDasharray={
-              link.funding ? undefined : graphLayout.nonfinancialDashes
+              link.band === "undisclosed" ? graphLayout.nonfinancialDashes : link.funding ? undefined : graphLayout.nonfinancialDashes
             }
           />
+          {link.band === "undisclosed" && <LinePath {...slot("diagramUndisclosedInterior")}
+            data={link.points} x={point => point.x} y={point => point.y} curve={curveLinear}
+            strokeDasharray={graphLayout.nonfinancialDashes} />}
+          <Bar {...slot("graphLabelHitTarget")} aria-hidden="true" x={link.labelX-link.labelWidth/2}
+            y={link.labelY-graphLayout.evidenceLabel.height/2} width={link.labelWidth} height={graphLayout.evidenceLabel.height} />
           {link.amount && (
             <g {...slot("graphAmountLabel")}>
               <Text
@@ -134,7 +148,7 @@ export function RelationshipGraphDrawing({
         <Graph
           graph={{ nodes:decoratedNodes, links:decoratedLinks }}
           linkComponent={renderLink}
-          nodeComponent={renderNode}
+          nodeComponent={RenderNode}
         />
       </ScaleSVG>
     </div>

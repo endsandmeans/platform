@@ -21,7 +21,7 @@ def snapshot(conn, role="em_demo_reader"):
     try:
         results = {}
         for name in ("entity", "entity_redirect", "source", "relationship", "edge_record",
-                     "transfer", "evidence", "filing_field", "stated_objective",
+                     "transfer", "transfer_diagram_entry", "evidence", "filing_field", "stated_objective",
                      "default_anchor_ranking", "relationship_search_entry", "relationship_documentation", "data_version"):
             results[name] = conn.execute(sql.SQL("SELECT to_jsonb(r) FROM {} r ORDER BY to_jsonb(r)")
                                          .format(sql.Identifier("api", name))).fetchall()
@@ -70,6 +70,10 @@ class PublicationProjection(unittest.TestCase):
         )
         return expected
 
+    def assert_only_diagram_transfers(self, records):
+        surviving = {r["assertion_id"] for (r,) in records}
+        self.assertEqual(surviving, {uid(n) for n in range(18101, 18105)})
+
     def test_committed_withdrawal_after_refresh(self):
         # A second writer cannot change publication inputs while the snapshot
         # is being installed. Once committed, its withdrawal wins on a fresh read.
@@ -83,7 +87,7 @@ class PublicationProjection(unittest.TestCase):
             psql(decision("source", uid(101)), self.db)
             with writer(self.db) as reading:
                 self.assertFalse(reading.execute("SELECT bool_or(ready) FROM publication.state").fetchone()[0])
-                self.assertFalse(snapshot(reading)["transfer"])
+                self.assert_only_diagram_transfers(snapshot(reading)["transfer"])
                 reading.execute("SET LOCAL ROLE em_demo_reader")
                 self.assertEqual(reading.execute(
                     "SELECT count(*) FROM publication.relationship_input").fetchone()[0], 0)
@@ -116,12 +120,12 @@ class PublicationProjection(unittest.TestCase):
                     self.assertNotEqual(changed["relationship"], self.before["em_demo_reader"]["relationship"])
                     if target == 101:
                         self.assertFalse(changed["totals"])
-                        self.assertFalse(changed["transfer"])
+                        self.assert_only_diagram_transfers(changed["transfer"])
                     conn.execute(decision(kind, uid(target), "release"))
                     self.assert_rebuild_matches(conn)
             conn.execute("UPDATE core.source_terms SET flagged=true WHERE terms_key='synthetic'")
             withheld = self.assert_rebuild_matches(conn)
-            for key in ("source", "relationship", "transfer", "evidence", "totals"):
+            for key in ("source", "relationship", "transfer", "transfer_diagram_entry", "evidence", "totals"):
                 self.assertFalse(withheld[key])
             conn.rollback()
 
@@ -146,5 +150,5 @@ class PublicationProjection(unittest.TestCase):
             self.build(conn)
             conn.execute("ROLLBACK TO SAVEPOINT rebuild")
             self.assertFalse(conn.execute("SELECT bool_or(ready) FROM publication.state").fetchone()[0])
-            self.assertFalse(snapshot(conn)["transfer"])
+            self.assert_only_diagram_transfers(snapshot(conn)["transfer"])
             conn.rollback()

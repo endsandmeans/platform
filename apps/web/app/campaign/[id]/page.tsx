@@ -13,12 +13,12 @@ import { getEntityIdentifiers } from "../../../lib/queries/getEntityIdentifiers"
 import { getEntitySources } from "../../../lib/queries/getEntitySources";
 import { getEntityRelationships } from "../../../lib/queries/getEntityRelationships";
 import { getCampaignFinancialTotals } from "../../../lib/queries/getCampaignFinancialTotals";
-import { uuid } from "../../../lib/research";
+import { uuid, type Params } from "../../../lib/research";
 
 async function Page({
-  params,
+  params, searchParams,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<Params>;
 }) {
   const { id } = await params;
   if (!uuid(id)) notFound();
@@ -47,6 +47,7 @@ async function Page({
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
     <RecordProfile
+      graphParams={await searchParams}
       attributes={attributes}
       events={events}
       beneficiaries={beneficiaries}

@@ -156,7 +156,7 @@ def migrate(db=None):
 
 
 def load_demo_supplements(db):
-    for name in ("declared_campaigns.sql", "stated_objectives.sql", "recorded_outcomes.sql", "institutional_capacity.sql"):
+    for name in ("declared_campaigns.sql", "stated_objectives.sql", "recorded_outcomes.sql", "institutional_capacity.sql", "diagram_transfers.sql"):
         psql((DEMO_SQL.parent / name).read_text(), db)
 
 

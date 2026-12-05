@@ -1307,3 +1307,20 @@ li > [data-ui="CitedValue"] {
 [data-ui="RelationshipGraphDrawing"] g[data-muted="true"] rect { fill: var(--em-paper); stroke: var(--em-muted); }
 [data-ui="RelationshipGraphDrawing"] g[data-muted="true"] path { opacity: 0.4; }
 [data-ui="RelationshipGraphDrawing"] g[data-trail="true"] path { stroke: var(--em-path); }
+
+[data-slot="diagramSmallTransfers"] { padding: 0.5rem; }
+[data-slot="diagramSmallTransfers"] details { margin-block-end: 0.5rem; }
+[data-slot="diagramObjective"] { pointer-events: none; }
+[data-ui="RelationshipGraphDrawing"] [data-slot="diagramObjective"] text { font-size: 11px; font-weight: 400; }
+[data-ui="RelationshipGraphViewport"] .visx-network-link g[data-amount-band] path { stroke-width: var(--diagram-line-width); }
+[data-amount-band="small"] { --diagram-line-width: 1.5px; }
+[data-amount-band="medium"] { --diagram-line-width: 3px; }
+[data-amount-band="large"] { --diagram-line-width: 5px; }
+[data-amount-band="undisclosed"] { --diagram-line-width: 4px; }
+[data-ui="RelationshipGraphViewport"] .visx-network-link g[data-amount-band] path[data-slot="diagramUndisclosedInterior"] { stroke: var(--em-canvas); stroke-width: 1.5px; }
+
+[data-slot="graphLabelHitTarget"] { fill: transparent; pointer-events: all; }
+
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band="undisclosed"] path:first-child { stroke: var(--em-funds); }
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band][data-trail="true"] path:first-child,
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band][data-slot="networkPathEdge"] path:first-child { stroke: var(--em-path); }
