@@ -43,6 +43,23 @@ class Mechanisms(unittest.TestCase):
                 self.assertTrue(all(v[1] and v[2]>0 for v in rows.values()))
             c.rollback()
 
+    def test_watch_expenditure_inputs_follow_filing_rights(self):
+        with writer(self.db) as connection:
+            for withdrawn in (False, True):
+                if withdrawn:
+                    connection.execute(decision('source', uid(18200)))
+                connection.execute('SET LOCAL ROLE em_demo_reader')
+                filed = connection.execute('SELECT source_id FROM api.watch_expenditure_source').fetchall()
+                eligible = connection.execute("""SELECT DISTINCT d.source_id FROM api.transfer_diagram_entry d
+                    JOIN api.source s ON s.id=d.source_id WHERE s.export_allowed
+                    AND d.indicator IN ('support','oppose')""").fetchall()
+                self.assertEqual(set(filed), set(eligible))
+                self.assertEqual({str(row[0]) for row in filed}, set() if withdrawn else {uid(18200)})
+                connection.execute('RESET ROLE')
+            connection.execute('SET LOCAL ROLE em_reader')
+            self.assertEqual(connection.execute('SELECT * FROM api.watch_expenditure_source').fetchall(), [])
+            connection.rollback()
+
     def test_exact_funding_threshold_currency_and_missing_amount(self):
         with writer(self.db) as c:
             for key,payer,currency,cents in [(710,1,'GBP',8000),(711,2,'GBP',2000),

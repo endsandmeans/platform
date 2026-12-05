@@ -5,6 +5,7 @@ export const routes = {
   search: "/search",
   methodology: "/methodology",
   network: "/network",
+  watchFeed: "/api/v1/watch",
   networkExport: "/api/v1/network",
   entity: (id: string) => "/entity/" + encodeURIComponent(id),
   campaign: (id: string) => "/campaign/" + encodeURIComponent(id),

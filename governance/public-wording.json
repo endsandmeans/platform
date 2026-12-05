@@ -24,7 +24,8 @@
       "recent_formation",
       "post_election_disclosure",
       "single_source_committee",
-      "multi_step_chain"
+      "multi_step_chain",
+      "watch_publication"
     ],
     "governance/explorer-wording.json": [
       "explorerQuestionHeading",
@@ -108,7 +109,8 @@
       "mechanismHeading",
       "organizationsInScope",
       "stepUnit",
-      "shortMechanism"
+      "shortMechanism",
+      "watch"
     ]
   }
 }

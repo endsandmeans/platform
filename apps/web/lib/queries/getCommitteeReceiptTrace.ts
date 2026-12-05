@@ -8,5 +8,5 @@ export type ReceiptStep = {
 export function getCommitteeReceiptTrace(targets:string[], params:Params = {}): Promise<ReceiptStep[]> {
   if (!targets.length) return Promise.resolve([]);
   return rows<ReceiptStep>("SELECT * FROM api.committee_receipt_trace($1::uuid[],$2,$3::date,$4::date,$5,$6)",
-    [targets,...filterArgs(params)]);
+    [targets,...filterArgs(params)], "committee_receipt_trace");
 }

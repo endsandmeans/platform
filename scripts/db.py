@@ -147,16 +147,18 @@ def migrate(db=None):
     mirror(db)
     if (
         psql(
-            "SELECT EXISTS (SELECT FROM core.entity WHERE dataset='synthetic')", db
+            """SELECT EXISTS (SELECT FROM core.source_record WHERE dataset='synthetic'
+               AND publisher='Fixture register' AND source_key='ledger' AND version=1
+               AND id='00000000-0000-0000-0000-000000000065')""", db
         ).stdout.strip()
         == "t"
     ):
         psql((DEMO_SQL.parent / "entity_register.sql").read_text(), db)
-    load_demo_supplements(db)
+        load_demo_supplements(db)
 
 
 def load_demo_supplements(db):
-    for name in ("declared_campaigns.sql", "stated_objectives.sql", "recorded_outcomes.sql", "institutional_capacity.sql", "diagram_transfers.sql", "organization_registration.sql", "disclosure_clocks.sql", "filing_participants.sql"):
+    for name in ("declared_campaigns.sql", "stated_objectives.sql", "recorded_outcomes.sql", "institutional_capacity.sql", "diagram_transfers.sql", "organization_registration.sql", "disclosure_clocks.sql", "filing_participants.sql", "race_filings.sql"):
         psql((DEMO_SQL.parent / name).read_text(), db)
 
 
@@ -203,6 +205,10 @@ def reader_environment(mode):
                PGHOST="127.0.0.1" if compose() else os.environ.get("PGHOST", "localhost"),
                PGPORT=os.environ.get("EM_DB_PORT","55432") if compose() else os.environ.get("PGPORT","5432"),
                EM_MODE=mode, EM_LOCAL_SAMPLE_CONTEXT="loopback", NEXT_TELEMETRY_DISABLED="1")
+    if mode == "demo":
+        from scripts.build_watch import compiler_revision, directory
+        env["EM_WATCH_COMPILER"] = compiler_revision()
+        env["EM_WATCH_DIRECTORY"] = str(directory(database()))
     return env
 
 
@@ -224,7 +230,9 @@ if __name__ == "__main__":
     elif action == "explore":
         psql("SET SESSION AUTHORIZATION em_reader", interactive=True)
     elif action == "demo":
+        from scripts.build_watch import build
         load_demo()
+        build()
         serve("demo")
     else:
         sys.exit("Expected setup, explore or demo")

@@ -1,3 +1,4 @@
+import { WatchSubscriptions } from "../../ui/patterns/WatchSubscriptions";
 import {getMechanismLabels} from "../../lib/queries/getMechanismLabels";
 import { getParticipantDetails } from "../../lib/queries/getParticipantDetails";
 import { OfficialName } from "../../ui/primitives/OfficialName";
@@ -113,6 +114,7 @@ async function Network({
         />
       }
     >
+      {demo && <WatchSubscriptions filters={p} />}
       <NetworkEntryQuestions params={p} />
       <RelationshipFilterForm
         params={p}

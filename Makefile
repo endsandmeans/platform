@@ -77,3 +77,7 @@ test-volume:
 test-volume-projection:
 	npm run build
 	$(PROJECT_PYTHON) -m scripts.publication_projection
+
+.PHONY: watch-feeds
+watch-feeds:
+	$(PROJECT_PYTHON) -m scripts.build_watch

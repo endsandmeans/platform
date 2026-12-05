@@ -1,3 +1,5 @@
+import { getWatchSubscriptions } from "../../../lib/queries/getWatchSubscriptions";
+import { WatchSubscriptions } from "../../../ui/patterns/WatchSubscriptions";
 import { ParticipantLocators } from "../../../ui/patterns/FilingParticipants";
 import { getParticipantLocators } from "../../../lib/queries/getParticipantLocators";
 import { SourceFactClocks } from "../../../ui/patterns/DisclosureHistory";
@@ -60,6 +62,7 @@ async function Page({
     ]);
   const objectives = await getStatedObjectives("source", id, entities.map(e => e.id));
   const participantLines = await getParticipantLocators(id);
+  const subscriptions = await getWatchSubscriptions("source",id);
   const clocks = await getSourceFactClocks(id);
   const raw = (await searchParams).assertion;
   const assertion = typeof raw === "string" && raw.length <= 60 * 37 ? raw : "";
@@ -75,6 +78,7 @@ async function Page({
       lead={entities.length ? <EntityPurposes entities={entities} records={objectives.filter(o => !o.source_entry)} /> : undefined}
       description={s.source_key}
     >
+      {subscriptions.length > 0 && <WatchSubscriptions items={subscriptions} />}
       <RecordFields
         citation={sourceCitation({
           ...s,

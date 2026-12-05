@@ -64,3 +64,5 @@ rebuild from eligible originals. The synthetic fixtures contain only disposable
 codes and safe filing locators.
 
 Watch URLs carry the reader's choices. Watch and feed requests must be excluded from analytics. Operational logs must have short retention and omit private request scopes. Email and stored watchlists are deferred.
+
+Subscription URLs stay with the reader. The server keeps at most 32 rendered custom pages in memory, keyed by an edition-specific digest. A one-minute counter uses the immediate socket peer and expires in memory. Watch requests have no analytics, access log, email address or account. The deployment gate includes a separate review of proxy logging and client limits before any server becomes public.

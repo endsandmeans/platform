@@ -1,0 +1,351 @@
+"""Compile export-eligible synthetic filings in one publication snapshot."""
+import contextlib
+from datetime import datetime, timezone
+import fcntl
+import json
+import hashlib
+import re
+from pathlib import Path
+import shutil
+import sqlite3
+import subprocess
+import tempfile
+from scripts.db import ROOT, database, writer
+
+POLICY = ROOT / 'apps/web/ui/metric-registry.json'
+def compiler_revision():
+    # The static serializer and the database compiler share this format.
+    # A wording or method change must invalidate previously rendered bytes.
+    files = [
+        ROOT / 'scripts/build_watch.py', ROOT / 'scripts/render_watch.mjs',
+        ROOT / 'governance/watch-index-v1.json', ROOT / 'governance/explorer-wording.json',
+        ROOT / 'governance/public-wording.json', POLICY, ROOT / 'package-lock.json',
+        *(ROOT / 'apps/web/lib').glob('watch*.ts'),
+        *(ROOT / 'apps/web/lib/queries').glob('*Watch*.ts'),
+        ROOT / 'apps/web/lib/organizationAttributes.ts', ROOT / 'apps/web/lib/metrics.ts',
+        ROOT / 'apps/web/lib/mechanismMethods.ts', ROOT / 'apps/web/ui/brand.ts',
+        ROOT / 'apps/web/ui/format.ts', ROOT / 'apps/web/ui/navigation.ts',
+        ROOT / 'apps/web/ui/copy.ts', ROOT / 'apps/web/ui/sharedView.ts',
+        *(ROOT / 'migrations').glob('[0-9]*.sql'),
+    ]
+    digest = hashlib.sha256()
+    for path in sorted(files):
+        digest.update(str(path.relative_to(ROOT)).encode() + b'\0')
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def directory(db):
+    # The DB name is supplied by libpq, never by a request.
+    key = hashlib.sha256(db.encode()).hexdigest()[:24]
+    return ROOT / ('.scratch/watch' if db.startswith(('em_test_', 'em_volume_')) else '.local/watch') / key
+
+
+def pointers(value):
+    if isinstance(value, list):
+        for member in value:
+            yield from pointers(member)
+    elif isinstance(value, dict):
+        yield value
+
+
+def citation(row):
+    path = '/source/' + str(row['source_id'])
+    if row.get('assertion_id'):
+        path += '?assertion=' + str(row['assertion_id'])
+    if row.get('source_anchor'):
+        return path + '#' + str(row['source_anchor'])
+    if row.get('attribute_id'):
+        return path + '#attribute-entry-' + str(row['attribute_id'])
+    if row.get('objective_ordinal') is not None:
+        return path + '#objective-entry-' + str(row['objective_ordinal'])
+    return path
+
+
+def write_index(pg, dest, edition):
+    catalog = json.loads(POLICY.read_text())
+    with contextlib.closing(sqlite3.connect(dest/'records.sqlite')) as db:
+        db.executescript("""
+          PRAGMA journal_mode=OFF;
+          CREATE TABLE org(id TEXT PRIMARY KEY,name TEXT NOT NULL,kind TEXT,local_cash INTEGER NOT NULL DEFAULT 0,attributes TEXT NOT NULL DEFAULT '[]',labels TEXT NOT NULL DEFAULT '[]');
+          CREATE TABLE race(id TEXT PRIMARY KEY,name TEXT NOT NULL);
+          CREATE TABLE race_source(race TEXT,source TEXT,declaration TEXT,locator TEXT,PRIMARY KEY(race,source,declaration));
+          CREATE TABLE entry(id INTEGER PRIMARY KEY,record TEXT,source TEXT,kind TEXT,title TEXT,locator TEXT,category TEXT,first TEXT,last TEXT,updated TEXT,attribution TEXT,terms TEXT,filing_clock TEXT,release_clock TEXT);
+          CREATE TABLE member(org TEXT,entry INTEGER,PRIMARY KEY(org,entry)) WITHOUT ROWID;
+          CREATE TABLE source(id TEXT PRIMARY KEY);
+          CREATE TABLE cash(entry INTEGER PRIMARY KEY,payer TEXT,payee TEXT,amount TEXT,currency TEXT,known_payer INTEGER);
+          CREATE TABLE geography(record TEXT,place TEXT,role TEXT);
+        """)
+        documents = {
+            str(row[0]): row[1:] for row in pg.execute("""
+                SELECT id,source_key,coalesce(filed_on,published_on),retrieved_at,attribution,terms_url
+                FROM api.source WHERE dataset='synthetic' AND export_allowed ORDER BY id""")
+        }
+        clocks = {
+            str(source): filed.astimezone(timezone.utc).isoformat() if filed else period
+            for source, filed, period in pg.execute(
+                'SELECT source_id,publisher_filed_at,filing_period FROM api.filing_clock')
+            if str(source) in documents
+        }
+        permitted = set(documents)
+        db.executemany('INSERT INTO source VALUES (?)', ((id,) for id in documents))
+        released = {(str(source),fact): stamp for source,fact,stamp in pg.execute(
+            'SELECT source_id,fact_key,first_published_at FROM api.watch_release')}
+        eligible_entities = {}
+        for entity, kind, name, name_source, type_source in pg.execute("""
+            SELECT id,kind,name,name_source_id,type_source_id FROM api.entity
+            WHERE dataset='synthetic' AND kind<>'person' ORDER BY id
+        """):
+            if str(name_source) in permitted and str(type_source) in permitted:
+                eligible_entities[str(entity)] = (kind, name)
+        names = {entity: name for entity, (kind, name) in eligible_entities.items()
+                 if kind == 'organization'}
+        memberships = []
+        for entity, source in pg.execute("""
+            SELECT entity_id,source_id FROM api.entity_source
+            WHERE dataset='synthetic' ORDER BY entity_id,source_id
+        """):
+            entity, source = str(entity), str(source)
+            if entity in names:
+                if source in permitted:
+                    memberships.append((entity, source))
+                else:
+                    del names[entity]
+        safe_entities = {entity for entity, (kind, _) in eligible_entities.items()
+                         if kind != 'organization' or entity in names}
+        identifiers = {}
+        for entity, namespace, identifier, source in pg.execute("""
+            SELECT entity_id,namespace,identifier,source_id FROM api.entity_identifier
+            ORDER BY entity_id,namespace,identifier,source_id
+        """):
+            if str(entity) in names and str(source) in permitted:
+                identifiers.setdefault(str(entity), set()).add((namespace, identifier))
+        for entity, name in names.items():
+            parts = [namespace + ' ' + identifier for namespace, identifier
+                     in sorted(identifiers.get(entity, ()))]
+            db.execute('INSERT INTO org(id,name) VALUES (?,?)',
+                       (entity, ' · '.join([name, *parts])))
+        for race,name,source,declaration,locator in pg.execute("SELECT * FROM api.race_filing ORDER BY race_id,declaration_source,locator"):
+            db.execute('INSERT OR IGNORE INTO race VALUES (?,?)',(str(race),name))
+            db.execute('INSERT OR IGNORE INTO race_source VALUES (?,?,?,?)',(str(race),str(source),str(declaration),locator))
+        safe_assertions = set()
+
+        def add(record, source_id, fact, title, locator, members, category=None, first=None, last=None):
+            source = str(source_id)
+            if source not in documents:
+                return
+            key, filed, retrieved, attribution, terms = documents[source]
+            release = released.get((source, fact))
+            # Atom requires an update instant. Show the separate filing and
+            # publication clocks explicitly, including missing receipts.
+            stamp = (release or retrieved).astimezone(timezone.utc).isoformat().replace('+00:00','Z')
+            start = (first or last) if category is not None else filed
+            end = (last or first) if category is not None else filed
+            row = db.execute('INSERT INTO entry VALUES (NULL,?,?,?,?,?,?,?,?,?,?,?,?,?)', (
+                str(record),source,fact,title or key,locator,category,
+                str(start) if start else None, str(end) if end else None,
+                stamp,attribution,terms,clocks.get(source),release.isoformat() if release else None)).lastrowid
+            db.executemany('INSERT OR IGNORE INTO member VALUES (?,?)',
+                           [(id,row) for id in sorted({str(m) for m in members}) if id in names])
+
+        for source, (key, *_) in documents.items():
+            add(source,source,'source',key,key,[])
+        with pg.cursor(name='watch_records') as records:
+            records.itersize = 2048
+            records.execute('SELECT id,subject,object,predicate,source_id,locator,date_from,date_to FROM api.watch_relationship ORDER BY id')
+            for id,subject,obj,predicate,source,locator,first,last in records:
+                if str(subject) in safe_entities and str(obj) in safe_entities and str(source) in permitted:
+                    safe_assertions.add(str(id))
+                    add(id,source,'assertion/'+str(id),documents[str(source)][0]+' · '+locator,
+                        locator,[subject,obj],predicate,first,last)
+        with pg.cursor(name='watch_fields') as fields:
+            fields.itersize = 2048
+            fields.execute("""SELECT id,entity_id,source_id,locator,value FROM api.entity_attribute
+                WHERE classification='documented' AND is_current AND attribute IN ('name','type','registration_detail','stated_mission')
+                ORDER BY id""")
+            for id,org,source,locator,value in fields:
+                if str(org) in names:
+                    add(id,source,'attribute/'+str(id),value,locator,[org])
+        for org,source,fact,title,locator in pg.execute("""SELECT entity_id,source_id,fact_key,value,locator
+            FROM api.typed_disclosure_entry WHERE is_current ORDER BY source_id,fact_key,entity_id"""):
+            if str(org) in names:
+                add(org,source,fact,title,locator,[org])
+        for org,source,line,participant,role in pg.execute("""SELECT committee_id,source_id,line_no,organization_id,role
+            FROM api.participant_locator ORDER BY source_id,line_no"""):
+            if str(org) in names:
+                add(org,source,'participant/'+str(line),role,'participant-line-'+str(line),[org,participant])
+        for org,source,line,namespace,identifier in pg.execute("""SELECT entity_id,source_id,line_no,namespace,identifier
+            FROM api.identifier_locator ORDER BY source_id,line_no"""):
+            if str(org) in names:
+                add(org,source,'identifier/'+str(line),namespace+' '+identifier,'participant-line-'+str(line),[org])
+        db.execute('CREATE INDEX entry_source ON entry(source,kind)')
+        db.execute("""INSERT OR IGNORE INTO member SELECT m.org,filing.id FROM member m
+            JOIN entry item ON item.id=m.entry JOIN entry filing ON filing.source=item.source AND filing.kind='source'""")
+        source_entries = dict(db.execute("SELECT source,id FROM entry WHERE kind='source'"))
+        db.executemany('INSERT OR IGNORE INTO member VALUES (?,?)',
+            ((entity, source_entries[source]) for entity, source in memberships if entity in names))
+        db.executemany('INSERT INTO geography VALUES (?,?,?)',[(str(r),str(p),role) for r,p,role in pg.execute('SELECT assertion_id,place_id,role FROM api.place ORDER BY assertion_id,place_id,role') if str(r) in safe_assertions])
+        def safe(e):
+            cites=list(pointers(e))
+            return cites and all(str(p.get('source_id')) in permitted and
+               (not p.get('assertion_id') or str(p['assertion_id']) in safe_assertions) for p in cites)
+        # Reuse the profile computation. Preserve field-level withholding when
+        # the evidence needed for a calculated value is ineligible for export.
+        if names:
+            # Some organizations have neither a peer jurisdiction nor a
+            # committee-specific measure. Their scoped strip depends only on
+            # their own documented receipts and spending. A missing export
+            # permission anywhere on that ledger requires the canonical path.
+            local_cash = set(names)
+            db.execute('CREATE INDEX entry_record ON entry(record)')
+            with pg.cursor(name='watch_cash') as postings:
+                postings.itersize = 2048
+                postings.execute("""SELECT assertion_id,payer,payee,amount::text,currency
+                  FROM api.scoped_org_transfers(NULL,NULL,NULL,NULL,NULL) ORDER BY assertion_id""")
+                for assertion, payer, payee, amount, currency in postings:
+                    if str(assertion) not in safe_assertions:
+                        local_cash.difference_update((str(payer),str(payee)))
+                        continue
+                    db.execute("""INSERT INTO cash
+                       SELECT id,?,?,?,?,? FROM entry WHERE record=? AND kind=?""",
+                       (str(payer),str(payee),amount,currency,int(str(payer) in names),
+                        str(assertion),'assertion/'+str(assertion)))
+            registry=catalog['organization_attributes']['2']['parameters']
+            kinds={}; attrs={}
+            with pg.cursor(name='watch_attributes') as comparison:
+                comparison.itersize = 128
+                comparison.execute("""SELECT entity_id,org_class,jurisdiction,fact,unit,value,population,placement,quartiles,evidence
+                FROM api.organization_comparison(%s::uuid[],NULL,NULL,NULL,NULL,NULL)""",(list(names),))
+                for id,kind,jurisdiction,fact,unit,value,n,position,quartiles,e in comparison:
+                    id=str(id);kinds[id]=kind
+                    if kind == 'committee' or jurisdiction or fact == 'shared_infrastructure':
+                        local_cash.discard(id)
+                    if fact in registry['rows'] and safe(e):
+                        attrs.setdefault(id,[]).append(dict(fact=fact,unit=unit,value=value,sources=[citation(next(pointers(e)))],population=int(n),jurisdiction=jurisdiction,
+                          placement=str(position) if position is not None else None,quartiles=[str(v) for v in quartiles] if quartiles else None))
+            # A same-scope percentile is exportable only when its complete
+            # measured peer group also passed the filing-rights checks.
+            from collections import Counter
+            def peer_key(org, row):
+                return kinds[org], row['jurisdiction'], row['fact'], row['unit']
+            eligible_peers = Counter(peer_key(org,row) for org,items in attrs.items()
+                                     for row in items if row['placement'] is not None)
+            for org, items in attrs.items():
+                for row in items:
+                    if row['placement'] is not None and eligible_peers[peer_key(org,row)] != row['population']:
+                        row.update(placement=None,quartiles=None,population=0)
+            labels = {}
+            # Three labels require a committee. The remaining chain label
+            # requires an expenditure with a filed support/oppose indicator.
+            # The absence of both inputs proves there are no eligible labels.
+            if 'committee' in kinds.values() or pg.execute("""
+                SELECT EXISTS (SELECT FROM api.watch_expenditure_source)
+            """).fetchone()[0]:
+                thresholds = [
+                    catalog[method]['1']['parameters'][parameter]
+                    for method, parameter in (
+                        ('recent_formation', 'maximumDays'),
+                        ('single_source_committee', 'minimumPercent'),
+                        ('multi_step_chain', 'minimumSteps'),
+                        ('post_election_disclosure', 'minimumDaysAfter'),
+                    )
+                ]
+                for entity, method, unit, value, evidence, _ in pg.execute("""
+                    SELECT * FROM api.organization_mechanisms(
+                        NULL,NULL,NULL,NULL,NULL,NULL,%s,%s,%s,%s)
+                """, thresholds):
+                    entity = str(entity)
+                    local_cash.discard(entity)
+                    if safe(evidence):
+                        labels.setdefault(entity, []).append({
+                            'method': method, 'unit': unit, 'value': value,
+                            'sources': [citation(next(pointers(evidence)))],
+                        })
+            db.executemany('UPDATE org SET local_cash=1 WHERE id=?', ((id,) for id in sorted(local_cash)))
+            db.executemany('UPDATE org SET kind=?,attributes=?,labels=? WHERE id=?',[(kinds.get(id,'organization'),json.dumps(attrs.get(id,[])),json.dumps(labels.get(id,[])),id) for id in names])
+        db.executescript("""
+          CREATE INDEX IF NOT EXISTS entry_record ON entry(record);
+          CREATE INDEX entry_order ON entry(updated DESC,source,kind);
+          CREATE INDEX entry_category ON entry(category,updated DESC);
+          CREATE INDEX geo_scope ON geography(place,role,record);
+          CREATE INDEX geo_record ON geography(record,place,role);
+          CREATE INDEX entry_members ON member(entry,org);
+          ANALYZE;
+        """)
+        db.commit()
+        # Filing coverage has day precision. A month or year alone cannot
+        # establish the last day a filing was current.
+        days = [clock[:10] for clock in clocks.values() if clock and
+                re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}(?:T.*)?', clock)]
+        return max(days, default=None)
+
+
+def build(db=None):
+    db=db or database(); base=directory(db);base.mkdir(mode=0o700,parents=True,exist_ok=True)
+    with (base/'build.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        with writer(db) as c:
+            c.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+            # The reader views can expand to large joins. Bound temporary sort
+            # space for the whole writer connection, including nested plans.
+            # Allow larger offline sorts on roomy hosts without exhausting a
+            # shared volume. PostgreSQL expresses temp_file_limit in KiB.
+            temporary_kib = max(1, min(6 * 1024**2, shutil.disk_usage(base).free // (8 * 1024)))
+            c.execute("SELECT set_config('temp_file_limit',%s,true)", (str(temporary_kib),))
+            c.execute("SET LOCAL max_parallel_workers_per_gather=0")
+            c.execute("SET LOCAL work_mem='32MB'")
+            c.execute("SET LOCAL jit=off")
+            c.execute("SET LOCAL cursor_tuple_fraction=1")
+            c.execute("SET LOCAL enable_nestloop=off")
+            # The barrier views underestimate both the entity and filing sets.
+            # Joining each to its attribute first avoids a cross product of
+            # unrelated organizations and documents on a full edition scan.
+            c.execute("SET LOCAL join_collapse_limit=1")
+            c.execute("SET LOCAL from_collapse_limit=1")
+            c.execute('SET LOCAL ROLE em_demo_reader')
+            c.execute("SET LOCAL statement_timeout='0'")
+            instance,snapshot=c.execute("SELECT id::text,pg_current_snapshot()::text FROM api.watch_instance").fetchone()
+            pointer=base/'current.json'
+            prior=json.loads(pointer.read_text()) if pointer.exists() else None
+            compiler = compiler_revision()
+            if prior and prior.get('compiler') == compiler and prior.get('revision'):
+                prior_directory = base / (prior['instance'] + '-' + prior['edition'] + '-' + prior['revision'])
+                if (prior_directory/'edition.json').is_file() and c.execute(
+                    'SELECT api.watch_snapshot_current(%s,%s)', (prior['instance'],prior['snapshot'])
+                ).fetchone()[0]:
+                    return prior['edition'], False
+            edition, = c.execute("SELECT data_version FROM api.data_version WHERE dataset='synthetic'").fetchone()
+            staging = Path(tempfile.mkdtemp(dir=base,prefix='.building-'))
+            try:
+                coverage = write_index(c, staging, edition)
+                # Export eligibility can change without changing the published
+                # filing bytes. Check the admitted feed content before reusing
+                # any files, even when the canonical research edition matches.
+                with (staging/'records.sqlite').open('rb') as index:
+                    revision = hashlib.sha256(compiler.encode() + hashlib.file_digest(index,'sha256').digest()).hexdigest()
+                final = base / (instance + '-' + edition + '-' + revision)
+                generated = not final.is_dir()
+                if generated:
+                    now = datetime.now(timezone.utc)
+                    meta = dict(edition=edition, revision=revision, coverage=coverage, day=now.date().isoformat(),
+                                updated=now.isoformat().replace('+00:00','Z'))
+                    (staging/'edition.json').write_text(json.dumps(meta))
+                    subprocess.run(['node','--import','tsx','scripts/render_watch.mjs',str(staging)],cwd=ROOT,check=True)
+                    staging.rename(final)
+            finally:
+                if staging.exists():
+                    shutil.rmtree(staging)
+            receipt = dict(instance=instance,snapshot=snapshot,edition=edition,revision=revision,compiler=compiler)
+        temp=base/'current.tmp';temp.write_text(json.dumps(receipt));temp.replace(pointer)
+        # An open old reader may finish on its prior snapshot. Keep the latest
+        # and immediately preceding directory until the next successful build.
+        keep={final.name}
+        if prior and prior.get('revision'):
+            keep.add(prior['instance']+'-'+prior['edition']+'-'+prior['revision'])
+        for path in base.iterdir():
+            if path.is_dir() and path.name not in keep and re.fullmatch(r'[0-9a-f-]{36}-em1-[0-9a-f]{24}(?:-[0-9a-f]{64})?',path.name):shutil.rmtree(path)
+        return edition,generated
+
+if __name__=='__main__':
+    edition,changed=build()
+    print(edition,'generated' if changed else 'current')

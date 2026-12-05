@@ -1,6 +1,7 @@
 """Rebuild and time four production HTTP routes against a disposable synthetic database."""
 
 import argparse
+from decimal import Decimal
 import hashlib
 import json
 import os
@@ -11,7 +12,9 @@ import subprocess
 import sys
 import time
 from urllib.error import HTTPError, URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+from urllib.parse import parse_qs, urlsplit
+from xml.etree import ElementTree as ET
 from uuid import UUID, uuid4
 
 from ingestion.staging import copy_batch
@@ -32,6 +35,104 @@ CASES = (
     ("depth-two", f"/network?focus={FOCUS}&depth=2", 2, "/evidence/"),
 )
 
+RACE = str(UUID(hashlib.md5(b"volume-contest", usedforsecurity=False).hexdigest()))
+FEED_CASES = (
+    ("organization-feed", "/api/v1/watch?organization=" + FOCUS, 2),
+    ("race-feed", "/api/v1/watch?race=" + RACE, 2),
+    ("filter-feed", "/api/v1/watch?category=funds&from=2024-01-01", 2),
+    ("filter-day-feed", "/api/v1/watch?category=funds&from=2024-06-12&to=2024-06-12", 2),
+)
+
+
+def verify_filter_filing(db, path, tree, namespaces):
+    """Compare a displayed filing line and both financial rows to the input records."""
+    filters = parse_qs(urlsplit(path).query)
+    if "category" not in filters:
+        return
+    entry = tree.find("a:entry", namespaces)
+    href = urlsplit(entry.find("a:link", namespaces).get("href"))
+    source = href.path.split("/")[-1]
+    assertion = parse_qs(href.query)["assertion"][0]
+    xhtml = "{http://www.w3.org/1999/xhtml}"
+    contents = list(entry.find("a:summary", namespaces)[0])
+    labels = json.loads((ROOT / "governance/explorer-wording.json").read_text())["organizationAttributeLabels"]
+    first, last = (filters.get(key, [None])[0] for key in ("from","to"))
+    with writer(db) as connection:
+        filing = connection.execute("""
+            SELECT a.locator,s.original->'lines',t.amount,t.currency,t.booked_on FROM core.assertion a
+            JOIN core.source_record s ON (s.dataset,s.id)=(a.dataset,a.source_id)
+            JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+            WHERE a.dataset='synthetic' AND a.id=%s AND s.id=%s
+        """,(assertion,source)).fetchone()
+        if not filing or not re.fullmatch(r"lines\[\d+\]",filing[0]):
+            raise ValueError("Displayed assertion has no original filing line")
+        line = filing[1][int(filing[0][6:-1])]
+        if (Decimal(str(line["amount"])), line["currency"], line["date"]) != (
+            filing[2], filing[3], filing[4].isoformat()
+        ):
+            raise ValueError("The ledger item differs from the cited original filing")
+        if (first and line["date"] < first) or (last and line["date"] > last):
+            raise ValueError("Displayed filing date is outside the selected scope")
+        compared = set()
+        for part in contents:
+            if part.tag == xhtml + "h3":
+                org = urlsplit(part.find(xhtml + "a").get("href")).path.split("/")[-1]
+                compared.add(org)
+            if part.tag != xhtml + "dl":
+                continue
+            fields = list(part)
+            values = {key.text:(value.text or "").strip() for key,value in zip(fields[::2],fields[1::2])}
+            for measure,endpoint in [("spending","subject"),("receipts","object")]:
+                # These are fixed input columns of this authored, fully accepted
+                # corpus. The control reads the original stored decimal amount.
+                total = connection.execute(f"""
+                    SELECT sum(t.amount) FROM core.assertion a JOIN core.transfer t
+                      ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+                    WHERE a.dataset='synthetic' AND a.{endpoint}=%s AND t.currency='USD'
+                      AND (%s::date IS NULL OR t.booked_on>=%s) AND (%s::date IS NULL OR t.booked_on<=%s)
+                """,(org,first,first,last,last)).fetchone()[0]
+                number = re.match(r"([0-9,.-]+) USD",values[labels[measure]])
+                if (Decimal(number[1].replace(",","")) if number else None) != total:
+                    raise ValueError(f"Scoped {measure} differs from the original ledger")
+        if compared != {line["payer"],line["payee"]}:
+            raise ValueError("Feed attributes differ from the two filed organizations")
+
+
+def timed_feed(base, path, budget, db=None):
+    attempts = []
+    ns = {"a": "http://www.w3.org/2005/Atom", "em": "urn:endsandmeans:watch:v1"}
+    for _ in range(4):
+        start = time.monotonic()
+        try:
+            with urlopen(base + path, timeout=15) as response:
+                body = response.read()
+                seconds = time.monotonic() - start
+                tag = response.headers["ETag"]
+            tree = ET.fromstring(body)
+            entries = tree.findall("a:entry", ns)
+            if not tag or tree.find("em:edition", ns) is None or not entries:
+                raise ValueError("Missing edition, ETag or filing")
+            if not all(e.find("a:link", ns).get("href").startswith("/source/") for e in entries):
+                raise ValueError("Missing filing link")
+            if db and not attempts:
+                verify_filter_filing(db,path,tree,ns)
+            if "organization=" in path and NAME.encode() not in body:
+                raise ValueError("Expected organization missing")
+            try:
+                with urlopen(Request(base + path, headers={"If-None-Match": tag}), timeout=15):
+                    raise ValueError("Missing conditional response")
+            except HTTPError as response:
+                if response.code != 304:
+                    raise
+            error = None
+        except (OSError, HTTPError, ValueError, ET.ParseError) as exc:
+            seconds = time.monotonic() - start
+            error = str(exc)
+        attempts.append({"seconds": round(seconds, 3), "error": error})
+        print(path, attempts[-1], flush=True)
+    return {"budget_seconds": budget, "warmup": attempts[0], "timed": attempts[1:],
+            "pass": attempts[0]["error"] is None and all(a["error"] is None and a["seconds"] <= budget for a in attempts[1:])}
+
 
 def owned_database():
     db = STATE.read_text().strip()
@@ -43,7 +144,23 @@ def owned_database():
 def cleanup():
     db = owned_database()
     psql("DROP DATABASE IF EXISTS " + db, "postgres")
+    from scripts.build_watch import directory
+    import shutil
+    if directory(db).exists():
+        shutil.rmtree(directory(db))
     STATE.unlink()
+
+
+def verify_volume_counts(db):
+    counts = psql(
+        """SELECT (SELECT count(*) FROM core.entity),(SELECT count(*) FROM core.source_record),
+        (SELECT count(*) FROM core.assertion),(SELECT count(*) FROM core.transfer),
+        (SELECT count(*) FROM core.claim_review WHERE decision='accept' AND assertion_id IS NOT NULL)""",
+        db,
+    ).stdout.strip()
+    if counts != "20000|120000|1000000|1000000|1000000":
+        raise RuntimeError("Unexpected synthetic corpus counts: " + counts)
+    print(counts, flush=True)
 
 
 def prepare():
@@ -70,15 +187,7 @@ def prepare():
                 )
             print(f"Generated {last:,} of 1,000,000 transfers", flush=True)
         psql("ANALYZE", db)
-        counts = psql(
-            """SELECT (SELECT count(*) FROM core.entity),(SELECT count(*) FROM core.source_record),
-            (SELECT count(*) FROM core.assertion),(SELECT count(*) FROM core.transfer),
-            (SELECT count(*) FROM core.claim_review WHERE decision='accept' AND assertion_id IS NOT NULL)""",
-            db,
-        ).stdout.strip()
-        if counts != "20000|120000|1000000|1000000|1000000":
-            raise RuntimeError("Unexpected synthetic corpus counts: " + counts)
-        print(counts, flush=True)
+        verify_volume_counts(db)
     except BaseException:
         cleanup()
         raise
@@ -124,8 +233,24 @@ def timed_case(base, title, path, budget, target):
     }
 
 
-def measure(*, verify_reader=None):
+def measure(*, verify_reader=None, feeds_only=False):
     db = owned_database()
+    from scripts.build_watch import build, directory
+    compiler = None
+    if feeds_only:
+        verify_volume_counts(db)
+        start = time.monotonic()
+        edition, generated = build(db)
+        elapsed = time.monotonic() - start
+        root = directory(db)
+        receipt = json.loads((root / "current.json").read_text())
+        published = root / "-".join(receipt[key] for key in ("instance", "edition", "revision"))
+        compiler = {"edition": edition, "generated": generated, "seconds": round(elapsed, 3),
+                    "index_bytes": (published / "records.sqlite").stat().st_size}
+        for kind in ("organization", "race"):
+            files = list((published / kind).glob("*.atom.gz"))
+            compiler[kind] = {"files": len(files), "bytes": sum(path.stat().st_size for path in files)}
+        print("Feed edition", compiler, flush=True)
     size = psql(
         """SELECT json_build_object('database_bytes',pg_database_size(current_database()),
         'raw_field_bytes',(SELECT sum(pg_column_size(original)) FROM core.source_record),'core_tables',
@@ -134,6 +259,8 @@ def measure(*, verify_reader=None):
         db,
     )
     report = {"storage": json.loads(size.stdout), "routes": {}}
+    if compiler:
+        report["compiler"] = compiler
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -153,8 +280,11 @@ def measure(*, verify_reader=None):
         )
         try:
             server_ready(base, server)
-            for title, path, budget, target in CASES:
+            for title, path, budget, target in (() if feeds_only else CASES):
                 report["routes"][title] = timed_case(base, title, path, budget, target)
+                report_path.write_text(json.dumps(report, indent=2))
+            for title, path, budget in (FEED_CASES if feeds_only else ()):
+                report["routes"][title] = timed_feed(base, path, budget, db)
                 report_path.write_text(json.dumps(report, indent=2))
             if verify_reader is not None:
                 verify_reader(base)
@@ -167,17 +297,21 @@ def measure(*, verify_reader=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run"])
+    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds"])
     action = parser.parse_args().action
     if action == "cleanup":
         cleanup()
     elif action == "prepare":
         prepare()
+    elif action == "feeds":
+        sys.exit(0 if measure(feeds_only=True) else 1)
     elif action == "measure":
         sys.exit(0 if measure() else 1)
     else:
         prepare()
         try:
-            sys.exit(0 if measure() else 1)
+            reader_ok = measure()
+            feeds_ok = measure(feeds_only=True)
+            sys.exit(0 if reader_ok and feeds_ok else 1)
         finally:
             cleanup()

@@ -86,5 +86,8 @@
   "open-infrastructure-organization": "ui/patterns/FilingParticipants.tsx",
   "open-sharing-committee": "ui/patterns/FilingParticipants.tsx",
   "open-mechanism-explainer": "ui/patterns/MechanismLabels.tsx",
-  "open-graph-mechanism-explainer": "ui/patterns/MechanismLabels.tsx"
+  "open-graph-mechanism-explainer": "ui/patterns/MechanismLabels.tsx",
+  "subscribe-filing-filter": "ui/patterns/WatchSubscriptions.tsx",
+  "subscribe-filing-scope": "ui/patterns/WatchSubscriptions.tsx",
+  "inspect-contest-assignment": "ui/patterns/WatchSubscriptions.tsx"
 }

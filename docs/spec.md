@@ -822,6 +822,8 @@ Historical comparisons admit each fact only after its filing and independent sit
 
 Show each shared item’s committee list and edition-wide prevalence, the contributor overlap and the original filing lines behind each amount. Use the identifier in its publisher namespace beside organization names. [Supplement §13] [Supplement §14]
 
+Organizations with export-eligible evidence offer a subscription link. A cited contest assignment offers the same subscription for that contest. Registered relationship filters form shareable subscription URLs. [Supplement §12]
+
 # 15. CAMPAIGN PROFILE PAGES
 
 Every explicitly source-declared campaign should have a permanent, shareable page with the declaring source. Shared activity or funding alone cannot establish a campaign. Objectives require an exact source quotation or a publisher-assigned code and its definition. Outcomes are dated official events. A beneficiary requires a cited source statement. Showing an outcome alongside financial activity establishes timing only.
@@ -1786,7 +1788,7 @@ Do not make building a comprehensive public API a prerequisite for delivering th
 
 ---
 
-Atom feeds cover a reader-selected organization, race or registered filter scope. Apply identical triggers to every new filing or record. A feed may give time remaining to an official date. Organization and race feeds are built per edition, custom scopes use canonical filters and edition caching, and requests support conditional reads and client rate limits. Use URL-local choices, short-lived logs and no request analytics, accounts or email. [Supplement §12]
+Atom feeds cover a reader-selected organization, race or registered filter scope. Apply identical triggers to every new filing or record. A feed may give time remaining to an official date. Organization and race feeds are built per edition, custom scopes use canonical filters and edition caching, and requests support conditional reads and client rate limits. Use URL-local choices, short-lived logs and no request analytics, accounts or email. Use a separate immutable file for each eligible organization and explicitly sourced contest. Every response, including a conditional read, must verify the edition is current. Each entry carries its filing locator, rights, standardized attributes and versioned methodology. Validate a separate digest of the export-eligible feed content so a change in filing rights cannot reuse an older file under the same research edition. [Supplement §12]
 
 # 33. TESTING REQUIREMENTS
 

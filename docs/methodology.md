@@ -192,3 +192,13 @@ Each badge opens the versioned method. The attribute table supplies the measured
 | Multi-step chain | Three dated payment steps pass through four distinct organizations in one currency and end in an expenditure carrying filed support or oppose. Tied dates are eligible. The example links establish a path, not the allocation of pooled money. |
 
 The edition covers only collected records. The date of a filing cannot establish the reason for spending. Review these thresholds before public deployment.
+
+## Reader-chosen filing subscriptions
+
+Organization feeds include eligible filings and records involving the selected organization. Contest membership requires an explicit filing assignment in an admitted publisher record. A saved filter accepts category, geographic role, place identifier and date bounds, in the order set by the shared filter registry. Each item links to its source locator. Its organization strip identifies the comparison scope, method and label versions, day and edition.
+
+Ten entries appear per page in descending update time with ties broken by source identifier and record key. The next link reaches older entries. Entry update time uses the recorded first site release when available and otherwise the retrieval time. A retrieval time cannot establish a first filing or first site release. All organizations and contests use the same order and publication rules.
+
+The CLI builds organization and contest subscription files once for each published feed edition. The feed identifies the research edition and a separate digest of its export-eligible records. A changed source association can remove an organization from feeds even when its filing bytes are unchanged. Custom pages share a bounded memory cache. The reader checks the publication snapshot before honoring a conditional request. A withdrawal invalidates a previous ETag. During a rebuild, the reader returns HTTP 503 with a retry interval. Only the synthetic reader serves feeds. [Atom format](https://www.rfc-editor.org/rfc/rfc4287.html)
+
+Filing items show publisher and first site publication clocks separately. An unknown release clock stays unknown. The displayed coverage day is the latest eligible exact filing day. For a scoped cash strip, the reader uses the same admitted transfer lines, validates all filing rights, and sums decimal amounts within the original currency. It uses the full comparison for a committee, a recorded peer jurisdiction, shared infrastructure or relevant chain evidence. The organization link and scoped evidence link open the records behind the displayed values.

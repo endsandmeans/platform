@@ -139,6 +139,18 @@
       "version": 1,
       "owner": "migrations/068_mechanism_labels.sql",
       "rule": "Use exact filing days, original-currency receipt shares and dated distinct-organization paths to a filed expenditure. Apply the same registered thresholds to all eligible records. Return source locators and scope counts."
+    },
+    {
+      "id": "synthetic-watch-publication",
+      "version": 1,
+      "owner": "scripts/build_watch.py",
+      "rule": "Compile the export-eligible reader under one database snapshot. Apply the registered attribute and mechanism methods, exact contest assignments and publication ordering uniformly. Invalidate the edition on a committed input change."
+    },
+    {
+      "id": "scoped-watch-cash",
+      "version": 1,
+      "owner": "apps/web/lib/queries/getScopedWatchPage.ts",
+      "rule": "Use admitted receipt and spending lines in the selected period, category and geographic role. Sum exact decimals per currency. Require all amounts for a sum and nonnegative amounts from identified payers for a donor share. Return to the full organization comparison when a peer, participant, committee method or ineligible filing could affect the result."
     }
   ],
   "reviewed_runtime_packages": [

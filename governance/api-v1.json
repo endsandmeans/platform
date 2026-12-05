@@ -27,7 +27,8 @@
     "read_entity_redirects()": "SETOF api.permitted_entity_redirect",
     "render_tokens(parts jsonb, fields jsonb)": "text",
     "scoped_org_transfers(filter_category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(assertion_id uuid, payer uuid, payee uuid, amount numeric, currency text, booked_on date, source_id uuid)",
-    "walk(start_id uuid, depth_limit integer DEFAULT 2)": "TABLE(entity_path uuid[], edge_path uuid[])"
+    "walk(start_id uuid, depth_limit integer DEFAULT 2)": "TABLE(entity_path uuid[], edge_path uuid[])",
+    "watch_snapshot_current(instance_id uuid, built_snapshot pg_snapshot)": "boolean"
   },
   "major": 1,
   "schema": "api",
@@ -133,6 +134,18 @@
       "publisher_filed_at timestamp with time zone",
       "filing_period text",
       "first_published_at timestamp with time zone"
+    ],
+    "documented_transfer_scope": [
+      "assertion_id uuid",
+      "payer uuid",
+      "payee uuid",
+      "amount numeric",
+      "currency text",
+      "booked_on date",
+      "source_id uuid",
+      "predicate text",
+      "first_period text",
+      "last_period text"
     ],
     "edge_record": [
       "dataset text",
@@ -336,6 +349,13 @@
       "fact_key text",
       "locator text"
     ],
+    "race_filing": [
+      "race_id uuid",
+      "race_name text",
+      "source_id uuid",
+      "declaration_source uuid",
+      "locator text"
+    ],
     "recorded_outcome": [
       "dataset text",
       "entity_id uuid",
@@ -517,6 +537,31 @@
     ],
     "unreconciled_assertion": [
       "id uuid"
+    ],
+    "watch_expenditure_source": [
+      "source_id uuid"
+    ],
+    "watch_instance": [
+      "id uuid"
+    ],
+    "watch_organization": [
+      "id uuid",
+      "name text"
+    ],
+    "watch_relationship": [
+      "id uuid",
+      "subject uuid",
+      "object uuid",
+      "predicate text",
+      "source_id uuid",
+      "locator text",
+      "date_from date",
+      "date_to date"
+    ],
+    "watch_release": [
+      "source_id uuid",
+      "fact_key text",
+      "first_published_at timestamp with time zone"
     ]
   }
 }

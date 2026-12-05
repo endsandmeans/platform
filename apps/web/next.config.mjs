@@ -1,5 +1,6 @@
 export default {
   sassOptions: { quietDeps: true, silenceDeprecations: ["import"] },
+  logging: { incomingRequests: { ignore: [/^\/api\/v1\/watch(?:[/?]|$)/] } },
   poweredByHeader: false,
   devIndicators: false,
   async headers() {

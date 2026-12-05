@@ -47,5 +47,9 @@
   "getParticipantDetails": "lib/queries/getParticipantDetails.ts",
   "getParticipantLocators": "lib/queries/getParticipantLocators.ts",
   "getPageIdentifiers": "lib/queries/getPageIdentifiers.ts",
-  "getMechanismLabels": "lib/queries/getMechanismLabels.ts"
+  "getMechanismLabels": "lib/queries/getMechanismLabels.ts",
+  "getWatchEdition": "lib/queries/getWatchEdition.ts",
+  "getWatchRecords": "lib/queries/getWatchRecords.ts",
+  "getScopedWatchPage": "lib/queries/getScopedWatchPage.ts",
+  "getWatchSubscriptions": "lib/queries/getWatchSubscriptions.ts"
 }

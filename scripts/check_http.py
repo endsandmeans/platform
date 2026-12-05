@@ -14,6 +14,8 @@ from scripts.db import ROOT, load_demo, migrate, psql
 from tests.http_flow import check
 from tests.suppression_flow import check_suppression
 from tests.resolution_flow import check_resolution
+from tests.watch_flow import check_watch, request as watch_request
+from scripts.build_watch import build as build_watch, directory as watch_directory
 from tests.participant_flow import check_participants
 from tests.person_flow import check_people
 from tests.reconciliation_flow import check_reconciliation
@@ -32,6 +34,8 @@ def run(mode, db=None):
     # Fail only this spawned process's DB connection. The other readers stay live.
     if unavailable:
         environment.update(PGPORT="1", EM_DB_PORT="1")
+    if mode == "demo" and db:
+        build_watch(db)
     with (ROOT/".scratch"/f"http-{mode}.log").open("w") as log:
         server=subprocess.Popen([sys.executable,"-c",f'from scripts.db import serve; serve("{reader}","start")'],
             env=environment,start_new_session=True,stdout=log,stderr=log)
@@ -50,6 +54,8 @@ def run(mode, db=None):
                     time.sleep(.2)
             else:
                 raise RuntimeError(f"Server startup timed out. See {log.name}")
+            if mode == "public":
+                assert watch_request(base,"")[0] == 404
             if not unavailable:
                 check(base,mode=="demo",False)
             subprocess.run(["npm","run","test:browser"],cwd=ROOT,check=True,
@@ -60,6 +66,8 @@ def run(mode, db=None):
                 check_resolution(base,db)
                 check_people(base,db)
                 check_participants(base,db,log.name)
+                check_watch(base,db,log.name)
+                print("Synthetic watch publication, conditional requests, withdrawal and peer limits passed")
         finally:
             if server.poll() is None:
                 os.killpg(server.pid,signal.SIGTERM)
@@ -79,4 +87,7 @@ if __name__=="__main__":
         run("demo",db)
     finally:
         psql("DROP DATABASE "+db,"postgres")
+        import shutil
+        if watch_directory(db).exists():
+            shutil.rmtree(watch_directory(db))
     run("unavailable")

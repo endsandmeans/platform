@@ -118,5 +118,28 @@
     "post_election_disclosure": "Donors filed after election",
     "single_source_committee": "Single-source committee",
     "multi_step_chain": "Multi-step chain"
+  },
+  "watch": {
+    "title": "Filing updates",
+    "organization": "Subscribe to this organization’s filings",
+    "race": "Subscribe to contest filings",
+    "filter": "Subscribe to filings matching these filters",
+    "subtitle": "Synthetic filings and records in publication order. Every entry links to its filing.",
+    "attributeScope": "Attribute comparison scope",
+    "edition": "Data edition",
+    "day": "Comparison day",
+    "source": "Filing",
+    "scope": "Selection",
+    "version": "Method version",
+    "peer": "Comparable organizations",
+    "noOrganization": "No eligible organization recorded",
+    "noPlacement": "Placement unavailable",
+    "all": "All recorded dates and geographic roles",
+    "attribution": "Source attribution",
+    "temporary": "Filing updates are being rebuilt.",
+    "invalid": "Unrecognized feed selection.",
+    "raceIndex": "Contest filing index",
+    "previous": "Previous filings",
+    "latest": "Latest filings"
   }
 }

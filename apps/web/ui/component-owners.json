@@ -61,5 +61,6 @@
   "OfficialName": "ui/primitives/OfficialName.tsx",
   "OfficialIdentifierScope": "ui/primitives/OfficialName.tsx",
   "MechanismLabels": "ui/patterns/MechanismLabels.tsx",
-  "MechanismGraphLabels": "ui/patterns/MechanismLabels.tsx"
+  "MechanismGraphLabels": "ui/patterns/MechanismLabels.tsx",
+  "WatchSubscriptions": "ui/patterns/WatchSubscriptions.tsx"
 }

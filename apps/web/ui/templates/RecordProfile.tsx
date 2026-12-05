@@ -1,3 +1,5 @@
+import type { Subscription } from "../../lib/queries/getWatchSubscriptions";
+import { WatchSubscriptions } from "../patterns/WatchSubscriptions";
 import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
 import { FilingParticipants } from "../patterns/FilingParticipants";
 import type { ParticipantDetails } from "../../lib/queries/getParticipantDetails";
@@ -59,7 +61,7 @@ export function RecordProfile({
   objectives,
   events,
   beneficiaries,
-  labels=[], participants, disclosure, comparison = [], receiptTrace = [],
+  subscriptions=[], labels=[], participants, disclosure, comparison = [], receiptTrace = [],
   graphParams = {},
   transferTotals = [],
   declarations = [],
@@ -73,7 +75,7 @@ export function RecordProfile({
   objectives: StatedObjective[];
   events: RecordedOutcome[];
   beneficiaries: BeneficiaryStatement[];
-  labels?:MechanismLabel[]; participants?:ParticipantDetails;
+  subscriptions?:Subscription[]; labels?:MechanismLabel[]; participants?:ParticipantDetails;
   disclosure?: {day:string;version:string;facts:DisclosureFact[];links:DisclosureLink[]};
   comparison?: AttributeValue[]; receiptTrace?: ReceiptStep[];
   graphParams?: Params;
@@ -119,6 +121,7 @@ export function RecordProfile({
         ) : undefined}
       >
         <AttributeSuppressionNotice kind="entity" id={e.id} />
+        {subscriptions.length > 0 && <WatchSubscriptions items={subscriptions} />}
         {disclosure && e.kind==="organization" && <DisclosureHistory id={id} day={disclosure.day} version={disclosure.version} facts={disclosure.facts} links={disclosure.links} />}
         <OrganizationAttributes labels={labels} ids={[id]} rows={comparison} />
         {participants && <FilingParticipants ids={[id]} names={{[id]:e.name}} details={participants}/>}

@@ -83,9 +83,13 @@ export async function rows<T extends QueryResultRow>(
       if (!planName) return snapshot.connection.query<T>(sql, params);
       // Reuse the plan for this fixed population query. Each execution still
       // evaluates the current role, transaction snapshot and bound values.
-      await snapshot.connection.query("SET LOCAL plan_cache_mode=force_generic_plan");
+      await snapshot.connection.query(
+        "SET LOCAL plan_cache_mode=force_generic_plan; SET LOCAL join_collapse_limit=1; SET LOCAL from_collapse_limit=1",
+      );
       const response = await snapshot.connection.query<T>({ name: planName, text: sql, values: params });
-      await snapshot.connection.query("SET LOCAL plan_cache_mode=DEFAULT");
+      await snapshot.connection.query(
+        "SET LOCAL plan_cache_mode=DEFAULT; SET LOCAL join_collapse_limit=DEFAULT; SET LOCAL from_collapse_limit=DEFAULT",
+      );
       return response;
     });
     snapshot.pending = result;

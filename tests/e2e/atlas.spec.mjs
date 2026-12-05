@@ -981,3 +981,19 @@ if (demo) test("documented mechanism badges open the same registered methods on 
   await expect(page).toHaveURL(/metric=recent_formation.*metric_version=1/);
   await expect(page.locator("#calculation-method")).toContainText("inclusive of zero and 30");
 });
+
+if (demo) test("subscribe to filing updates from an organization, a contest and explorer filters", async ({page,request}) => {
+  await page.goto("/entity/"+id(18001));
+  const organization = page.locator('[data-control="subscribe-filing-scope"]').first();
+  await expect(organization).toHaveAttribute("href","/api/v1/watch?organization="+id(18001));
+  const response = await request.get(await organization.getAttribute("href"));
+  expect(response.headers()["content-type"]).toContain("application/atom+xml");
+  expect(await response.text()).toContain("Mavreno Index");
+  await organization.click();
+  await expect(page).toHaveURL(/api\/v1\/watch\?organization=/);
+  await page.goto("/source/"+id(18204));
+  const contest = page.getByRole("link",{name:/Subscribe to contest filings/}).first();
+  await expect(contest).toHaveAttribute("href","/api/v1/watch?race="+id(18301));
+  await page.goto("/network?focus="+id(18001)+"&category=funds&from=2025-01-01");
+  await expect(page.locator('[data-control="subscribe-filing-filter"]')).toHaveAttribute("href","/api/v1/watch?category=funds&from=2025-01-01");
+});

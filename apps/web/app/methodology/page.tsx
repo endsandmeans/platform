@@ -41,7 +41,7 @@ async function Methodology({
     isMetric(metric) &&
     version === metricVersion(metric) &&
     definition.kind !== "order" &&
-    !["drawn_graph_counts", "search_page_count", ...mechanismMethods].includes(metric),
+    !["drawn_graph_counts", "search_page_count", "watch_publication", ...mechanismMethods].includes(metric),
   );
   const [coverage, records] = await Promise.all([
     getImportCoverage(),

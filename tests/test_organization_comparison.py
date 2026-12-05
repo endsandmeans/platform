@@ -62,3 +62,34 @@ class OrganizationComparison(unittest.TestCase):
             self.assertTrue(all(r[1]==Decimal("11.1111") for r in receipts))
             self.assertNotIn(uid(18004),[str(r[0]) for r in receipts])
             c.rollback()
+
+    def test_scoped_cash_matches_the_reviewed_relationship_and_filing(self):
+        """The shorter join must preserve amounts, date precision and locators."""
+        from tests.test_suppression import decision
+        with writer(self.db) as connection:
+            for withdrawn in (False, True):
+                if withdrawn:
+                    connection.execute(decision("source",uid(18202)))
+                for role in ("em_reader", "em_demo_reader"):
+                    connection.execute("SET LOCAL ROLE " + role)
+                    for scope in (
+                        (None,None,None,None,None),
+                        ("funds","2025-01-01","2025-12-31",None,None),
+                        ("funds",None,None,"Fictional North","funding_origin"),
+                    ):
+                        previous = connection.execute("""
+                            SELECT t.assertion_id,t.payer,t.payee,t.amount,t.currency,t.booked_on,r.source_id
+                            FROM api.transfer t JOIN api.relationship r ON r.id=t.assertion_id
+                            WHERE r.classification='documented' AND NOT r.challenged
+                              AND (%(category)s::text IS NULL OR r.predicate=%(category)s)
+                              AND api.matches_period(r.filter_start_period,r.filter_end_period,%(first)s,%(last)s)
+                              AND ((%(place)s::text IS NULL AND %(role)s::text IS NULL) OR EXISTS (
+                                SELECT FROM api.place p WHERE p.assertion_id=r.id
+                                AND api.matches_place(%(place)s,p.place_id,p.place) AND (%(role)s IS NULL OR p.role=%(role)s)))
+                            ORDER BY t.assertion_id""",dict(zip(("category","first","last","place","role"),scope))).fetchall()
+                        current = connection.execute("""
+                            SELECT * FROM api.scoped_org_transfers(%s,%s,%s,%s,%s)
+                            ORDER BY assertion_id""",scope).fetchall()
+                        self.assertEqual(current,previous,(role,scope,withdrawn))
+                    connection.execute("RESET ROLE")
+            connection.rollback()

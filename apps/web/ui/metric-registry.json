@@ -989,5 +989,47 @@
         "minimumSteps": 3
       }
     }
+  },
+  "watch_publication": {
+    "1": {
+      "kind": "order",
+      "name": "Filing updates",
+      "definition": "List export-eligible synthetic filings and records for the chosen organization, contest or registered filters.",
+      "formula": "Order by entry update time, filing identifier and record key. Page every scope at the same size.",
+      "inclusion": "Current export-eligible source and record evidence. A contest requires a cited filing assignment.",
+      "limitations": "A retrieval timestamp can date entry metadata when the first site publication is unknown. Publication order carries no interpretation.",
+      "methodologyVersion": "1",
+      "owners": [
+        "getWatchEdition",
+        "getWatchSubscriptions",
+        "getWatchRecords"
+      ],
+      "parameters": {
+        "pageSize": 10,
+        "requestsPerMinute": 60,
+        "cachedFilterPages": 32
+      }
+    },
+    "2": {
+      "kind": "order",
+      "name": "Filing updates",
+      "definition": "List export-eligible synthetic filings and records for the chosen organization, contest or registered filters.",
+      "formula": "Order by entry update time, filing identifier and record key. Page every scope at the same size. Use original-currency postings for a scoped cash row when all its evidence is eligible and no peer distribution or committee calculation applies.",
+      "inclusion": "Current export-eligible source and record evidence. A contest requires a cited filing assignment.",
+      "limitations": "A retrieval timestamp can date entry metadata when the first site publication is unknown. Publication order carries no interpretation.",
+      "methodologyVersion": "1",
+      "owners": [
+        "getWatchEdition",
+        "getWatchSubscriptions",
+        "getScopedWatchPage",
+        "getWatchRecords"
+      ],
+      "parameters": {
+        "pageSize": 10,
+        "requestsPerMinute": 60,
+        "cachedFilterPages": 32,
+        "maximumScopedCashRows": 4096
+      }
+    }
   }
 }

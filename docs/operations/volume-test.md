@@ -74,3 +74,20 @@ Withdrawing the first ten-line filing committed in 0.004 s. A fresh reader confi
 The rebuild took 250.83 s. The independent control verified all 999,990 remaining filing lines, citations and endpoint pairs. Their total was USD 404,088,766.65, exactly USD 0.65 below the original. Immediately after the rebuild the projection occupied 3,946,856,448 table bytes and 890,912,768 index bytes (4.51 GiB combined). Those sizes include space occupied by old row versions. Steady-state space reuse after vacuum remains unmeasured. The run exited 0 and removed its disposable database.
 
 Keep the projection opt-in. Before expanding imports, test incremental maintenance under concurrent withdrawals and writes, measure how long a correct total takes throughout the update, and repeat on concentrated hubs and amendment histories. Include writer waits and peak disk use in the adoption decision.
+
+### Explorer subscription routes
+
+The synthetic volume register explicitly assigns filing 5 to a fictional contest. This adds a source locator to one existing register document and preserves 20,000 organizations, 120,000 sources and one million accepted transfers. The watch cases exercise an organization subscription, its contest counterpart, a full-year category filter and a single-day category filter. Each has a two-second budget for three timed HTTP reads after one warm-up. A result must have Atom entries, filing links, edition metadata and a working conditional request.
+
+Use `.local/python/bin/python -m scripts.volume feeds` on a prepared disposable fixture. The four original research-route checks remain independent. Feed compilation, including temporary disk use and failure before a route can be served, is reported separately from HTTP latency.
+
+On December 5 the canonical reader generated edition `em1-def6f64ae8ab5d62c533b0bb` in 252.807 seconds. The private SQLite index occupied 1,206,665,216 bytes. The 20,000 compressed organization pages occupied 540,296,471 bytes and the contest page occupied 6,330 bytes. The highest five-second sample of cluster temporary files during compilation was 1,974,377,096 bytes. The compiler enforced a 6 GiB single-backend limit. This measurement excludes the optional F2 projection.
+
+| Feed | First request | Three subsequent requests | Two-second budget |
+| --- | ---: | ---: | --- |
+| Organization | 0.019 s | 0.003 s each | Passed |
+| Contest | 0.002 s | 0.001 s each | Passed |
+| Full-year funding filter | 0.029 s | 0.001 s each | Passed |
+| Single-day funding filter | 0.017 s | 0.001 s each | Passed |
+
+Every request returned a populated Atom page and its matched ETag returned 304. For both filtered results, the first filing locator, date, currency, original amount and both organizations' scoped spending and receipts reconciled to the independent ledger. The fixture contains ordinary organizations. Timing for a million-transfer population with committees, peer jurisdictions, contested filings or concentrated vendors remains unmeasured. The migration replay and premeasurement counts both returned 20,000 entities, 120,000 sources, one million assertions, one million transfers and one million accepted assertion reviews.

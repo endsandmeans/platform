@@ -105,6 +105,14 @@
         "s13",
         "s14"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Publish versioned synthetic organization, contest and registered filter subscriptions from current export-eligible evidence.",
+      "nodes": [
+        "s32",
+        "s14"
+      ]
     }
   ],
   "nodes": [
@@ -879,6 +887,14 @@
             },
             {
               "ref": "14"
+            }
+          ]
+        },
+        {
+          "text": "Organizations with export-eligible evidence offer a subscription link. A cited contest assignment offers the same subscription for that contest. Registered relationship filters form shareable subscription URLs.",
+          "notes": [
+            {
+              "ref": "12"
             }
           ]
         }
@@ -1967,7 +1983,7 @@
           "text": "---"
         },
         {
-          "text": "Atom feeds cover a reader-selected organization, race or registered filter scope. Apply identical triggers to every new filing or record. A feed may give time remaining to an official date. Organization and race feeds are built per edition, custom scopes use canonical filters and edition caching, and requests support conditional reads and client rate limits. Use URL-local choices, short-lived logs and no request analytics, accounts or email.",
+          "text": "Atom feeds cover a reader-selected organization, race or registered filter scope. Apply identical triggers to every new filing or record. A feed may give time remaining to an official date. Organization and race feeds are built per edition, custom scopes use canonical filters and edition caching, and requests support conditional reads and client rate limits. Use URL-local choices, short-lived logs and no request analytics, accounts or email. Use a separate immutable file for each eligible organization and explicitly sourced contest. Every response, including a conditional read, must verify the edition is current. Each entry carries its filing locator, rights, standardized attributes and versioned methodology. Validate a separate digest of the export-eligible feed content so a change in filing rights cannot reuse an older file under the same research edition.",
           "notes": [
             {
               "ref": "12"

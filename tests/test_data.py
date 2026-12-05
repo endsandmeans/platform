@@ -45,7 +45,7 @@ class DataLayer(unittest.TestCase):
             source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
         source_terms.mirror(self.db)
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
-        self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source"),"13|1")
+        self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source"),"14|1")
         self.assertEqual(self.query("SELECT source_key FROM api.source WHERE NOT export_allowed"),"Fictional appointment register")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
@@ -62,6 +62,19 @@ class DataLayer(unittest.TestCase):
             config.return_value.stdout = json.dumps({"services":{"db":service}})
             with self.assertRaisesRegex(RuntimeError,"loopback"):
                 compose_connection()
+
+    def test_migration_preserves_an_independent_synthetic_corpus(self):
+        db = "em_test_" + uuid4().hex
+        psql("CREATE DATABASE " + db, "postgres")
+        self.addCleanup(psql, "DROP DATABASE " + db, "postgres")
+        migrate(db)
+        psql("""INSERT INTO core.entity(dataset,id,kind,name,publishable)
+                VALUES ('synthetic',gen_random_uuid(),'organization','Fictional corpus subject',true)""", db)
+        migrate(db)
+        result = psql("""SELECT (SELECT count(*) FROM core.entity),
+                                (SELECT count(*) FROM core.source_record),
+                                (SELECT count(*) FROM core.assertion)""", db)
+        self.assertEqual(result.stdout.strip(), "1|0|0")
 
     def test_failed_migration_batch_rolls_back_ddl_and_ledger(self):
         db = "em_test_" + uuid4().hex

@@ -76,6 +76,7 @@ export function comparisonDay(params: Params) {
 export function editionLink(href: string, edition: Edition | null) {
   if (!edition || !href.startsWith("/") || href.startsWith("//")) return href;
   const url = new URL(href, "https://edition.invalid");
+  if (url.pathname === routes.watchFeed) return href;
   return sharedViewHref(url.pathname, requestParams(url.searchParams), edition) + url.hash;
 }
 

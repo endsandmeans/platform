@@ -3,6 +3,7 @@ import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  watch: explorerWording.watch,
   factReleaseClocks: explorerWording.factReleaseClocks,
   filingLocator: explorerWording.filingLocator,
   disclosureHistory: explorerWording.disclosureHistory,

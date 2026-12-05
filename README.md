@@ -92,3 +92,9 @@ The web reader uses [public data contract v1](docs/public-data-contract.md). Its
 Use `npm run ui:where -- format.currency` for monetary display and `format.period` for partial dates. The same formatter serves research pages, tables and metrics.
 
 A synthetic person profile requires a cited institutional role. Downloads exclude people and their incident relationships. The [people policy](docs/privacy.md#people-and-institutional-capacity) documents correction and withdrawal.
+
+### Local filing subscriptions
+
+Run `make DB=native watch-feeds` after changing the synthetic edition. `make DB=native demo` also builds the current edition before starting the reader. Open a synthetic organization profile and use **Subscribe to this organization’s filings**, or save the subscription from the explorer’s filters. A source that assigns a filing to a contest links to that contest’s subscription. Paste the link into a feed reader that can reach the loopback server. The [volume report](docs/operations/volume-test.md#explorer-subscription-routes) records the verified organization, contest and saved-filter budgets.
+
+The compiler writes private artifacts under `.local/watch/` for the local demo. A committed input change invalidates the old files immediately. Until the next successful build, the endpoint returns HTTP 503 with a retry interval. The official reader has no subscription endpoint.

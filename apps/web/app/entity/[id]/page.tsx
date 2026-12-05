@@ -1,3 +1,4 @@
+import { getWatchSubscriptions } from "../../../lib/queries/getWatchSubscriptions";
 import {getMechanismLabels} from "../../../lib/queries/getMechanismLabels";
 import { getParticipantDetails } from "../../../lib/queries/getParticipantDetails";
 import { comparisonDay } from "../../../ui/sharedView";
@@ -68,7 +69,7 @@ async function Page({
   const receiptTrace = comparison.some(row=>row.org_class==="committee") ? await getCommitteeReceiptTrace([id]) : [];
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
-    <RecordProfile labels={labels}
+    <RecordProfile subscriptions={e.kind === "organization" ? await getWatchSubscriptions("organization",id) : []} labels={labels}
       participants={participants} disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}
       comparison={comparison} receiptTrace={receiptTrace}
       graphParams={await searchParams}
