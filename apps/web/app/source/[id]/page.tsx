@@ -1,3 +1,5 @@
+import { SourceFactClocks } from "../../../ui/patterns/DisclosureHistory";
+import { getSourceFactClocks } from "../../../lib/queries/getSourceFactClocks";
 import { getDirectoryEntities } from "../../../lib/queries/getDirectoryEntities";
 import { display } from "../../../ui/format";
 import { MetricMethodLink } from "../../../ui/primitives/ResearchContent";
@@ -55,6 +57,7 @@ async function Page({
       getDirectoryEntities(id),
     ]);
   const objectives = await getStatedObjectives("source", id, entities.map(e => e.id));
+  const clocks = await getSourceFactClocks(id);
   const raw = (await searchParams).assertion;
   const assertion = typeof raw === "string" && raw.length <= 60 * 37 ? raw : "";
   const assertions = assertion.split(",");
@@ -87,6 +90,8 @@ async function Page({
           [copy.reportingEndLabel, display.period(s.reporting_end)],
           [copy.fiscalYearLabel, display.period(s.fiscal_year)],
           [copy.calendarYearLabel, display.period(s.calendar_year)],
+          [copy.publisherFilingClock, s.publisher_filed_at ? display.timestamp(s.publisher_filed_at) : display.period(s.filing_period) ?? copy.valueUnknown],
+          [copy.siteReleaseClock, s.first_published_at ? display.timestamp(s.first_published_at) : copy.valueUnknown],
           [copy.retrievedLabel, display.timestamp(s.retrieved_at)],
           [copy.publicationDateLabel, display.period(s.publication_period)],
           [copy.extractionLabel, s.extraction],
@@ -110,6 +115,7 @@ async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      <SourceFactClocks facts={clocks}/>
       {details.length > 1 && <MetricMethodLink metric="field_order" />}
       {references.length > 1 && <MetricMethodLink metric="citation_order" />}
       <AttributeSuppressionNotice kind="source" id={id} />

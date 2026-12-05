@@ -15,14 +15,14 @@ import { AtlasNavigation } from "./AtlasShell";
 import { slot } from "../appearance";
 
 export function PublishedDataFrame({
-  version,
+  version, coverage,
   day,
   share,
   credits,
   unreconciled = false,
   children,
 }: {
-  version: string | null;
+  version: string | null; coverage?:string|null;
   day?: string;
   share?: string;
   unreconciled?: boolean;
@@ -59,6 +59,7 @@ export function PublishedDataFrame({
             />
           ))}
           {atlasBrand.name} <span>{copy.footerAtlasDescription}</span>
+          <BodyText>{copy.filingCoverage} {coverage ?? copy.valueUnknown}{copy.separator}{copy.coverageScope}</BodyText>
           <PublishedDataVersion />
           {share && <ResearchLink control="share-research-view" href={share}>{copy.shareResearchView}</ResearchLink>}
           <ResearchLink

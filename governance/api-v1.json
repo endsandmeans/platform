@@ -11,10 +11,12 @@
     "documentation_day()": "date",
     "entity_transfer_basis(entity_id uuid)": "TABLE(assertion_id uuid, direction text, currency text, amount numeric)",
     "entry_statement(entry_key text, fields jsonb)": "text",
+    "fact_on_file(day date, filed timestamp with time zone, filing_period text, released timestamp with time zone)": "boolean",
     "list_relationships(category text DEFAULT NULL::text, since date DEFAULT NULL::date, until_date date DEFAULT NULL::date, place_name text DEFAULT NULL::text, place_role text DEFAULT NULL::text, after_id uuid DEFAULT NULL::uuid, page_size integer DEFAULT 50)": "SETOF api.relationship",
     "matches_period(first_period text, last_period text, since date, until_date date)": "boolean",
     "matches_place(selector text, place_id uuid, label text)": "boolean",
     "organization_comparison(targets uuid[], category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(entity_id uuid, entity_name text, org_class text, jurisdiction text, fact text, unit text, value text, population bigint, placement numeric, quartiles numeric[], evidence jsonb)",
+    "organization_disclosure(target uuid, chosen date)": "TABLE(snapshot text, fact text, unit text, value text, source_id uuid, locator text, filing_time text, site_time timestamp with time zone)",
     "period_end(p text)": "date",
     "period_label(exact_day date, reported text)": "text",
     "period_precision(p text)": "text",
@@ -85,6 +87,46 @@
       "anchor_id uuid",
       "score integer",
       "unreconciled boolean"
+    ],
+    "disclosure_attribute": [
+      "dataset text",
+      "entity_id uuid",
+      "attribute text",
+      "series text",
+      "revision integer",
+      "value text",
+      "attribute_id uuid",
+      "source_id uuid",
+      "locator text",
+      "is_current boolean",
+      "publisher_filed_at timestamp with time zone",
+      "filing_period text",
+      "first_published_at timestamp with time zone"
+    ],
+    "disclosure_reference": [
+      "entity_id uuid",
+      "earlier_assertion uuid",
+      "later_assertion uuid",
+      "source_id uuid",
+      "locator text",
+      "publisher_filed_at timestamp with time zone",
+      "first_published_at timestamp with time zone",
+      "currency text"
+    ],
+    "disclosure_transfer": [
+      "dataset text",
+      "payer uuid",
+      "payee uuid",
+      "assertion_id uuid",
+      "claim_key uuid",
+      "revision integer",
+      "source_id uuid",
+      "locator text",
+      "amount numeric",
+      "currency text",
+      "publisher_filed_at timestamp with time zone",
+      "filing_period text",
+      "first_published_at timestamp with time zone"
     ],
     "edge_record": [
       "dataset text",
@@ -163,6 +205,23 @@
       "stance text",
       "locator text"
     ],
+    "fact_clock": [
+      "dataset text",
+      "source_id uuid",
+      "fact_key text",
+      "locator text",
+      "publisher_filed_at timestamp with time zone",
+      "filing_period text",
+      "first_published_at timestamp with time zone"
+    ],
+    "filing_clock": [
+      "dataset text",
+      "source_id uuid",
+      "filing_period text",
+      "publisher_filed_at timestamp with time zone",
+      "locator text",
+      "first_published_at timestamp with time zone"
+    ],
     "filing_field": [
       "source_id uuid",
       "field text",
@@ -236,6 +295,12 @@
       "place_version_id uuid",
       "code_scheme text",
       "code text"
+    ],
+    "publication_fact": [
+      "dataset text",
+      "source_id uuid",
+      "fact_key text",
+      "locator text"
     ],
     "recorded_outcome": [
       "dataset text",
@@ -392,6 +457,29 @@
       "quoted_purpose text",
       "indicator text",
       "undisclosed_payer boolean"
+    ],
+    "typed_disclosure_clock": [
+      "dataset text",
+      "entity_id uuid",
+      "source_id uuid",
+      "fact_key text",
+      "fact text",
+      "locator text",
+      "value text",
+      "is_current boolean",
+      "filing_period text",
+      "publisher_filed_at timestamp with time zone",
+      "first_published_at timestamp with time zone"
+    ],
+    "typed_disclosure_entry": [
+      "dataset text",
+      "entity_id uuid",
+      "source_id uuid",
+      "fact_key text",
+      "fact text",
+      "locator text",
+      "value text",
+      "is_current boolean"
     ],
     "unreconciled_assertion": [
       "id uuid"

@@ -10,7 +10,7 @@
 | 4.2 Focus and trail | Verified on the synthetic reader | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
 | 4.3 Diagram content | Verified on the synthetic reader | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
 | 4.4 Comparable attributes | Verified on the synthetic reader | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
-| 4.5 Disclosure timing | Pending | Chosen-day replay, filing and publication timestamps, corrections and coverage |
+| 4.5 Disclosure timing | Verified on the synthetic reader | Chosen-day replay, filing and publication timestamps, corrections and coverage |
 | 4.6 Infrastructure and contributor counts | Pending | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
 | 4.7 Mechanism labels | Pending | Registered thresholds, boundary cases, equivalent treatment and explainers |
 | 4.8 Watch feeds | Pending | Edition caching, canonical filters, conditional requests, rate limits and route budgets |
@@ -45,6 +45,16 @@ At spec nodes `s13` and `s14`, the organization strip reuses source citations an
 In a five-member USD population the third value placed at 60%, with discrete distribution points of 1, 2, 3, 4 and 5. Filtering the period removed ineligible transactions. In a nine-payer test, eight displayed payers each retained their 11.1111% share of all nine receipts. Three PostgreSQL regression tests passed. The immutable v1 attribute definition remains available. Version 2 adds the ordered search query as a method owner. For the three first eligible IDs of the bounded official sample, the comparison read returned five rows in 2.52 s, with 29 transfers and 108 organizations visible.
 
 The complete `make DB=native test` passed 25 UI tests, 61 Python tests, both HTTP reader flows and 168 production browser cases (36 official, 128 synthetic and four unavailable). Four additional production cases followed the formation-date sort and source links.
+
+### Disclosure timing verification
+
+Open Mavreno Index, choose May 6, 2025 and compare the two columns. The chosen-day record has USD 1,000 of spending, the May 12 reporting deadline and no eligible funding receipt. The current record includes the receipt filed May 13 and first released May 15. May 14 still excludes it. The explicit filing reference links to the earlier spending line. The UTC cutoff, original filing locator and two clocks are shown with the facts.
+
+The PostgreSQL tests exercise separate filing and release days, month precision, absent release history, current withdrawal and an amendment that changes a 15 GBP historical item to 18 GBP on its release day. An initial official-sample query exceeded 10 seconds because the planner revisited the typed filing views within the clock join. Materializing the eligible records once reduced the measured read to 2.67 seconds for the sampled profile. The citation clock read took 0.91 seconds. This measurement covers the bounded sample. The first full run detected migration 066 changing while its disposable test database was active. On the final migration, a new isolated PostgreSQL cluster passed all five focused checks, including deliberate checksum drift, import rollback, immutable clocks on replay, amendment history and current withdrawal.
+
+The hosted 4.4 run was cancelled 15m16s into a job with a 15-minute ceiling. Its 128 synthetic browser cases had passed. The verification job now allows 25 minutes with the same assertions, database statement limits and route budgets. At 4.5 the filing locator also appears in the optional clock table. The ledger regression now checks the visible citation definition.
+
+The final `make DB=native test` passed 64 Python tests, 25 UI tests, both HTTP reader flows, withdrawal and reconciliation flows, and 172 production browser cases (36 official, 132 synthetic, four unavailable). The chosen-day and source-locator paths also passed four focused cases each.
 
 ### Audit of completed work
 

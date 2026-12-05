@@ -876,5 +876,22 @@
         "payersPerRecipientAndCurrency": 8
       }
     }
+  },
+  "disclosure_timing": {
+    "1": {
+      "name": "Disclosure timing",
+      "definition": "Read filed facts on the chosen UTC day beside the current edition.",
+      "formula": "Sum each currency and direction independently. Use the latest eligible revision as of the cutoff. A missing amount leaves the total unknown.",
+      "inclusion": "A historical fact needs a publisher filing date and an independent site release receipt on or before the cutoff.",
+      "limitations": "Historical coverage is partial. A later filing links back only through an explicit filed reference. Timing alone does not establish cause.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getOrganizationDisclosure",
+        "getDisclosureLinks",
+        "getFilingCoverage",
+        "getSourceFactClocks"
+      ]
+    }
   }
 }

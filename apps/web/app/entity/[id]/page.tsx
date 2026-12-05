@@ -1,3 +1,6 @@
+import { comparisonDay } from "../../../ui/sharedView";
+import { getOrganizationDisclosure } from "../../../lib/queries/getOrganizationDisclosure";
+import { getDisclosureLinks } from "../../../lib/queries/getDisclosureLinks";
 import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
 import { getOrganizationComparison } from "../../../lib/queries/getOrganizationComparison";
@@ -53,11 +56,16 @@ async function Page({
       ? getEntityTransferTotals(id)
       : Promise.resolve([]),
   ]);
+  const shared = await searchParams;
+  const day = comparisonDay(shared);
+  const history = e.kind === "organization" ? await getOrganizationDisclosure(id,day) : [];
+  const disclosureLinks = history.length ? await getDisclosureLinks(id) : [];
   const comparison = e.kind === "organization" ? await getOrganizationComparison([id]) : [];
   const receiptTrace = comparison.some(row=>row.org_class==="committee") ? await getCommitteeReceiptTrace([id]) : [];
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
     <RecordProfile
+      disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}
       comparison={comparison} receiptTrace={receiptTrace}
       graphParams={await searchParams}
       attributes={attributes}

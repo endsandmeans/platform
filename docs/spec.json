@@ -64,6 +64,14 @@
         "s13",
         "s14"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Distinguish filed and first-published times, dated funding disclosures and coverage in profiles and sources.",
+      "nodes": [
+        "s14",
+        "s18"
+      ]
     }
   ],
   "nodes": [
@@ -821,6 +829,9 @@
               "ref": "15"
             }
           ]
+        },
+        {
+          "text": "Historical comparisons admit each fact only after its filing and independent site release. Preserve original precision and identify unavailable legacy publication times. Recheck withdrawal and current rights before showing history."
         }
       ]
     },

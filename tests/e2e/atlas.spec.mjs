@@ -581,7 +581,7 @@ if (demo)
     await expect(detail).toContainText("2025-04-01");
     await expect(detail).toContainText("G1");
     await detail.locator('[data-control="inspect-value-source"]').click();
-    await expect(page.getByText("Line 202", { exact: true })).toBeVisible();
+    await expect(page.getByRole("definition").filter({hasText: /^Line 202$/})).toBeVisible();
     await page.goto("/entity/" + id(4));
     await received
       .locator('[data-control="inspect-calculation-records"]')
@@ -932,4 +932,21 @@ if (demo) test("compare filed organization attributes in the same rows on profil
   await expect(trace).toContainText("Velmora Register");
   await expect(trace).toContainText("100");
   await expect(trace).not.toContainText("paid for");
+});
+
+if (demo) test("chosen day and current disclosures have separate filing and site clocks", async ({page}) => {
+  await page.goto("/entity/"+id(18001)+"?as_of=2025-05-06");
+  const history=page.locator('[data-ui="DisclosureHistory"]');
+  const funding=history.getByRole("row",{name:/Funding disclosed USD/});
+  await expect(funding.locator("td").first()).toContainText("No eligible record on file");
+  await expect(funding.locator("td").last()).toContainText("1,000 USD");
+  await expect(history).toContainText("2025-05-12");
+  await expect(history).toContainText("2025-05-13T08:00:00Z");
+  await expect(page.locator("footer")).toContainText("Data current through 2025-05-13");
+  await history.locator('[data-control="choose-disclosure-day"]').fill("2025-05-15");
+  await history.locator('[data-control="compare-disclosure-day"]').click();
+  await expect(page).toHaveURL(/as_of=2025-05-15/);
+  await expect(funding.locator("td").first()).toContainText("1,000 USD");
+  await history.locator('[data-control="open-later-disclosure-record"]').click();
+  await expect(page).toHaveURL(new RegExp("/evidence/"+id(18105)));
 });

@@ -14,6 +14,7 @@ from urllib.parse import urlencode
 from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
+from ingestion.publication_time import stamp_new_official_facts
 from ingestion.source_terms import require
 from ingestion.source_http import download, fetch_bytes
 from ingestion.reconciliation import ParsedRows, mismatched_controls, publisher_row_count, require_matched_controls
@@ -490,6 +491,7 @@ def ingest(transactions, master, filings=None, details=None, db=None, config=Non
             (config["source"], config["transactions"]["sha256"], SAMPLE_RULE, payload["digest"],
              file_count, parsed.count, len(matched), expected_usd, json.dumps(summaries)),
         )
+        stamp_new_official_facts(connection)
         failures = mismatched_controls(connection, config["source"], payload["digest"])
     require_matched_controls(failures)
     return eligible, len(selected), len(payload["transfers"])

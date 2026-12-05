@@ -3,6 +3,22 @@ import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  factReleaseClocks: explorerWording.factReleaseClocks,
+  filingLocator: explorerWording.filingLocator,
+  disclosureHistory: explorerWording.disclosureHistory,
+  disclosureComparisonDay: explorerWording.disclosureComparisonDay,
+  disclosureCompare: explorerWording.disclosureCompare,
+  disclosureChosen: explorerWording.disclosureChosen,
+  disclosureCurrent: explorerWording.disclosureCurrent,
+  disclosureLimit: explorerWording.disclosureLimit,
+  noTimedFact: explorerWording.noTimedFact,
+  publisherFilingClock: explorerWording.publisherFilingClock,
+  siteReleaseClock: explorerWording.siteReleaseClock,
+  laterDisclosure: explorerWording.laterDisclosure,
+  earlierDisclosedSpending: explorerWording.earlierDisclosedSpending,
+  laterDisclosedFunding: explorerWording.laterDisclosedFunding,
+  filingCoverage: explorerWording.filingCoverage,
+  coverageScope: explorerWording.coverageScope,
   receiptCurrency: (currency:string) => currency + explorerWording.receiptUnit,
   organizationAttributeLabels: explorerWording.organizationAttributeLabels,
   organizationAttributeHeading: explorerWording.organizationAttributeHeading,

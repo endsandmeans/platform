@@ -67,5 +67,21 @@
   "receiptUnit": " receipts",
   "receiptTraceBoundary": "Up to eight payers per recipient and currency, in identifier order, for three steps. Each share includes all eligible receipts in its denominator.",
   "orderAttribute": "Sort comparable organizations by this attribute",
-  "ascendingAttributeOrder": "Ascending order"
+  "ascendingAttributeOrder": "Ascending order",
+  "disclosureHistory": "What was on file",
+  "disclosureComparisonDay": "Comparison day",
+  "disclosureCompare": "Compare dates",
+  "disclosureChosen": "On file by",
+  "disclosureCurrent": "On file now",
+  "disclosureLimit": "The chosen day includes only facts with both a filing date and a recorded site publication by the end of that UTC day. A missing receipt leaves historical coverage incomplete.",
+  "noTimedFact": "No eligible record on file",
+  "publisherFilingClock": "Filed by publisher",
+  "siteReleaseClock": "First published by the site",
+  "laterDisclosure": "Later disclosure filed",
+  "earlierDisclosedSpending": "Earlier spending record",
+  "laterDisclosedFunding": "Later funding record",
+  "filingCoverage": "Data current through",
+  "coverageScope": "Latest exact filing day in this sample. Coverage varies by source.",
+  "factReleaseClocks": "Filing and site publication by fact",
+  "filingLocator": "Filing locator"
 }

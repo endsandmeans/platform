@@ -818,6 +818,8 @@ Profiles, explorer selections, search and feeds share a type-specific attribute 
 
 Give equal prominence to the record as filed on a chosen day and the current record. Show reported spending, disclosed funding, the next sourced reporting deadline and later disclosures against earlier gaps. Stamp facts with publisher filing time and first site publication. Display coverage through a stated day on pages and feeds. Preserve amendments and the timing notice. [Supplement §15]
 
+Historical comparisons admit each fact only after its filing and independent site release. Preserve original precision and identify unavailable legacy publication times. Recheck withdrawal and current rights before showing history.
+
 # 15. CAMPAIGN PROFILE PAGES
 
 Every explicitly source-declared campaign should have a permanent, shareable page with the declaring source. Shared activity or funding alone cannot establish a campaign. Objectives require an exact source quotation or a publisher-assigned code and its definition. Outcomes are dated official events. A beneficiary requires a cited source statement. Showing an outcome alongside financial activity establishes timing only.

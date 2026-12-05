@@ -39,5 +39,9 @@
   "getDiagramTransfers": "lib/queries/getDiagramTransfers.ts",
   "getOrganizationComparison": "lib/queries/getOrganizationComparison.ts",
   "getCommitteeReceiptTrace": "lib/queries/getCommitteeReceiptTrace.ts",
-  "getOrderedOrganizationAttribute": "lib/queries/getOrderedOrganizationAttribute.ts"
+  "getOrderedOrganizationAttribute": "lib/queries/getOrderedOrganizationAttribute.ts",
+  "getOrganizationDisclosure": "lib/queries/getOrganizationDisclosure.ts",
+  "getDisclosureLinks": "lib/queries/getDisclosureLinks.ts",
+  "getFilingCoverage": "lib/queries/getFilingCoverage.ts",
+  "getSourceFactClocks": "lib/queries/getSourceFactClocks.ts"
 }

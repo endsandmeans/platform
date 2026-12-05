@@ -1,3 +1,6 @@
+import { DisclosureHistory } from "../patterns/DisclosureHistory";
+import type { DisclosureFact } from "../../lib/queries/getOrganizationDisclosure";
+import type { DisclosureLink } from "../../lib/queries/getDisclosureLinks";
 import { slot } from "../appearance";
 import { LastDocumented } from "../patterns/LastDocumented";
 import { display } from "../format";
@@ -52,7 +55,7 @@ export function RecordProfile({
   objectives,
   events,
   beneficiaries,
-  comparison = [], receiptTrace = [],
+  disclosure, comparison = [], receiptTrace = [],
   graphParams = {},
   transferTotals = [],
   declarations = [],
@@ -66,6 +69,7 @@ export function RecordProfile({
   objectives: StatedObjective[];
   events: RecordedOutcome[];
   beneficiaries: BeneficiaryStatement[];
+  disclosure?: {day:string;version:string;facts:DisclosureFact[];links:DisclosureLink[]};
   comparison?: AttributeValue[]; receiptTrace?: ReceiptStep[];
   graphParams?: Params;
   transferTotals?: EntityTransferTotal[];
@@ -110,6 +114,7 @@ export function RecordProfile({
         ) : undefined}
       >
         <AttributeSuppressionNotice kind="entity" id={e.id} />
+        {disclosure && e.kind==="organization" && <DisclosureHistory id={id} day={disclosure.day} version={disclosure.version} facts={disclosure.facts} links={disclosure.links} />}
         <OrganizationAttributes ids={[id]} rows={comparison} />
         <CommitteeTimeline rows={comparison} id={id} />
         <CommitteeReceiptTrace steps={receiptTrace} />

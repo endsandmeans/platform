@@ -45,7 +45,7 @@ class DataLayer(unittest.TestCase):
             source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
         source_terms.mirror(self.db)
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
-        self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source"),"11|1")
+        self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source"),"12|1")
         self.assertEqual(self.query("SELECT source_key FROM api.source WHERE NOT export_allowed"),"Fictional appointment register")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
@@ -358,7 +358,12 @@ class DataLayer(unittest.TestCase):
                             ingest("irs",path,db)
                     self.assertEqual(psql("SET SESSION AUTHORIZATION em_local_samples_reader; SELECT reconciliation_status FROM api.coverage",db).stdout.strip(),"unreconciled")
                     self.assertEqual(ingest("irs",path,db),(1,1))
+                    releases = "SET ROLE em_local_samples_reader; SELECT fact_key,first_published_at FROM api.fact_clock WHERE source_id IN (SELECT id FROM api.source WHERE source_key='9876') ORDER BY fact_key"
+                    original_clocks = psql(releases,db).stdout.strip()
+                    self.assertTrue(any(row.startswith("source|") for row in original_clocks.splitlines()))
+                    self.assertTrue(all(row.split("|")[-1] for row in original_clocks.splitlines()))
                     self.assertEqual(ingest("irs",path,db),(1,1))
+                    self.assertEqual(psql(releases,db).stdout.strip(),original_clocks)
                     self.assertEqual(psql("SET SESSION AUTHORIZATION em_local_samples_reader; SELECT selected_count,reconciliation_status FROM api.coverage",db).stdout.strip(),"1|matched")
                     result = psql("SELECT original->>'TAXPAYER_NAME' FROM core.source_record WHERE source_key='9876'",db)
                     self.assertEqual(result.stdout.rstrip("\n"),name)

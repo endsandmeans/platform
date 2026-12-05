@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { hasUnreconciledImports } from "./queries/hasUnreconciledImports";
+import { getFilingCoverage } from "./queries/getFilingCoverage";
 import { getPublishedDataVersion } from "./queries/getPublishedDataVersion";
 import { getSourceAttributions } from "./queries/getSourceAttributions";
 import { withReaderSnapshot } from "./queries/withReaderSnapshot";
@@ -31,11 +32,12 @@ function publishedPage<P>(
           readingPage = true;
           redirect(share);
         }
+        const coverage = await getFilingCoverage();
         const credits = await getSourceAttributions();
         const unreconciled = await hasUnreconciledImports();
         readingPage = true;
         return (
-          <PublishedDataFrame version={version} day={day} share={share} credits={credits} unreconciled={unreconciled}>
+          <PublishedDataFrame version={version} coverage={coverage} day={day} share={share} credits={credits} unreconciled={unreconciled}>
             {await render(props)}
           </PublishedDataFrame>
         );

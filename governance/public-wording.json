@@ -65,7 +65,23 @@
       "receiptUnit",
       "receiptTraceBoundary",
       "orderAttribute",
-      "ascendingAttributeOrder"
+      "ascendingAttributeOrder",
+      "disclosureHistory",
+      "disclosureComparisonDay",
+      "disclosureCompare",
+      "disclosureChosen",
+      "disclosureCurrent",
+      "disclosureLimit",
+      "noTimedFact",
+      "publisherFilingClock",
+      "siteReleaseClock",
+      "laterDisclosure",
+      "earlierDisclosedSpending",
+      "laterDisclosedFunding",
+      "filingCoverage",
+      "coverageScope",
+      "factReleaseClocks",
+      "filingLocator"
     ]
   }
 }

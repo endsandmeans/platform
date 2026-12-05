@@ -53,5 +53,7 @@
   "CommitteeTimeline": "ui/patterns/OrganizationAttributes.tsx",
   "CommitteeReceiptTrace": "ui/patterns/OrganizationAttributes.tsx",
   "OrganizationAttributeValue": "ui/patterns/OrganizationAttributes.tsx",
-  "OrderedOrganizationAttribute": "ui/patterns/OrganizationAttributes.tsx"
+  "OrderedOrganizationAttribute": "ui/patterns/OrganizationAttributes.tsx",
+  "DisclosureHistory": "ui/patterns/DisclosureHistory.tsx",
+  "SourceFactClocks": "ui/patterns/DisclosureHistory.tsx"
 }

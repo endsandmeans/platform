@@ -78,5 +78,9 @@
   "toggle-smaller-transfer-lines": "ui/patterns/SmallTransferGroup.tsx",
   "order-organizations-by-attribute": "ui/patterns/OrganizationAttributes.tsx",
   "open-comparable-organization": "ui/patterns/OrganizationAttributes.tsx",
-  "next-organization-attribute-page": "ui/patterns/OrganizationAttributes.tsx"
+  "next-organization-attribute-page": "ui/patterns/OrganizationAttributes.tsx",
+  "choose-disclosure-day": "ui/patterns/DisclosureHistory.tsx",
+  "compare-disclosure-day": "ui/patterns/DisclosureHistory.tsx",
+  "open-earlier-disclosure-record": "ui/patterns/DisclosureHistory.tsx",
+  "open-later-disclosure-record": "ui/patterns/DisclosureHistory.tsx"
 }

@@ -56,7 +56,7 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 
 ## Project records
 
-Open a transfer in the explorer to compare the payer and recipient in the same rows. Select a cited attribute to sort comparable organizations by that one field.
+Open a transfer in the explorer to compare the payer and recipient in the same rows. Select a cited attribute to sort comparable organizations by that one field. On an organization profile, choose a day under **What was on file** to compare its dated filings with the current record.
 
 The [explorer and disclosure checkpoints](docs/implementation-plan.md#explorer-and-disclosure) track Addendum 4. Edit the [specification data](docs/spec.json), then run `node scripts/spec.mjs render` and `make test-spec`.
 
