@@ -97,6 +97,14 @@
       "nodes": [
         "s32"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Reuse query plans for the organization comparison, mechanism and participant reads. Each execution still reads its own edition and scope.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
     }
   ],
   "nodes": [

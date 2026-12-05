@@ -74,12 +74,20 @@ function validate() {
 export async function rows<T extends QueryResultRow>(
   sql: string,
   params: unknown[] = [],
+  planName?: string,
 ): Promise<T[]> {
   const snapshot = snapshots.getStore();
+  if (!snapshot && planName) return inSnapshot(() => rows<T>(sql, params, planName));
   if (snapshot) {
-    const result = snapshot.pending.then(() =>
-      snapshot.connection.query<T>(sql, params),
-    );
+    const result = snapshot.pending.then(async () => {
+      if (!planName) return snapshot.connection.query<T>(sql, params);
+      // Reuse the plan for this fixed population query. Each execution still
+      // evaluates the current role, transaction snapshot and bound values.
+      await snapshot.connection.query("SET LOCAL plan_cache_mode=force_generic_plan");
+      const response = await snapshot.connection.query<T>({ name: planName, text: sql, values: params });
+      await snapshot.connection.query("SET LOCAL plan_cache_mode=DEFAULT");
+      return response;
+    });
     snapshot.pending = result;
     const records=(await result).rows;
     collectEntityIds(records,snapshot.entityIds);

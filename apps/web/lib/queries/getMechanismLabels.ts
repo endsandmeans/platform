@@ -34,7 +34,7 @@ export async function getMechanismLabels(
         methods.single_source_committee["1"].parameters.minimumPercent,
         methods.multi_step_chain["1"].parameters.minimumSteps,
         methods.post_election_disclosure["1"].parameters.minimumDaysAfter,
-      ],
+      ], "organization_mechanisms",
     );
     return records.map(row => ({ ...row, evidence: row.evidence.flat() }));
   };

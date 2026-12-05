@@ -13,7 +13,7 @@ export async function getOrganizationComparison(targets: string[], params: Param
   const [category,from,to,place,role] = filterArgs(params);
   const records = await rows<Omit<AttributeValue,"coverage">>(
     "SELECT * FROM api.organization_comparison($1::uuid[],$2,$3::date,$4::date,$5,$6)",
-    [[...new Set(targets)], ...filterArgs(params)]
+    [[...new Set(targets)], ...filterArgs(params)], "organization_comparison"
   );
   return records.map(row => ({...row, coverage:{from,to,category,place,role}}));
 }

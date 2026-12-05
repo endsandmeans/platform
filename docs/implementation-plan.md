@@ -76,6 +76,10 @@ The full `make DB=native test` passed 71 Python tests, 25 UI tests and 180 produ
 
 Hosted checks at 4.6 and 4.7 timed out at the four-second server-start probe. Both jobs completed their Python suite and official-reader browser cases. The probe followed a redirect and attempted a cold homepage render before the synthetic research flow started. The startup check now probes the HTTP listener through a missing route. The research flow still opens the complete homepage with its normal HTTP checks. The separate three-second volume budget remains in force.
 
+### Explorer interaction timing
+
+The hosted readiness fix passed the official reader and reached the synthetic browser suite. Thirty-two interaction checks failed on the [hosted job](https://github.com/endsandmeans/platform/actions/runs/47552922190). Eleven failed in a concurrent local volume run. A selected transfer took 3.273 seconds on a single local HTTP request. The mechanism read spent 894 ms planning and the comparison read spent 440 ms planning. Reusing the two parameterized plans reduced subsequent planning to below 1 ms in the same database session. Independent executions still use the current reader and a fresh transaction snapshot. An empty participant lookup now ends before the two participant calculations. All 12 focused graph keyboard, branch and trace cases passed on the production build with the original assertion timeouts at both widths and themes. The hosted suite remains the independent check.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |

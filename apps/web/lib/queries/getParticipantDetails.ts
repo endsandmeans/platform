@@ -14,13 +14,16 @@ export async function getParticipantDetails(targets:string[], p:Params={}):Promi
   const ids=[...new Set(targets)];
   if (!ids.length || ids.length>2) return {items:[], amounts:[], collected:[]};
   const args=[ids,date(param(p,"from")),date(param(p,"to"))];
-  const [items,amounts,collected]=await Promise.all([
+  const presence = await rows<{committee_id:string;contributors:boolean}>(`SELECT committee_id,
+    bool_or(role='contributor' AND ($2::date IS NULL OR filed_day >= $2) AND ($3::date IS NULL OR filed_day <= $3)) AS contributors
+    FROM api.participant_locator WHERE committee_id=ANY($1::uuid[]) GROUP BY committee_id`,
+    args, "committee_participant_presence");
+  if (!presence.length) return {items:[], amounts:[], collected:[]};
+  const [items,amounts]=await Promise.all([
     rows<SharedParticipant>(`SELECT * FROM api.infrastructure_in_period($2::date,$3::date) WHERE committee_ids && $1::uuid[]
-      /* metric:filing_participants */ ORDER BY role,participant_name,evidence`,args),
+      /* metric:filing_participants */ ORDER BY role,participant_name,evidence`,args, "scoped_shared_infrastructure"),
     rows<ContributorAmount>(`SELECT * FROM api.contributor_comparison($1::uuid[],$2::date,$3::date)
-      /* metric:filing_participants */ ORDER BY committee_id,currency,amount DESC,contributor`,args),
-    rows<{committee_id:string}>(`SELECT DISTINCT committee_id FROM api.participant_locator
-      WHERE role='contributor' AND committee_id=ANY($1::uuid[]) AND ($2::date IS NULL OR filed_day>=$2) AND ($3::date IS NULL OR filed_day<=$3)`,args)
+      /* metric:filing_participants */ ORDER BY committee_id,currency,amount DESC,contributor`,args, "scoped_contributor_comparison")
   ]);
-  return {items,amounts,collected:collected.map(r=>r.committee_id)};
+  return {items,amounts,collected:presence.filter(row=>row.contributors).map(row=>row.committee_id)};
 }
