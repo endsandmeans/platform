@@ -138,6 +138,14 @@
         "s2",
         "s3"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Enable graph zoom controls after the viewport initializes. Reuse database plans for trace selections while retaining fresh edition, evidence and total reads.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
     }
   ],
   "nodes": [

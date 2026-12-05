@@ -83,6 +83,10 @@ export async function rows<T extends QueryResultRow>(
   if (snapshot) {
     const result = snapshot.pending.then(async () => {
       if (!planName) return snapshot.connection.query<T>(sql, params);
+      if (params.length === 0) {
+        // Parameter-free queries reuse a generic plan with the reader's normal join settings.
+        return snapshot.connection.query<T>({ name: planName, text: sql, values: params });
+      }
       // Reuse the plan for this fixed population query. Each execution still
       // evaluates the current role, transaction snapshot and bound values.
       // Security-barrier estimates undercount participants at shared vendors.

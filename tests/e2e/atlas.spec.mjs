@@ -124,6 +124,7 @@ if (demo)
     await expect(page).toHaveURL(/category=funds/);
     const diagramToggle = control("toggle-network-diagram");
     if (await diagramToggle.isVisible()) await diagramToggle.check();
+    await expect(control("zoom-network-in")).toBeEnabled();
     await control("zoom-network-in").focus();
     await page.keyboard.press("Space");
     await expect(control("zoom-network-out")).toBeEnabled();
@@ -403,12 +404,31 @@ if (demo)
       });
     });
     expect(collisions).toEqual([]);
-    await steps.first().click();
-    await expect(
-      page
-        .locator('[data-ui="NetworkInspector"]')
-        .getByRole("link", { name: "Open full evidence record" }),
-    ).toHaveAttribute("href", new RegExp("^/evidence/" + id(202) + "\\?"));
+    const clickedAt = Date.now();
+    try {
+      await steps.first().click();
+      await expect(
+        page
+          .locator('[data-ui="NetworkInspector"]')
+          .getByRole("link", { name: "Open full evidence record" }),
+      ).toHaveAttribute("href", new RegExp("^/evidence/" + id(202) + "\\?"));
+    } catch (error) {
+      const selection = "claim." + id(202);
+      const requests = (await page.requests()).filter(request => {
+        const url = new URL(request.url());
+        return url.pathname === "/network" && url.searchParams.get("inspect") === selection
+          && request.timing().startTime >= clickedAt;
+      });
+      console.error("Trace evidence navigation", {
+        selectionCommitted: new URL(page.url()).searchParams.get("inspect") === selection,
+        requests: requests.map(request => ({
+          type: request.resourceType(), status: request.existingResponse()?.status(),
+          responseStartMs: request.timing().responseStart, responseEndMs: request.timing().responseEnd,
+          failure: request.failure()?.errorText,
+        })),
+      });
+      throw error;
+    }
     await expect(steps).toHaveCount(2);
     await trace.getByRole("link", { name: "Clear path" }).click();
     await expect(steps).toHaveCount(0);

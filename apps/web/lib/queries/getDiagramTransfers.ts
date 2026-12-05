@@ -45,7 +45,7 @@ export async function getDiagramTransfers(edges: Edge[], params: Params): Promis
      FROM selected t LEFT JOIN boundaries b USING(currency)
      LEFT JOIN denominators d ON (d.payer,d.currency)=(t.payer,t.currency)
      LEFT JOIN api.transfer_diagram_entry n ON n.assertion_id=t.assertion_id`,
-    [...filterArgs(params), ids, 1 / policy.divisions, 2 / policy.divisions, policy.collapseShare, usesDocumentedEvidence(params)]
+    [...filterArgs(params), ids, 1 / policy.divisions, 2 / policy.divisions, policy.collapseShare, usesDocumentedEvidence(params)], "network_transfer_marks",
   );
   const marks = new Map(records.map(record => [record.assertion_id,record]));
   return edges.map(edge => ({...edge, diagram: marks.get(edge.id)}));

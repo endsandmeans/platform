@@ -120,6 +120,16 @@ The search now resolves relationship evidence only for hits that open an evidenc
 
 **Raised in advance.** When hundreds of committees share a filing participant, exercise the actual profile and evidence pages with the reader's five-second SQL limit. Check identical badge order, amounts, timing and source links on both sides. Before applying the procedure to an official sample, record which necessary inputs are present. Carry missing history through as unknown.
 
+### Mobile trace and zoom verification
+
+The [replacement PR run](https://github.com/endsandmeans/platform/actions/runs/47566653541) passed 143 of 144 synthetic browser cases. Its mobile trace inspection did not display the first transfer's evidence link within five seconds. The log lacked the request status and duration, so it could not distinguish a navigation failure from a slow render. The [preceding run](https://github.com/endsandmeans/platform/actions/runs/47566609289) failed the mobile keyboard zoom after applying filters. The zoom-in button was enabled in the server HTML before the viewport could process input.
+
+Both zoom controls now start disabled and become available according to the initialized viewport scale. The server-render test checks the initial state and the keyboard test exercises the first available zoom. The trace test records the selected URL state, response status and request timing on failure. Its evidence target and five-second assertion are unchanged.
+
+Opening the trace inspector also replanned financial totals, transfer marks and cited evidence. Those fixed statements, edition lookup and filter options now reuse PostgreSQL plans on each connection. Every selection executes the queries in the active reader snapshot. Two simultaneous mobile readers opened the expected citation on all six local selections before and after the change. The streamed responses took 0.73–1.11 seconds before and 0.52–1.07 seconds afterward. The local sample did not reproduce the hosted five-second failure.
+
+All 12 focused browser cases passed in the production build across mobile, desktop and both themes. They cover keyboard zoom, the cited two-transfer trace and the explorer without JavaScript.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |
