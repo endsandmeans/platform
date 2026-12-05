@@ -5,7 +5,9 @@ import { Pool, type PoolClient, type QueryResultRow } from "pg";
 import { demo } from "../dataset";
 const pool = new Pool({
   max: 6,
-  options: "-c search_path=pg_catalog",
+  // Interactive reads have a five-second deadline. Large view estimates can
+  // trigger LLVM compilation even when the selected page contains few rows.
+  options: "-c search_path=pg_catalog -c jit=off",
   connectionTimeoutMillis: 3000,
   statement_timeout: 5000,
 });
@@ -86,11 +88,11 @@ export async function rows<T extends QueryResultRow>(
       // Security-barrier estimates undercount participants at shared vendors.
       // Prefer set joins here so the filing scan runs once for the population.
       await snapshot.connection.query(
-        "SET LOCAL plan_cache_mode=force_generic_plan; SET LOCAL join_collapse_limit=1; SET LOCAL from_collapse_limit=1; SET LOCAL enable_nestloop=off; SET LOCAL jit=off",
+        "SET LOCAL plan_cache_mode=force_generic_plan; SET LOCAL join_collapse_limit=1; SET LOCAL from_collapse_limit=1; SET LOCAL enable_nestloop=off",
       );
       const response = await snapshot.connection.query<T>({ name: planName, text: sql, values: params });
       await snapshot.connection.query(
-        "SET LOCAL plan_cache_mode=DEFAULT; SET LOCAL join_collapse_limit=DEFAULT; SET LOCAL from_collapse_limit=DEFAULT; SET LOCAL enable_nestloop=DEFAULT; SET LOCAL jit=DEFAULT",
+        "SET LOCAL plan_cache_mode=DEFAULT; SET LOCAL join_collapse_limit=DEFAULT; SET LOCAL from_collapse_limit=DEFAULT; SET LOCAL enable_nestloop=DEFAULT",
       );
       return response;
     });

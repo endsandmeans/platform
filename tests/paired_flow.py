@@ -143,9 +143,11 @@ def check_pages(base, db):
                 graph = Page(base+"/network?"+urlencode({"focus":org,"depth":1,"inspect":"entity."+org}),True)
                 assert methods_in(graph.controls["open-mechanism-explainer"]) == methods
                 assert set(methods) <= set(methods_in(graph.controls["open-graph-mechanism-explainer"]))
-                search = Page(base+"/search?"+urlencode({"q":prefix+" Index"}),True)
-                assert search.links_to("/entity/"+org)
-                assert methods_in(search.controls["open-mechanism-explainer"]) == methods
+                for scope in ({}, {"category": "funds"}):
+                    query = urlencode({"q": prefix + " Index", **scope})
+                    search = Page(base + "/search?" + query, True)
+                    assert search.links_to("/entity/" + org)
+                    assert methods_in(search.controls["open-mechanism-explainer"]) == methods
             first = entries[0].find("a:link",ATOM).get("href")
             filing = Page(base+first,True)
             assert urlsplit(filing.url).path == urlsplit(first).path

@@ -20,12 +20,13 @@ export const filtered = `SELECT r.* FROM api.relationship r WHERE ${relationship
 
 // The caller supplies its published record alias. Identity always comes from the
 // reader projections, including when two entities share a display name.
-export function recordEntities(alias: "h" | "contributions") {
-  return `CASE WHEN ${alias}.destination IN ('entity','campaign')
-    THEN jsonb_build_array(jsonb_build_object('id',${alias}.id,'name',${alias}.title,'source_id',${alias}.source_id))
-    WHEN ${alias}.destination='evidence' THEN (SELECT jsonb_build_array(
+export function recordEntities(alias: "h" | "contributions", detailColumn?: "details.entities") {
+  const evidence = detailColumn ?? `(SELECT jsonb_build_array(
       jsonb_build_object('id',e.subject,'name',e.src,'source_id',e.src_source_id,'attribute_id',e.src_attribute_id,'classification',e.src_classification),
       jsonb_build_object('id',e.object,'name',e.dst,'source_id',e.dst_source_id,'attribute_id',e.dst_attribute_id,'classification',e.dst_classification))
-      FROM api.edge_record e WHERE e.id=${alias}.assertion_id)
+      FROM api.edge_record e WHERE e.id=${alias}.assertion_id)`;
+  return `CASE WHEN ${alias}.destination IN ('entity','campaign')
+    THEN jsonb_build_array(jsonb_build_object('id',${alias}.id,'name',${alias}.title,'source_id',${alias}.source_id))
+    WHEN ${alias}.destination='evidence' THEN ${evidence}
     END`;
 }

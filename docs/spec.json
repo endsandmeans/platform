@@ -122,6 +122,14 @@
         "s14",
         "s34"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Resolve search evidence fields only for relationships in the selected page while preserving every identity, filing and ordering field. Interactive reads retain their five-second limit and use interpreted query execution.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
     }
   ],
   "nodes": [

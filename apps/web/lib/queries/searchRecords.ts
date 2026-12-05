@@ -80,13 +80,19 @@ export async function searchRecords(p: Params): Promise<SearchPage> {
         AND (NOT $7 OR EXISTS(SELECT FROM api.evidence ev JOIN selected r ON r.id=ev.assertion_id WHERE ev.source_id=s.id))
     ), page AS MATERIALIZED (SELECT * FROM hits WHERE $8='' OR (priority,title,kind,id,destination) > (
         SELECT priority,title,kind,id,destination FROM hits WHERE destination||':'||id::text=$8
-      ) /* metric:search_order */ ORDER BY priority,title,kind,id,destination LIMIT $10)
-      SELECT ${recordEntities("h")} AS entities, id,kind,title,CASE WHEN kind='relationship' THEN
-        (SELECT r.statement_parts FROM api.relationship r WHERE r.id=h.assertion_id) ELSE title_parts END title_parts,
-        title_evidence,type_evidence,destination,source_id,assertion_id,classification,matched_field,matched_value,
-        objective_ordinal,attribute_id,historical_name,
-        (SELECT d.documentation FROM api.relationship_documentation d WHERE d.assertion_id=h.assertion_id) documentation
-      FROM page h /* metric:search_order */ ORDER BY priority,title,kind,id,destination`,
+      ) /* metric:search_order */ ORDER BY priority,title,kind,id,destination LIMIT $10),
+    evidence_details AS MATERIALIZED (
+        SELECT h.assertion_id, ${recordEntities("h")} AS entities,
+          (SELECT r.statement_parts FROM api.relationship r WHERE r.id=h.assertion_id) AS statement_parts,
+          (SELECT d.documentation FROM api.relationship_documentation d WHERE d.assertion_id=h.assertion_id) AS documentation
+        FROM page h WHERE h.destination='evidence'
+      )
+      SELECT ${recordEntities("h","details.entities")} AS entities, h.id,h.kind,h.title,
+        CASE WHEN h.kind='relationship' THEN details.statement_parts ELSE h.title_parts END title_parts,
+        h.title_evidence,h.type_evidence,h.destination,h.source_id,h.assertion_id,h.classification,h.matched_field,h.matched_value,
+        h.objective_ordinal,h.attribute_id,h.historical_name,details.documentation
+      FROM page h LEFT JOIN evidence_details details ON details.assertion_id=h.assertion_id
+      /* metric:search_order */ ORDER BY h.priority,h.title,h.kind,h.id,h.destination`,
     [
       ...args,
       query,
