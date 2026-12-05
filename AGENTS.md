@@ -7,7 +7,7 @@ Build an independent discovery-first public research instrument. The goal: make 
 * Use decimal arithmetic, explicit boundaries, original currencies, deduplication and partial-total labels. Keep synthetic and public records separate at the query boundary.
 * Use versioned SQL migrations for every schema change. Give the web process only reader credentials. Keep write operations in CLI jobs. Bound traversal, paginate results, validate input and escape imported text.
 * Run without AI, commercial APIs or a production domain. Preserve portability and the AGPL license. Never buy services or deploy publicly without approval.
-* Work on feature branches, preserve the original specification history, and open a PR. Test the actual data and HTTP paths. Keep documentation specific about coverage, verified results and gaps. See README for commands.
+* Work on feature branches, preserve the original specification history, and push the branch: the Agent PR workflow opens the pull request as the agent GitHub App, because the maintainer cannot approve a pull request they authored ([decision](docs/decisions/2026-12-05-agent-pr-identity.md)). Do not open it with your own credentials. Test the actual data and HTTP paths. Keep documentation specific about coverage, verified results and gaps. See README for commands.
 
 For any UI change, start with [UI ownership](docs/ui-governance.md). Reuse registered components and templates. Give each control a descriptive stable pointer and bind presentation to a named slot. Run `make test-ui`; the same gate runs in CI through `make test`.
 
