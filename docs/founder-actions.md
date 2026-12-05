@@ -26,7 +26,7 @@ The active work uses reversible defaults. No founder decision is needed now. The
 | Before attributing downstream spending to an origin through pooled funds | Decide whether to enable proportional attribution and approve a registered allocation method. | Show receipts and spending separately. |
 | Before deploying the explorer publicly | Confirm per-currency thickness boundaries, the small-transfer share, distribution minimum population and mechanism thresholds. Review the terms for each daily filing feed before publishing disclosure timing. | Synthetic thresholds and edition-specific currency terciles. |
 | After watch feed uptake is reviewed | Decide whether to add email and its retention model. | Reader-chosen Atom feeds only. |
-| Before importing real individual contributions | Review eligible sources and approve keyed-code intake. | Synthetic counts. Private individuals remain unnamed. |
+| Before importing real individual contributions | Review eligible sources, key custody, rotation and rebuilding eligible records before approving keyed-code intake. | Synthetic counts. Private individuals remain unnamed. |
 
 ## Account continuity procedure
 

@@ -542,6 +542,19 @@
       "owners": [
         "getEntityIdentifiers"
       ]
+    },
+    "2": {
+      "name": "Official identifier order",
+      "definition": "Order by issuing namespace and identifier.",
+      "formula": "Order by issuing namespace and identifier.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getEntityIdentifiers",
+        "getPageIdentifiers"
+      ]
     }
   },
   "filter_order": {
@@ -891,6 +904,21 @@
         "getDisclosureLinks",
         "getFilingCoverage",
         "getSourceFactClocks"
+      ]
+    }
+  },
+  "filing_participants": {
+    "1": {
+      "name": "Filed infrastructure and contributor counts",
+      "definition": "Group exact keyed filing fields or identical publisher organization identifiers within the selected period. Count distinct committees and display each anonymous contributor’s recorded amounts in the original currency.",
+      "formula": "Shares use all recorded individual contributions to that committee in the period and currency. The overlap requires contributions to every selected committee.",
+      "inclusion": "Current eligible committee registration and report lines. The service-wide figure counts every eligible committee in the edition.",
+      "limitations": "A person filing under two employers counts twice. Shared filing fields alone do not identify a person or establish collaboration.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getParticipantDetails",
+        "getParticipantLocators"
       ]
     }
   }

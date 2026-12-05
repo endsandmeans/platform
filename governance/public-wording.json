@@ -19,7 +19,8 @@
       "public_chain_v1"
     ],
     "apps/web/ui/metric-registry.json": [
-      "cited_chain_summary"
+      "cited_chain_summary",
+      "filing_participants"
     ],
     "governance/explorer-wording.json": [
       "explorerQuestionHeading",
@@ -81,7 +82,24 @@
       "filingCoverage",
       "coverageScope",
       "factReleaseClocks",
-      "filingLocator"
+      "filingLocator",
+      "participantHeading",
+      "infrastructureScope",
+      "participantRoles",
+      "contributorHeading",
+      "contributorRule",
+      "sortedContributions",
+      "creditedCommittee",
+      "contributorAmount",
+      "contributorShare",
+      "participantFilingLines",
+      "pairConjunction",
+      "unnamedContributorText",
+      "participantLineText",
+      "sharedWithText",
+      "servedSingularText",
+      "servedText",
+      "gaveToText"
     ]
   }
 }

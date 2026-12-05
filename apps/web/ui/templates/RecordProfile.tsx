@@ -1,3 +1,6 @@
+import { FilingParticipants } from "../patterns/FilingParticipants";
+import type { ParticipantDetails } from "../../lib/queries/getParticipantDetails";
+import { OfficialName } from "../primitives/OfficialName";
 import { DisclosureHistory } from "../patterns/DisclosureHistory";
 import type { DisclosureFact } from "../../lib/queries/getOrganizationDisclosure";
 import type { DisclosureLink } from "../../lib/queries/getDisclosureLinks";
@@ -55,7 +58,7 @@ export function RecordProfile({
   objectives,
   events,
   beneficiaries,
-  disclosure, comparison = [], receiptTrace = [],
+  participants, disclosure, comparison = [], receiptTrace = [],
   graphParams = {},
   transferTotals = [],
   declarations = [],
@@ -69,6 +72,7 @@ export function RecordProfile({
   objectives: StatedObjective[];
   events: RecordedOutcome[];
   beneficiaries: BeneficiaryStatement[];
+  participants?:ParticipantDetails;
   disclosure?: {day:string;version:string;facts:DisclosureFact[];links:DisclosureLink[]};
   comparison?: AttributeValue[]; receiptTrace?: ReceiptStep[];
   graphParams?: Params;
@@ -105,7 +109,7 @@ export function RecordProfile({
     <section data-ui="RecordProfile">
       <ResearchPage
         section={<CitedValue value={human(e.kind) + copy.profileSectionSuffix} citation={sourceCitation(e.type_evidence)} />}
-        title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
+        title={<CitedValue value={<OfficialName entity={e.id} name={e.name}/>} citation={sourceCitation(e)} />}
         lead={<StatedPurpose records={objectives} entity={e.id} />}
         summary={campaign ? (
           <BoundaryFinancialMetrics headline totals={totals} boundary="campaign" params={{ campaign: id }} />
@@ -116,6 +120,7 @@ export function RecordProfile({
         <AttributeSuppressionNotice kind="entity" id={e.id} />
         {disclosure && e.kind==="organization" && <DisclosureHistory id={id} day={disclosure.day} version={disclosure.version} facts={disclosure.facts} links={disclosure.links} />}
         <OrganizationAttributes ids={[id]} rows={comparison} />
+        {participants && <FilingParticipants ids={[id]} names={{[id]:e.name}} details={participants}/>}
         <CommitteeTimeline rows={comparison} id={id} />
         <CommitteeReceiptTrace steps={receiptTrace} />
         <EntityAttributes attributes={attributes} />

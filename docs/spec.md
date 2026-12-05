@@ -820,6 +820,8 @@ Give equal prominence to the record as filed on a chosen day and the current rec
 
 Historical comparisons admit each fact only after its filing and independent site release. Preserve original precision and identify unavailable legacy publication times. Recheck withdrawal and current rights before showing history.
 
+Show each shared item’s committee list and edition-wide prevalence, the contributor overlap and the original filing lines behind each amount. Use the identifier in its publisher namespace beside organization names. [Supplement §13] [Supplement §14]
+
 # 15. CAMPAIGN PROFILE PAGES
 
 Every explicitly source-declared campaign should have a permanent, shareable page with the declaring source. Shared activity or funding alone cannot establish a campaign. Objectives require an exact source quotation or a publisher-assigned code and its definition. Outcomes are dated official events. A beneficiary requires a cited source statement. Showing an outcome alongside financial activity establishes timing only.

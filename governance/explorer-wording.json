@@ -83,5 +83,30 @@
   "filingCoverage": "Data current through",
   "coverageScope": "Latest exact filing day in this sample. Coverage varies by source.",
   "factReleaseClocks": "Filing and site publication by fact",
-  "filingLocator": "Filing locator"
+  "filingLocator": "Filing locator",
+  "participantHeading": "Shared filing details",
+  "infrastructureScope": "The list uses the selected filing period. The overall count includes every committee served by that item in this edition. The same filed name or address can occur in different records.",
+  "participantRoles": {
+    "treasurer": "Treasurer as filed",
+    "custodian": "Custodian of records",
+    "address": "Registered address",
+    "bank": "Bank",
+    "expenditure_payee": "Independent expenditure payee",
+    "disbursement_payee": "Disbursement payee",
+    "contributor": "Individual contributor"
+  },
+  "contributorHeading": "Individual contributors",
+  "contributorRule": "Count exact matches on normalized name, ZIP code and employer as filed. One person filing under two employers counts twice. Each share uses all itemized individual contributions to that committee in the stated currency and period.",
+  "sortedContributions": "Amounts by contributor, largest first within each committee and currency",
+  "creditedCommittee": "Recipient committee",
+  "contributorAmount": "Amount as filed",
+  "contributorShare": "Share of itemized individual funding",
+  "participantFilingLines": "Participant filing lines",
+  "pairConjunction": " and ",
+  "unnamedContributorText": "Contributor ",
+  "participantLineText": "Line ",
+  "sharedWithText": "Shared with ",
+  "servedSingularText": " committee · Committees served overall: ",
+  "servedText": " committees · Committees served overall: ",
+  "gaveToText": " individual contributors gave to "
 }

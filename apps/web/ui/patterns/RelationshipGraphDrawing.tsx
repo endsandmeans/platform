@@ -1,4 +1,5 @@
 "use client";
+import { useOfficialIdentifiers,identifierText } from "../primitives/OfficialName";
 import { useId, useState } from "react";
 import { Graph } from "@visx/network";
 import { ScaleSVG } from "@visx/responsive";
@@ -36,6 +37,7 @@ export type DrawingLink = Destination & {
 };
 
 function RenderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
+  const official=identifierText(useOfficialIdentifiers().get(node.id));
   const descriptionId = useId();
   return (
     <g data-node={node.id} data-muted={node.muted} {...(node.anchor ? slot("graphAnchorNode") : undefined)}>
@@ -44,7 +46,7 @@ function RenderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
         describedBy={node.objective ? descriptionId : undefined}
         control={node.control}
         href={node.href}
-        accessibleName={node.accessibleName}
+        accessibleName={official ? node.accessibleName+" "+official : node.accessibleName}
       >
         <Bar
           x={-graphLayout.nodeWidth / 2}
@@ -54,6 +56,7 @@ function RenderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
         />
         <Text {...componentOptions.graphNodeLabel} y={node.objective ? -14 : 0}>{node.label}</Text>
       </ResearchLink>
+      {official && <Text {...componentOptions.graphNodeLabel} y={node.objective ? -28 : 15} {...slot("graphOfficialIdentifier")}>{official}</Text>}
       {node.objective && <g aria-hidden="true" {...slot("diagramObjective")}>{objectiveLines(node.objective).map((line, index) =>
           <Text key={index} textAnchor="middle" y={4 + index * 13}>{line}</Text>
         )}</g>}

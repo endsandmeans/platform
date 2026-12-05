@@ -1,3 +1,4 @@
+import { OfficialName } from "../primitives/OfficialName";
 import type { Edge, Entity, Params } from "../../lib/research";
 import { Nav } from "../primitives/bootstrap";
 import { ResearchLink } from "../primitives/ResearchLink";
@@ -15,7 +16,7 @@ export function NetworkTrail({anchor, trail, edges, params}: {anchor: Entity; tr
     <Nav as="nav" data-ui="NetworkTrail" {...slot("explorerBreadcrumbs")} aria-label={copy.explorerTrail}>
       {trail.map((id, i) => <ResearchLink key={id} control="reopen-explorer-step" current={i === trail.length - 1}
         href={networkInspectionLink({...params, trail:trail.slice(0,i+1).join(".")}, "entity."+id)}>
-        {names.get(id)}
+        <OfficialName entity={id} name={names.get(id) ?? ""}/>
       </ResearchLink>)}
     </Nav>
   );

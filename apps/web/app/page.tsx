@@ -1,3 +1,4 @@
+import { OfficialName } from "../ui/primitives/OfficialName";
 import { display } from "../ui/format";
 import { metricName, metricHref } from "../lib/metrics";
 import { publishedPage } from "../lib/publishedPage";
@@ -115,7 +116,7 @@ async function Home({
                 entries={anchors.map((a) => ({
                   id: a.id,
                   citation: calculationCitation(metric, { ...p, anchor: a.id }),
-                  title: a.name,
+                  title: <OfficialName entity={a.id} name={a.name}/>,
                   titleCitation: sourceCitation(a),
                   href: researchLink(routes.network, scope, {
                     focus: a.id,

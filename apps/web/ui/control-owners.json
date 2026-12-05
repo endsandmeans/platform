@@ -82,5 +82,7 @@
   "choose-disclosure-day": "ui/patterns/DisclosureHistory.tsx",
   "compare-disclosure-day": "ui/patterns/DisclosureHistory.tsx",
   "open-earlier-disclosure-record": "ui/patterns/DisclosureHistory.tsx",
-  "open-later-disclosure-record": "ui/patterns/DisclosureHistory.tsx"
+  "open-later-disclosure-record": "ui/patterns/DisclosureHistory.tsx",
+  "open-infrastructure-organization": "ui/patterns/FilingParticipants.tsx",
+  "open-sharing-committee": "ui/patterns/FilingParticipants.tsx"
 }

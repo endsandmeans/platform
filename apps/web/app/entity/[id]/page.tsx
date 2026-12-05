@@ -1,3 +1,4 @@
+import { getParticipantDetails } from "../../../lib/queries/getParticipantDetails";
 import { comparisonDay } from "../../../ui/sharedView";
 import { getOrganizationDisclosure } from "../../../lib/queries/getOrganizationDisclosure";
 import { getDisclosureLinks } from "../../../lib/queries/getDisclosureLinks";
@@ -61,11 +62,12 @@ async function Page({
   const history = e.kind === "organization" ? await getOrganizationDisclosure(id,day) : [];
   const disclosureLinks = history.length ? await getDisclosureLinks(id) : [];
   const comparison = e.kind === "organization" ? await getOrganizationComparison([id]) : [];
+  const participants = comparison.some(row=>row.org_class==="committee") ? await getParticipantDetails([id]) : undefined;
   const receiptTrace = comparison.some(row=>row.org_class==="committee") ? await getCommitteeReceiptTrace([id]) : [];
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
     <RecordProfile
-      disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}
+      participants={participants} disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}
       comparison={comparison} receiptTrace={receiptTrace}
       graphParams={await searchParams}
       attributes={attributes}

@@ -925,7 +925,7 @@ if (demo) test("compare filed organization attributes in the same rows on profil
   const hit=page.locator('[data-ui="OrganizationAttributes"]').first();
   expect(await hit.locator("tbody th").allTextContents()).toEqual(labels);
   await page.goto("/network?focus="+id(18001)+"&depth=2&inspect=claim."+id(18101));
-  await expect(strip.locator("thead th")).toHaveText(["Attribute","Mavreno Index","Velmora Register"]);
+  await expect(strip.locator("thead th")).toHaveText(["Attribute",/Mavreno Index.*C99018001/,/Velmora Register.*EM-18002/]);
   expect(await strip.locator("tbody th").allTextContents()).toEqual(labels);
   await expect(strip.locator("tr").filter({hasText:"Formation date"}).locator("td")).toHaveText([/2025-04-01/,/2010-04-01/]);
   const trace = page.locator('[data-ui="CommitteeReceiptTrace"]');
@@ -949,4 +949,20 @@ if (demo) test("chosen day and current disclosures have separate filing and site
   await expect(funding.locator("td").first()).toContainText("1,000 USD");
   await history.locator('[data-control="open-later-disclosure-record"]').click();
   await expect(page).toHaveURL(new RegExp("/evidence/"+id(18105)));
+});
+
+if (demo) test("shared filing participants reconcile to the two committees and their cited lines", async ({page}) => {
+  await page.goto("/network?focus="+id(18001)+"&depth=2&inspect=claim."+id(18101));
+  const panel=page.locator('[data-ui="FilingParticipants"]');
+  await expect(panel).toContainText(/2 individual contributors gave to Mavreno Index.*C99018001 and Velmora Register.*EM-18002/);
+  await expect(panel).toContainText(/Treasurer as filed.*Shared with 1 committee.*Committees served overall: 2/);
+  await expect(panel).toContainText(/Talvero Index.*IRS EIN 990018003.*SEC CIK 0000018003/);
+  const rows=panel.locator("tbody tr");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.first()).toContainText("50 USD");
+  await expect(rows.first().locator("meter")).toHaveAttribute("value","50");
+  await rows.first().locator('[data-control="inspect-value-source"]').first().click();
+  await expect(page).toHaveURL(/#participant-line-12$/);
+  await expect(page.locator("#participant-line-12")).toContainText(/Line 12.*Individual contributor.*30 USD/);
+  await expect(page.locator("#participant-line-18")).toContainText("FEC committee ID C99018001");
 });

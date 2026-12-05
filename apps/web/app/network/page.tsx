@@ -1,3 +1,5 @@
+import { getParticipantDetails } from "../../lib/queries/getParticipantDetails";
+import { OfficialName } from "../../ui/primitives/OfficialName";
 import { usesDocumentedEvidence } from "../../lib/discovery";
 import { publishedPage } from "../../lib/publishedPage";
 import { BoundaryFinancialMetrics } from "../../ui/patterns/BoundaryFinancialMetrics";
@@ -87,6 +89,7 @@ async function Network({
   const shown = diagramLines(drawing,p.smaller === "show",selected,path.map(edge => edge.id),trail);
   const drawnNames = [...new Set(shown.edges.flatMap(e => [e.subject, e.object]))];
   const compared = selectedEntity ? [selectedEntity.id] : selectedEdge ? [selectedEdge.subject,selectedEdge.object] : [];
+  const participants=await getParticipantDetails(compared,p);
   const attributes = await getOrganizationComparison(compared,p);
   const receiptTrace = await getCommitteeReceiptTrace(attributes.filter(row=>row.fact==="name" && row.org_class==="committee").map(row=>row.entity_id),p);
   const visibleTotals = selectedEntity ? await getVisibleTransferTotals(selectedEntity.id, edges.map(edge => edge.id)) : [];
@@ -95,7 +98,7 @@ async function Network({
     <ResearchPage
       section={copy.networkExplorerHeading}
       title={
-        <CitedValue value={entity.name} citation={sourceCitation(entity)} />
+        <CitedValue value={<OfficialName entity={entity.id} name={entity.name}/>} citation={sourceCitation(entity)} />
       }
       lead={<StatedPurpose records={objectives} entity={id} />}
       description={copy.networkExplorerDescription}
@@ -152,7 +155,7 @@ async function Network({
               entity={selectedEntity}
               claim={claim}
               diagram={selectedEdge?.diagram}
-              compared={compared} attributes={attributes} receiptTrace={receiptTrace}
+              participants={participants} compared={compared} attributes={attributes} receiptTrace={receiptTrace}
               drawnNames={drawnNames}
               totals={visibleTotals}
               objectives={objectives}

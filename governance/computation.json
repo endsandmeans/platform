@@ -121,6 +121,18 @@
       "version": 1,
       "owner": "migrations/066_disclosure_timing.sql",
       "rule": "Sum each currency and direction independently. Use the latest eligible revision as of the cutoff. A missing amount leaves the total unknown."
+    },
+    {
+      "id": "private-filing-code",
+      "version": 1,
+      "owner": "ingestion/filing_participants.py",
+      "rule": "HMAC-SHA-256 over domain-separated exact normalized fields. Key versions remain separate."
+    },
+    {
+      "id": "filing-participants",
+      "version": 1,
+      "owner": "migrations/067_private_filing_participants.sql",
+      "rule": "Shares use all recorded individual contributions to that committee in the period and currency. The overlap requires contributions to every selected committee."
     }
   ],
   "reviewed_runtime_packages": [

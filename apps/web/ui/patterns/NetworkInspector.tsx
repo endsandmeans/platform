@@ -1,4 +1,7 @@
 "use client";
+import { OfficialName, useFiledName } from "../primitives/OfficialName";
+import { FilingParticipants } from "./FilingParticipants";
+import type { ParticipantDetails } from "../../lib/queries/getParticipantDetails";
 import { OrganizationAttributes, CommitteeTimeline, CommitteeReceiptTrace } from "./OrganizationAttributes";
 import type { AttributeValue } from "../../lib/queries/getOrganizationComparison";
 import type { ReceiptStep } from "../../lib/queries/getCommitteeReceiptTrace";
@@ -37,7 +40,7 @@ export function NetworkInspector({
   entity,
   claim,
   diagram,
-  compared = [], attributes = [], receiptTrace = [],
+  participants, compared = [], attributes = [], receiptTrace = [],
   drawnNames = [],
   totals = [],
   objectives = [],
@@ -48,11 +51,13 @@ export function NetworkInspector({
   entity?: Entity;
   claim?: Claim;
   diagram?: Edge["diagram"];
+  participants?:ParticipantDetails;
   compared?: string[]; attributes?: AttributeValue[]; receiptTrace?: ReceiptStep[];
   drawnNames?: string[];
   totals?: Awaited<ReturnType<typeof getVisibleTransferTotals>>;
   objectives?: StatedObjective[];
 }) {
+  const filedName=useFiledName();
   const [search, setSearch] = useState("");
   const region = useRef<HTMLElement>(null);
   const selector = useRef<HTMLSelectElement>(null);
@@ -112,7 +117,7 @@ export function NetworkInspector({
             <optgroup label={copy.inspectNetworkEntities}>
               {matchingNames.map(([id, name]) => (
                 <option key={id} value={"entity." + id}>
-                  {name}
+                  {filedName(id,name)}
                 </option>
               ))}
             </optgroup>
@@ -120,9 +125,9 @@ export function NetworkInspector({
               {!needle && edges.map((edge) => (
                 <option key={edge.id} value={"claim." + edge.id}>
                   {copy.networkEdgeLabel(
-                    edge.src,
+                    filedName(edge.subject,edge.src),
                     edge.predicate.replaceAll("_", " "),
-                    edge.dst,
+                    filedName(edge.object,edge.dst),
                   ) + copy.separator + copy.documentationLabel(edge.documentation, true)}
                 </option>
               ))}
@@ -134,12 +139,13 @@ export function NetworkInspector({
         </Form>
         <OrganizationAttributes ids={compared} rows={attributes} />
         {entity && <CommitteeTimeline id={entity.id} rows={attributes} />}
+        {participants && <FilingParticipants ids={compared} names={Object.fromEntries(names)} details={participants}/>}
         <CommitteeReceiptTrace steps={receiptTrace} />
         {entity && (
           <>
             <BodyText>
               <CitedValue
-                value={entity.name}
+                value={<OfficialName entity={entity.id} name={entity.name}/>}
                 citation={sourceCitation(entity)}
               />
             </BodyText>

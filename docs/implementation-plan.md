@@ -11,7 +11,7 @@
 | 4.3 Diagram content | Verified on the synthetic reader | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
 | 4.4 Comparable attributes | Verified on the synthetic reader | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
 | 4.5 Disclosure timing | Verified on the synthetic reader | Chosen-day replay, filing and publication timestamps, corrections and coverage |
-| 4.6 Infrastructure and contributor counts | Pending | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
+| 4.6 Infrastructure and contributor counts | Verified on the synthetic reader | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
 | 4.7 Mechanism labels | Pending | Registered thresholds, boundary cases, equivalent treatment and explainers |
 | 4.8 Watch feeds | Pending | Edition caching, canonical filters, conditional requests, rate limits and route budgets |
 | 4.9 Acceptance fixtures | Pending | Paired synthetic structures and documented private acceptance procedure |
@@ -52,9 +52,19 @@ Open Mavreno Index, choose May 6, 2025 and compare the two columns. The chosen-d
 
 The PostgreSQL tests exercise separate filing and release days, month precision, absent release history, current withdrawal and an amendment that changes a 15 GBP historical item to 18 GBP on its release day. An initial official-sample query exceeded 10 seconds because the planner revisited the typed filing views within the clock join. Materializing the eligible records once reduced the measured read to 2.67 seconds for the sampled profile. The citation clock read took 0.91 seconds. This measurement covers the bounded sample. The first full run detected migration 066 changing while its disposable test database was active. On the final migration, a new isolated PostgreSQL cluster passed all five focused checks, including deliberate checksum drift, import rollback, immutable clocks on replay, amendment history and current withdrawal.
 
-The hosted 4.4 run was cancelled 15m16s into a job with a 15-minute ceiling. Its 128 synthetic browser cases had passed. The verification job now allows 25 minutes with the same assertions, database statement limits and route budgets. At 4.5 the filing locator also appears in the optional clock table. The ledger regression now checks the visible citation definition.
+The hosted 4.4 run was cancelled 15m16s into a job with a 15-minute ceiling. Its 128 synthetic browser cases had passed. The verification job now allows 25 minutes with the same assertions, database statement limits and route budgets. The [hosted 4.5 job](https://github.com/endsandmeans/platform/actions/runs/47548816755) passed in 16m17s. At 4.5 the filing locator also appears in the optional clock table. The ledger regression now checks the visible citation definition.
 
 The final `make DB=native test` passed 64 Python tests, 25 UI tests, both HTTP reader flows, withdrawal and reconciliation flows, and 172 production browser cases (36 official, 132 synthetic, four unavailable). The chosen-day and source-locator paths also passed four focused cases each.
+
+### Filing participant verification
+
+At spec nodes `s13`, `s14` and `s20`, the synthetic intake groups exact normalized contributor name, ZIP and employer inside one key version. The private key and original matching fields stay outside SQL. The CLI checks each line against its immutable minimized source and rejects a changed replay. Namespace-qualified organization matching requires the publisher's organization type. The existing official connectors keep their source-specific allowlists.
+
+Open the comparison between Mavreno Index and Velmora Register. Both report the same treasurer, address, bank and two payee roles. The custodian serves one committee. Both report two common contributor groups. Their amounts are 50 and 15 USD at the first committee, and 75 and 25 USD at the second. Each committee has 100 USD in total itemized contributions. Select the first 50 USD total to inspect both its 30 and 20 USD filing lines. The source also shows the four organization identifiers with their own numbered locators.
+
+Four database and CLI tests passed on a disposable database. A newer withheld filing also removed both kinds of earlier locator. A generated private name, employer, address and secret were absent from its data-only dump and from successful and rejected CLI output. Tests cover normalization, key separation, exact replay, withdrawal, an out-of-period query and active-reader isolation. Eight focused production browser cases passed across both widths and themes. The full suite initially caught an older isolation assertion that assumed no synthetic identifiers existed. Its replacement checks the active dataset and excludes both imported official identifiers explicitly. A separate production HTTP test inserted fresh private canaries, opened the profile, followed its filing locator and downloaded the synthetic network. The HTTP responses, export and running server log contained none of the private fields, code digests or test key. For three organizations on the bounded official reader, the identifier lookup took 0.176 s. The infrastructure query returned no rows in 0.229 s, and the comparison returned five rows in 2.122 s.
+
+The full `make DB=native test` passed 67 Python tests, 25 UI tests and 176 production browser cases (36 official, 136 synthetic and four unavailable), including the new privacy HTTP flow. The additional superseding-filing test passed in the separate four-test participant run. Official imports stayed within their existing sample.
 
 ### Audit of completed work
 

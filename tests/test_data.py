@@ -45,7 +45,7 @@ class DataLayer(unittest.TestCase):
             source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
         source_terms.mirror(self.db)
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
-        self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source"),"12|1")
+        self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source"),"13|1")
         self.assertEqual(self.query("SELECT source_key FROM api.source WHERE NOT export_allowed"),"Fictional appointment register")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
@@ -402,7 +402,8 @@ class DataLayer(unittest.TestCase):
             self.assertEqual(self.query("SELECT count(*) FROM api.alias WHERE name='Fictional Yevvoro 1'","em_local_samples_reader"),"2")
             self.assertEqual(self.query("SELECT namespace,identifier FROM api.entity_identifier ORDER BY namespace","em_local_samples_reader"),
                              "FEC committee ID|C00000001\nIRS EIN|000000001")
-            self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier"),"0")
+            self.assertEqual(self.query("SELECT DISTINCT dataset FROM api.entity_identifier"),"synthetic")
+            self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier WHERE identifier IN ('C00000001','000000001')"),"0")
             entity=self.query("SELECT entity_id FROM api.entity_identifier WHERE namespace='IRS EIN'","em_local_samples_reader")
             result=psql(f"""BEGIN;
               INSERT INTO core.suppression_event(dataset,kind,target_id,action,reason,explanation,decided_by,show_notice)

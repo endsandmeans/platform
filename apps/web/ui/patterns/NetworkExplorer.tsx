@@ -1,3 +1,5 @@
+"use client";
+import { useFiledName } from "../primitives/OfficialName";
 import type { ReactNode } from "react";
 import { date, param, type Entity, type Params } from "../../lib/research";
 import { networkDepth } from "../../lib/discovery";
@@ -24,12 +26,13 @@ export function NetworkEntryQuestions({params}: {params: Params}) {
 export function NetworkExplorer({entity, params, graph, detail, placeLabel, openBranches, list, trail}: {
   entity: Entity; params: Params; graph: ReactNode; detail: ReactNode; placeLabel?: string; openBranches: OpenBranch[]; list: ReactNode; trail: ReactNode;
 }) {
-  const guide = graphDescription(params, entity.name, placeLabel, openBranches);
+  const name=useFiledName()(entity.id,entity.name);
+  const guide = graphDescription(params, name, placeLabel, openBranches);
   const from = date(param(params,"from")), to = date(param(params,"to"));
   const period = from || to ? copy.networkPeriodRange(display.period(from) ?? copy.periodOpen, display.period(to) ?? copy.periodOpen) : copy.allRecordedDates;
   return (
     <section data-ui="NetworkExplorer" {...slot("explorerLayout")} aria-label={copy.networkExplorerHeading}>
-      <p {...slot("explorerOrientation")}>{copy.explorerOrientationV1(entity.name, param(params,"traceMode"), networkDepth(params), period)}</p>
+      <p {...slot("explorerOrientation")}>{copy.explorerOrientationV1(name, param(params,"traceMode"), networkDepth(params), period)}</p>
       {trail}
       <div {...slot("explorerDiagram")}>
         <FormCheckInput id="explorer-diagram-toggle" type="checkbox" aria-controls="explorer-diagram" data-control="toggle-network-diagram" />

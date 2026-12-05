@@ -47,4 +47,20 @@ For a correction or withdrawal, give the operator the public profile or evidence
 
 The synthetic explorer uses the privacy rules in [Addendum 4 §4.6](addenda/004-explorer-and-disclosure.md#46-shared-infrastructure-contributors-and-identifiers). A private individual's matching fields and address may enter a keyed normalization step only in memory. Persist the keyed code, amount and original filing locator. Keep the secret outside the repository and database. Organization names require a publisher organization type. Contributor grouping uses the as-filed name, ZIP and employer; a changed employer can produce a second group. Real individual-contributor imports require separate approval.
 
+The synthetic intake reads a JSON array on standard input through
+`python -m ingestion.filing_participants --source UUID --key-version N`. Supply
+`EM_PARTICIPANT_KEY` through the local secret store as at least 32 random bytes
+encoded in hex. Each line allows only committee, filing day, line number, role,
+publisher entity type and the fields specific to that role. Only contributor
+lines allow amount, currency, ZIP and employer. Only organization-classified
+banks and payees allow an exact identifier and namespace. Replayed identical
+lines retain their original receipt. A changed replay rejects the batch.
+
+Matching uses Unicode NFKC, case folding and collapsed whitespace. Each key
+domain and each normalized field has a separate position in a UTF-8 JSON array.
+The private database stores the HMAC and key version. Different key versions
+form separate groups. Before a real import, decide how to replace a key and
+rebuild from eligible originals. The synthetic fixtures contain only disposable
+codes and safe filing locators.
+
 Watch URLs carry the reader's choices. Watch and feed requests must be excluded from analytics. Operational logs must have short retention and omit private request scopes. Email and stored watchlists are deferred.

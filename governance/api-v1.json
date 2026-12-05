@@ -7,11 +7,13 @@
     "campaign_totals(campaign_id uuid, since date DEFAULT NULL::date, until_date date DEFAULT NULL::date)": "TABLE(currency text, gross_known numeric, external_known numeric, internal_known numeric, outgoing_known numeric, unknown_amounts bigint, transaction_count bigint)",
     "campaign_transfer_basis(campaign_id uuid)": "TABLE(assertion_id uuid, currency text, amount numeric, booked_on date, payer_in boolean, payee_in boolean)",
     "committee_receipt_trace(targets uuid[], category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(root uuid, step integer, payee uuid, recipient_name text, payer uuid, payer_name text, currency text, share numeric, terminal text, visited uuid[], evidence jsonb)",
+    "contributor_comparison(targets uuid[], date_from date, date_to date)": "TABLE(contributor bigint, overlap_count bigint, committee_id uuid, currency text, amount numeric, share numeric, evidence jsonb)",
     "documentation_age(candidates jsonb, compared_on date, threshold_days integer, method_version integer)": "jsonb",
     "documentation_day()": "date",
     "entity_transfer_basis(entity_id uuid)": "TABLE(assertion_id uuid, direction text, currency text, amount numeric)",
     "entry_statement(entry_key text, fields jsonb)": "text",
     "fact_on_file(day date, filed timestamp with time zone, filing_period text, released timestamp with time zone)": "boolean",
+    "infrastructure_in_period(date_from date, date_to date)": "TABLE(role text, participant uuid, participant_name text, overall_count bigint, committee_count bigint, committee_ids uuid[], evidence jsonb)",
     "list_relationships(category text DEFAULT NULL::text, since date DEFAULT NULL::date, until_date date DEFAULT NULL::date, place_name text DEFAULT NULL::text, place_role text DEFAULT NULL::text, after_id uuid DEFAULT NULL::uuid, page_size integer DEFAULT 50)": "SETOF api.relationship",
     "matches_period(first_period text, last_period text, since date, until_date date)": "boolean",
     "matches_place(selector text, place_id uuid, label text)": "boolean",
@@ -63,6 +65,9 @@
     ],
     "contract_version": [
       "major_version integer"
+    ],
+    "contributor_receipts": [
+      "records jsonb"
     ],
     "coverage": [
       "dataset text",
@@ -248,6 +253,22 @@
       "valid_to_period text",
       "valid_to_period_precision text"
     ],
+    "identifier_locator": [
+      "dataset text",
+      "source_id uuid",
+      "line_no integer",
+      "entity_id uuid",
+      "name text",
+      "namespace text",
+      "identifier text"
+    ],
+    "infrastructure_item": [
+      "role text",
+      "organization_id uuid",
+      "organization_name text",
+      "served bigint",
+      "records jsonb"
+    ],
     "metric_definition": [
       "metric text",
       "version integer",
@@ -269,6 +290,18 @@
       "id uuid",
       "name text",
       "org_class text"
+    ],
+    "participant_locator": [
+      "source_id uuid",
+      "line_no integer",
+      "committee_id uuid",
+      "committee_name text",
+      "filed_day date",
+      "role text",
+      "organization_id uuid",
+      "organization_name text",
+      "amount numeric",
+      "currency text"
     ],
     "permitted_entity_redirect": [
       "dataset text",

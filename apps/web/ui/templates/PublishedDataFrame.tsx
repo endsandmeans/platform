@@ -1,3 +1,5 @@
+import { OfficialIdentifierScope } from "../primitives/OfficialName";
+import type { FiledIdentifier } from "../../lib/queries/getPageIdentifiers";
 import type { ReactNode } from "react";
 import type { SourcePointer } from "../../lib/queries/types";
 import { sourceCitation } from "../citations";
@@ -15,13 +17,14 @@ import { AtlasNavigation } from "./AtlasShell";
 import { slot } from "../appearance";
 
 export function PublishedDataFrame({
-  version, coverage,
+  version, coverage, identifiers=[],
   day,
   share,
   credits,
   unreconciled = false,
   children,
 }: {
+  identifiers?:FiledIdentifier[];
   version: string | null; coverage?:string|null;
   day?: string;
   share?: string;
@@ -30,7 +33,7 @@ export function PublishedDataFrame({
   children?: ReactNode;
 }) {
   return (
-    <PublishedDataScope edition={version && day ? {version, day} : null}>
+    <OfficialIdentifierScope records={identifiers}><PublishedDataScope edition={version && day ? {version, day} : null}>
       <AtlasNavigation />
       <Container
         as="main"
@@ -70,6 +73,6 @@ export function PublishedDataFrame({
           </ResearchLink>
         </Container>
       </footer>
-    </PublishedDataScope>
+    </PublishedDataScope></OfficialIdentifierScope>
   );
 }

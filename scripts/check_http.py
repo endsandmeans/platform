@@ -14,6 +14,7 @@ from scripts.db import ROOT, load_demo, migrate, psql
 from tests.http_flow import check
 from tests.suppression_flow import check_suppression
 from tests.resolution_flow import check_resolution
+from tests.participant_flow import check_participants
 from tests.person_flow import check_people
 from tests.reconciliation_flow import check_reconciliation
 
@@ -58,6 +59,7 @@ def run(mode, db=None):
                 check_suppression(base,db)
                 check_resolution(base,db)
                 check_people(base,db)
+                check_participants(base,db,log.name)
         finally:
             if server.poll() is None:
                 os.killpg(server.pid,signal.SIGTERM)

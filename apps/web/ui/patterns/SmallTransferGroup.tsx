@@ -1,3 +1,4 @@
+import { OfficialName } from "../primitives/OfficialName";
 import type { Edge, Params } from "../../lib/research";
 import { copy } from "../copy";
 import { display } from "../format";
@@ -28,10 +29,10 @@ export function SmallTransferGroup({edges, params, expanded, destination}: {
       {[...groups].map(([key, records]) => (
         <details key={key}>
           <summary data-control="list-smaller-transfers">
-            {copy.smallerTransferCount(records.length)}{copy.separator}{records[0].src}{copy.separator}{records[0].currency}
+            {copy.smallerTransferCount(records.length)}{copy.separator}<OfficialName entity={records[0].subject} name={records[0].src}/>{copy.separator}{records[0].currency}
           </summary>
           <ListGroup as="ul">{records.map(edge => <ListGroupItem as="li" key={edge.id}>
-            {edge.src}{copy.separator}{edge.dst}{copy.separator}
+            <OfficialName entity={edge.subject} name={edge.src}/>{copy.separator}<OfficialName entity={edge.object} name={edge.dst}/>{copy.separator}
             {display.currency(edge.amount,edge.currency!,copy.amountUndisclosed)}
             <SourceMarker citation={sourceCitation(edge)} />
           </ListGroupItem>)}</ListGroup>

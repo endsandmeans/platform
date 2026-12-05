@@ -1,3 +1,5 @@
+import { ParticipantLocators } from "../../../ui/patterns/FilingParticipants";
+import { getParticipantLocators } from "../../../lib/queries/getParticipantLocators";
 import { SourceFactClocks } from "../../../ui/patterns/DisclosureHistory";
 import { getSourceFactClocks } from "../../../lib/queries/getSourceFactClocks";
 import { getDirectoryEntities } from "../../../lib/queries/getDirectoryEntities";
@@ -57,6 +59,7 @@ async function Page({
       getDirectoryEntities(id),
     ]);
   const objectives = await getStatedObjectives("source", id, entities.map(e => e.id));
+  const participantLines = await getParticipantLocators(id);
   const clocks = await getSourceFactClocks(id);
   const raw = (await searchParams).assertion;
   const assertion = typeof raw === "string" && raw.length <= 60 * 37 ? raw : "";
@@ -115,6 +118,7 @@ async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      <ParticipantLocators lines={participantLines}/>
       <SourceFactClocks facts={clocks}/>
       {details.length > 1 && <MetricMethodLink metric="field_order" />}
       {references.length > 1 && <MetricMethodLink metric="citation_order" />}

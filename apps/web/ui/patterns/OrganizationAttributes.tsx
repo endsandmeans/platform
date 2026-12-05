@@ -1,3 +1,5 @@
+"use client";
+import { OfficialName, useFiledName } from "../primitives/OfficialName";
 import type { AttributeValue } from "../../lib/queries/getOrganizationComparison";
 import type { ReceiptStep } from "../../lib/queries/getCommitteeReceiptTrace";
 import { attributeKeys, attributePolicy, attributeText, rowsForOrganization, type AttributeKey } from "../../lib/organizationAttributes";
@@ -17,7 +19,7 @@ export function OrganizationAttributeValue({field, items, kind}: {field: string;
   if (!items.length) return <>{!typeRows.includes(field) ? copy.notApplicableAttribute : copy.notCollectedAttribute}</>;
   return <>{items.map((row,i) => (
     <div key={i} data-ui="OrganizationAttributeValue" {...slot("organizationAttributeValue")}>
-      {attributeText(row)}
+      {field==="name" ? <OfficialName entity={row.entity_id} name={row.entity_name}/> : attributeText(row)}
       {row.unit && (row.fact === "top_source_share" || row.fact === "committee_layers") && <> {copy.receiptCurrency(row.unit)}</>}
       {row.evidence.flat().map((source,j) => <SourceMarker key={j} citation={sourceCitation(source)} />)}
       {row.jurisdiction && <ResearchLink control="order-organizations-by-attribute" href={attributeOrderHref(row)}>
@@ -48,7 +50,7 @@ export function OrganizationAttributes({ids, rows}: {ids:string[]; rows:Attribut
           {[scope.category,scope.place,scope.role].filter(Boolean).join(copy.separator) || copy.allGeographicRoles}
           <PublishedDataVersion /> <MetricMethodLink metric="organization_attributes" /></caption>
         <thead><tr><th scope="col">{copy.attributeColumn}</th>{organizations.map((group,i)=>
-          <th scope="col" key={i}>{group[0]?.entity_name ?? copy.notApplicableAttribute}</th>)}</tr></thead>
+          <th scope="col" key={i}>{group[0] ? <OfficialName entity={group[0].entity_id} name={group[0].entity_name}/> : copy.notApplicableAttribute}</th>)}</tr></thead>
         <tbody>{attributeKeys.map(field=><tr key={field}>
           <th scope="row">{copy.organizationAttributeLabels[field as AttributeKey]}</th>{organizations.map((group,i)=>
             <td key={i}><OrganizationAttributeValue field={field} items={group.filter(row=>row.fact===field)} kind={group[0]?.org_class ?? ""} /></td>)}
@@ -71,12 +73,13 @@ export function CommitteeTimeline({rows, id}: {rows:AttributeValue[]; id:string}
 }
 
 export function CommitteeReceiptTrace({steps}: {steps:ReceiptStep[]}) {
+  const filedName=useFiledName();
   if (!steps.length) return null;
   return <section data-ui="CommitteeReceiptTrace"><h3>{copy.receiptTraceHeading}</h3>
     <SupportingText>{copy.receiptTraceBoundary}</SupportingText><MetricMethodLink metric="committee_receipt_trace" />
     <ListGroup as="ol">{steps.map(step=><ListGroupItem as="li" key={step.visited.join(".")+step.currency}>
-      {copy.receiptStep(step.recipient_name,step.share===null ? null : display.number(step.share)+"%",
-        step.currency,step.payer_name ?? copy.undisclosedSourceName)}
+      {copy.receiptStep(filedName(step.payee,step.recipient_name),step.share===null ? null : display.number(step.share)+"%",
+        step.currency,step.payer_name ? filedName(step.payer,step.payer_name) : copy.undisclosedSourceName)}
       {step.terminal==="cycle" && copy.receiptCycle}{step.terminal==="limit" && copy.receiptLimit}
       {step.evidence.map((s,i)=><SourceMarker key={i} citation={sourceCitation(s)} />)}
     </ListGroupItem>)}</ListGroup></section>;

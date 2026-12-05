@@ -1,3 +1,4 @@
+import { OfficialName } from "../primitives/OfficialName";
 import { StatedPurpose } from "./StatedObjectives";
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import { PublicChainSummary } from "./PublicChainSummary";
@@ -90,7 +91,7 @@ export function NetworkPathTrace({
         <option value="">{copy.chooseNetworkRecord}</option>
         {[...entities].map(([id, name]) => (
           <option value={id} key={id}>
-            {name}
+            <OfficialName entity={id} name={name} plain/>
           </option>
         ))}
       </FormSelect>
@@ -130,7 +131,7 @@ export function NetworkPathTrace({
                 {ordered.map((e, i) => (
                   <ListGroupItem as="li" key={e.id} {...slot("pathStep")}>
                     {(i === 0 || !chained) && (
-                      <span {...slot("pathNode")}>{e.src}<StatedPurpose records={objectives} entity={e.subject} /></span>
+                      <span {...slot("pathNode")}><OfficialName entity={e.subject} name={e.src}/><StatedPurpose records={objectives} entity={e.subject} /></span>
                     )}
                     <span {...slot("pathEdge")}>
                       <ResearchLink
@@ -164,7 +165,7 @@ export function NetworkPathTrace({
                         </span>
                       )}
                     </span>
-                    <span {...slot("pathNode")}>{e.dst}<StatedPurpose records={objectives} entity={e.object} /></span>
+                    <span {...slot("pathNode")}><OfficialName entity={e.object} name={e.dst}/><StatedPurpose records={objectives} entity={e.object} /></span>
                   </ListGroupItem>
                 ))}
               </ListGroup>

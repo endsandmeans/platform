@@ -72,6 +72,15 @@
         "s14",
         "s18"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Add independently cited private-field counts, anonymous contribution shares and namespaced organization identifiers.",
+      "nodes": [
+        "s13",
+        "s14",
+        "s20"
+      ]
     }
   ],
   "nodes": [
@@ -832,6 +841,17 @@
         },
         {
           "text": "Historical comparisons admit each fact only after its filing and independent site release. Preserve original precision and identify unavailable legacy publication times. Recheck withdrawal and current rights before showing history."
+        },
+        {
+          "text": "Show each shared item’s committee list and edition-wide prevalence, the contributor overlap and the original filing lines behind each amount. Use the identifier in its publisher namespace beside organization names.",
+          "notes": [
+            {
+              "ref": "13"
+            },
+            {
+              "ref": "14"
+            }
+          ]
         }
       ]
     },

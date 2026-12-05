@@ -1333,3 +1333,7 @@ li > [data-ui="CitedValue"] {
 [data-slot="peerDistribution"] meter::-webkit-meter-bar { background: linear-gradient(var(--em-rule),var(--em-rule)) center / 100% 2px no-repeat; border: none; }
 [data-slot="peerDistribution"] meter::-webkit-meter-optimum-value { background: radial-gradient(circle at right center,var(--em-ink) 0 4px,transparent 4.5px); }
 [data-slot="peerDistribution"] meter::-moz-meter-bar { background: radial-gradient(circle at right center,var(--em-ink) 0 4px,transparent 4.5px); }
+
+[data-slot="officialIdentifierSuffix"] { color: var(--em-muted); overflow-wrap: anywhere; }
+[data-slot="graphOfficialIdentifier"] { font-size: 9px; fill: var(--em-ink); }
+[data-slot="contributorShareBar"] { display: block; width: 100%; accent-color: var(--em-ink); }

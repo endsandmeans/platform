@@ -19,6 +19,8 @@ To read a synthetic chain now, open the [two-transfer demonstration](http://127.
 
 For the working evidence-layer demonstration, open <http://127.0.0.1:3000>. Choose a ranked network, change its metric or depth, then follow its financial total to the contributing records. Source-declared campaigns are available through search and the entity directory. Search for “Orvindle Reading Room” to follow a historical name to its source field. Search the demonstration for “tidal archive” to open a verbatim objective and its source entry. Geographic filters display a reference code and keep the place ID in shared links. The Orvindle Relay demonstration profile has a dated official event timeline and a separately attributed beneficiary statement. Every demonstration page is labeled synthetic. Use **Share this view** or copy the address to preserve the filters, comparison day and data edition. An unavailable edition offers a link to the available one. Stop the server with Ctrl-C.
 
+In demonstration mode, open the [shared filing comparison](http://127.0.0.1:3000/network?focus=00000000-0000-0000-0000-000000004651&inspect=claim.00000000-0000-0000-0000-0000000046b5). Select a contributor amount and follow its source to the numbered filing line. The two committees share two contributor groups. The percentage uses the full itemized contributions to each committee in that currency.
+
 Each ranking, calculated figure and ordered record list links to its method. Use `npm run ui:where -- metric.gross_known` to locate a metric definition and its calculation owners.
 
 Use `npm run ui:where -- claim-template.relationship.funds` to locate the wording shared by search, evidence and the synthetic export.

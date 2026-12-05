@@ -1,6 +1,9 @@
 // Semantic presentation slots. Values come from Bootstrap or the graph theme.
 export const appearance = {
   organizationAttributeValue: "",
+  contributorShareBar: "",
+  officialIdentifierSuffix: "",
+  graphOfficialIdentifier: "",
   organizationAttributeStrip: "",
   peerDistribution: "",
   graphLabelHitTarget: "",
