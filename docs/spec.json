@@ -146,6 +146,14 @@
         "s13",
         "s14"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Reuse the source-specific database plans for filing clocks and participant locators. Every source navigation reads the current filing and checks its publication rights.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
     }
   ],
   "nodes": [

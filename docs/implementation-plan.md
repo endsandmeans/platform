@@ -130,6 +130,8 @@ Opening the trace inspector also replanned financial totals, transfer marks and 
 
 All 12 focused browser cases passed in the production build across mobile, desktop and both themes. They cover keyboard zoom, the cited two-transfer trace and the explorer without JavaScript.
 
+The full native run also exposed a slow official source page in both desktop themes. On that filing, the fact-clock and participant-locator queries took 1.44 and 0.92 seconds to execute even after a previous read, in addition to planning. The existing reader strategy for population queries reduced those execution times to 129 and 53 milliseconds. The same filing still returned the same two fact clocks and no participant locators. With two desktop readers following the actual citation, six source links became visible in 2.32–3.84 seconds after the change, within the existing five-second browser assertion.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |
