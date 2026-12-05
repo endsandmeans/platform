@@ -16,7 +16,13 @@ A wrapper can declare a permissive license while carrying a different renderer. 
 
 ## Accounting test dependencies
 
-Property checks pin the universal Python wheel of Hypothesis 6.155.7 (MPL-2.0) and its sortedcontainers 2.4.0 dependency (Apache-2.0). They run only during development and verification. The newer Hypothesis 6.170.28 macOS wheel includes a compiled extension. The license check requires a separate review before adopting a native distribution. The sortedcontainers metadata uses the legacy spelling “Apache 2.0”. The check accepts that spelling only for this package with the fingerprint of its shipped Apache notice. [Hypothesis release](https://pypi.org/project/hypothesis/6.155.7/) · [Sorted Containers release](https://pypi.org/project/sortedcontainers/2.4.0/).
+Accounting property checks run Hypothesis 6.170.27 and sortedcontainers 2.4.0 as development dependencies. The CPython 3.13 and compatible stable-ABI wheels were checked against PyPI's release digests. Each of the 25 wheels contains one compiled Hypothesis extension and the same MPL-2.0 notice. CI checks the installed module inventory, the extension fingerprint, the notice and the release pin. Adding a native file or changing the reviewed binary requires a new review. The sortedcontainers exception accepts its legacy “Apache 2.0” spelling only with its reviewed notice. [Hypothesis release files](https://pypi.org/project/hypothesis/6.170.27/#files)
+
+The extension implements floating-point operations and uses PyO3 0.30.1. The release source and the PyO3 dependency tree were checked against Cargo's package checksums. PyO3 uses MIT or Apache-2.0. The build also uses target-lexicon under Apache-2.0 with the LLVM exception and unicode-ident with the Unicode data notice. Preserve these notices if distributing the verification tools. This review covers the test dependency.
+
+## JavaScript verification dependencies
+
+Node 24.23.0 satisfies jsdom 31.0.1's Node 24 minimum of 24.15.0. Keep the Node type definitions on major 24 until the runtime major changes. TypeScript 6.0.3 falls within the ESLint parser's supported range of 4.8.4 to below 6.1. Revisit TypeScript 7 when both the parser and the compiler API used by the UI registry checker support it. Preserve TypeScript's third-party notices, the license for the Unicode mapping table used by tr46 and the llhttp notice for Undici's embedded WebAssembly parser. [TypeScript package](https://www.npmjs.com/package/typescript/v/6.0.3) · [llhttp](https://github.com/nodejs/llhttp) · [Unicode license](https://www.unicode.org/license.txt)
 
 ## Advisory delivery
 

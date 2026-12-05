@@ -4,7 +4,7 @@ See how influence works. Ends & Means is an open-source site that makes it easy 
 
 ## Run locally
 
-Install Node 24.14.0, npm 11.9.0, Python 3.13.13, Make and Docker Compose v2. From the repository root:
+Install Node 24.23.0, npm 11.9.0, Python 3.13.13, Make and Docker Compose v2. From the repository root:
 
 ```sh
 make setup

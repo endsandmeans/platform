@@ -154,6 +154,14 @@
         "s13",
         "s14"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Align the verification toolchain with Node 24 and the supported TypeScript compiler API. Verify the reviewed native property-test extension and license notice.",
+      "nodes": [
+        "s26",
+        "s34"
+      ]
     }
   ],
   "nodes": [
