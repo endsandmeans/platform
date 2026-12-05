@@ -132,6 +132,12 @@ All 12 focused browser cases passed in the production build across mobile, deskt
 
 The full native run also exposed a slow official source page in both desktop themes. On that filing, the fact-clock and participant-locator queries took 1.44 and 0.92 seconds to execute even after a previous read, in addition to planning. The existing reader strategy for population queries reduced those execution times to 129 and 53 milliseconds. The same filing still returned the same two fact clocks and no participant locators. With two desktop readers following the actual citation, six source links became visible in 2.32–3.84 seconds after the change, within the existing five-second browser assertion.
 
+### Filtered branch verification
+
+The [checkout update run](https://github.com/endsandmeans/platform/actions/runs/47579070457) passed 143 of 144 synthetic browser cases. The mobile dark branch test clicked Expand but did not find the added evidence row within five seconds. The run did not capture the destination request. The HTTP test harness now collects PostgreSQL planner statistics after loading its disposable fixture. The branch and trace assertions report whether the intended URL committed and whether its response finished if the expected evidence is missing.
+
+Two concurrent local mobile readers expanded the same branch four times each. The evidence row appeared in 819–1347 ms before collecting statistics and 824–845 ms after. Both runs returned the expected citation on all eight clicks. These measurements did not reproduce the hosted timeout.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |

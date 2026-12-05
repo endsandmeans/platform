@@ -88,6 +88,9 @@ if __name__=="__main__":
     try:
         migrate(db)
         load_demo(db)
+        # The disposable database is served immediately after loading. Give the
+        # planner the fixture's row distributions before concurrent readers start.
+        psql("ANALYZE", db)
         run("demo",db)
     finally:
         psql("DROP DATABASE "+db,"postgres")

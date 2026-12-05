@@ -8,6 +8,39 @@ const id = (n) =>
     .replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-$3-$4-$5");
 const demo = process.env.ATLAS_TEST_MODE === "demo";
 const unavailable = process.env.ATLAS_TEST_MODE === "unavailable";
+
+async function checkNetworkNavigation(page, link, verifyDestination) {
+  const control = await link.getAttribute("data-control");
+  const target = new URL(await link.getAttribute("href"), page.url());
+  target.searchParams.sort();
+  const matches = (href) => {
+    const url = new URL(href);
+    url.searchParams.delete("_rsc");
+    url.searchParams.sort();
+    return url.pathname === target.pathname && url.search === target.search;
+  };
+  const started = Date.now();
+  try {
+    await link.click();
+    await verifyDestination();
+  } catch (error) {
+    const requests = (await page.requests()).filter(request =>
+      request.timing().startTime >= started && new URL(request.url()).pathname === target.pathname
+    );
+    console.error("Network navigation", {
+      control,
+      destinationCommitted: matches(page.url()),
+      requests: requests.map(request => ({
+        matchesDestination: matches(request.url()), type: request.resourceType(),
+        status: request.existingResponse()?.status(),
+        responseStartMs: request.timing().responseStart, responseEndMs: request.timing().responseEnd,
+        failure: request.failure()?.errorText,
+      })),
+    });
+    throw error;
+  }
+}
+
 const paths = unavailable
   ? []
   : ["/", "/search?q=Relay", "/methodology", "/entity/unavailable"];
@@ -342,8 +375,8 @@ if (demo)
     await expect(caption).not.toContainText("Expanded at");
     const extra = "/evidence/" + id(205);
     expect(before.map(href => new URL(href, page.url()).pathname)).not.toContain(extra);
-    await page.locator('[data-control="expand-network-branch"]').click();
-    await expect(table.locator('a[href^="' + extra + '?"]')).toBeVisible();
+    await checkNetworkNavigation(page, page.locator('[data-control="expand-network-branch"]'),
+      () => expect(table.locator('a[href^="' + extra + '?"]')).toBeVisible());
     await page.reload();
     await expect(table.locator('a[href^="' + extra + '?"]')).toBeVisible();
     await page.emulateMedia({ media: "print" });
@@ -404,31 +437,12 @@ if (demo)
       });
     });
     expect(collisions).toEqual([]);
-    const clickedAt = Date.now();
-    try {
-      await steps.first().click();
-      await expect(
+    await checkNetworkNavigation(page, steps.first(), () =>
+      expect(
         page
           .locator('[data-ui="NetworkInspector"]')
           .getByRole("link", { name: "Open full evidence record" }),
-      ).toHaveAttribute("href", new RegExp("^/evidence/" + id(202) + "\\?"));
-    } catch (error) {
-      const selection = "claim." + id(202);
-      const requests = (await page.requests()).filter(request => {
-        const url = new URL(request.url());
-        return url.pathname === "/network" && url.searchParams.get("inspect") === selection
-          && request.timing().startTime >= clickedAt;
-      });
-      console.error("Trace evidence navigation", {
-        selectionCommitted: new URL(page.url()).searchParams.get("inspect") === selection,
-        requests: requests.map(request => ({
-          type: request.resourceType(), status: request.existingResponse()?.status(),
-          responseStartMs: request.timing().responseStart, responseEndMs: request.timing().responseEnd,
-          failure: request.failure()?.errorText,
-        })),
-      });
-      throw error;
-    }
+      ).toHaveAttribute("href", new RegExp("^/evidence/" + id(202) + "\\?")));
     await expect(steps).toHaveCount(2);
     await trace.getByRole("link", { name: "Clear path" }).click();
     await expect(steps).toHaveCount(0);
