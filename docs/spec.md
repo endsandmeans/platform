@@ -74,7 +74,7 @@ The name represents the two fundamental dimensions of influence:
 
 The platform should allow people to discover, explore and understand how influence operates throughout society.
 
-The fundamental goal is to make the mechanisms of influence visible.
+The goal is to make it easy for everyone to see the ways seemingly disconnected organizations create influence everywhere, from politics to philanthropy, by aggregating, organizing and connecting the dots in publicly available information.
 
 **Map influence, not assign blame.**
 
@@ -101,6 +101,8 @@ These are conceptual references, not instructions to copy their interfaces, prop
 # 3. THE PROBLEM WE ARE SOLVING
 
 Existing databases generally require users to know what they are looking for before they can discover information.
+
+Most show one source at a time. A committee with a generic, local-sounding name can spend millions before its funding is disclosed, and the trail to its funder then sits in a different filing system. Ends & Means should connect those records so that the committee traces through documented transfers to its funder, and the funder's activity across politics, nonprofits and governing boards appears in one place.
 
 A user might investigate a nonprofit, political committee, corporation or wealthy donor but have difficulty discovering the broader network surrounding that entity.
 

@@ -1,6 +1,6 @@
 # Ends & Means
 
-See how influence works. Ends & Means is an open-source research atlas for exploring public records and inspecting the evidence for each connection.
+See how influence works. Ends & Means is an open-source site that makes it easy for everyone to see the ways seemingly disconnected organizations create influence everywhere, from politics to philanthropy. It aggregates, organizes and connects publicly available records, and every connection links to its evidence.
 
 ## Run locally
 
