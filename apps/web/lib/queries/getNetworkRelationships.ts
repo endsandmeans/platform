@@ -22,6 +22,6 @@ export function getNetworkRelationships(
     ) SELECT detail.* FROM picked CROSS JOIN LATERAL (
       ${edgeSelect} WHERE r.id=picked.edge LIMIT 1
     ) detail /* metric:record_order */ ORDER BY detail.id`,
-    [...filterArgs(p), id, depth, usesDocumentedEvidence(p)],
+    [...filterArgs(p), id, depth, usesDocumentedEvidence(p)], "bounded_network_relationships",
   );
 }

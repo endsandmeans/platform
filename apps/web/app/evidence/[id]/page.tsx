@@ -1,3 +1,5 @@
+import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
+import { EntityPurposes } from "../../../ui/patterns/StatedObjectives";
 import { LastDocumented } from "../../../ui/patterns/LastDocumented";
 import { display } from "../../../ui/format";
 import { publishedPage } from "../../../lib/publishedPage";
@@ -28,13 +30,15 @@ async function Page({
   if (!uuid(id)) notFound();
   const [claim] = await getClaim(id);
   if (!claim) return <MissingResearchRecord kind="assertion" id={id} />;
-  const citations = await getClaimCitations(id);
+  const { participants } = claim;
+  const [citations, objectives] = await Promise.all([getClaimCitations(id), getStatedObjectives("entity", participants.map(e => e.id))]);
   return (
     <ResearchPage
       section={copy.evidenceRevisionPrefix + display.number(claim.revision)}
       title={
         <CitedValue value={display.statement(claim.statement_parts, claim.statement)} citation={sourceCitation(claim)} />
       }
+      lead={<EntityPurposes entities={participants} records={objectives} />}
       description={
         <>
           <ResearchLink

@@ -19,5 +19,5 @@ export function getFilterOptions(): Promise<FilterOption[]> {
       UNION ALL SELECT 'role',role,role,NULL,NULL,NULL,NULL,NULL FROM allowed
     ), distinct_options AS (
       SELECT DISTINCT ON (key,value) * FROM options /* metric:filter_order */ ORDER BY key,value,valid_from DESC NULLS LAST,label
-    ) SELECT key,value,label,code,code_scheme,reference_url,locator FROM distinct_options /* metric:filter_order */ ORDER BY key,label,value`);
+    ) SELECT key,value,label,code,code_scheme,reference_url,locator FROM distinct_options /* metric:filter_order */ ORDER BY key,label,value`, [], "research_filter_options");
 }

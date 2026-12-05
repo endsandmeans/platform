@@ -33,6 +33,7 @@ export const governance = {
     "react-bootstrap": "ui/primitives/bootstrap.ts",
     "next/link": "ui/primitives/bootstrap.ts",
     pg: "lib/queries/client.ts",
+    "node:sqlite": "lib/queries/watchIndex.ts",
     "@dagrejs/dagre": "ui/patterns/RelationshipGraph.tsx",
     "@visx/curve": "ui/patterns/RelationshipGraphDrawing.tsx",
     "@visx/marker": "ui/patterns/RelationshipGraphDrawing.tsx",
@@ -48,6 +49,7 @@ export const governance = {
   },
   queryInfrastructure: [
     "lib/queries/client.ts",
+    "lib/queries/watchIndex.ts",
     "lib/queries/fragments.ts",
     "lib/queries/types.ts",
   ],

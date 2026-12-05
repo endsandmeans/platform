@@ -45,7 +45,7 @@ class DataLayer(unittest.TestCase):
             source_terms.check("fec",self.db,fetcher=lambda url:b"Changed terms fixture")
         source_terms.mirror(self.db)
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
-        self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source"),"9|1")
+        self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source"),"14|1")
         self.assertEqual(self.query("SELECT source_key FROM api.source WHERE NOT export_allowed"),"Fictional appointment register")
         self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
 
@@ -62,6 +62,19 @@ class DataLayer(unittest.TestCase):
             config.return_value.stdout = json.dumps({"services":{"db":service}})
             with self.assertRaisesRegex(RuntimeError,"loopback"):
                 compose_connection()
+
+    def test_migration_preserves_an_independent_synthetic_corpus(self):
+        db = "em_test_" + uuid4().hex
+        psql("CREATE DATABASE " + db, "postgres")
+        self.addCleanup(psql, "DROP DATABASE " + db, "postgres")
+        migrate(db)
+        psql("""INSERT INTO core.entity(dataset,id,kind,name,publishable)
+                VALUES ('synthetic',gen_random_uuid(),'organization','Fictional corpus subject',true)""", db)
+        migrate(db)
+        result = psql("""SELECT (SELECT count(*) FROM core.entity),
+                                (SELECT count(*) FROM core.source_record),
+                                (SELECT count(*) FROM core.assertion)""", db)
+        self.assertEqual(result.stdout.strip(), "1|0|0")
 
     def test_failed_migration_batch_rolls_back_ddl_and_ledger(self):
         db = "em_test_" + uuid4().hex
@@ -358,7 +371,12 @@ class DataLayer(unittest.TestCase):
                             ingest("irs",path,db)
                     self.assertEqual(psql("SET SESSION AUTHORIZATION em_local_samples_reader; SELECT reconciliation_status FROM api.coverage",db).stdout.strip(),"unreconciled")
                     self.assertEqual(ingest("irs",path,db),(1,1))
+                    releases = "SET ROLE em_local_samples_reader; SELECT fact_key,first_published_at FROM api.fact_clock WHERE source_id IN (SELECT id FROM api.source WHERE source_key='9876') ORDER BY fact_key"
+                    original_clocks = psql(releases,db).stdout.strip()
+                    self.assertTrue(any(row.startswith("source|") for row in original_clocks.splitlines()))
+                    self.assertTrue(all(row.split("|")[-1] for row in original_clocks.splitlines()))
                     self.assertEqual(ingest("irs",path,db),(1,1))
+                    self.assertEqual(psql(releases,db).stdout.strip(),original_clocks)
                     self.assertEqual(psql("SET SESSION AUTHORIZATION em_local_samples_reader; SELECT selected_count,reconciliation_status FROM api.coverage",db).stdout.strip(),"1|matched")
                     result = psql("SELECT original->>'TAXPAYER_NAME' FROM core.source_record WHERE source_key='9876'",db)
                     self.assertEqual(result.stdout.rstrip("\n"),name)
@@ -397,7 +415,8 @@ class DataLayer(unittest.TestCase):
             self.assertEqual(self.query("SELECT count(*) FROM api.alias WHERE name='Fictional Yevvoro 1'","em_local_samples_reader"),"2")
             self.assertEqual(self.query("SELECT namespace,identifier FROM api.entity_identifier ORDER BY namespace","em_local_samples_reader"),
                              "FEC committee ID|C00000001\nIRS EIN|000000001")
-            self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier"),"0")
+            self.assertEqual(self.query("SELECT DISTINCT dataset FROM api.entity_identifier"),"synthetic")
+            self.assertEqual(self.query("SELECT count(*) FROM api.entity_identifier WHERE identifier IN ('C00000001','000000001')"),"0")
             entity=self.query("SELECT entity_id FROM api.entity_identifier WHERE namespace='IRS EIN'","em_local_samples_reader")
             result=psql(f"""BEGIN;
               INSERT INTO core.suppression_event(dataset,kind,target_id,action,reason,explanation,decided_by,show_notice)

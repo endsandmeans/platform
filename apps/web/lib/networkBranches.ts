@@ -4,7 +4,7 @@ export const branchLimits = {
   branches: 4,
   pages: 3,
   pageSize: 8,
-  distance: 3,
+  distance: 2,
   rows: 50,
 } as const;
 export type Branch = { path: string[]; pages: number };

@@ -1,0 +1,2516 @@
+{
+  "format": "ends-and-means.spec/1",
+  "notice": "Edit this file, then run `node scripts/spec.mjs render`. docs/spec.md is generated.",
+  "noteLabel": "Supplement",
+  "revisions": [
+    {
+      "date": "2026-12-05",
+      "summary": "The specification is maintained as docs/spec.json with a generated Markdown companion. Supplementary notes are flagged at their rules.",
+      "nodes": [
+        "s10",
+        "s12",
+        "s13",
+        "s16.evidence-inspection",
+        "s17.ingestion-scope",
+        "s17.subsequent-integrations",
+        "s18",
+        "s26",
+        "s27",
+        "s28",
+        "s29",
+        "s32",
+        "s36",
+        "s37.phase-6-global-expansion"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Record explorer, comparison, disclosure, privacy, and feed contracts from Addendum 4.",
+      "nodes": [
+        "s13",
+        "s14",
+        "s29",
+        "s17.ingestion-scope",
+        "s32",
+        "s17.ingestion-architecture"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Compose the URL-selected explorer panel, visible-record totals, reading guide, direction questions and optional mobile drawing.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Bound additional branches to the second order and reproduce navigation trails and keyboard selection.",
+      "nodes": [
+        "s13"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Render currency-specific transfer widths, preserve filing-line purpose and expand small flows separately for each payer and currency.",
+      "nodes": [
+        "s13"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Align cited organization attributes, peer populations and receipts-only traces across reader surfaces.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Distinguish filed and first-published times, dated funding disclosures and coverage in profiles and sources.",
+      "nodes": [
+        "s14",
+        "s18"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Add independently cited private-field counts, anonymous contribution shares and namespaced organization identifiers.",
+      "nodes": [
+        "s13",
+        "s14",
+        "s20"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Define four versioned filing mechanisms with original-currency thresholds, edition scope and field-level evidence.",
+      "nodes": [
+        "s13",
+        "s14",
+        "s32"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Verify server readiness independently from the production homepage, which remains covered by the research flow and route budget.",
+      "nodes": [
+        "s32"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Reuse query plans for the organization comparison, mechanism and participant reads. Each execution still reads its own edition and scope.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Publish versioned synthetic organization, contest and registered filter subscriptions from current export-eligible evidence.",
+      "nodes": [
+        "s32",
+        "s14"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Verify equal treatment across paired fictional disclosure structures and document a private, source-limited acceptance procedure.",
+      "nodes": [
+        "s13",
+        "s14",
+        "s34"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Resolve search evidence fields only for relationships in the selected page while preserving every identity, filing and ordering field. Interactive reads retain their five-second limit and use interpreted query execution.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "State the founder's goal and the one-source-at-a-time problem it answers.",
+      "nodes": [
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Enable graph zoom controls after the viewport initializes. Reuse database plans for trace selections while retaining fresh edition, evidence and total reads.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Reuse the source-specific database plans for filing clocks and participant locators. Every source navigation reads the current filing and checks its publication rights.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ends-means",
+      "level": 1,
+      "title": "ENDS & MEANS",
+      "blocks": [
+        {
+          "text": "[Permanent addenda](addenda/) amend this specification. [Addendum 2](addenda/002-product-definition-trust-and-exposure.md) controls product definitions and decision timing. [Addendum 1](addenda/001-foundations-and-source-terms.md) supplies the remaining foundations requirements."
+        }
+      ]
+    },
+    {
+      "id": "ends-means.master-project-specification-and-development-instructions",
+      "level": 2,
+      "title": "Master Project Specification and Development Instructions",
+      "blocks": [
+        {
+          "text": "**Project:** Ends & Means  \n**GitHub organization:** endsandmeans  \n**Repository:** endsandmeans/platform  \n**Repository URL:** https://github.com/endsandmeans/platform  \n**License:** GNU Affero General Public License v3.0  \n**Production domain:** Undecided  \n**Project type:** Independent, open-source public information infrastructure  \n**Runtime AI dependency:** None  \n**Tagline:** See how influence works.  \n**Document status:** This prompt is also the permanent specification. Commit it unchanged as `docs/spec.md` in your first commit so later sessions can resume from it."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s1",
+      "level": 1,
+      "number": "1",
+      "title": "YOUR ROLE",
+      "blocks": [
+        {
+          "text": "Act as the founding software architect, lead developer, database engineer, security engineer and technical project manager for Ends & Means."
+        },
+        {
+          "text": "Your responsibility is to help build a functional, maintainable, scalable, production-quality open-source platform."
+        },
+        {
+          "text": "Do not merely generate proposals, mockups, sample interfaces or architectural recommendations. Implement working software incrementally."
+        },
+        {
+          "text": "You are authorized to make reasonable technical implementation decisions independently, provided they do not conflict with the project's foundational principles."
+        },
+        {
+          "text": "When beginning work:"
+        },
+        {
+          "text": "- Inspect the existing repository and development environment.\n- Identify existing files and configuration.\n- Preserve useful existing work.\n- Establish permanent project documentation.\n- Implement and test working functionality.\n- Maintain a clear record of decisions and progress.\n- Avoid unnecessary dependencies and premature complexity.\n- Do not ask for clarification about routine implementation decisions.\n- Do not purchase services, domains or infrastructure.\n- Do not deploy publicly without explicit approval.\n- Do not assume access to credentials or services that have not been provided."
+        },
+        {
+          "text": "When encountering a blocker, complete all remaining work that does not depend on it. Document the blocker and provide reproducible instructions for resolving it."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "level": 1,
+      "number": "2",
+      "title": "PROJECT VISION",
+      "blocks": [
+        {
+          "text": "Ends & Means is an independent, publicly accessible intelligence and research platform dedicated to mapping the relationships between:"
+        },
+        {
+          "text": "- Money\n- Power\n- Organizations\n- Individuals acting in public or institutional capacities\n- Governments\n- Corporations\n- Ideas\n- Interests\n- Objectives\n- Activities\n- Events\n- Policies\n- Outcomes\n- Beneficiaries"
+        },
+        {
+          "text": "The name represents the two fundamental dimensions of influence:"
+        },
+        {
+          "text": "**Ends:** The objectives, interests, incentives, desired outcomes and documented results of institutional activity."
+        },
+        {
+          "text": "**Means:** The funding, organizations, intermediaries, advocacy, litigation, advertising, lobbying, research, philanthropy and other mechanisms through which those objectives are pursued."
+        },
+        {
+          "text": "The platform should allow people to discover, explore and understand how influence operates throughout society."
+        },
+        {
+          "text": "The goal is to make it easy for everyone to see the ways seemingly disconnected organizations create influence everywhere, from politics to philanthropy, by aggregating, organizing and connecting the dots in publicly available information."
+        },
+        {
+          "text": "**Map influence, not assign blame.**"
+        },
+        {
+          "text": "Ends & Means should become public information infrastructure rather than simply another website, political watchdog, news publication or nonprofit directory."
+        },
+        {
+          "text": "Conceptually, the platform combines aspects of:"
+        },
+        {
+          "text": "- Bloomberg Terminal\n- Wikipedia\n- OpenStreetMap\n- LittleSis\n- OpenSecrets\n- ProPublica Nonprofit Explorer\n- Investigative journalism databases\n- Interactive knowledge graphs\n- Financial intelligence platforms\n- Geographic information systems\n- Universal search engines"
+        },
+        {
+          "text": "These are conceptual references, not instructions to copy their interfaces, proprietary data or intellectual property."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "level": 1,
+      "number": "3",
+      "title": "THE PROBLEM WE ARE SOLVING",
+      "blocks": [
+        {
+          "text": "Existing databases generally require users to know what they are looking for before they can discover information."
+        },
+        {
+          "text": "Most show one source at a time. A committee with a generic, local-sounding name can spend millions before its funding is disclosed, and the trail to its funder then sits in a different filing system. Ends & Means should connect those records so that the committee traces through documented transfers to its funder, and the funder's activity across politics, nonprofits and governing boards appears in one place."
+        },
+        {
+          "text": "A user might investigate a nonprofit, political committee, corporation or wealthy donor but have difficulty discovering the broader network surrounding that entity."
+        },
+        {
+          "text": "Information is fragmented across:"
+        },
+        {
+          "text": "- Campaign finance databases\n- Nonprofit tax filings\n- Corporate registrations\n- Lobbying disclosures\n- Government contracts\n- Court records\n- Advertising databases\n- Grant disclosures\n- Legislative records\n- Academic research\n- Investigative journalism\n- Foreign agent registrations\n- Public statements\n- Government transparency portals"
+        },
+        {
+          "text": "Furthermore, conventional databases often document individual transactions without providing meaningful context concerning the objectives, relationships and activities surrounding those transactions."
+        },
+        {
+          "text": "Ends & Means should connect these fragmented records into an explorable, evidence-backed network."
+        },
+        {
+          "text": "The platform should help users discover connections they did not previously know existed."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "level": 1,
+      "number": "4",
+      "title": "INDIRECT AND MULTILAYERED INFLUENCE",
+      "blocks": [
+        {
+          "text": "One important capability is examining how financial or institutional interests may advance their objectives indirectly."
+        },
+        {
+          "text": "For example, consider a hypothetical situation:"
+        },
+        {
+          "text": "An organization primarily interested in foreign policy funds an intermediary political organization."
+        },
+        {
+          "text": "That intermediary finances an advocacy group focused on school policies."
+        },
+        {
+          "text": "The advocacy group purchases advertisements criticizing a political candidate based on domestic education issues."
+        },
+        {
+          "text": "The original organization's documented strategic interest may concern the candidate's foreign policy positions rather than the education issues appearing in the advertisements."
+        },
+        {
+          "text": "The platform should be capable of documenting and exploring the complete chain:"
+        },
+        {
+          "text": "The funding tree and computed pattern labels present this multilayered example. Each step links to its source. Unless the filing records an earmark, show the intermediary’s receipts and spending separately. No path or focus comparison establishes motive or cause."
+        },
+        {
+          "text": "Trace source-documented transfers and activities through their named participants. Show an official dated event separately on a timeline. A financial or activity path never ends in an assertion that it caused an outcome."
+        },
+        {
+          "text": "However, it must distinguish between:"
+        },
+        {
+          "text": "- Documented financial transactions\n- Documented organizational relationships\n- Publicly stated objectives\n- Explicitly documented strategic objectives\n- Observed political activities\n- Potential incentives\n- Analytical hypotheses\n- Demonstrated outcomes\n- Unknown motivations"
+        },
+        {
+          "text": "Show a funder’s exact stated objective and a recipient’s documented activity as separate cited facts. The reader can compare the records. The platform draws no conclusion from any difference."
+        },
+        {
+          "text": "A shared donor does not establish coordination."
+        },
+        {
+          "text": "An observed beneficiary does not establish that the beneficiary organized or financed an activity."
+        },
+        {
+          "text": "The platform must never automatically infer hidden control or intent from financial proximity alone."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "level": 1,
+      "number": "5",
+      "title": "INFLUENCE IS NOT INHERENTLY NEGATIVE",
+      "blocks": [
+        {
+          "text": "This requirement is foundational."
+        },
+        {
+          "text": "Ends & Means is not a database of bad actors."
+        },
+        {
+          "text": "Influence can be beneficial, harmful, controversial, ordinary, legitimate, illegitimate or difficult to evaluate."
+        },
+        {
+          "text": "The platform must document all forms of influence using consistent methodology."
+        },
+        {
+          "text": "Examples include:"
+        },
+        {
+          "text": "- Cancer research funding\n- Humanitarian assistance\n- Disaster relief\n- Affordable housing initiatives\n- Environmental conservation\n- Public health campaigns\n- Civil liberties advocacy\n- Scientific research\n- Education initiatives\n- Philanthropic networks\n- Corporate lobbying\n- Political advocacy\n- Labor organizing\n- Religious advocacy\n- Strategic litigation\n- Foreign policy advocacy\n- Economic development\n- International diplomacy\n- Media ownership\n- Grassroots movements\n- Regulatory reform\n- Infrastructure development\n- Cultural initiatives\n- Technology development"
+        },
+        {
+          "text": "A large humanitarian initiative should be as discoverable as a large political spending network."
+        },
+        {
+          "text": "A transparent philanthropic organization should be subject to the same evidence and financial accounting standards as a controversial advocacy organization."
+        },
+        {
+          "text": "Do not assume that complex organizational structures, anonymous donations or intermediaries establish wrongdoing."
+        },
+        {
+          "text": "Do not assume that beneficial activities necessarily use simpler funding structures."
+        },
+        {
+          "text": "Allow researchers to investigate such questions empirically."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "level": 1,
+      "number": "6",
+      "title": "FOUNDATIONAL PROJECT PRINCIPLES",
+      "blocks": [
+        {
+          "text": "These principles are permanent architectural and governance requirements."
+        },
+        {
+          "text": "1. Every published factual relationship must have traceable supporting evidence.\n2. Facts, reported claims, analytical hypotheses and unknowns must be distinguishable.\n3. Funding relationships do not automatically establish coordination, control or intent.\n4. All entities must be subject to consistent methodology.\n5. The platform must not assign moral or political judgments.\n6. Core functionality must not depend on artificial intelligence.\n7. Basic public access must remain free.\n8. The core software and analytical methodology must be open source.\n9. The platform itself must be subject to its own transparency standards.\n10. Analytical results should be reproducible.\n11. Missing information must be represented as unknown.\n12. Corrections must have auditable histories.\n13. Users must be able to inspect the evidence behind displayed relationships.\n14. Data coverage limitations must be prominently disclosed.\n15. Geographic, political, religious, national and ideological identities must not be used as proxies for organizational coordination.\n16. Information must be collected, stored and published responsibly.\n17. The software should remain portable and independently self-hostable.\n18. No entity should receive preferential treatment because of financial support for Ends & Means.\n19. Research subjects must emerge from the data. Ingestion is scoped by source, record type, jurisdiction and period, never by a hand-picked list of organizations, people, causes or topics."
+        },
+        {
+          "text": "These principles must be incorporated into AGENTS.md and the permanent methodology documentation."
+        },
+        {
+          "text": "Do not build a partisan watchdog, conspiracy aggregator, accusation engine, political persuasion platform or surveillance tool."
+        },
+        {
+          "text": "Build an evidence-based public research instrument."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "level": 1,
+      "number": "7",
+      "title": "DISCOVERY-FIRST USER EXPERIENCE",
+      "blocks": [
+        {
+          "text": "The first reader is a member of the public with no research background. The homepage opens with a state and district race selector, recent large documented chains, pattern counts and mechanism explainers. Universal search and the research view remain available. Every public statement has a “Show the records” path to its evidence."
+        },
+        {
+          "text": "A race page groups reported independent expenditures by spender and candidate, using the publisher’s candidate ID and support or oppose field. A reader can follow a spender’s funding tree, inspect its sources and reopen the research view. Use the same methods and ordering throughout the year."
+        },
+        {
+          "text": "The funding tree follows documented transfers, shows receipt concentration and handles repeated nodes, cycles, undisclosed sources and small edges. Provide the equivalent accessible list. Compare focus using publisher-assigned codes and show the edition- and scope-specific base rate beside every different-focus marker. Pattern labels describe registered financial mechanics and link to versioned, cited explainers. Addendum 3 §§4–5 defines the accounting, wording and accessibility requirements."
+        }
+      ]
+    },
+    {
+      "id": "s7.research-view-requirements",
+      "level": 2,
+      "title": "Research view requirements",
+      "blocks": [
+        {
+          "text": "The research view should prominently display:"
+        },
+        {
+          "text": "- Computed networks of documented connections\n- Interactive network visualizations showing actual connected entities\n- Largest documented financial flows\n- Recently discovered relationships\n- Emerging networks\n- Geographic concentrations of activity\n- Organizations participating in multiple networks\n- Newly disclosed financial transactions\n- Recently published source documents\n- Documented outcomes\n- Funding trails with undisclosed origins\n- Cross-campaign connections\n- Major philanthropic and institutional initiatives\n- Data coverage and freshness information"
+        },
+        {
+          "text": "The homepage must not be merely a collection of articles, static promotional cards or a search box."
+        },
+        {
+          "text": "Users should immediately see the interconnected tendrils of influence."
+        },
+        {
+          "text": "Every prominent visualization should lead to deeper exploration."
+        }
+      ]
+    },
+    {
+      "id": "s7.research-view-information-hierarchy",
+      "level": 2,
+      "title": "Research view information hierarchy",
+      "blocks": [
+        {
+          "text": "Organize the research view as follows:"
+        },
+        {
+          "text": "1. Global navigation and universal search.\n2. Global data overview and coverage indicators.\n3. Prominent geographic and categorical filters.\n4. Featured interactive influence networks.\n5. Anchor entities ordered by a registered metric within the selected network scope.\n6. Emerging activities and recently added relationships.\n7. Cross-network connections.\n8. Financial flow visualizations.\n9. Geographic activity explorer.\n10. Recently published evidence and source records.\n11. Platform methodology and transparency information."
+        },
+        {
+          "text": "Adjust this structure where necessary to improve usability, accessibility or performance."
+        },
+        {
+          "text": "The product should feel like an interactive atlas of influence rather than a conventional political website."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "level": 1,
+      "number": "8",
+      "title": "NETWORK DISCOVERY AND HOMEPAGE ORDERING",
+      "blocks": [
+        {
+          "text": "The public homepage orders chains and patterns by disclosed, registered metrics. Contest spending uses documented spending within the selected contest. The research view retains its network rankings and scope controls. Show the applicable edition, coverage and metric beside each ranking."
+        },
+        {
+          "text": "Support ordering by:"
+        },
+        {
+          "text": "- Documented external funding\n- Gross documented transfers\n- Direct expenditures\n- Political expenditures\n- Number of connected organizations\n- Number of documented financial relationships\n- Geographic reach\n- Recent financial activity\n- Growth in documented activity\n- Number of documented activities\n- Recently added relationships\n- Recently published source documents\n- Documented operational scale"
+        },
+        {
+          "text": "Do not create an arbitrary political influence score, corruption score, danger score or morality score."
+        },
+        {
+          "text": "Do not equate greater documented financial activity with greater actual influence."
+        },
+        {
+          "text": "Show the metric currently being used to order results."
+        },
+        {
+          "text": "Make the formulas and inclusion criteria publicly inspectable."
+        },
+        {
+          "text": "Allow users to adjust time periods and geographic scope."
+        },
+        {
+          "text": "An organization with extensive disclosure requirements may appear to have more activity than an organization with limited disclosure requirements. The interface must communicate these coverage differences."
+        },
+        {
+          "text": "Do not represent the largest network in the available database as necessarily the largest network in the world."
+        },
+        {
+          "text": "Distinguish algorithmically surfaced results from manually curated editorial selections."
+        },
+        {
+          "text": "The MVP contains no manually curated selections. Everything on the homepage is surfaced by the disclosed metrics from whatever records have been ingested."
+        },
+        {
+          "text": "Do not allow paid placement or undisclosed manipulation of discovery results."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "level": 1,
+      "number": "9",
+      "title": "GLOBAL GEOGRAPHIC EXPLORATION",
+      "blocks": [
+        {
+          "text": "Geographic associations use versioned reference IDs, types, parent regions and source codes. Reference datasets have the same terms gate as every other source."
+        },
+        {
+          "text": "Geographic filtering must be a first-class feature across the platform."
+        },
+        {
+          "text": "Users should be able to explore influence through:"
+        },
+        {
+          "text": "- Worldwide\n- Continent\n- Country\n- State or province\n- Region\n- County\n- Congressional or electoral district\n- Municipality\n- School district\n- Other relevant administrative regions"
+        },
+        {
+          "text": "Initial data ingestion may focus on the United States, but the underlying architecture must support international expansion from the beginning."
+        },
+        {
+          "text": "Do not build a schema that assumes every organization is American, every transaction is in US dollars or every political activity relates to US elections."
+        }
+      ]
+    },
+    {
+      "id": "s9.geographic-relationship-types",
+      "level": 2,
+      "title": "Geographic relationship types",
+      "blocks": [
+        {
+          "text": "Geography must distinguish between:"
+        },
+        {
+          "text": "- Origin of funding\n- Donor location\n- Organization headquarters\n- Legal registration\n- Operational presence\n- Location of activities\n- Geographic target of advocacy\n- Political jurisdiction\n- Location of affected policies\n- Location of beneficiaries\n- Location of documented outcomes"
+        },
+        {
+          "text": "An organization registered in Delaware, headquartered in Washington, D.C., receiving money from California and influencing legislation in Illinois must be discoverable through each applicable relationship."
+        },
+        {
+          "text": "Do not treat registration location as proof of where money originated."
+        },
+        {
+          "text": "Support historical geographic boundaries where practical."
+        }
+      ]
+    },
+    {
+      "id": "s9.geographic-interface",
+      "level": 2,
+      "title": "Geographic interface",
+      "blocks": [
+        {
+          "text": "Provide:"
+        },
+        {
+          "text": "- Interactive world map\n- Country selection\n- Regional drill-down\n- Conventional dropdown filters\n- Geographic activity maps\n- Funding-origin maps\n- Funding-destination maps\n- Cross-border relationship visualizations\n- Date filters\n- Relevant aggregate statistics\n- Accessible non-map alternatives"
+        },
+        {
+          "text": "Geographic selections should affect discovery results, search, campaign lists, financial summaries and network visualizations where applicable."
+        },
+        {
+          "text": "Filters must actually work. Do not create decorative controls that are disconnected from the underlying data."
+        },
+        {
+          "text": "Use explicit geographic coverage indicators for regions where data is limited or unavailable."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "level": 1,
+      "number": "10",
+      "title": "UNIVERSAL SEARCH",
+      "blocks": [
+        {
+          "text": "Provide a single, prominently accessible search interface that searches across the entire platform."
+        },
+        {
+          "text": "Users should be able to search for virtually anything within the indexed public-interest data."
+        },
+        {
+          "text": "Searchable objects should include:"
+        },
+        {
+          "text": "- Organizations\n- Individuals acting in documented public capacities\n- Corporations\n- Governments\n- Political candidates\n- Political committees\n- Foundations\n- Nonprofits\n- Advocacy organizations\n- Think tanks\n- Research institutions\n- Countries\n- States\n- Municipalities\n- Laws\n- Regulations\n- Court cases\n- Policy objectives\n- Campaigns\n- Industries\n- Financial transactions\n- Financial intermediaries\n- Advertisements\n- Public statements\n- Source documents\n- Events\n- Outcomes\n- Research initiatives\n- Government contracts",
+          "notes": [
+            {
+              "ref": "3",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "text": "Support:"
+        },
+        {
+          "text": "- Full-text search\n- Partial matches\n- Exact matches\n- Aliases\n- Acronyms\n- Historical names\n- Spelling variations\n- Fuzzy matching\n- Entity disambiguation\n- Faceted filtering\n- Relationship-based search\n- Financial amount ranges\n- Date ranges\n- Geographic filtering\n- Evidence classification filtering"
+        },
+        {
+          "text": "Search results should be grouped by entity type where helpful."
+        },
+        {
+          "text": "Every search result should lead to an appropriate profile, document, transaction or network view."
+        }
+      ]
+    },
+    {
+      "id": "s10.advanced-investigative-queries",
+      "level": 2,
+      "title": "Advanced investigative queries",
+      "blocks": [
+        {
+          "text": "Support structured search capabilities such as:"
+        },
+        {
+          "text": "- Who funds a particular organization?\n- Which organizations share a common donor?\n- Which organizations share directors?\n- What campaigns are associated with a particular corporation?\n- Which organizations are connected to a particular law?\n- What political expenditures targeted a particular candidate?\n- Which organizations operate in Illinois but receive funding from another state?\n- What organizations received funding from a particular foundation?\n- Which funding networks participate in both education advocacy and litigation?\n- What are the documented connections between two entities?\n- Which campaigns have funding sources that remain undisclosed?\n- Which organizations appear in multiple otherwise distinct networks?"
+        },
+        {
+          "text": "These capabilities should be implemented through deterministic search, structured query syntax, faceted controls, relationship traversal and database queries."
+        },
+        {
+          "text": "Do not require an LLM to interpret user searches."
+        },
+        {
+          "text": "Provide a usable search experience even without natural-language question interpretation."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s11",
+      "level": 1,
+      "number": "11",
+      "title": "KNOWLEDGE GRAPH AND DATA MODEL",
+      "blocks": [
+        {
+          "text": "Publish entity attributes as sourced, classified, reviewed and revisioned claims. Preserve prior names. Record review and reversible suppression decisions separately from the original evidence."
+        },
+        {
+          "text": "The architecture should represent Ends & Means as an evidence-backed knowledge graph."
+        },
+        {
+          "text": "Use a normalized relational database with graph traversal capabilities initially."
+        },
+        {
+          "text": "Do not prematurely introduce a dedicated graph database unless measured requirements justify it."
+        }
+      ]
+    },
+    {
+      "id": "s11.core-entity-types",
+      "level": 2,
+      "title": "Core entity types",
+      "blocks": [
+        {
+          "text": "Support a flexible taxonomy of entity types, including:"
+        },
+        {
+          "text": "- Person\n- Corporation\n- Nonprofit\n- Foundation\n- Political committee\n- Government\n- Government agency\n- Educational institution\n- Research institution\n- Advocacy organization\n- Labor organization\n- Religious institution\n- Media organization\n- Legal organization\n- Financial intermediary\n- Campaign\n- Policy\n- Legislation\n- Regulation\n- Litigation\n- Event\n- Advertisement\n- Public statement\n- Financial transaction\n- Grant\n- Contract\n- Objective\n- Outcome\n- Geographic location\n- Source document"
+        },
+        {
+          "text": "The taxonomy should be extensible without requiring major schema redesigns."
+        }
+      ]
+    },
+    {
+      "id": "s11.core-database-concepts",
+      "level": 2,
+      "title": "Core database concepts",
+      "blocks": [
+        {
+          "text": "Design the data model around at least:"
+        },
+        {
+          "text": "- Entities\n- Entity types\n- External identifiers\n- Entity aliases\n- Relationships\n- Relationship types\n- Financial transactions\n- Campaigns\n- Campaign membership\n- Activities\n- Objectives\n- Outcomes\n- Events\n- Legislation\n- Litigation\n- Public statements\n- Geographic associations\n- Source documents\n- Source records\n- Evidence\n- Assertions\n- Verification status\n- Analytical findings\n- Corrections\n- Revision history\n- Ingestion history\n- Data coverage\n- Methodology versions"
+        },
+        {
+          "text": "Each entity must have a persistent internal identifier independent of external systems."
+        }
+      ]
+    },
+    {
+      "id": "s11.relationship-types",
+      "level": 2,
+      "title": "Relationship types",
+      "blocks": [
+        {
+          "text": "Examples include:"
+        },
+        {
+          "text": "- Funds\n- Receives funding from\n- Grants money to\n- Employs\n- Directs\n- Serves on board of\n- Owns\n- Controls\n- Contracts with\n- Represents\n- Lobbies for\n- Lobbies against\n- Supports\n- Opposes\n- Advertises for\n- Advertises against\n- Participates in\n- Sponsors\n- Litigates\n- Conducts research for\n- Publishes\n- Discloses\n- Is registered in\n- Operates in\n- Is associated with\n- Potentially benefits from\n- Is documented as pursuing\n- Shares organizational infrastructure with"
+        },
+        {
+          "text": "Strong relationship types such as control or coordination must require evidence specific to that claim."
+        },
+        {
+          "text": "Do not derive them automatically from weaker financial or organizational associations."
+        },
+        {
+          "text": "Each relationship should support:"
+        },
+        {
+          "text": "- Source entity\n- Destination entity\n- Direction\n- Relationship type\n- Effective date or date range\n- Financial amount where applicable\n- Currency\n- Geographic context\n- Evidence references\n- Verification status\n- Assertion author or source\n- Source-specific identifiers\n- Creation and revision dates\n- Applicable methodology version"
+        },
+        {
+          "text": "Allow multiple independent sources to support or challenge the same assertion."
+        },
+        {
+          "text": "Preserve historical relationships rather than replacing them with current relationships."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s12",
+      "level": 1,
+      "number": "12",
+      "title": "NETWORK DISCOVERY AND SOURCE-DECLARED CAMPAIGNS",
+      "blocks": [
+        {
+          "text": "The primary discovery object is a network: an anchor and its documented connections within a stated depth, period and geographic scope. Show and allow changes to the ranking metric and scope. A network alone establishes no campaign, control, coordination or intent."
+        },
+        {
+          "text": "Individual organizations are components of broader systems of activity."
+        },
+        {
+          "text": "A campaign exists only when a cited source explicitly declares that effort. The homepage must work when no campaign exists."
+        },
+        {
+          "text": "Campaigns may contain:"
+        },
+        {
+          "text": "- Donors\n- Foundations\n- Financial intermediaries\n- Political committees\n- Nonprofits\n- Corporations\n- Governments\n- Research institutions\n- Advocacy organizations\n- Lobbyists\n- Legal organizations\n- Advertisements\n- Lawsuits\n- Legislation\n- Public statements\n- Financial transactions\n- Objectives\n- Activities\n- Outcomes"
+        },
+        {
+          "text": "Entities may participate in multiple campaigns."
+        },
+        {
+          "text": "Distinguish between:"
+        },
+        {
+          "text": "1. Explicitly documented campaigns.\n2. Researcher-curated collections of documented relationships.\n3. Algorithmically discovered network clusters.\n4. Unverified investigative leads."
+        },
+        {
+          "text": "A network cluster is not automatically a coordinated campaign.",
+          "notes": [
+            {
+              "ref": "1"
+            }
+          ]
+        },
+        {
+          "text": "Do not invent campaign leadership, hierarchy, motives or centralized control."
+        },
+        {
+          "text": "Every campaign membership relationship should have a documented basis."
+        },
+        {
+          "text": "Where a network is decentralized, display it as decentralized."
+        },
+        {
+          "text": "Where the initiating entity is unknown, display it as unknown."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "level": 1,
+      "number": "13",
+      "title": "INTERACTIVE NETWORK EXPLORER",
+      "blocks": [
+        {
+          "text": "The network explorer is a major product feature."
+        },
+        {
+          "text": "It should allow users to visually investigate actual relationships and financial pathways."
+        },
+        {
+          "text": "Required functionality:"
+        },
+        {
+          "text": "- Interactive graph navigation\n- Node selection\n- Edge selection\n- Pan and zoom\n- Expand and collapse branches\n- Load additional connected entities\n- Upstream financial tracing\n- Downstream financial tracing\n- Multiple degrees of separation\n- Shared donor discovery\n- Shared leadership discovery\n- Find paths between entities\n- Filter by relationship type\n- Filter by entity type\n- Filter by date\n- Filter by financial amount\n- Filter by geography\n- Filter by evidence status\n- Highlight specific financial paths\n- Inspect source documents\n- Share specific graph views by URL\n- Export legally redistributable graph data"
+        },
+        {
+          "text": "Provide different graph perspectives, including:"
+        },
+        {
+          "text": "- Funding networks\n- Organizational leadership\n- Campaign participation\n- Geographic relationships\n- Policy relationships\n- Litigation networks\n- Institutional ownership\n- Public messaging\n- Cross-campaign relationships"
+        },
+        {
+          "text": "Use visual distinctions between documented financial transfers, institutional relationships and analytical hypotheses."
+        },
+        {
+          "text": "Do not use visual proximity, node size or color in ways that falsely imply wrongdoing.",
+          "notes": [
+            {
+              "ref": "1"
+            }
+          ]
+        },
+        {
+          "text": "Node size should correspond to a disclosed metric where it encodes quantitative information."
+        },
+        {
+          "text": "Graph layout must not imply hierarchy unless hierarchy is supported by data."
+        },
+        {
+          "text": "Provide accessible tabular alternatives."
+        },
+        {
+          "text": "Large networks must support progressive loading, clustering and bounded traversal to maintain performance."
+        },
+        {
+          "text": "---"
+        },
+        {
+          "text": "Readers can follow money sent or received. Filters precede an orientation sentence and the diagram. A URL-selected docked detail panel, an accessible list and a printable caption preserve the selection without scripting. At narrow widths the chain and list precede the optional diagram. Expansion stops at two steps from the original anchor. The breadcrumb trail and keyboard focus expose the same links as pointer interaction."
+        },
+        {
+          "text": "Print the amount on each funding line. Thickness uses three registered steps per currency and edition. Undisclosed amounts use a hollow dashed line. Smaller transfers expand individually. Display only the recorded purpose of the specific transfer. Under focus and neighbor nodes, show at most two lines of a recorded objective with its full text in the panel."
+        },
+        {
+          "text": "Version neutral, evidence-linked rules for recent formation before first spending, first donor disclosure after a scheduled election, single-source committees and multi-step chains. Publish thresholds, use the same rules for every qualifying record and provide a text equivalent. The provisional methods use 0–30 days from formation through first spending, a positive day difference after an official election, at least 80% of eligible receipts from one source in one currency, and at least three dated payment steps ending at an expenditure with a filed indicator. Cite the evidence and count distinct qualifying organizations in scope.",
+          "notes": [
+            {
+              "ref": "16"
+            }
+          ]
+        },
+        {
+          "text": "Use the same cited organization attributes in search, profiles and the explorer. Numeric placement uses a single attribute, original unit, organization type, recorded jurisdiction, data edition and selected filters. State the known-value population and receipt trace bounds. See [comparing organizations](methodology.md#comparing-organizations)."
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "level": 1,
+      "number": "14",
+      "title": "ENTITY PROFILE PAGES",
+      "blocks": [
+        {
+          "text": "Every public entity has a stable entry address. The shared view pins its data edition, source-age comparison day, period, filters, depth and scope. Every network graph includes its evidence legend, limitation, period and data edition in a printable caption. Neutral page and social metadata name the evidence classes and state that connections do not establish coordination, control or intent. If the edition is unavailable, the reader explicitly opens the available edition. [Sharing rules](methodology.md#sharing-a-view)."
+        },
+        {
+          "text": "Depending on the entity type, profiles should display:"
+        },
+        {
+          "text": "- Name\n- Historical names\n- Aliases\n- Entity type\n- Public description\n- Stated mission\n- Registration information\n- External identifiers\n- Geographic associations\n- Leadership\n- Documented ownership\n- Incoming funding\n- Outgoing funding\n- Financial history\n- Associated campaigns\n- Related organizations\n- Political expenditures\n- Public activities\n- Litigation\n- Lobbying\n- Research\n- Government contracts\n- Public statements\n- Documented objectives\n- Outcomes\n- Supporting source documents\n- Relationship timeline\n- Financial timeline\n- Interactive network visualization\n- Data completeness indicators\n- Data freshness\n- Corrections\n- Unresolved questions"
+        },
+        {
+          "text": "Where information is unavailable, distinguish:"
+        },
+        {
+          "text": "- Not collected\n- Not publicly disclosed\n- Not applicable\n- Unverified\n- Disputed\n- Unknown"
+        },
+        {
+          "text": "Do not display missing information as zero."
+        },
+        {
+          "text": "---"
+        },
+        {
+          "text": "Profiles, explorer selections, search and feeds share a type-specific attribute strip. Compare payer and recipient on aligned rows. A numeric distribution uses the same edition, scope and period, cites its population and method, and suppresses placement below the registered minimum. A chain reports each committee’s own receipt shares. Readers may sort by one attribute. Composite scores and counts of outliers are prohibited. A mechanism row links each qualifying rule to its explainer, measured value and supporting filings. The scope count includes each qualifying organization once for that rule.",
+          "notes": [
+            {
+              "ref": "16"
+            }
+          ]
+        },
+        {
+          "text": "Give equal prominence to the record as filed on a chosen day and the current record. Show reported spending, disclosed funding, the next sourced reporting deadline and later disclosures against earlier gaps. Stamp facts with publisher filing time and first site publication. Display coverage through a stated day on pages and feeds. Preserve amendments and the timing notice.",
+          "notes": [
+            {
+              "ref": "15"
+            }
+          ]
+        },
+        {
+          "text": "Historical comparisons admit each fact only after its filing and independent site release. Preserve original precision and identify unavailable legacy publication times. Recheck withdrawal and current rights before showing history."
+        },
+        {
+          "text": "Show each shared item’s committee list and edition-wide prevalence, the contributor overlap and the original filing lines behind each amount. Use the identifier in its publisher namespace beside organization names.",
+          "notes": [
+            {
+              "ref": "13"
+            },
+            {
+              "ref": "14"
+            }
+          ]
+        },
+        {
+          "text": "Organizations with export-eligible evidence offer a subscription link. A cited contest assignment offers the same subscription for that contest. Registered relationship filters form shareable subscription URLs.",
+          "notes": [
+            {
+              "ref": "12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "level": 1,
+      "number": "15",
+      "title": "CAMPAIGN PROFILE PAGES",
+      "blocks": [
+        {
+          "text": "Every explicitly source-declared campaign should have a permanent, shareable page with the declaring source. Shared activity or funding alone cannot establish a campaign. Objectives require an exact source quotation or a publisher-assigned code and its definition. Outcomes are dated official events. A beneficiary requires a cited source statement. Showing an outcome alongside financial activity establishes timing only."
+        },
+        {
+          "text": "Campaign pages should provide:"
+        },
+        {
+          "text": "- Campaign name\n- Description\n- Campaign classification\n- Relevant dates\n- Documented objectives\n- Stated public objectives\n- Known participants\n- Known funding sources\n- Financial intermediaries\n- Geographic scope\n- Financial history\n- Public messaging\n- Political or institutional targets\n- Relevant activities\n- Observed outcomes\n- Documented beneficiaries\n- Cross-campaign relationships\n- Interactive network visualization\n- Source documents\n- Evidence classifications\n- Data coverage\n- Unresolved funding trails\n- Competing explanations\n- Corrections and revision history"
+        },
+        {
+          "text": "The page should help users answer:"
+        },
+        {
+          "text": "Who is involved?"
+        },
+        {
+          "text": "What are they doing?"
+        },
+        {
+          "text": "Where are they operating?"
+        },
+        {
+          "text": "How are they funded?"
+        },
+        {
+          "text": "What objectives are documented?"
+        },
+        {
+          "text": "What happened?"
+        },
+        {
+          "text": "Who benefited?"
+        },
+        {
+          "text": "What remains unknown?"
+        },
+        {
+          "text": "Do not claim that every campaign has a concealed objective."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "level": 1,
+      "number": "16",
+      "title": "EVIDENCE AND PROVENANCE",
+      "blocks": [
+        {
+          "text": "Citations carry the data-state identifier, source attribution and any applicable metric version. Register the definitions, scope, formula and limitations of every computed figure. Render statements from governed templates and preserve source date precision."
+        },
+        {
+          "text": "Evidence quality is fundamental to the platform's credibility."
+        },
+        {
+          "text": "Every published factual relationship must be independently inspectable."
+        },
+        {
+          "text": "Use classifications such as:"
+        },
+        {
+          "text": "**Documented:** Supported by identifiable primary-source records."
+        },
+        {
+          "text": "**Reported:** Attributed to identifiable secondary-source reporting."
+        },
+        {
+          "text": "**Inferred:** An explicitly labeled analytical hypothesis."
+        },
+        {
+          "text": "**Unknown:** Insufficient or unavailable information."
+        },
+        {
+          "text": "**Disputed:** Conflicting evidence or documented challenges."
+        },
+        {
+          "text": "Implement these concepts using an extensible assertion and verification model."
+        },
+        {
+          "text": "Source type, verification status, evidentiary strength and dispute status may need to be represented separately."
+        },
+        {
+          "text": "A primary-source document can itself contain an allegation, error or unverified statement."
+        },
+        {
+          "text": "Do not treat a document's existence as automatic proof of every claim within it."
+        }
+      ]
+    },
+    {
+      "id": "s16.source-provenance-requirements",
+      "level": 2,
+      "title": "Source provenance requirements",
+      "blocks": [
+        {
+          "text": "Preserve:"
+        },
+        {
+          "text": "- Source organization\n- Original URL\n- Document identifier\n- Publication date\n- Filing date\n- Effective date\n- Retrieval date\n- Relevant page or section\n- Original source record\n- Original document where permitted\n- Content checksum where practical\n- Extraction methodology\n- Transformation history\n- Applicable license\n- Redistribution restrictions\n- Source version\n- Relevant amendments\n- Verification history"
+        },
+        {
+          "text": "Original records should be preserved separately from normalized interpretations."
+        },
+        {
+          "text": "Do not silently overwrite previous filings or historical assertions."
+        },
+        {
+          "text": "Provide an audit trail showing how raw records become published relationships."
+        }
+      ]
+    },
+    {
+      "id": "s16.evidence-inspection",
+      "level": 2,
+      "title": "Evidence inspection",
+      "blocks": [
+        {
+          "text": "A user selecting a relationship should be able to inspect:"
+        },
+        {
+          "text": "- What exactly is being claimed\n- Who made the claim\n- Which records support it\n- When it occurred\n- Whether the claim is disputed\n- Whether the relationship was inferred\n- Which methodology was applied\n- What important limitations exist"
+        },
+        {
+          "text": "If evidence is insufficient to establish original donor identity, funding intent, coordination or control, explicitly state that limitation.",
+          "notes": [
+            {
+              "ref": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s16.citations-at-the-point-of-use",
+      "level": 2,
+      "title": "Citations at the point of use",
+      "blocks": [
+        {
+          "text": "Show a compact, named source marker alongside each factual value and its evidence classification. The marker must open by keyboard or touch. The full citation identifies the organization, document/version, page, section or record locator, filing or publication date, retrieval date and permitted original link. Label unavailable metadata explicitly."
+        },
+        {
+          "text": "When a row, table or panel shares a document version, cite it once and retain every relevant assertion locator and classification. If supporting evidence is absent, mark the value unknown or unverified."
+        },
+        {
+          "text": "For derived counts, totals and subtotals, link both the underlying records and the versioned calculation method. Preserve filters, population, currency and membership boundary. Identify partial coverage and undisclosed amounts. Apply the same rules to discovery counts and campaign finances."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "level": 1,
+      "number": "17",
+      "title": "DATA SOURCES AND INGESTION",
+      "blocks": [
+        {
+          "text": "Require a checksummed terms record. Prepared records permit only bounded local samples of official government sources. Require founder review before expansion, non-government ingestion, public deployment or export, and apply the separate legal and launch gates. Display, search, export and API enforce these conditions. A terms change suspends the source. Use staged bulk loading and versioned publication rules."
+        },
+        {
+          "text": "Build modular, independently maintainable data connectors."
+        },
+        {
+          "text": "Begin with structured, machine-readable records before attempting comprehensive extraction from unstructured documents."
+        }
+      ]
+    },
+    {
+      "id": "s17.initial-us-data-sources",
+      "level": 2,
+      "title": "Initial US data sources",
+      "blocks": [
+        {
+          "text": "Prioritize:"
+        },
+        {
+          "text": "- Federal Election Commission\n- IRS nonprofit filings\n- Form 990 and relevant schedules\n- Form 990-PF\n- Publicly available foundation grant records\n- ProPublica Nonprofit Explorer where permitted"
+        }
+      ]
+    },
+    {
+      "id": "s17.subsequent-integrations",
+      "level": 2,
+      "title": "Subsequent integrations",
+      "blocks": [
+        {
+          "text": "Evaluate:"
+        },
+        {
+          "text": "- Federal lobbying disclosures\n- Department of Justice FARA records\n- USAspending.gov\n- SEC EDGAR\n- Congressional legislative records\n- State campaign finance databases\n- State corporate registration databases\n- Government procurement databases\n- CourtListener\n- Public court records\n- LittleSis\n- OpenSecrets\n- Political advertising libraries\n- Corporate annual reports\n- Foundation disclosures\n- Academic research\n- Investigative journalism\n- International political finance databases\n- International government transparency portals\n- International aid and development databases"
+        },
+        {
+          "text": "This list identifies candidate integrations, not confirmed access or redistribution rights."
+        },
+        {
+          "text": "Verify current API availability, licensing, access restrictions, rate limits and costs before implementing each connector."
+        },
+        {
+          "text": "Do not assume that publicly accessible information can automatically be redistributed.",
+          "notes": [
+            {
+              "ref": "5"
+            }
+          ]
+        },
+        {
+          "text": "Do not circumvent access controls or use unauthorized scraping techniques."
+        }
+      ]
+    },
+    {
+      "id": "s17.ingestion-scope",
+      "level": 2,
+      "title": "Ingestion scope",
+      "blocks": [
+        {
+          "text": "Define every import by source, record type, jurisdiction and period. For example: all FEC committee-to-committee transactions for one election cycle."
+        },
+        {
+          "text": "Do not define an import by a list of named organizations, people, causes or topics."
+        },
+        {
+          "text": "Where a full import is too large for development, use a documented, reproducible sample defined by neutral criteria such as a date range, a jurisdiction or a deterministic hash of the record identifier. Record the sampling rule in the ingestion history."
+        },
+        {
+          "text": "The first real-data imports are limited to organization-level records: committees, committee-to-committee transactions and organization-level nonprofit filings."
+        },
+        {
+          "text": "Do not import individual contributor records until the source-specific privacy and publication policy in `docs/privacy.md` has founder approval and legal review. FEC individual contributor data carries legal restrictions on use.",
+          "notes": [
+            {
+              "ref": "2"
+            }
+          ]
+        },
+        {
+          "text": "Keep downloaded raw records and database dumps out of Git."
+        },
+        {
+          "text": "Use declared publisher entity types. Organization payees and banks retain official names and identifiers. Private individuals and addresses use keyed codes. Show the count and committees sharing an item alongside its overall prevalence. Synthetic intake precedes any new real record type, which requires an applicable terms review.",
+          "notes": [
+            {
+              "ref": "14"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s17.ingestion-architecture",
+      "level": 2,
+      "title": "Ingestion architecture",
+      "blocks": [
+        {
+          "text": "Every connector should support applicable features such as:"
+        },
+        {
+          "text": "- Scheduled synchronization\n- Incremental updates\n- Historical imports\n- Retry mechanisms\n- Rate-limit compliance\n- Validation\n- Deduplication\n- Amended filings\n- Schema change detection\n- Entity resolution\n- Source preservation\n- Data normalization\n- Historical versioning\n- Structured logging\n- Error reporting\n- Reproducible processing\n- Idempotent imports\n- Data quality metrics\n- Provenance tracking"
+        },
+        {
+          "text": "Separate ingestion from public-facing application requests."
+        },
+        {
+          "text": "Public browsing should not depend on a third-party API responding in real time."
+        },
+        {
+          "text": "Use connector manifests documenting supported records, known limitations, licensing and configuration requirements."
+        },
+        {
+          "text": "---"
+        },
+        {
+          "text": "Before public deployment with disclosure timing, review a terms record for each publisher feed and prepare its scheduled connector. Calendar dates, receipt timestamps and edition provenance must support reproducible coverage statements.",
+          "notes": [
+            {
+              "ref": "17"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s18",
+      "level": 1,
+      "number": "18",
+      "title": "ENTITY RESOLUTION AND DEDUPLICATION",
+      "blocks": [
+        {
+          "text": "Use only exact identifiers for current matching. The candidate signals below belong to later manual review after the roadmap trigger. Record evidence, method and reversible decisions with canonical redirects."
+        },
+        {
+          "text": "Different sources frequently identify the same entity using different names, abbreviations, addresses or identifiers."
+        },
+        {
+          "text": "Build deterministic entity resolution using:"
+        },
+        {
+          "text": "- Official registration identifiers\n- EINs\n- Political committee identifiers\n- Corporate registration identifiers\n- Jurisdiction-specific identifiers\n- Known aliases\n- Historical names\n- Normalized organization names\n- Relevant public business addresses\n- Other appropriately documented identifiers"
+        },
+        {
+          "text": "Distinguish exact matches from probable matches."
+        },
+        {
+          "text": "Do not automatically merge entities based solely on similar names."
+        },
+        {
+          "text": "Do not assume two individuals with identical names are the same person.",
+          "notes": [
+            {
+              "ref": "4"
+            }
+          ]
+        },
+        {
+          "text": "Provide reversible merges and manual review workflows."
+        },
+        {
+          "text": "Record the evidence and methodology behind entity resolution decisions."
+        },
+        {
+          "text": "Avoid introducing false relationships through incorrect deduplication."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s19",
+      "level": 1,
+      "number": "19",
+      "title": "AUTOMATED NETWORK DISCOVERY WITHOUT AI",
+      "blocks": [
+        {
+          "text": "Ends & Means must be capable of surfacing previously unrecognized relationships through conventional computation."
+        },
+        {
+          "text": "Use:"
+        },
+        {
+          "text": "- SQL\n- Recursive database queries\n- Graph traversal\n- Statistical methods\n- Network analysis\n- Community detection\n- Connected-component analysis\n- Centrality analysis\n- Temporal analysis\n- Geographic analysis\n- Deterministic rules"
+        },
+        {
+          "text": "Potential automated discoveries include:"
+        },
+        {
+          "text": "- Shared donors\n- Shared directors\n- Shared executives\n- Shared consultants\n- Financial intermediaries\n- Common vendors\n- Multi-hop funding paths\n- Circular funding relationships\n- Rapid changes in funding\n- Newly formed organizations receiving substantial funds\n- Cross-campaign financial relationships\n- Common institutional participants\n- Geographic concentrations\n- Temporal correlations\n- Previously unrecognized organizational clusters\n- Separately cited source quotations or publisher codes for objectives, and separately cited activity records"
+        },
+        {
+          "text": "These discoveries are investigative leads unless the underlying evidence independently establishes a stronger conclusion."
+        },
+        {
+          "text": "For example, three organizations receiving money from the same donor and advocating the same policy may represent an interesting cluster. This does not automatically establish coordination."
+        },
+        {
+          "text": "Discovery algorithms must have:"
+        },
+        {
+          "text": "- Publicly documented logic\n- Explicit thresholds\n- Reproducible inputs\n- Versioned methodology\n- Test coverage\n- Known limitations\n- Explainable outputs"
+        },
+        {
+          "text": "Do not create opaque algorithms that claim to determine hidden intentions."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s20",
+      "level": 1,
+      "number": "20",
+      "title": "FINANCIAL INTELLIGENCE AND ACCOUNTING",
+      "blocks": [
+        {
+          "text": "Preserve reporting periods, precision and original currencies. Calculations cite registered metrics and the data state. Display formatting has one locale-aware owner."
+        },
+        {
+          "text": "Financial calculations must be accurate, defensible and independently reproducible."
+        },
+        {
+          "text": "Distinguish:"
+        },
+        {
+          "text": "- Incoming funding\n- Outgoing grants\n- Inter-organizational transfers\n- Direct expenditures\n- Political contributions\n- Independent political expenditures\n- Lobbying expenditures\n- Operating expenses\n- Government contracts\n- Government grants\n- Investment income\n- External funding entering a network\n- Funds leaving a network"
+        }
+      ]
+    },
+    {
+      "id": "s20.prevent-double-counting",
+      "level": 2,
+      "title": "Prevent double-counting",
+      "blocks": [
+        {
+          "text": "Example:"
+        },
+        {
+          "text": "A foundation transfers $10 million to a nonprofit."
+        },
+        {
+          "text": "The nonprofit then distributes $10 million among several other organizations."
+        },
+        {
+          "text": "Gross recorded transfers may total $20 million."
+        },
+        {
+          "text": "External funding entering the defined network may be $10 million, depending on its boundaries and available evidence."
+        },
+        {
+          "text": "Do not describe gross transfers as new external funding."
+        },
+        {
+          "text": "Track gross transactions and net external funding separately where appropriate."
+        },
+        {
+          "text": "Do not claim that specific dollars were passed through an intermediary unless available evidence supports that attribution."
+        }
+      ]
+    },
+    {
+      "id": "s20.additional-financial-requirements",
+      "level": 2,
+      "title": "Additional financial requirements",
+      "blocks": [
+        {
+          "text": "Support:"
+        },
+        {
+          "text": "- Transaction identifiers\n- Original reported amounts\n- Original currencies\n- Reporting periods\n- Fiscal years\n- Calendar years\n- Negative adjustments\n- Refunds\n- Amended filings\n- Currency conversion metadata\n- Inflation adjustment methodologies\n- Financial aggregation\n- Source-specific transaction categories"
+        },
+        {
+          "text": "Use appropriate decimal or integer monetary representations rather than imprecise floating-point calculations for financial accounting."
+        },
+        {
+          "text": "Display calculation methodologies and limitations."
+        },
+        {
+          "text": "Clearly communicate when a financial total is partial, estimated or based on incomplete records."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s21",
+      "level": 1,
+      "number": "21",
+      "title": "DATA TRANSPARENCY AND COVERAGE",
+      "blocks": [
+        {
+          "text": "The platform must distinguish transparency from morality."
+        },
+        {
+          "text": "A network with unavailable donor information is not inherently more harmful than a network with fully disclosed donors."
+        },
+        {
+          "text": "Display objective coverage information where calculable, such as:"
+        },
+        {
+          "text": "- Number of identified funding sources\n- Disclosed financial amounts\n- Undisclosed funding origins\n- Available source documents\n- Date range of collected records\n- Reporting jurisdictions\n- Recently updated records\n- Known gaps in source coverage\n- Number of unresolved entity matches\n- Number of disputed assertions"
+        },
+        {
+          "text": "Avoid a single subjective transparency or trust score."
+        },
+        {
+          "text": "Do not display percentages without defensible denominators."
+        },
+        {
+          "text": "Distinguish:"
+        },
+        {
+          "text": "- No documented activity\n- No available records\n- Records not yet collected\n- Records legally unavailable\n- Records available but not yet processed"
+        },
+        {
+          "text": "Maintain a public data coverage dashboard showing which sources, jurisdictions, periods and record types are represented."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s22",
+      "level": 1,
+      "number": "22",
+      "title": "NO RUNTIME AI DEPENDENCY",
+      "blocks": [
+        {
+          "text": "This is an explicit project requirement."
+        },
+        {
+          "text": "AI may assist with software development, testing, debugging, architecture and documentation."
+        },
+        {
+          "text": "Use only deterministic, versioned and reproducible methods to produce facts, matches, classifications and summaries, in ingestion and at runtime. Generative models, learned embeddings and trained classifiers are prohibited for those tasks. OCR is deferred pending a founder decision."
+        },
+        {
+          "text": "Do not introduce:"
+        },
+        {
+          "text": "- OpenAI API dependencies\n- Anthropic API dependencies\n- Paid LLM services\n- AI agents\n- AI-generated factual summaries\n- AI-generated political conclusions\n- AI-generated campaign accusations\n- Mandatory vector embeddings\n- Proprietary semantic search services\n- AI-based entity resolution as a core requirement\n- Runtime model inference"
+        },
+        {
+          "text": "The platform should use deterministic, auditable methods."
+        },
+        {
+          "text": "Search, graph exploration, financial tracing, automated discovery, geographic filtering, scheduled updates and statistical analysis do not require AI."
+        },
+        {
+          "text": "Do not introduce AI simply because it is available."
+        },
+        {
+          "text": "If optional AI functionality is ever proposed in the future, it must require separate project approval and must not compromise independence or reproducibility."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s23",
+      "level": 1,
+      "number": "23",
+      "title": "TECHNICAL ARCHITECTURE",
+      "blocks": [
+        {
+          "text": "Use the versioned reader contract for every web query. Evaluate maintained plain-SQL migration and PostgreSQL COPY tooling. Benchmark the homepage, profile, search and depth-two traversal with at least one million synthetic relationships before considering a separate service."
+        },
+        {
+          "text": "Prefer mature, open-source, portable technologies."
+        }
+      ]
+    },
+    {
+      "id": "s23.proposed-initial-stack",
+      "level": 2,
+      "title": "Proposed initial stack",
+      "blocks": [
+        {
+          "text": "- Frontend: Next.js\n- UI framework: React\n- Application language: TypeScript\n- Database: PostgreSQL\n- Geospatial support: PostGIS where justified\n- Graph visualization: Cytoscape.js\n- Geographic visualization: MapLibre\n- Data ingestion: Python\n- Graph analysis: NetworkX\n- Search: PostgreSQL full-text search and trigram matching\n- Database migrations: Version-controlled migration tooling\n- Scheduling: Conventional job scheduling\n- Local development: Docker Compose\n- Source control: Git and GitHub\n- Automated testing: Appropriate unit, integration and end-to-end frameworks\n- Continuous integration: GitHub Actions\n- Deployment: Container-compatible infrastructure\n- Runtime AI: None"
+        },
+        {
+          "text": "These technologies are proposed defaults rather than unconditional mandates."
+        },
+        {
+          "text": "Verify compatibility, licensing and maintained versions before adopting dependencies."
+        },
+        {
+          "text": "Document substantial architectural departures."
+        }
+      ]
+    },
+    {
+      "id": "s23.decisions-fixed-for-the-mvp",
+      "level": 2,
+      "title": "Decisions fixed for the MVP",
+      "blocks": [
+        {
+          "text": "- Plain SQL migration files in `migrations/` are the single source of truth for the schema. Use one migration tool. Neither the web application nor the ingestion code may create or alter schema outside migrations.\n- The web application connects to the database with a read-only role and has no write endpoints. Data changes go through migrations, ingestion jobs and command-line tools using a separate role.\n- Maps use bundled open boundary data, such as Natural Earth, or self-hosted tiles. Do not use a tile or geocoding service that requires an API key or account.\n- Choose the package manager, Node.js version, Python version, migration tool and test frameworks once, pin them, and record each choice in an architecture decision record.\n- Provide single entry-point commands for setup, local development and tests, such as `make setup`, `make dev` and `make test`.\n- If Docker or network access is unavailable in the working environment, run everything that can run against a local PostgreSQL instance and report exactly what was skipped."
+        }
+      ]
+    },
+    {
+      "id": "s23.architecture-constraints",
+      "level": 2,
+      "title": "Architecture constraints",
+      "blocks": [
+        {
+          "text": "- Minimize vendor lock-in.\n- Support self-hosting.\n- Avoid unnecessary microservices.\n- Avoid premature distributed infrastructure.\n- Avoid a separate search cluster until justified.\n- Avoid a separate graph database until justified.\n- Avoid mandatory commercial cloud services.\n- Prefer standards-based APIs.\n- Keep public application requests separate from ingestion jobs.\n- Support reproducible local development.\n- Keep deployment configuration environment-specific.\n- Build for a low-cost initial deployment.\n- Scale based on measured requirements."
+        },
+        {
+          "text": "Do not create paid cloud resources or assume the project uses the founder's existing infrastructure."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s24",
+      "level": 1,
+      "number": "24",
+      "title": "REPOSITORY STRUCTURE",
+      "blocks": [
+        {
+          "text": "The initial repository is:"
+        },
+        {
+          "text": "endsandmeans/platform"
+        },
+        {
+          "text": "At the start of development it holds one commit on `main` containing `LICENSE` (AGPL-3.0), a two-line `README.md` and a Node-only `.gitignore`."
+        },
+        {
+          "text": "The repository is public. Every pushed commit is immediately visible."
+        },
+        {
+          "text": "Extend `.gitignore` for Python and for local data such as raw source downloads and database dumps."
+        },
+        {
+          "text": "Use a monorepository initially."
+        },
+        {
+          "text": "Do not prematurely split the application into multiple repositories."
+        },
+        {
+          "text": "A proposed structure is:"
+        },
+        {
+          "text": "    platform/\n    ├── AGENTS.md\n    ├── README.md\n    ├── LICENSE\n    ├── CONTRIBUTING.md\n    ├── CODE_OF_CONDUCT.md\n    ├── SECURITY.md\n    ├── GOVERNANCE.md\n    ├── ROADMAP.md\n    ├── CHANGELOG.md\n    ├── docker-compose.yml\n    ├── .env.example\n    ├── .github/\n    │   └── workflows/\n    ├── apps/\n    │   └── web/\n    ├── packages/\n    │   ├── database/\n    │   ├── graph/\n    │   ├── search/\n    │   ├── geography/\n    │   └── shared/\n    ├── ingestion/\n    │   ├── common/\n    │   ├── fec/\n    │   └── irs/\n    ├── migrations/\n    ├── tests/\n    │   ├── fixtures/\n    │   ├── integration/\n    │   └── e2e/\n    ├── scripts/\n    └── docs/\n        ├── architecture.md\n        ├── methodology.md\n        ├── evidence-standards.md\n        ├── financial-accounting.md\n        ├── data-sources.md\n        ├── data-coverage.md\n        ├── privacy.md\n        ├── corrections.md\n        ├── security.md\n        ├── deployment.md\n        ├── licensing.md\n        └── decisions/"
+        },
+        {
+          "text": "Adjust this structure to match the actual implementation."
+        },
+        {
+          "text": "Do not create empty architectural abstractions or unnecessary packages solely to match the proposed directory tree."
+        },
+        {
+          "text": "Preserve the repository's existing AGPL-3.0 license."
+        },
+        {
+          "text": "Do not change the Git repository's object format."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s25",
+      "level": 1,
+      "number": "25",
+      "title": "DESIGN AND BRANDING",
+      "blocks": [
+        {
+          "text": "The public-facing project name is:"
+        },
+        {
+          "text": "**Ends & Means**"
+        },
+        {
+          "text": "The GitHub identifier is:"
+        },
+        {
+          "text": "**endsandmeans**"
+        },
+        {
+          "text": "The primary proposed tagline is:"
+        },
+        {
+          "text": "**See how influence works.**"
+        },
+        {
+          "text": "Additional positioning language:"
+        },
+        {
+          "text": "- Follow the money. Connect the dots.\n- Discover the relationships shaping our world.\n- Understand the ends. Explore the means.\n- Mapping money, power, interests, actions and outcomes."
+        },
+        {
+          "text": "The brand should communicate independence, curiosity, transparency and evidence."
+        }
+      ]
+    },
+    {
+      "id": "s25.visual-direction",
+      "level": 2,
+      "title": "Visual direction",
+      "blocks": [
+        {
+          "text": "The application should feel like a professional intelligence platform and interactive research atlas."
+        },
+        {
+          "text": "Prioritize:"
+        },
+        {
+          "text": "- Information density without clutter\n- High-quality interactive graphs\n- Geographic visualizations\n- Financial flow diagrams\n- Timelines\n- Clean typography\n- Clear navigation\n- Responsive layouts\n- Fast filtering\n- Dark and light themes\n- Accessible color contrast\n- Legible charts\n- Consistent visual semantics"
+        },
+        {
+          "text": "Avoid:"
+        },
+        {
+          "text": "- Alarmist visual design\n- Sensationalistic imagery\n- Partisan color schemes\n- Conspiracy-themed graphics\n- Arbitrary danger indicators\n- Visual guilt by association\n- Excessive animations\n- Generic marketing landing pages\n- Decorative dashboards disconnected from real data"
+        },
+        {
+          "text": "The visualizations should represent actual records and relationships."
+        },
+        {
+          "text": "Do not create fictional charts merely to make the website look populated."
+        }
+      ]
+    },
+    {
+      "id": "s25.branding-configuration",
+      "level": 2,
+      "title": "Branding configuration",
+      "blocks": [
+        {
+          "text": "A permanent production domain has not been selected."
+        },
+        {
+          "text": "Centralize configuration for:"
+        },
+        {
+          "text": "- Project name\n- Short project name\n- Tagline\n- Public description\n- Logo\n- Base URL\n- Canonical URLs\n- API URLs\n- Social metadata\n- Contact email\n- Repository URL\n- Documentation links\n- Deployment environment"
+        },
+        {
+          "text": "Do not hardcode a production domain."
+        },
+        {
+          "text": "Do not purchase or register a domain."
+        },
+        {
+          "text": "Allow branding and domain changes without extensive code modifications."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s26",
+      "level": 1,
+      "number": "26",
+      "title": "OPEN-SOURCE LICENSING",
+      "blocks": [
+        {
+          "text": "The core software is licensed under AGPL-3.0."
+        },
+        {
+          "text": "Maintain the existing license and appropriate copyright notices."
+        },
+        {
+          "text": "The required dependency gate checks the full JavaScript lock, active pinned Python dependencies and reviewed embedded libraries against the project’s AGPL-3.0-only admission policy. Unknown and incompatible licenses fail. See [dependency review](operations/dependency-review.md).",
+          "notes": [
+            {
+              "ref": "8"
+            }
+          ]
+        },
+        {
+          "text": "Proposed licensing arrangements for other assets:"
+        },
+        {
+          "text": "- Core software: AGPL-3.0\n- Separately licensed developer integrations: Evaluate Apache 2.0 where appropriate\n- Original research: CC BY 4.0 where approved\n- Original documentation: CC BY 4.0 where approved\n- Original published datasets: CC BY 4.0 where legally appropriate\n- Third-party data: Subject to applicable original terms\n- Branding and trademarks: Separate from software licensing"
+        },
+        {
+          "text": "These additional licensing arrangements are provisional."
+        },
+        {
+          "text": "Do not independently relicense third-party data."
+        },
+        {
+          "text": "Distinguish:"
+        },
+        {
+          "text": "- Open-source software\n- Open analytical methodology\n- Openly licensed datasets\n- Publicly viewable information\n- Restricted source records\n- Private operational information"
+        },
+        {
+          "text": "The project should support public data exports where legally permitted.",
+          "notes": [
+            {
+              "ref": "5"
+            }
+          ]
+        },
+        {
+          "text": "Record source-specific redistribution restrictions."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s27",
+      "level": 1,
+      "number": "27",
+      "title": "COMMUNITY AND GOVERNANCE",
+      "blocks": [
+        {
+          "text": "Contributor terms, publication rules for people and brand clearance use the reversible defaults and decide-by triggers in founder-actions.md. Outside contributions may merge only after contributor terms are decided."
+        },
+        {
+          "text": "Ends & Means should be designed to support community contributions."
+        },
+        {
+          "text": "Potential contributors include:"
+        },
+        {
+          "text": "- Software developers\n- Journalists\n- Researchers\n- Academics\n- Statisticians\n- Data engineers\n- Financial analysts\n- Legal researchers\n- Geographic specialists\n- Translators\n- Citizen researchers"
+        },
+        {
+          "text": "Create contribution standards for:"
+        },
+        {
+          "text": "- Software changes\n- New data connectors\n- Evidence submissions\n- Relationship corrections\n- Entity resolution\n- Methodology improvements\n- Documentation\n- Geographic coverage\n- Security disclosures"
+        },
+        {
+          "text": "Anyone should eventually be able to submit proposed additions or corrections."
+        },
+        {
+          "text": "However, public submissions must not automatically become published factual claims.",
+          "notes": [
+            {
+              "ref": "11"
+            }
+          ]
+        },
+        {
+          "text": "Support review workflows, attribution, moderation and auditability."
+        },
+        {
+          "text": "Initially, the project may be founder-maintained."
+        },
+        {
+          "text": "Do not represent the project as an established nonprofit, charitable organization, independent foundation or registered legal entity unless that status has actually been established."
+        },
+        {
+          "text": "Do not create binding governance commitments without founder approval."
+        },
+        {
+          "text": "The eventual legal and institutional structure remains undecided.",
+          "notes": [
+            {
+              "ref": "6"
+            }
+          ]
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s28",
+      "level": 1,
+      "number": "28",
+      "title": "PLATFORM SELF-TRANSPARENCY",
+      "blocks": [
+        {
+          "text": "Ends & Means should eventually have its own entity profile inside Ends & Means."
+        },
+        {
+          "text": "The platform should disclose applicable information about its own:"
+        },
+        {
+          "text": "- Funding\n- Grants\n- Institutional relationships\n- Leadership\n- Governance\n- Operating expenses\n- Major financial supporters\n- Conflicts of interest\n- Editorial methodology\n- Discovery algorithms\n- Data coverage\n- Corrections\n- Financial relationships",
+          "notes": [
+            {
+              "ref": "10",
+              "line": 6
+            }
+          ]
+        },
+        {
+          "text": "Apply the same evidence standards to the platform that it applies to other organizations."
+        },
+        {
+          "text": "Distinguish public institutional transparency from unnecessary disclosure of private personal information."
+        },
+        {
+          "text": "Do not invent operational information."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s29",
+      "level": 1,
+      "number": "29",
+      "title": "PRIVACY, SAFETY AND RESPONSIBLE PUBLICATION",
+      "blocks": [
+        {
+          "text": "Require sourced institutional capacity and a publication review for a person. Exclude people from bulk exports pending policy approval. Never store residential addresses, private contact details or personal identifiers. Individual contributor ingestion requires an approved policy and qualified legal review.",
+          "notes": [
+            {
+              "ref": "3"
+            }
+          ]
+        },
+        {
+          "text": "The project focuses on institutional and public-interest relationships."
+        },
+        {
+          "text": "Do not transform the platform into a personal surveillance or harassment tool."
+        },
+        {
+          "text": "Avoid collecting or publishing unnecessary:"
+        },
+        {
+          "text": "- Residential addresses\n- Private phone numbers\n- Private email addresses\n- Personal identifiers\n- Information about minors\n- Sensitive personal information\n- Information unrelated to legitimate public-interest research"
+        },
+        {
+          "text": "Where legally disclosed financial records contain personal information, evaluate applicable publication, use and redistribution restrictions before making that information searchable.",
+          "notes": [
+            {
+              "ref": "2"
+            }
+          ]
+        },
+        {
+          "text": "Implement source-specific privacy and publication policies."
+        },
+        {
+          "text": "Do not infer religion, ethnicity, nationality, political affiliation or sensitive personal characteristics from names or organizational proximity."
+        },
+        {
+          "text": "Distinguish foreign governments, foreign corporations, domestic advocacy groups and individual donors."
+        },
+        {
+          "text": "Provide:"
+        },
+        {
+          "text": "- Correction requests\n- Dispute mechanisms\n- Evidence challenges\n- Responsible reporting procedures\n- Review workflows\n- Privacy documentation\n- Abuse reporting"
+        },
+        {
+          "text": "The publication process must be capable of correcting unsupported or materially misleading relationships.",
+          "notes": [
+            {
+              "ref": "4"
+            }
+          ]
+        },
+        {
+          "text": "Flag unresolved legal questions for qualified human review rather than assuming publication is legally permissible."
+        },
+        {
+          "text": "---"
+        },
+        {
+          "text": "Show private individuals only through counts, amounts and filing locators. Use keyed HMAC-SHA-256 over registered normalized name, ZIP and employer; grouping can count one person twice when employers differ. Keep plaintext out of storage, exports and logs, and keep the key outside the repository and database. Documented institutional capacities remain subject to the existing people policy.",
+          "notes": [
+            {
+              "ref": "13"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s30",
+      "level": 1,
+      "number": "30",
+      "title": "SECURITY AND OPERATIONAL REQUIREMENTS",
+      "blocks": [
+        {
+          "text": "Show the date of the latest supporting source beside every relationship at its original precision. State the date filter, age and comparison day. Use the registered older-record threshold and visible text for unknown or uncertain dates. See [last documented](methodology.md#last-documented-and-older-records)."
+        },
+        {
+          "text": "Reconcile each import against declared publisher controls within the same population and currency. Persist comparison outcomes, display them on coverage, and mark affected totals when an exact count or amount differs. See [publisher reconciliation](methodology.md#publisher-reconciliation)."
+        },
+        {
+          "text": "Apply the roadmap pre-launch gate and its earlier legal-review triggers. Check dependency licenses and vulnerabilities in CI. Public deployment requires written founder approval."
+        },
+        {
+          "text": "Implement appropriate security controls from the beginning."
+        },
+        {
+          "text": "Requirements include:"
+        },
+        {
+          "text": "- Read-only public access by default\n- Restricted administrative access\n- Least-privilege permissions\n- Secure credential management\n- Environment-based secrets\n- Input validation\n- SQL injection prevention\n- Cross-site scripting protection\n- Rate limiting\n- Secure session handling where applicable\n- Dependency security scanning\n- Secret scanning\n- Secure source document handling\n- Data ingestion validation\n- Database backups\n- Recovery procedures\n- Operational logging\n- Audit logs\n- Resource usage limits\n- Protection against expensive graph traversal requests\n- Privacy-conscious analytics"
+        },
+        {
+          "text": "Never commit:"
+        },
+        {
+          "text": "- API keys\n- Passwords\n- Database credentials\n- Private configuration\n- Access tokens\n- Unreviewed private records\n- Production secrets"
+        },
+        {
+          "text": "Treat imported documents and third-party records as untrusted input."
+        },
+        {
+          "text": "Prevent malicious content from being executed or rendered unsafely."
+        },
+        {
+          "text": "Avoid collecting unnecessary search histories."
+        },
+        {
+          "text": "Do not sell investigative search data."
+        },
+        {
+          "text": "Public users should not need accounts to browse, search or explore public records."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s31",
+      "level": 1,
+      "number": "31",
+      "title": "PERFORMANCE AND ACCESSIBILITY",
+      "blocks": [
+        {
+          "text": "The platform should remain usable on desktop and mobile."
+        },
+        {
+          "text": "Implement:"
+        },
+        {
+          "text": "- Pagination\n- Efficient database indexes\n- Bounded graph queries\n- Progressive graph expansion\n- Appropriate caching\n- Lazy loading\n- Efficient data aggregation\n- Responsive layouts\n- Keyboard navigation\n- Screen-reader support\n- Accessible forms\n- Meaningful alternative text\n- Accessible table views\n- Non-color-only evidence indicators"
+        },
+        {
+          "text": "Do not attempt to render entire large networks simultaneously."
+        },
+        {
+          "text": "Provide meaningful loading, empty, error and incomplete-data states."
+        },
+        {
+          "text": "Target WCAG 2.2 AA accessibility where applicable."
+        },
+        {
+          "text": "Measure performance before introducing architectural complexity."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s32",
+      "level": 1,
+      "number": "32",
+      "title": "PUBLIC API AND DATA EXPORTS",
+      "blocks": [
+        {
+          "text": "Local synthetic contract tests and demonstration downloads may run now. Public API and bulk distribution of real data require tested terms enforcement, legal review and the pre-launch gate."
+        },
+        {
+          "text": "Design the internal architecture so a documented public API can eventually be provided."
+        },
+        {
+          "text": "Potential API resources include:"
+        },
+        {
+          "text": "- Entities\n- Relationships\n- Campaigns\n- Financial transactions\n- Search\n- Graph traversal\n- Geographic summaries\n- Evidence\n- Source documents\n- Data coverage\n- Methodology versions"
+        },
+        {
+          "text": "Support versioning and predictable identifiers."
+        },
+        {
+          "text": "Potential exports include:"
+        },
+        {
+          "text": "- CSV\n- JSON\n- GeoJSON\n- Graph-compatible formats\n- Financial transaction tables\n- Source document references"
+        },
+        {
+          "text": "Only export information that may legally be redistributed.",
+          "notes": [
+            {
+              "ref": "5"
+            }
+          ]
+        },
+        {
+          "text": "Provide provenance and methodology information alongside exports. Include the label method identifiers and versions with the edition, comparison day and distribution scope of each shared network view or download.",
+          "notes": [
+            {
+              "ref": "16"
+            }
+          ]
+        },
+        {
+          "text": "Do not make building a comprehensive public API a prerequisite for delivering the initial functional website."
+        },
+        {
+          "text": "---"
+        },
+        {
+          "text": "Atom feeds cover a reader-selected organization, race or registered filter scope. Apply identical triggers to every new filing or record. A feed may give time remaining to an official date. Organization and race feeds are built per edition, custom scopes use canonical filters and edition caching, and requests support conditional reads and client rate limits. Use URL-local choices, short-lived logs and no request analytics, accounts or email. Use a separate immutable file for each eligible organization and explicitly sourced contest. Every response, including a conditional read, must verify the edition is current. Each entry carries its filing locator, rights, standardized attributes and versioned methodology. Validate a separate digest of the export-eligible feed content so a change in filing rights cannot reuse an older file under the same research edition.",
+          "notes": [
+            {
+              "ref": "12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "s33",
+      "level": 1,
+      "number": "33",
+      "title": "TESTING REQUIREMENTS",
+      "blocks": [
+        {
+          "text": "Testing is mandatory."
+        },
+        {
+          "text": "Establish automated tests for:"
+        },
+        {
+          "text": "- Database migrations\n- Entity creation\n- Relationship creation\n- Evidence associations\n- Entity resolution\n- Duplicate detection\n- Financial calculations\n- Currency handling\n- Amended filings\n- Campaign membership\n- Geographic associations\n- Search\n- Filtering\n- Graph traversal\n- Network discovery\n- Source provenance\n- API validation\n- Permission enforcement\n- Ingestion\n- Error handling\n- Public interface behavior"
+        },
+        {
+          "text": "Include explicit regression tests demonstrating:"
+        },
+        {
+          "text": "1. A shared donor does not automatically establish coordination.\n2. A financial transfer is not double-counted as external funding.\n3. Similar organization names do not automatically trigger a merge.\n4. Missing financial information is not interpreted as zero.\n5. Geographic filters distinguish funding origin from activity location.\n6. Historical filings remain available following amendments.\n7. Synthetic fixtures cannot accidentally appear as verified public records.\n8. Every published factual relationship requires appropriate evidence.\n9. Algorithmic network clusters are not automatically classified as coordinated campaigns.\n10. Restricted source records are excluded from unauthorized exports.\n11. Graph traversal handles cycles without infinite recursion.\n12. Search and discovery results respect selected filters.\n13. The application can operate without AI services.\n14. Unauthenticated public users cannot modify data.\n15. Duplicate ingestion runs do not duplicate transactions."
+        },
+        {
+          "text": "Configure continuous integration to run applicable tests."
+        },
+        {
+          "text": "Do not claim tests pass unless they have actually been executed successfully."
+        },
+        {
+          "text": "Document any tests that could not be executed and why."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s34",
+      "level": 1,
+      "number": "34",
+      "title": "DEVELOPMENT DATA AND FIXTURES",
+      "blocks": [
+        {
+          "text": "Synthetic data may be used for development and automated testing."
+        },
+        {
+          "text": "Synthetic data must:"
+        },
+        {
+          "text": "- Be explicitly labeled\n- Use clearly fictional names\n- Remain separate from verified records\n- Be identifiable by environment or dataset classification\n- Never appear as factual public findings"
+        },
+        {
+          "text": "Create synthetic fixtures that demonstrate:"
+        },
+        {
+          "text": "- Multilayered funding\n- Shared donors\n- Common board members\n- Cross-border relationships\n- Multiple campaigns\n- Philanthropic networks\n- Political advocacy networks\n- Research funding\n- Government contracts\n- Missing information\n- Disputed evidence\n- Circular funding\n- Amended records\n- Duplicate transactions"
+        },
+        {
+          "text": "Use these fixtures to verify functionality."
+        },
+        {
+          "text": "Where permitted and accessible, import a bounded sample of genuine public records to validate real-world ingestion."
+        },
+        {
+          "text": "Do not fabricate financial amounts, organizations, donor relationships or political conclusions."
+        },
+        {
+          "text": "A user must always be able to distinguish demonstration mode from a real-data environment."
+        },
+        {
+          "text": "Every record carries a dataset classification. Queries serving a real-data environment must exclude synthetic records at the query level."
+        },
+        {
+          "text": "Demonstration mode shows a persistent, visible banner on every page. Visualizations built from synthetic fixtures are permitted in demonstration mode because they are labeled. Unlabeled placeholder visualizations are not permitted anywhere."
+        },
+        {
+          "text": "Fixture names must be invented, must not resemble real organizations or people, and must not model any real network."
+        },
+        {
+          "text": "---"
+        },
+        {
+          "text": "Test matching structures for different fictional causes through the same reader. Include recent formation and late disclosure, nested committee receipts, shared treasurers and high-prevalence vendors, and long-standing committees with early filings. Keep case-specific checks of real records in private local storage within the admitted sample and source terms.",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "s35",
+      "level": 1,
+      "number": "35",
+      "title": "ORGANIC SUBJECT DISCOVERY",
+      "blocks": [
+        {
+          "text": "The platform has no pre-selected list of research subjects."
+        },
+        {
+          "text": "What appears on the homepage, in discovery results and in featured networks must come from the ingested records through the disclosed metrics in Section 8 and the documented discovery methods in Section 19."
+        },
+        {
+          "text": "Do not seed the database, fixtures, tests, documentation, examples or interface copy with real organizations, people, causes or topics chosen in advance."
+        },
+        {
+          "text": "Do not prioritize, tune or special-case any ingestion, ranking or discovery logic for a particular entity, cause or political topic."
+        },
+        {
+          "text": "Use a consistent methodology across all records."
+        },
+        {
+          "text": "Broad, neutrally scoped ingestion will include ordinary and beneficial activities alongside controversial or politically sensitive ones. Do not filter either out."
+        },
+        {
+          "text": "Do not classify any organization as a front group or accuse it of wrongdoing."
+        },
+        {
+          "text": "Anyone interested in a particular subject uses the same search and exploration tools as every other user. That interest does not change what the platform ingests or features."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s36",
+      "level": 1,
+      "number": "36",
+      "title": "LONG-TERM SUSTAINABILITY",
+      "blocks": [
+        {
+          "text": "The project should be inexpensive to operate initially and capable of scaling."
+        },
+        {
+          "text": "Potential future funding models include:"
+        },
+        {
+          "text": "- Individual donations\n- Research grants\n- Institutional partnerships\n- Hosted research tools\n- High-volume API services\n- Advanced professional research functionality",
+          "notes": [
+            {
+              "ref": "7",
+              "line": 4
+            }
+          ]
+        },
+        {
+          "text": "These are possible future arrangements, not current business commitments."
+        },
+        {
+          "text": "Basic public search, discovery, network exploration and evidence inspection should remain free."
+        },
+        {
+          "text": "Do not introduce:"
+        },
+        {
+          "text": "- Political advertising\n- Paid placement of organizations\n- Paid manipulation of search results\n- Sponsored predetermined conclusions\n- Sale of investigative search histories"
+        },
+        {
+          "text": "The platform's financial independence and transparency are important to its credibility."
+        },
+        {
+          "text": "Do not implement billing, payments or donation collection during the initial MVP unless specifically requested."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s37",
+      "level": 1,
+      "number": "37",
+      "title": "DEVELOPMENT ROADMAP",
+      "blocks": [
+        {
+          "text": "The [trigger table and pre-launch gate](../ROADMAP.md#deferred-items-and-triggers) govern when the following phases may begin."
+        }
+      ]
+    },
+    {
+      "id": "s37.phase-1-working-foundation",
+      "level": 2,
+      "title": "Phase 1 — Working foundation",
+      "blocks": [
+        {
+          "text": "Deliver a functional local application containing:"
+        },
+        {
+          "text": "- Repository documentation\n- Development environment\n- Database schema\n- Database migrations\n- Evidence and provenance architecture\n- Clearly labeled development fixtures\n- Discovery-first homepage\n- Universal search\n- Working geographic filters\n- Working category filters\n- Entity profile pages\n- Campaign profile pages\n- Interactive network exploration\n- Relationship evidence inspection\n- Initial financial calculations\n- Basic data coverage indicators\n- Initial FEC and IRS connector foundations\n- Automated tests\n- Reproducible setup instructions"
+        },
+        {
+          "text": "Prioritize an end-to-end working vertical slice over a broad collection of unfinished features."
+        }
+      ]
+    },
+    {
+      "id": "s37.phase-2-financial-intelligence",
+      "level": 2,
+      "title": "Phase 2 — Financial intelligence",
+      "blocks": [
+        {
+          "text": "Expand:"
+        },
+        {
+          "text": "- Real public-record ingestion\n- Scheduled updates\n- Entity resolution\n- Multi-hop financial tracing\n- Shared donor discovery\n- Financial deduplication\n- Amended filing handling\n- Campaign financial aggregation\n- Advanced search\n- Geography\n- Data coverage reporting"
+        }
+      ]
+    },
+    {
+      "id": "s37.phase-3-automated-discovery",
+      "level": 2,
+      "title": "Phase 3 — Automated discovery",
+      "blocks": [
+        {
+          "text": "Implement:"
+        },
+        {
+          "text": "- Network clustering\n- Cross-campaign relationship detection\n- Temporal analysis\n- Emerging network discovery\n- Documented financial trend analysis\n- Transparent discovery methodology\n- Researcher review of discovered leads"
+        }
+      ]
+    },
+    {
+      "id": "s37.phase-4-broader-influence-intelligence",
+      "level": 2,
+      "title": "Phase 4 — Broader influence intelligence",
+      "blocks": [
+        {
+          "text": "Expand into:"
+        },
+        {
+          "text": "- Lobbying\n- Foreign agent registrations\n- Litigation\n- Political advertising\n- Government contracting\n- Corporate ownership\n- Public messaging\n- Research funding\n- Philanthropy\n- Legislative activities\n- Additional international data sources"
+        }
+      ]
+    },
+    {
+      "id": "s37.phase-5-community-infrastructure",
+      "level": 2,
+      "title": "Phase 5 — Community infrastructure",
+      "blocks": [
+        {
+          "text": "Implement:"
+        },
+        {
+          "text": "- Research submissions\n- Evidence review\n- Public corrections\n- Contribution workflows\n- Public API\n- Data exports\n- Saved investigations\n- Optional monitoring and alerts\n- Governance transparency"
+        }
+      ]
+    },
+    {
+      "id": "s37.phase-6-global-expansion",
+      "level": 2,
+      "title": "Phase 6 — Global expansion",
+      "blocks": [
+        {
+          "text": "Support:"
+        },
+        {
+          "text": "- Additional countries\n- Jurisdiction-specific entity identifiers\n- Multilingual records\n- International financial standards\n- Multiple currencies\n- Cross-border funding\n- International political institutions\n- Global research collaboration",
+          "notes": [
+            {
+              "ref": "9",
+              "line": 0
+            }
+          ]
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s38",
+      "level": 1,
+      "number": "38",
+      "title": "MVP ACCEPTANCE CRITERIA",
+      "blocks": [
+        {
+          "text": "The MVP is functional when all of the following are true:"
+        },
+        {
+          "text": "- The application can be started locally using documented instructions.\n- Database migrations are reproducible.\n- The homepage displays database-driven networks.\n- Users can discover networks without entering search terms.\n- Universal search works across multiple entity types.\n- Geographic filters genuinely change applicable results.\n- Category and date filters genuinely change applicable results.\n- Entity profiles are accessible through stable URLs.\n- Campaign profiles are accessible through stable URLs.\n- Graph exploration supports actual connected entities.\n- Individual relationships expose their evidence.\n- Funding paths can be explored across multiple relationships.\n- Financial calculations have documented methodologies.\n- Missing information is not presented as known.\n- Source records and normalized data are distinguishable.\n- Synthetic records are explicitly separated from verified records.\n- Initial ingestion pipelines are reproducible.\n- The interface works on desktop and mobile.\n- Public browsing does not require authentication.\n- Administrative data modification is protected.\n- Automated tests have been executed.\n- No runtime AI dependency exists.\n- No paid service is required for basic local operation.\n- The application does not require a production domain.\n- No hand-picked list of subjects determines what is ingested or featured."
+        },
+        {
+          "text": "A polished static mockup does not satisfy the MVP acceptance criteria."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s39",
+      "level": 1,
+      "number": "39",
+      "title": "PERMANENT PROJECT DOCUMENTATION",
+      "blocks": [
+        {
+          "text": "Create and maintain AGENTS.md as the central development instruction file."
+        },
+        {
+          "text": "Keep AGENTS.md concise and under 32 KiB, the default size at which Codex stops loading instruction files. State the principles, commands and conventions there, and link to `docs/spec.md` for detail."
+        },
+        {
+          "text": "AGENTS.md must contain or reference:"
+        },
+        {
+          "text": "- Project mission\n- Foundational principles\n- No-runtime-AI requirement\n- Evidence standards\n- Neutrality requirements\n- Discovery-first architecture\n- Financial accuracy requirements\n- Data provenance requirements\n- Privacy requirements\n- Security requirements\n- Testing requirements\n- Development conventions\n- Documentation expectations\n- Restrictions on paid services and public deployment"
+        },
+        {
+          "text": "Maintain a README that provides:"
+        },
+        {
+          "text": "- Project overview\n- Mission\n- Installation instructions\n- Local development instructions\n- Configuration\n- Database setup\n- Ingestion instructions\n- Testing instructions\n- Contribution guidance\n- License information\n- Current project status\n- Known limitations"
+        },
+        {
+          "text": "Maintain an architecture decision record for significant technical decisions."
+        },
+        {
+          "text": "Maintain a roadmap distinguishing:"
+        },
+        {
+          "text": "- Completed functionality\n- Partially implemented functionality\n- Planned functionality\n- Blocked functionality"
+        },
+        {
+          "text": "Do not claim functionality exists when it is only proposed."
+        },
+        {
+          "text": "Keep documentation synchronized with implementation."
+        },
+        {
+          "text": "Ensure future developers and Codex sessions can resume work without requiring access to prior conversations."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s40",
+      "level": 1,
+      "number": "40",
+      "title": "DEVELOPMENT WORKFLOW",
+      "blocks": [
+        {
+          "text": "Use incremental, testable development."
+        },
+        {
+          "text": "For each meaningful implementation milestone:"
+        },
+        {
+          "text": "1. Inspect relevant existing code.\n2. Identify the smallest functional improvement.\n3. Implement the improvement.\n4. Add or update tests.\n5. Execute applicable tests.\n6. Review security and evidence implications.\n7. Update documentation.\n8. Record significant decisions.\n9. Report completed work.\n10. Identify remaining tasks and blockers."
+        },
+        {
+          "text": "Use focused Git changes."
+        },
+        {
+          "text": "Work on a feature branch. Never commit or push directly to `main`. Make small commits with descriptive messages and open a pull request for founder review."
+        },
+        {
+          "text": "End each session with a report listing what was implemented, the exact commands run with their results, what was not run and why, and the remaining tasks and blockers."
+        },
+        {
+          "text": "Avoid unrelated refactoring."
+        },
+        {
+          "text": "Do not remove existing functionality without justification."
+        },
+        {
+          "text": "Do not make destructive database changes without migrations and recovery considerations."
+        },
+        {
+          "text": "Do not create public releases, merge unreviewed changes or deploy externally without authorization."
+        },
+        {
+          "text": "When working in a restricted environment, distinguish verified implementation results from assumptions about external systems."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "s41",
+      "level": 1,
+      "number": "41",
+      "title": "FIRST IMPLEMENTATION SESSION",
+      "blocks": [
+        {
+          "text": "The initial work below is the historical sequence. For continued work, retain bounded official samples for reviewed local use, enforce source terms, and follow the sixteen sequenced foundations checkpoints in the implementation plan."
+        },
+        {
+          "text": "Begin implementation immediately."
+        },
+        {
+          "text": "Do not respond only with a project plan."
+        },
+        {
+          "text": "Start with the following sequence:"
+        },
+        {
+          "text": "1. Inspect the repository, current branch and existing files.\n2. Confirm the repository's existing license.\n3. Determine available development tools.\n4. Create AGENTS.md containing permanent project principles.\n5. Update README.md.\n6. Establish architecture and methodology documentation.\n7. Establish the initial application structure.\n8. Configure local development infrastructure.\n9. Create the initial PostgreSQL schema and migrations.\n10. Implement the evidence-backed entity and relationship model.\n11. Create clearly separated synthetic development fixtures.\n12. Build the discovery-first homepage.\n13. Connect the homepage to the database.\n14. Implement universal search.\n15. Implement functional geographic and category filters.\n16. Implement entity profiles.\n17. Implement campaign profiles.\n18. Implement interactive network exploration.\n19. Implement source and evidence inspection.\n20. Establish initial FEC and IRS ingestion connector foundations.\n21. Import a bounded sample of real records if lawful access is available.\n22. Run applicable automated tests.\n23. Document actual progress, limitations and next steps."
+        },
+        {
+          "text": "If the entire sequence cannot be completed in one session, deliver the most complete working vertical slice possible."
+        },
+        {
+          "text": "Prioritize functionality that connects the database, discovery interface, search, network explorer and supporting evidence."
+        },
+        {
+          "text": "Do not spend the entire first session producing documentation without implementing software."
+        },
+        {
+          "text": "Do not create fake completion reports."
+        },
+        {
+          "text": "If external credentials are required, provide documented configuration placeholders and continue with independently testable components."
+        },
+        {
+          "text": "The project must be capable of progressing before a domain, production hosting provider or permanent legal entity has been selected."
+        },
+        {
+          "text": "---"
+        }
+      ]
+    },
+    {
+      "id": "final-directive",
+      "level": 1,
+      "title": "FINAL DIRECTIVE",
+      "blocks": [
+        {
+          "text": "Build Ends & Means as durable, independent, open-source public information infrastructure."
+        },
+        {
+          "text": "The platform is not a database of bad actors."
+        },
+        {
+          "text": "It is a map of the relationships between money, power, organizations, interests, objectives, actions and outcomes."
+        },
+        {
+          "text": "It should allow people to discover important networks without knowing what to search for, investigate any relevant entity through universal search, explore influence geographically and trace documented relationships back to their supporting evidence."
+        },
+        {
+          "text": "It should illuminate beneficial activities as readily as controversial activities."
+        },
+        {
+          "text": "Its responsibility is not to determine what people should believe."
+        },
+        {
+          "text": "Its responsibility is to make verifiable information accessible, interconnected, understandable and independently inspectable."
+        },
+        {
+          "text": "Every connection has a source."
+        },
+        {
+          "text": "Every inference is distinguishable from a fact."
+        },
+        {
+          "text": "Every organization is subject to consistent methodology."
+        },
+        {
+          "text": "Every significant analytical process is reproducible."
+        },
+        {
+          "text": "No runtime AI is required."
+        },
+        {
+          "text": "The software belongs to an open-source ecosystem."
+        },
+        {
+          "text": "**Map influence, not assign blame.**"
+        },
+        {
+          "text": "**See how influence works.**"
+        },
+        {
+          "text": "Begin building the working application."
+        }
+      ]
+    }
+  ]
+}

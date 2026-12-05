@@ -1,12 +1,14 @@
+import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
+import { diagramLines } from "../../lib/diagramLines";
 import { graphlib, layout } from "@dagrejs/dagre";
+import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
+import { SmallTransferGroup } from "./SmallTransferGroup";
 import type { Edge } from "../../lib/research";
-import { networkInspectionLink, routes, type Params } from "../navigation";
-import { date } from "../../lib/research";
-import { anchorMetric, networkDepth, usesDocumentedEvidence } from "../../lib/discovery";
-import { branchLimits, type OpenBranch } from "../../lib/networkBranches";
-import { metricName } from "../../lib/metrics";
+import { networkInspectionLink, queryValue, routes, type Params } from "../navigation";
+import { selectionTrail } from "../../lib/selectionTrail";
+import { graphDescription } from "../graphDescription";
+import { type OpenBranch } from "../../lib/networkBranches";
 import { display } from "../format";
-import { queryValue } from "../navigation";
 import { copy } from "../copy";
 import { graphLayout } from "./graphSettings";
 import {
@@ -24,6 +26,7 @@ function elbowRoute(
   source: Point,
   target: Point,
   labelX: number,
+  labelWidth: number,
 ): Point[] {
   const direction = Math.sign(target.x - source.x);
   if (points.length < 2) return points;
@@ -42,7 +45,7 @@ function elbowRoute(
   const inner = points.slice(1, -1);
   if (inner.length === 1) {
     const trunk = inner[0].y;
-    const reach = graphLayout.evidenceLabel.width / 2;
+    const reach = labelWidth / 2;
     const near = labelX - direction * reach;
     const far = labelX + direction * reach;
     const clamp = (x: number) =>
@@ -68,44 +71,58 @@ function elbowRoute(
 }
 
 export function RelationshipGraph({
-  edges,
+  edges: inputEdges, labels=[],
+  objectives = [],
   networkParams,
   graphParams = networkParams ?? {},
+  destination = networkParams ? routes.network : routes.atlas,
   placeLabel,
   anchorLabel,
   anchorId,
+  selection,
+  trail = [],
   highlighted = [],
   openBranches = [],
 }: {
-  edges: Edge[];
+  edges: Edge[]; labels?:MechanismLabel[];
+  objectives?: StatedObjective[];
   networkParams?: Params;
   graphParams?: Params;
+  destination?: string;
   placeLabel?: string;
   anchorLabel?: string;
   anchorId?: string;
+  selection?: string;
+  trail?: string[];
   highlighted?: string[];
   openBranches?: OpenBranch[];
 }) {
-  if (!edges.length) return null;
+  if (!inputEdges.length) return null;
+  const expanded = graphParams.smaller === "show";
+  const { smaller, edges } = diagramLines(inputEdges,expanded,queryValue(graphParams,"inspect"),highlighted,trail);
   const graph = new graphlib.Graph({ directed: true, multigraph: true });
   graph.setGraph({ ...graphLayout.spacing });
   const names = new Map<string, string>();
   for (const edge of edges) {
-    names.set(edge.subject, edge.src);
+    names.set(edge.subject, edge.diagram?.undisclosed_payer ? copy.undisclosedPayerNode : edge.src);
     names.set(edge.object, edge.dst);
   }
+  const mechanisms = new Map([...names.keys()].map(id=>[id,[...new Set(labels.filter(row=>row.entity_id===id).map(row=>row.method))]]));
+  const extraHeight=Math.max(0,...Array.from(mechanisms.values(),list=>list.length))*graphLayout.mechanismLineHeight*2;
   for (const id of names.keys())
     graph.setNode(id, {
       width: graphLayout.nodeWidth,
-      height: graphLayout.nodeHeight,
+      height: graphLayout.nodeHeight+extraHeight,
     });
-  for (const edge of edges)
-    graph.setEdge(
-      edge.subject,
-      edge.object,
-      { ...graphLayout.evidenceLabel },
-      edge.id,
-    );
+  for (const edge of edges) {
+    const age = copy.documentationLabel(edge.documentation, true);
+    const label = [edge.diagram?.category_label ?? edge.diagram?.category, edge.classification + (edge.challenged ? copy.relationshipChallengeSuffix : ""), age].filter(Boolean).join(copy.separator);
+    const amount = edge.currency ? display.currency(edge.amount, edge.currency, copy.amountUndisclosed) : null;
+    const width = Math.max(graphLayout.evidenceLabel.width,
+      label.length * graphLayout.labelCharacterWidth, (amount?.length ?? 0) * graphLayout.amountCharacterWidth
+    ) + graphLayout.labelPadding;
+    graph.setEdge(edge.subject, edge.object, { ...graphLayout.evidenceLabel, width, label, amount }, edge.id);
+  }
   layout(graph);
   const nodes: DrawingNode[] = [...names].map(([id, name]) => {
     const { x, y } = graph.node(id);
@@ -117,29 +134,37 @@ export function RelationshipGraph({
       x,
       y,
       label,
+      id,
+      mechanisms:mechanisms.get(id),
+      objective: objectives.find(record => record.entity_id === id && record.form !== "not_disclosed")?.statement,
       anchor: id === anchorId,
       accessibleName:
         label === name ? name : copy.graphAccessibleName(label, name),
       control: networkParams ? "inspect-network-node" : "open-graph-node",
       href: networkParams
-        ? networkInspectionLink(networkParams, "entity." + id)
+        ? networkInspectionLink({ ...networkParams, trail: selectionTrail(anchorId ?? id, id, edges, [...trail, id].join(".")).join(".") }, "entity." + id)
         : routes.entity(id),
     };
   });
   const links: DrawingLink[] = edges.map((edge) => {
     const route = graph.edge(edge.subject, edge.object, edge.id);
-    const ageLabel = copy.documentationLabel(edge.documentation, true);
+    const { amount, label } = route;
     return {
+      from: edge.subject, to: edge.object,
+      band: edge.diagram?.band,
+      amount,
       points: elbowRoute(
         route.points,
         graph.node(edge.subject),
         graph.node(edge.object),
         route.x,
+        route.width,
       ),
-      label: [edge.classification + (edge.challenged ? copy.relationshipChallengeSuffix : ""), ageLabel].filter(Boolean).join(copy.separator),
+      label,
+      labelWidth: route.width,
       labelX: route.x,
       labelY: route.y,
-      funding: edge.predicate === "funds",
+      funding: Boolean(edge.currency) || edge.predicate === "funds",
       highlighted: highlighted.includes(edge.id),
       control: networkParams ? "inspect-network-edge" : "inspect-graph-edge",
       href: networkParams
@@ -147,46 +172,33 @@ export function RelationshipGraph({
         : routes.evidence(edge.id),
       accessibleName:
         [edge.src, edge.predicate.replaceAll("_", " "), edge.dst].join(" ") +
+        (amount ? copy.separator + amount : "") +
         copy.separator +
-        [edge.classification, edge.challenged ? copy.relationshipChallengeSuffix : "", ageLabel].filter(Boolean).join(copy.separator),
+        [label,edge.diagram?.quoted_purpose,edge.diagram?.indicator].filter(Boolean).join(copy.separator),
     };
   });
-  const from = date(queryValue(graphParams, "from"));
-  const to = date(queryValue(graphParams, "to"));
-  const scope = copy.networkScopeSummary(
-    anchorLabel ? copy.graphAnchor(anchorLabel) : copy.graphScopeLabel,
-    networkDepth(graphParams),
-    from || to
-      ? copy.networkPeriodRange(display.period(from) ?? copy.periodOpen, display.period(to) ?? copy.periodOpen)
-      : copy.allRecordedDates,
-    placeLabel || queryValue(graphParams, "place") || copy.allRecordedPlaces,
-    queryValue(graphParams, "role") || copy.allGeographicRoles,
-    queryValue(graphParams, "category") || copy.graphAllRelationshipTypes,
-  );
-  const evidence = usesDocumentedEvidence(graphParams)
-    ? copy.graphRankedEvidenceScope(metricName(anchorMetric(graphParams)))
-    : copy.graphAllEvidenceClasses;
-  const details = [scope, evidence];
-  if (openBranches.length) {
-    details.push(copy.graphExpandedScope(openBranches.map(branch => branch.name), branchLimits.distance));
-  }
   const { width, height } = graph.graph();
   return (
     <div data-ui="RelationshipGraph">
+      <SmallTransferGroup edges={smaller} params={graphParams} expanded={expanded} destination={destination} />
+      {edges.length > 0 && (
       <RelationshipGraphViewport
-        summary={details.join(copy.separator)}
+        summary={graphDescription(graphParams, anchorLabel, placeLabel, openBranches)}
         entities={nodes.length}
         relationships={links.length}
         highlighted={links.some((link) => link.highlighted)}
         focus={nodes.some((node) => node.anchor)}
       >
         <RelationshipGraphDrawing
+          selection={selection}
+          trail={trail}
           nodes={nodes}
           links={links}
           width={width}
           height={height}
         />
       </RelationshipGraphViewport>
+      )}
     </div>
   );
 }

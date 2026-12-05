@@ -1,5 +1,151 @@
 # Working application plan
 
+## Explorer and disclosure
+
+[Addendum 4](addenda/004-explorer-and-disclosure.md) governs this sequence. The starting branch was `design/civic-ledger-redesign` at `3611832`. The supplied JSON, renderer, Make target and amended standing instructions were present in the working tree. The initial spec and private companion check passed. Use the existing synthetic reader and validate each checkpoint before committing it.
+
+| Checkpoint | State | Acceptance |
+| --- | --- | --- |
+| 4.1 Explorer layout | Verified on the synthetic reader | URL selection, two entry questions, responsive panel, no-script and print parity |
+| 4.2 Focus and trail | Verified on the synthetic reader | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
+| 4.3 Diagram content | Verified on the synthetic reader | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
+| 4.4 Comparable attributes | Verified on the synthetic reader | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
+| 4.5 Disclosure timing | Verified on the synthetic reader | Chosen-day replay, filing and publication timestamps, corrections and coverage |
+| 4.6 Infrastructure and contributor counts | Verified on the synthetic reader | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
+| 4.7 Mechanism labels | Verified on the synthetic reader | Registered thresholds, boundary cases, equivalent treatment and explainers |
+| 4.8 Watch feeds | Verified on the synthetic reader and exact million-transfer fixture | Edition caching, canonical filters, conditional requests, rate limits and route budgets |
+| 4.9 Acceptance fixtures | Verified through the production HTTP reader | Paired synthetic structures and documented private acceptance procedure |
+
+The specification foundation passed `make test-spec` and `make DB=native test`, including 57 Python checks and all 152 production browser cases. The new isolated Git fixture exercises malformed notes, stale rendering, documentation-only changes and a site commit following an earlier specification edit.
+
+### Explorer layout verification
+
+The before-and-after changes to the explorer are recorded against spec node `s13`. Choose a direction, open an organization, reload its selection and follow its source or profile. On the synthetic reader, Orvindle Relay received USD 105.25 and sent USD 100.00 among the displayed records. An organization with one undisclosed receipt and no outgoing record showed “No known amount USD” received and “0 USD” sent. The inspector distinguishes these two cases with a separate undisclosed count.
+
+`make DB=native test` passed with 36 official, 116 synthetic and four unavailable-reader production browser cases. After the final totals and layout adjustments, `npm run check:ui`, `make test-spec`, `npm run build` and 20 focused production browser checks passed. A separate axe and layout check at 390 and 1440 pixels in light and dark modes found zero violations and no page overflow. The no-JavaScript case also checked the print caption. The cross-type attribute strip and payer comparison are scheduled for 4.4.
+
+### Focus and trail verification
+
+The explorer reconstructs the breadcrumb from visible relationships and preserves its records in the bounded drawing alongside any separate directed transfer trace. Opening a breadcrumb restores that organization. Keyboard and pointer focus dim other links without changing the URL or removing table records. Additional branches stop two steps from the original anchor. Readers may still request the existing three-step initial view and directed trace.
+
+For spec node `s13`, the new tests cover a valid alternate path, disconnected or missing steps, limited drawing capacity, keyboard isolation, reopening a saved path and jumping to a drawn name. The 20 focused production-browser cases passed in four configurations. The full suite ran 25 UI tests, 57 Python tests and 160 production browser cases across the official, synthetic and unavailable readers.
+
+### Diagram verification
+
+The synthetic diagram filing contains two USD items from the same payer (999 and 1), a separate EUR payment and a receipt whose payer and EUR amount are explicitly undisclosed. The smaller-transfers row opens the 1 USD filing line. Its reported purpose and support indicator stay with that line. Home, profiles and the network use the same transfer marks. Network share links and exports carry the edition, comparison day, distribution scope and method version.
+
+The first withdrawal test assumed the old ledger supplied all transfers. With the independent filing present, the test now checks the exact surviving four assertion IDs and that withdrawing the independent filing also removes its quoted fields. Keyboard-accessible node names and descriptions are separate, and the visible amount label has a registered pointer target. On the bounded official sample, direct query measurement for 12 record IDs with `EXPLAIN (ANALYZE, FORMAT JSON)` took 13.01 seconds before and 1.02 seconds after using the admitted transfer set once and looking up the original filing by its primary key. This measurement does not establish million-transfer performance.
+
+The full `make DB=native test` passed 58 Python tests, 25 UI tests and 164 production browser cases (36 official, 124 synthetic and four unavailable). The browser test measured the three actual SVG stroke widths, checked the separate hollow dashed line, and opened the source-specific purpose from the small transfer on both viewport sizes and themes. The final build also passed the four focused cases with the explicitly undisclosed payer label.
+
+### Organization comparison verification
+
+At spec nodes `s13` and `s14`, the organization strip reuses source citations and original-currency transfer evidence across profile, search and both sides of a selected relationship. A reader can sort one filed attribute across the recorded type and jurisdiction. The trace follows receipts only. Unknown and inapplicable values are separate. Disclosure replay, infrastructure counts and feed rendering use this strip at their respective later checkpoints.
+
+In a five-member USD population the third value placed at 60%, with discrete distribution points of 1, 2, 3, 4 and 5. Filtering the period removed ineligible transactions. In a nine-payer test, eight displayed payers each retained their 11.1111% share of all nine receipts. Three PostgreSQL regression tests passed. The immutable v1 attribute definition remains available. Version 2 adds the ordered search query as a method owner. For the three first eligible IDs of the bounded official sample, the comparison read returned five rows in 2.52 s, with 29 transfers and 108 organizations visible.
+
+The complete `make DB=native test` passed 25 UI tests, 61 Python tests, both HTTP reader flows and 168 production browser cases (36 official, 128 synthetic and four unavailable). Four additional production cases followed the formation-date sort and source links.
+
+### Disclosure timing verification
+
+Open Mavreno Index, choose May 6, 2025 and compare the two columns. The chosen-day record has USD 1,000 of spending, the May 12 reporting deadline and no eligible funding receipt. The current record includes the receipt filed May 13 and first released May 15. May 14 still excludes it. The explicit filing reference links to the earlier spending line. The UTC cutoff, original filing locator and two clocks are shown with the facts.
+
+The PostgreSQL tests exercise separate filing and release days, month precision, absent release history, current withdrawal and an amendment that changes a 15 GBP historical item to 18 GBP on its release day. An initial official-sample query exceeded 10 seconds because the planner revisited the typed filing views within the clock join. Materializing the eligible records once reduced the measured read to 2.67 seconds for the sampled profile. The citation clock read took 0.91 seconds. This measurement covers the bounded sample. The first full run detected migration 066 changing while its disposable test database was active. On the final migration, a new isolated PostgreSQL cluster passed all five focused checks, including deliberate checksum drift, import rollback, immutable clocks on replay, amendment history and current withdrawal.
+
+The hosted 4.4 run was cancelled 15m16s into a job with a 15-minute ceiling. Its 128 synthetic browser cases had passed. The verification job now allows 25 minutes with the same assertions, database statement limits and route budgets. The [hosted 4.5 job](https://github.com/endsandmeans/platform/actions/runs/47548816755) passed in 16m17s. At 4.5 the filing locator also appears in the optional clock table. The ledger regression now checks the visible citation definition.
+
+The final `make DB=native test` passed 64 Python tests, 25 UI tests, both HTTP reader flows, withdrawal and reconciliation flows, and 172 production browser cases (36 official, 132 synthetic, four unavailable). The chosen-day and source-locator paths also passed four focused cases each.
+
+### Filing participant verification
+
+At spec nodes `s13`, `s14` and `s20`, the synthetic intake groups exact normalized contributor name, ZIP and employer inside one key version. The private key and original matching fields stay outside SQL. The CLI checks each line against its immutable minimized source and rejects a changed replay. Namespace-qualified organization matching requires the publisher's organization type. The existing official connectors keep their source-specific allowlists.
+
+Open the comparison between Mavreno Index and Velmora Register. Both report the same treasurer, address, bank and two payee roles. The custodian serves one committee. Both report two common contributor groups. Their amounts are 50 and 15 USD at the first committee, and 75 and 25 USD at the second. Each committee has 100 USD in total itemized contributions. Select the first 50 USD total to inspect both its 30 and 20 USD filing lines. The source also shows the four organization identifiers with their own numbered locators.
+
+Four database and CLI tests passed on a disposable database. A newer withheld filing also removed both kinds of earlier locator. A generated private name, employer, address and secret were absent from its data-only dump and from successful and rejected CLI output. Tests cover normalization, key separation, exact replay, withdrawal, an out-of-period query and active-reader isolation. Eight focused production browser cases passed across both widths and themes. The full suite initially caught an older isolation assertion that assumed no synthetic identifiers existed. Its replacement checks the active dataset and excludes both imported official identifiers explicitly. A separate production HTTP test inserted fresh private canaries, opened the profile, followed its filing locator and downloaded the synthetic network. The HTTP responses, export and running server log contained none of the private fields, code digests or test key. For three organizations on the bounded official reader, the identifier lookup took 0.176 s. The infrastructure query returned no rows in 0.229 s, and the comparison returned five rows in 2.122 s.
+
+The full `make DB=native test` passed 67 Python tests, 25 UI tests and 176 production browser cases (36 official, 136 synthetic and four unavailable), including the new privacy HTTP flow. The additional superseding-filing test passed in the separate four-test participant run. Official imports stayed within their existing sample.
+
+### Mechanism label verification
+
+At spec nodes `s13`, `s14` and `s32`, the diagram and comparison strip read the same four registered methods. Select a badge on the graph or open it from the organization profile. Its explainer gives the threshold. The strip provides the observed value, qualifying organization count and filing links. Shared views and the synthetic download record the label versions. The [threshold decision](decisions/2026-12-05-mechanism-thresholds.md) is due for review before public deployment.
+
+The PostgreSQL boundary cases cover formation before, on and after the 30-day boundary, donor disclosure before, on and after election day, exactly 80% and 79.99% funding in separate currencies, and incomplete receipts. Removing a cited filing changes the measured shares and can remove a chain label. Four focused production browser cases followed the badges to the registered explainers at 390 and 1440 pixels in both themes.
+
+The full `make DB=native test` passed 71 Python tests, 25 UI tests and 180 production browser cases (36 official, 140 synthetic and four unavailable). The independent three-test PostgreSQL run also verified that a cycle through the spender cannot supply a qualifying chain. The specification and private companion link the mechanism rule to note §16.
+
+Hosted checks at 4.6 and 4.7 timed out at the four-second server-start probe. Both jobs completed their Python suite and official-reader browser cases. The probe followed a redirect and attempted a cold homepage render before the synthetic research flow started. The startup check now probes the HTTP listener through a missing route. The research flow still opens the complete homepage with its normal HTTP checks. The separate three-second volume budget remains in force.
+
+### Explorer interaction timing
+
+The hosted readiness fix passed the official reader and reached the synthetic browser suite. Thirty-two interaction checks failed on the [hosted job](https://github.com/endsandmeans/platform/actions/runs/47552922190). Eleven failed in a concurrent local volume run. A selected transfer took 3.273 seconds on a single local HTTP request. The mechanism read spent 894 ms planning and the comparison read spent 440 ms planning. Reusing the two parameterized plans reduced subsequent planning to below 1 ms in the same database session. Independent executions still use the current reader and a fresh transaction snapshot. An empty participant lookup now ends before the two participant calculations. All 12 focused graph keyboard, branch and trace cases passed on the production build with the original assertion timeouts at both widths and themes. The [hosted run at `bef4cd4`](https://github.com/endsandmeans/platform/actions/runs/47555465382) passed the official cases and 116 of 140 synthetic cases. Twenty-four synthetic interaction checks exceeded their existing assertions across keyboard navigation, graph selections, branches, trace, filters, saved trails and diagram citations. Plan reuse alone did not resolve hosted timing. The local production measurements below include the subsequent join and filing-reader changes.
+
+### Watch feed verification
+
+The synthetic HTTP reader has organization and contest subscriptions and accepts the registered category, date and geographic filters. On the small fixture, two successive compiles produced the same edition and kept the static file timestamp. A matching ETag in weak form returned 304. Withdrawing a filing caused both the contest feed and organization feed to return 503 for their old ETags. Rebuilding removed the withdrawn filing. A separate transaction that acquired its ID before the build and committed afterward also invalidated the feed. An association with an export-restricted filing disabled an existing organization subscription. A separate digest of eligible content prevents reuse when filing bytes stay the same. Invalid and duplicate filters were rejected, the peer limit returned 429, and the private scope probe was absent from the server log.
+
+The million-transfer fixture contains 20,000 organizations, 120,000 filings and 1,000,000 accepted transfers. The canonical edition lookup took 0.956 s and the export-eligible organization count took 62.353 s. The first all-record compile was cancelled after PostgreSQL temporary files reached 46 GiB. The SQLite index was 14 MiB at that point. The temporary files returned to zero after cancellation. A serial bulk plan exceeded a 2 GiB per-backend temporary-file limit before emitting the full feed catalog. These are compiler measurements. Those attempts could not verify the feed routes. The final measurements below use a complete edition.
+
+On the disposable indexed reader, splitting the export into separate record families let the compiler finish in 379.013 seconds under a 6 GiB single-worker temporary-file ceiling. It produced 20,000 static organization feeds. The earlier 2 GiB run stopped in the organization comparison, after extracting the records. In the first production HTTP trial the static organization and contest responses met the two-second budget and honored their ETags. Both the full-year filter and an independent single-day filter returned HTTP 503 after about five seconds on all four attempts. The filter path recomputed every organization’s comparison to display one page. These figures describe the disposable indexed reader. The fresh canonical fixture independently reconciled to 20,000 organizations, 120,000 sources and one million accepted transfers.
+
+The canonical compiler exceeded 6 GiB of temporary space after 259.776 seconds on its first split build. The attribute plan joined eligible entities and documents before matching their filing attributes. Preserving the declared join order returned all 40,000 attributes in 2.323 seconds under a 1 GiB cap. The next bottleneck was an empty geographic-association query. Starting from the cited geographic assignments returned zero rows in 0.025 seconds on the canonical fixture. The current feed method preserves its first registry version. Its second version calculates scoped cash rows from the admitted original-currency ledger when the organization has no peer jurisdiction, committee calculation, shared item or qualifying chain. The PostgreSQL profile method and feed ledger agreed on all amounts and filing citations in four small-fixture scopes, including signed amounts, unknowns and a self-transfer.
+
+Materializing geographic assignments helped the empty million-transfer fixture but slowed the populated official sample. Six official browser cases failed. The geographic reader now checks for assignments once and preserves the original join when records exist. The cash reader also looks up each admitted transfer's immutable filing by its primary key. Its first 64 rows arrived in 12.049 seconds on the canonical fixture. The previous query had produced none after 195.432 seconds. Seven comparison and API contract checks passed, including comparison against the original reviewed relationship before and after withdrawal.
+
+On the bounded official sample, keeping the declared join order for the prepared comparison, disclosure, participant, trace and label reads preserved all five result digests. The production explorer took 1.114–1.128 seconds, the organization profile 2.601–3.345 seconds and the evidence page 0.390–0.399 seconds over two requests each. These timings cover the sampled pages only.
+
+The original volume load reconciled exactly. Reapplying the migrations subsequently recognized any synthetic entity as the demonstration dataset and inserted an additional 13 entities, 12 sources and five transfers. The 1,000,005-transfer compile ran for 1,048.853 seconds before cancellation during label calculation. Intermediate query timings on this database describe a mixed corpus and cannot establish the feed budgets. Migration replay now recognizes the original demonstration ledger explicitly. The isolated database regression preserved one independent synthetic entity and zero filings or assertions. Feed measurement also repeats all five count checks before building its edition.
+
+The final canonical build used the ordinary reader without the optional F2 projection. Checking eligible filings directly for a mapped expenditure indicator returned zero in 0.122 seconds. Expanding every transfer to prove the same absence was cancelled after 168.159 seconds. The method still runs in full whenever a committee or a possible qualifying expenditure exists. The final build and all four HTTP cases passed. Exact times and storage are in the [volume report](operations/volume-test.md#explorer-subscription-routes).
+
+The production suite passed all 25 UI checks, 36 official, 144 synthetic and four unavailable-reader browser cases, and the suppression, rights, citation and withdrawal HTTP flows. The final database suite passed 74 tests. A separate final production feed run verified the catalog against the database before and after an export restriction, returned 304 for matching ETags and reconciled filing citations and decimal amounts to the profile method in four scopes.
+
+**Raised in advance.** Before exposing a feed cache to another reader, verify the receipt against the database instance, including older transactions that commit after compilation. Before a larger local build, cap PostgreSQL temporary files and measure the compiled index and static files separately. The data-format review is recorded in the [Atom decision](decisions/2026-12-05-watch-format.md).
+
+### Paired disclosure acceptance
+
+[Addendum 4 verification report](addendum-4-report.md)
+
+The isolated corpus uses two different quoted objectives with matching organizational roles and filing histories. Each case includes a recently formed committee, a nested sole-funded committee and a diversified long-standing comparison. Two vendors also serve 200 committees without financial connections to the paired cases. [Private acceptance procedure](operations/private-disclosure-acceptance.md)
+
+The paired database contains 214 organizations and 18 transfers. Across both quoted causes the subjects had the same four labels, a 90% source share and a donor disclosure three days after the election. The nested committees had a 100% source share and a four-day delay. Neither long-standing control qualified. Each treasurer served two committees and each vendor served 204. Six dated profiles and six conditional feeds reconciled to filing evidence. The graph and search results used the same badge order. The official reader returned zero synthetic organizations.
+
+On this fixture the comparison query took 9.430 seconds with its default plan. Preserving the declared join order and preferring set joins took 0.876 seconds with the same results. Repeated relationship scans also exceeded the production five-second SQL limit. The revised reads returned the same four cited relationships in 46 milliseconds. The two bounded readers retained their comparison result digests. The private check of the admitted official sample found 108 organizations and 29 transfers. Missing publication clocks, election attributes, released participant details and quoted objectives limit which real-case checks can be made. No additional intake was needed.
+
+The final native suite passed 25 UI tests, 74 Python and database tests, 36 official, 144 synthetic and four unavailable-reader browser cases, and the paired HTTP workflow. The latter checks the ordered component and control presentation on both paired profiles and resolves a filing citation from every subject, child and control feed.
+
+The hosted 4.8 run passed 116 of 144 synthetic browser cases. Seven explorer interactions exceeded their five-second assertions in all four configurations. At `3add1be`, the hosted reader passed all 184 browser cases, the withdrawal checks and the conditional feeds. The paired committee search then returned HTTP 500. Its search plan budgeted three relationship lookups for each of 31 projected hits, including names and source records. PostgreSQL estimated 154,011.74 cost units for the search, above its 100,000 default JIT threshold. Native PostgreSQL lacked LLVM, and the hosted error did not include a compilation duration. [Hosted 4.8 result](https://github.com/endsandmeans/platform/actions/runs/47558900658) · [Hosted 4.9 result](https://github.com/endsandmeans/platform/actions/runs/47560681755)
+
+The search now resolves relationship evidence only for hits that open an evidence page. Its estimated cost for each exact committee name fell to 14,292.23. Category-filtered search still had an estimate above the JIT threshold. The interactive reader disables JIT for its five-second queries. Ten before-and-after searches and two additional cursor pages returned identical ordered fields, citations, documentation and amounts on the paired and official readers. The production acceptance flow passed both committee searches with and without the funding filter. Both reader logins reported JIT off and a five-second statement limit. At `d874d25`, the complete native and hosted suites passed, including all 184 browser cases, the paired filtered searches, and the earlier withdrawal and citation checks. The hosted artifact scan passed for 401 staged blobs and 1,652 blobs in repository history. [Passing hosted verification](https://github.com/endsandmeans/platform/actions/runs/47562314798)
+
+**Raised in advance.** When hundreds of committees share a filing participant, exercise the actual profile and evidence pages with the reader's five-second SQL limit. Check identical badge order, amounts, timing and source links on both sides. Before applying the procedure to an official sample, record which necessary inputs are present. Carry missing history through as unknown.
+
+### Mobile trace and zoom verification
+
+The [replacement PR run](https://github.com/endsandmeans/platform/actions/runs/47566653541) passed 143 of 144 synthetic browser cases. Its mobile trace inspection did not display the first transfer's evidence link within five seconds. The log lacked the request status and duration, so it could not distinguish a navigation failure from a slow render. The [preceding run](https://github.com/endsandmeans/platform/actions/runs/47566609289) failed the mobile keyboard zoom after applying filters. The zoom-in button was enabled in the server HTML before the viewport could process input.
+
+Both zoom controls now start disabled and become available according to the initialized viewport scale. The server-render test checks the initial state and the keyboard test exercises the first available zoom. The trace test records the selected URL state, response status and request timing on failure. Its evidence target and five-second assertion are unchanged.
+
+Opening the trace inspector also replanned financial totals, transfer marks and cited evidence. Those fixed statements, edition lookup and filter options now reuse PostgreSQL plans on each connection. Every selection executes the queries in the active reader snapshot. Two simultaneous mobile readers opened the expected citation on all six local selections before and after the change. The streamed responses took 0.73–1.11 seconds before and 0.52–1.07 seconds afterward. The local sample did not reproduce the hosted five-second failure.
+
+All 12 focused browser cases passed in the production build across mobile, desktop and both themes. They cover keyboard zoom, the cited two-transfer trace and the explorer without JavaScript.
+
+The full native run also exposed a slow official source page in both desktop themes. On that filing, the fact-clock and participant-locator queries took 1.44 and 0.92 seconds to execute even after a previous read, in addition to planning. The existing reader strategy for population queries reduced those execution times to 129 and 53 milliseconds. The same filing still returned the same two fact clocks and no participant locators. With two desktop readers following the actual citation, six source links became visible in 2.32–3.84 seconds after the change, within the existing five-second browser assertion.
+
+### Audit of completed work
+
+| Component | Conflict or missing evidence | Revision |
+| --- | --- | --- |
+| Network page and inspector | Traced chain precedes graph; controls live in separate cards | 4.1 consolidated the controls beside the diagram and retained inspection URLs and the accessible table. |
+| Graph drawing | Amount labels exist; a funding category uses one stroke width | 4.3 retains the printed amount, uses per-currency width steps and distinguishes an undisclosed amount with a hollow dashed line. |
+| Privacy policy and intake allowlists | Existing transfer imports discard private fields | 4.6 added a separate minimized synthetic intake, checked the database, exports and logs, and retained the official connector allowlists. |
+| Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | 4.5–4.9 added dated disclosures, participant roles, two replicated structures and long-standing controls. |
+| Mechanism labels | The diagram and comparison strip lacked threshold methods and filing links | 4.7 uses one reader query for all subjects. The four neutral badges open versioned definitions. Figure and table use the same results. |
+| Election rule | An unconditional alert ban conflicts with reader subscriptions | 4.8 limits subscriptions to reader-chosen scopes and preserves the restriction on site-chosen emphasis. The Addendum 3 reference and roadmap record that boundary. |
+| Volume fixture | Existing budgets cover four research routes | 4.8 verified separate organization, contest, full-year and single-day feed budgets on the canonical fixture. |
+
+**Raised in advance.** At 4.5, existing source retrieval and claim-review timestamps establish those events only. Before presenting historical comparisons, establish first site publication from a publication event, preserve the original filing precision and report unknown history explicitly. Exercise a late filing, amendment, delayed site publication and current withdrawal on separate dates. Before publishing an edition cache, exercise withdrawal and suppression against cached content. Before enabling keyed ingestion, define how a changed key affects comparability across editions.
+
 ## Addendum 3 public layer
 
 Addenda 1 and 2 were present. The working tree was clean and incremental F2 was paused at checkpoint 1. The four publication decisions are recorded in [first user](decisions/first-user.md), [motive and cause](decisions/entity-motive-and-cause.md), [focus comparison](decisions/published-focus-comparison.md) and [race scope](decisions/race-as-scope.md). Work on the public layer uses synthetic records. Incremental F2 remains required before larger real imports.
@@ -381,7 +527,7 @@ At the first delivery, verification used HTTP and database checks. The governanc
 
 ## UI governance checkpoint
 
-The [civic ledger inventory and verification](review/2026-12-04-civic-ledger.md) tracks the cross-route design system, the governance gate and the production browser matrix.
+The [civic ledger inventory and verification](review/2026-12-04-civic-ledger.md) tracks the cross-route design system, the governance gate and the production browser matrix. The [entity introduction and graph label review](review/2026-12-04-stated-objective-design.md) records the completed checkpoint for batched objectives, edition-specific citations and graph layout v3. All 152 production browser cases passed. The four-width review covered 120 route and theme combinations with zero axe violations.
 
 1. Inventory the routes, duplicate controls and rendering dependencies. Preserve GET form fields, stable URLs, evidence links, responsive layouts, both color modes and no-JavaScript reading.
 2. Wire the application to named page templates, reusable research patterns, maintained control and graph libraries, and one theme. Give rendered controls stable inspection pointers and document their owners.

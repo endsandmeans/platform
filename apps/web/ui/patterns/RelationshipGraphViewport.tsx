@@ -23,7 +23,7 @@ export function RelationshipGraphViewport({
   highlighted?: boolean;
   focus?: boolean;
 }) {
-  const [scale, setScale] = useState<number>(graphZoom.minimum);
+  const [scale, setScale] = useState<number | null>(null);
   return (
     <Card
       id="network-records"
@@ -36,6 +36,7 @@ export function RelationshipGraphViewport({
       <TransformWrapper
         minScale={graphZoom.minimum}
         maxScale={graphZoom.maximum}
+        onInit={({ state }) => setScale(state.scale)}
         onTransform={(_, state) => setScale(state.scale)}
       >
         {({ zoomIn, zoomOut }) => (
@@ -66,7 +67,7 @@ export function RelationshipGraphViewport({
                   data-control="zoom-network-out"
                   aria-label={copy.zoomOutLabel}
                   {...componentOptions.graphZoomButton}
-                  disabled={scale <= graphZoom.minimum}
+                  disabled={scale === null || scale <= graphZoom.minimum}
                   onClick={() => zoomOut(graphZoom.step)}
                 >
                   {copy.zoomOutSymbol}
@@ -75,7 +76,7 @@ export function RelationshipGraphViewport({
                   data-control="zoom-network-in"
                   aria-label={copy.zoomInLabel}
                   {...componentOptions.graphZoomButton}
-                  disabled={scale >= graphZoom.maximum}
+                  disabled={scale === null || scale >= graphZoom.maximum}
                   onClick={() => zoomIn(graphZoom.step)}
                 >
                   {copy.zoomInSymbol}

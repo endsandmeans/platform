@@ -115,6 +115,8 @@ test("server graph includes named record links and its zoom buttons operate the 
   const w = html(tree);
   const graph = w.document.querySelector("svg");
   assert.ok(graph.getAttribute("viewBox"));
+  assert.ok(w.document.querySelector('[data-control="zoom-network-in"]').disabled);
+  assert.ok(w.document.querySelector('[data-control="zoom-network-out"]').disabled);
   assert.equal(
     graph
       .querySelector('[data-control="inspect-graph-edge"]')

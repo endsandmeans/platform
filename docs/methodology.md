@@ -135,7 +135,7 @@ Opening a bare record address selects the available edition. When a shared editi
 
 The graph caption identifies the evidence classes, arrow conventions, displayed scope, period and data edition in the graph itself, including in print. The preview text is shared across records and never repeats a query, claim or name. Connections do not establish coordination, control or intent.
 
-The printable graph caption states the evidence selection. Ranked discovery includes only documented, unchallenged records and names the anchor metric. A profile or unrestricted explorer admits all eligible evidence classes. When a reader expands a branch, the caption names the admitted expansion and distinguishes the initial depth from the branch traversal limit.
+The printable graph caption states the evidence selection. Ranked discovery includes only documented, unchallenged records and names the anchor metric. A profile or unrestricted explorer admits all eligible evidence classes. Additional branches can reach two steps from the original anchor. The initial network depth and a directed record trace can reach three. The caption names admitted expansions. Breadcrumbs describe navigation in either direction. The reader can reopen a cited node without implying that money followed the breadcrumb. A saved trail must follow visible relationships or the reader reconstructs the shortest connected trail in displayed record order.
 
 ## Public layer specification
 
@@ -153,3 +153,52 @@ The following methods govern Addendum 3 implementation. The [checkpoint register
 | Mechanism explainers | Cite published guidance, legislation, rulings or established research for general reasons. Use synthetic examples. Each version has a review record. Legal review is required before public deployment. |
 
 Shared views and exports of these features carry the edition, crosswalk and label versions and the base-rate scope.
+
+## Explorer and disclosure methods
+
+The [checkpoint register](implementation-plan.md#explorer-and-disclosure) identifies which methods are available. The organization strip uses documented attributes in identical payer and recipient rows, with one distribution per edition, scope, period and organization type. Publish population sizes, a minimum comparison threshold and the record and method for each value. Readers select individual attributes. Receipt shares apply at the named layer only.
+
+The diagram uses transfer_diagram v1. Within each original currency, sort absolute known amounts of eligible current transfers in the edition and take the discrete one-third and two-thirds quantiles. A value at a boundary takes the lower line width. The three widths are 1.5, 3 and 5 drawing pixels. The signed amount stays on each line. An undisclosed amount has a separate hollow dashed line. An explicitly undisclosed payer has a filing-specific identity and cannot be matched across filings.
+
+For each payer and currency, group lines strictly below a provisional 2% of gross outflow in the selected scope. An unknown amount in that denominator prevents grouping. Selecting a line, tracing it or opening the smaller-transfers control keeps its evidence accessible. The table lists every record individually. A transfer’s purpose and support or oppose indicator belong to that filing line. Show spending, disclosed receipts and the filing deadline with publisher and first-publication times. Historical comparisons exclude facts unavailable on the chosen day. Keyed exact matches support contributor counts; show both overlap and the overall prevalence of each shared vendor or other item.
+
+Recent formation, later donor disclosure, single-source receipts and multi-step chains require versioned threshold methods. Watch feeds apply identical new-record triggers year-round and may report the time to an officially scheduled date in a reader-selected scope.
+
+### Comparing organizations
+
+Open an organization in search, its profile or the explorer to inspect the same ordered rows. Open a transfer to read both organizations side by side. Each reported value links to its source. Numeric comparisons retain the filed currency and use only eligible organizations with the same recorded type, jurisdiction, period and filters. A group with fewer than five known values shows the population count alone. At five or more, the dot gives the percentage of values at or below the selected value, including ties. The five accompanying figures give the minimum, discrete quartiles and maximum. Missing inputs stay unknown.
+
+Each committee receipt share uses that recipient’s complete, nonnegative receipts in its original currency. Trace up to three steps and eight payers per recipient and currency in stable identifier order. All eligible receipts enter the denominator. A repeated committee ends that path. The layer count covers paths that reach an explicitly classified non-committee source. The timeline uses the dates on the filing or calendar and cites each entry.
+
+### What was on file
+
+Select a UTC comparison day on an organization profile. The current edition supplies both columns. For a historical amount, the eligible claim revision must have a publisher filing date and a first site publication within that day. A partial filing period qualifies after its last possible day. The current column shows the latest admissible version. A missing filing or release clock leaves the historical period incomplete. Current terms, review and withdrawal still apply to both columns. An absent receipt is an absence of evidence in the sample. An unknown amount leaves its currency total unknown.
+
+Each new official import records the logical release time in the transaction that makes its newly eligible source facts available. The synthetic reader uses separate authored filing and release events. Earlier retrieval and review dates cannot reconstruct an unrecorded first publication. The source page shows the filing locator and both clocks for each eligible fact. The footer gives the latest exact filing day in the edition, with partial coverage stated. Later disclosures link back only if the later filing explicitly references the earlier spending line. The records show timing alone.
+
+## Shared filing details and individual contributors
+
+In the synthetic reader, open a committee or select a transfer between two committees. Shared filing details list the other committees with the same filed item during the selected period and the number the item serves across the edition. The number includes both endpoints. A shared item describes a filing match. Each individual contribution points to its filing line. Amounts are summed within the original currency. Both committees' overlap excludes contributors unique to either one, while each percentage uses all itemized individual contributions to its own committee. A zero denominator or a negative item produces an unknown share. The [privacy policy](privacy.md#explorer-disclosure-records) describes matching and its limits.
+
+## Documented mechanisms
+
+Each badge opens the versioned method. The attribute table supplies the measured value, source locators and number of qualifying organizations in the same scope. Several currencies can qualify separately. One organization counts once per method. Shared links and network exports identify the label versions.
+
+| Method | Provisional threshold and evidence |
+| --- | --- |
+| Formed within 30 days of first spending | The first recorded outgoing transfer falls between the filed formation day and 30 days later, inclusive. An earlier period filter cannot replace the first recorded transfer. A missing spending date prevents a first-day label. |
+| Donors first disclosed after a scheduled election | The earliest exact publisher filing day for an identified donor falls at least one UTC day after the official election day. Eligible organizational and individual receipts both count. A same-day disclosure does not qualify. |
+| Single-source committee | The largest eligible source supplied at least 80% of documented receipts in one original currency and selected period. The threshold uses exact decimals before rounding. Unknown amounts or funders, negative items and zero totals prevent a percentage. |
+| Multi-step chain | Three dated payment steps pass through four distinct organizations in one currency and end in an expenditure carrying filed support or oppose. Tied dates are eligible. The example links establish a path, not the allocation of pooled money. |
+
+The edition covers only collected records. The date of a filing cannot establish the reason for spending. Review these thresholds before public deployment.
+
+## Reader-chosen filing subscriptions
+
+Organization feeds include eligible filings and records involving the selected organization. Contest membership requires an explicit filing assignment in an admitted publisher record. A saved filter accepts category, geographic role, place identifier and date bounds, in the order set by the shared filter registry. Each item links to its source locator. Its organization strip identifies the comparison scope, method and label versions, day and edition.
+
+Ten entries appear per page in descending update time with ties broken by source identifier and record key. The next link reaches older entries. Entry update time uses the recorded first site release when available and otherwise the retrieval time. A retrieval time cannot establish a first filing or first site release. All organizations and contests use the same order and publication rules.
+
+The CLI builds organization and contest subscription files once for each published feed edition. The feed identifies the research edition and a separate digest of its export-eligible records. A changed source association can remove an organization from feeds even when its filing bytes are unchanged. Custom pages share a bounded memory cache. The reader checks the publication snapshot before honoring a conditional request. A withdrawal invalidates a previous ETag. During a rebuild, the reader returns HTTP 503 with a retry interval. Only the synthetic reader serves feeds. [Atom format](https://www.rfc-editor.org/rfc/rfc4287.html)
+
+Filing items show publisher and first site publication clocks separately. An unknown release clock stays unknown. The displayed coverage day is the latest eligible exact filing day. For a scoped cash strip, the reader uses the same admitted transfer lines, validates all filing rights, and sums decimal amounts within the original currency. It uses the full comparison for a committee, a recorded peer jurisdiction, shared infrastructure or relevant chain evidence. The organization link and scoped evidence link open the records behind the displayed values.

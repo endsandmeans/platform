@@ -1,6 +1,9 @@
+<!-- Generated from docs/spec.json by `node scripts/spec.mjs render`. Edit the JSON, not this file. -->
+
 # ENDS & MEANS
 
 [Permanent addenda](addenda/) amend this specification. [Addendum 2](addenda/002-product-definition-trust-and-exposure.md) controls product definitions and decision timing. [Addendum 1](addenda/001-foundations-and-source-terms.md) supplies the remaining foundations requirements.
+
 ## Master Project Specification and Development Instructions
 
 **Project:** Ends & Means  
@@ -71,7 +74,7 @@ The name represents the two fundamental dimensions of influence:
 
 The platform should allow people to discover, explore and understand how influence operates throughout society.
 
-The fundamental goal is to make the mechanisms of influence visible.
+The goal is to make it easy for everyone to see the ways seemingly disconnected organizations create influence everywhere, from politics to philanthropy, by aggregating, organizing and connecting the dots in publicly available information.
 
 **Map influence, not assign blame.**
 
@@ -98,6 +101,8 @@ These are conceptual references, not instructions to copy their interfaces, prop
 # 3. THE PROBLEM WE ARE SOLVING
 
 Existing databases generally require users to know what they are looking for before they can discover information.
+
+Most show one source at a time. A committee with a generic, local-sounding name can spend millions before its funding is disclosed, and the trail to its funder then sits in a different filing system. Ends & Means should connect those records so that the committee traces through documented transfers to its funder, and the funder's activity across politics, nonprofits and governing boards appears in one place.
 
 A user might investigate a nonprofit, political committee, corporation or wealthy donor but have difficulty discovering the broader network surrounding that entity.
 
@@ -424,7 +429,7 @@ Users should be able to search for virtually anything within the indexed public-
 Searchable objects should include:
 
 - Organizations
-- Individuals acting in documented public capacities
+- Individuals acting in documented public capacities [Supplement §3]
 - Corporations
 - Governments
 - Political candidates
@@ -681,7 +686,7 @@ Distinguish between:
 3. Algorithmically discovered network clusters.
 4. Unverified investigative leads.
 
-A network cluster is not automatically a coordinated campaign.
+A network cluster is not automatically a coordinated campaign. [Supplement §1]
 
 Do not invent campaign leadership, hierarchy, motives or centralized control.
 
@@ -738,7 +743,7 @@ Provide different graph perspectives, including:
 
 Use visual distinctions between documented financial transfers, institutional relationships and analytical hypotheses.
 
-Do not use visual proximity, node size or color in ways that falsely imply wrongdoing.
+Do not use visual proximity, node size or color in ways that falsely imply wrongdoing. [Supplement §1]
 
 Node size should correspond to a disclosed metric where it encodes quantitative information.
 
@@ -749,6 +754,14 @@ Provide accessible tabular alternatives.
 Large networks must support progressive loading, clustering and bounded traversal to maintain performance.
 
 ---
+
+Readers can follow money sent or received. Filters precede an orientation sentence and the diagram. A URL-selected docked detail panel, an accessible list and a printable caption preserve the selection without scripting. At narrow widths the chain and list precede the optional diagram. Expansion stops at two steps from the original anchor. The breadcrumb trail and keyboard focus expose the same links as pointer interaction.
+
+Print the amount on each funding line. Thickness uses three registered steps per currency and edition. Undisclosed amounts use a hollow dashed line. Smaller transfers expand individually. Display only the recorded purpose of the specific transfer. Under focus and neighbor nodes, show at most two lines of a recorded objective with its full text in the panel.
+
+Version neutral, evidence-linked rules for recent formation before first spending, first donor disclosure after a scheduled election, single-source committees and multi-step chains. Publish thresholds, use the same rules for every qualifying record and provide a text equivalent. The provisional methods use 0–30 days from formation through first spending, a positive day difference after an official election, at least 80% of eligible receipts from one source in one currency, and at least three dated payment steps ending at an expenditure with a filed indicator. Cite the evidence and count distinct qualifying organizations in scope. [Supplement §16]
+
+Use the same cited organization attributes in search, profiles and the explorer. Numeric placement uses a single attribute, original unit, organization type, recorded jurisdiction, data edition and selected filters. State the known-value population and receipt trace bounds. See [comparing organizations](methodology.md#comparing-organizations).
 
 # 14. ENTITY PROFILE PAGES
 
@@ -802,6 +815,16 @@ Where information is unavailable, distinguish:
 Do not display missing information as zero.
 
 ---
+
+Profiles, explorer selections, search and feeds share a type-specific attribute strip. Compare payer and recipient on aligned rows. A numeric distribution uses the same edition, scope and period, cites its population and method, and suppresses placement below the registered minimum. A chain reports each committee’s own receipt shares. Readers may sort by one attribute. Composite scores and counts of outliers are prohibited. A mechanism row links each qualifying rule to its explainer, measured value and supporting filings. The scope count includes each qualifying organization once for that rule. [Supplement §16]
+
+Give equal prominence to the record as filed on a chosen day and the current record. Show reported spending, disclosed funding, the next sourced reporting deadline and later disclosures against earlier gaps. Stamp facts with publisher filing time and first site publication. Display coverage through a stated day on pages and feeds. Preserve amendments and the timing notice. [Supplement §15]
+
+Historical comparisons admit each fact only after its filing and independent site release. Preserve original precision and identify unavailable legacy publication times. Recheck withdrawal and current rights before showing history.
+
+Show each shared item’s committee list and edition-wide prevalence, the contributor overlap and the original filing lines behind each amount. Use the identifier in its publisher namespace beside organization names. [Supplement §13] [Supplement §14]
+
+Organizations with export-eligible evidence offer a subscription link. A cited contest assignment offers the same subscription for that contest. Registered relationship filters form shareable subscription URLs. [Supplement §12]
 
 # 15. CAMPAIGN PROFILE PAGES
 
@@ -926,7 +949,7 @@ A user selecting a relationship should be able to inspect:
 - Which methodology was applied
 - What important limitations exist
 
-If evidence is insufficient to establish original donor identity, funding intent, coordination or control, explicitly state that limitation.
+If evidence is insufficient to establish original donor identity, funding intent, coordination or control, explicitly state that limitation. [Supplement §1]
 
 ## Citations at the point of use
 
@@ -986,7 +1009,7 @@ This list identifies candidate integrations, not confirmed access or redistribut
 
 Verify current API availability, licensing, access restrictions, rate limits and costs before implementing each connector.
 
-Do not assume that publicly accessible information can automatically be redistributed.
+Do not assume that publicly accessible information can automatically be redistributed. [Supplement §5]
 
 Do not circumvent access controls or use unauthorized scraping techniques.
 
@@ -1000,9 +1023,11 @@ Where a full import is too large for development, use a documented, reproducible
 
 The first real-data imports are limited to organization-level records: committees, committee-to-committee transactions and organization-level nonprofit filings.
 
-Do not import individual contributor records until the source-specific privacy and publication policy in `docs/privacy.md` has founder approval and legal review. FEC individual contributor data carries legal restrictions on use.
+Do not import individual contributor records until the source-specific privacy and publication policy in `docs/privacy.md` has founder approval and legal review. FEC individual contributor data carries legal restrictions on use. [Supplement §2]
 
 Keep downloaded raw records and database dumps out of Git.
+
+Use declared publisher entity types. Organization payees and banks retain official names and identifiers. Private individuals and addresses use keyed codes. Show the count and committees sharing an item alongside its overall prevalence. Synthetic intake precedes any new real record type, which requires an applicable terms review. [Supplement §14]
 
 ## Ingestion architecture
 
@@ -1036,6 +1061,8 @@ Use connector manifests documenting supported records, known limitations, licens
 
 ---
 
+Before public deployment with disclosure timing, review a terms record for each publisher feed and prepare its scheduled connector. Calendar dates, receipt timestamps and edition provenance must support reproducible coverage statements. [Supplement §17]
+
 # 18. ENTITY RESOLUTION AND DEDUPLICATION
 
 Use only exact identifiers for current matching. The candidate signals below belong to later manual review after the roadmap trigger. Record evidence, method and reversible decisions with canonical redirects.
@@ -1059,7 +1086,7 @@ Distinguish exact matches from probable matches.
 
 Do not automatically merge entities based solely on similar names.
 
-Do not assume two individuals with identical names are the same person.
+Do not assume two individuals with identical names are the same person. [Supplement §4]
 
 Provide reversible merges and manual review workflows.
 
@@ -1486,7 +1513,7 @@ The core software is licensed under AGPL-3.0.
 
 Maintain the existing license and appropriate copyright notices.
 
-The required dependency gate checks the full JavaScript lock, active pinned Python dependencies and reviewed embedded libraries against the project’s AGPL-3.0-only admission policy. Unknown and incompatible licenses fail. See [dependency review](operations/dependency-review.md).
+The required dependency gate checks the full JavaScript lock, active pinned Python dependencies and reviewed embedded libraries against the project’s AGPL-3.0-only admission policy. Unknown and incompatible licenses fail. See [dependency review](operations/dependency-review.md). [Supplement §8]
 
 Proposed licensing arrangements for other assets:
 
@@ -1511,7 +1538,7 @@ Distinguish:
 - Restricted source records
 - Private operational information
 
-The project should support public data exports where legally permitted.
+The project should support public data exports where legally permitted. [Supplement §5]
 
 Record source-specific redistribution restrictions.
 
@@ -1551,7 +1578,7 @@ Create contribution standards for:
 
 Anyone should eventually be able to submit proposed additions or corrections.
 
-However, public submissions must not automatically become published factual claims.
+However, public submissions must not automatically become published factual claims. [Supplement §11]
 
 Support review workflows, attribution, moderation and auditability.
 
@@ -1561,7 +1588,7 @@ Do not represent the project as an established nonprofit, charitable organizatio
 
 Do not create binding governance commitments without founder approval.
 
-The eventual legal and institutional structure remains undecided.
+The eventual legal and institutional structure remains undecided. [Supplement §6]
 
 ---
 
@@ -1577,7 +1604,7 @@ The platform should disclose applicable information about its own:
 - Leadership
 - Governance
 - Operating expenses
-- Major financial supporters
+- Major financial supporters [Supplement §10]
 - Conflicts of interest
 - Editorial methodology
 - Discovery algorithms
@@ -1595,7 +1622,7 @@ Do not invent operational information.
 
 # 29. PRIVACY, SAFETY AND RESPONSIBLE PUBLICATION
 
-Require sourced institutional capacity and a publication review for a person. Exclude people from bulk exports pending policy approval. Never store residential addresses, private contact details or personal identifiers. Individual contributor ingestion requires an approved policy and qualified legal review.
+Require sourced institutional capacity and a publication review for a person. Exclude people from bulk exports pending policy approval. Never store residential addresses, private contact details or personal identifiers. Individual contributor ingestion requires an approved policy and qualified legal review. [Supplement §3]
 
 The project focuses on institutional and public-interest relationships.
 
@@ -1611,7 +1638,7 @@ Avoid collecting or publishing unnecessary:
 - Sensitive personal information
 - Information unrelated to legitimate public-interest research
 
-Where legally disclosed financial records contain personal information, evaluate applicable publication, use and redistribution restrictions before making that information searchable.
+Where legally disclosed financial records contain personal information, evaluate applicable publication, use and redistribution restrictions before making that information searchable. [Supplement §2]
 
 Implement source-specific privacy and publication policies.
 
@@ -1629,11 +1656,13 @@ Provide:
 - Privacy documentation
 - Abuse reporting
 
-The publication process must be capable of correcting unsupported or materially misleading relationships.
+The publication process must be capable of correcting unsupported or materially misleading relationships. [Supplement §4]
 
 Flag unresolved legal questions for qualified human review rather than assuming publication is legally permissible.
 
 ---
+
+Show private individuals only through counts, amounts and filing locators. Use keyed HMAC-SHA-256 over registered normalized name, ZIP and employer; grouping can count one person twice when employers differ. Keep plaintext out of storage, exports and logs, and keep the key outside the repository and database. Documented institutional capacities remain subject to the existing people policy. [Supplement §13]
 
 # 30. SECURITY AND OPERATIONAL REQUIREMENTS
 
@@ -1753,13 +1782,15 @@ Potential exports include:
 - Financial transaction tables
 - Source document references
 
-Only export information that may legally be redistributed.
+Only export information that may legally be redistributed. [Supplement §5]
 
-Provide provenance and methodology information alongside exports.
+Provide provenance and methodology information alongside exports. Include the label method identifiers and versions with the edition, comparison day and distribution scope of each shared network view or download. [Supplement §16]
 
 Do not make building a comprehensive public API a prerequisite for delivering the initial functional website.
 
 ---
+
+Atom feeds cover a reader-selected organization, race or registered filter scope. Apply identical triggers to every new filing or record. A feed may give time remaining to an official date. Organization and race feeds are built per edition, custom scopes use canonical filters and edition caching, and requests support conditional reads and client rate limits. Use URL-local choices, short-lived logs and no request analytics, accounts or email. Use a separate immutable file for each eligible organization and explicitly sourced contest. Every response, including a conditional read, must verify the edition is current. Each entry carries its filing locator, rights, standardized attributes and versioned methodology. Validate a separate digest of the export-eligible feed content so a change in filing rights cannot reuse an older file under the same research edition. [Supplement §12]
 
 # 33. TESTING REQUIREMENTS
 
@@ -1860,6 +1891,8 @@ Fixture names must be invented, must not resemble real organizations or people, 
 
 ---
 
+Test matching structures for different fictional causes through the same reader. Include recent formation and late disclosure, nested committee receipts, shared treasurers and high-prevalence vendors, and long-standing committees with early filings. Keep case-specific checks of real records in private local storage within the admitted sample and source terms.
+
 # 35. ORGANIC SUBJECT DISCOVERY
 
 The platform has no pre-selected list of research subjects.
@@ -1890,7 +1923,7 @@ Potential future funding models include:
 - Research grants
 - Institutional partnerships
 - Hosted research tools
-- High-volume API services
+- High-volume API services [Supplement §7]
 - Advanced professional research functionality
 
 These are possible future arrangements, not current business commitments.
@@ -2003,7 +2036,7 @@ Implement:
 
 Support:
 
-- Additional countries
+- Additional countries [Supplement §9]
 - Jurisdiction-specific entity identifiers
 - Multilingual records
 - International financial standards

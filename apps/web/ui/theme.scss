@@ -5,18 +5,20 @@
 @use "sass:color";
 
 // Layout: grey page, white cards, slate masthead and text. Periwinkle marks money and actions.
-// Lime marks a traced path. Deeper shades of a hue appear only where text needs legible contrast.
+// Lime marks a traced path. Text uses a deeper slate so small and secondary type stays legible
+// on both the white cards and the grey page; the supplied slate stays on the masthead,
+// the focus entity and the path stroke.
 $em-light: (
   "page": #d9d9d9, "paper": #ffffff, "canvas": #f3f4f6,
-  "ink": #485266, "muted": #565f71,
+  "ink": #262c38, "muted": #454d5d,
   "rule": #e3e5e9, "rule-strong": #c3c7cf,
-  "blue": #485266, "blue-hover": #2f3646, "blue-soft": #eceef6,
+  "blue": #262c38, "blue-hover": #000000, "blue-soft": #eceef6,
   "action": #5266bd, "action-hover": #4254a6,
   "funds": #6579cf, "funds-ink": #4a5cb8, "other": #a0a4ad,
   "highlight": #f3f81b, "highlight-ink": #2f3646, "path": #485266,
   "notice-bg": #f3f81b, "notice-ink": #2f3646,
   "band": #ffffff, "band-accent": #485266,
-  "masthead": #485266, "masthead-text": #ffffff, "masthead-muted": #e4e7ef,
+  "masthead": #485266, "masthead-text": #ffffff, "masthead-muted": #f1f3f7,
   "action-text": #ffffff, "shadow-ink": #20252e, "focus-node": #485266, "focus-label": #ffffff,
 );
 $em-dark: (
@@ -26,7 +28,7 @@ $em-dark: (
   "blue": #c8ced9, "blue-hover": #e1e5ea, "blue-soft": #2e3541,
   "action": #6579cf, "action-hover": #7d8fdb,
   "funds": #8193dc, "funds-ink": #a9b6ea, "other": #6e7689,
-  "highlight": #f3f81b, "highlight-ink": #2f3646, "path": #485266,
+  "highlight": #f3f81b, "highlight-ink": #2f3646, "path": #f3f81b,
   "notice-bg": #f3f81b, "notice-ink": #2f3646,
   "band": #20252e, "band-accent": #b0b6c2,
   "masthead": #0f1116, "masthead-text": #ffffff, "masthead-muted": #d6dae3,
@@ -337,7 +339,7 @@ a {
   [data-slot="metricEntry"] { padding: 1rem 1.25rem; }
 }
 [data-slot="headlineFigures"] [data-ui="MetricGroup"]:first-of-type [data-slot="metricEntry"]:first-child {
-  box-shadow: inset 0 4px 0 var(--em-funds);
+  box-shadow: inset 0 0 0 1px var(--em-funds);
   [data-slot="metricValue"] { color: var(--em-funds-ink); }
 }
 
@@ -347,13 +349,13 @@ a {
   align-items: center;
   gap: 0.3rem;
   vertical-align: 0.2em;
-  margin-inline-start: 0.4rem;
+
   padding: 0.05rem 0.55rem;
   border-radius: var(--em-radius-sm);
   background: var(--em-canvas);
   border: 1px solid var(--em-rule);
   color: var(--em-muted);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.01em;
   line-height: 1.5;
@@ -367,6 +369,7 @@ a {
   }
 }
 .citation-marker {
+  position: relative;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--em-muted);
@@ -384,7 +387,7 @@ a {
   }
   a[data-control="inspect-value-source"] {
     justify-content: center;
-    margin-inline-start: 0.2rem;
+
     padding: 0 0.55rem;
     min-block-size: 1.375rem;
     border-radius: var(--em-radius-sm);
@@ -486,30 +489,8 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   }
 }
 
-// Network page: when no path is traced, inspection and tracing sit side by side under the graph.
-@media (min-width: 992px) {
-  [data-ui="ResearchPage"]:has(> [data-slot="networkPathPanel"]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 1.5rem;
-    align-items: start;
-    > * { grid-column: 1 / -1; }
-    > [data-ui="NetworkInspector"] { grid-column: 1; }
-    > [data-slot="networkPathPanel"] { grid-column: 2; grid-row: span 3; }
-    > [data-ui="NetworkBranchNavigation"],
-    > [data-slot="networkPathPanel"] + [data-ui="SupportingText"] { grid-column: 1; }
-    > [data-ui="NetworkDepthNavigation"],
-    > [data-ui="ResearchLink"] { justify-self: start; }
-  }
-}
-[data-ui="NetworkInspector"],
-[data-slot="networkPathPanel"] {
-  border: 1px solid var(--em-rule);
-  border-radius: var(--em-radius);
-  padding: 1.25rem 1.25rem 0.25rem;
-  margin-bottom: 1.5rem !important;
+[data-ui="NetworkInspector"], [data-slot="networkPathPanel"] {
   scroll-margin-top: 1rem;
-  [data-slot="researchSection"] { margin-bottom: 1rem !important; }
   [data-slot="sectionHeading"] { font-size: 1.1875rem; }
 }
 [data-ui="NetworkInspector"] [data-slot="networkInspectForm"] {
@@ -531,14 +512,9 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   .btn { align-self: flex-start; }
 }
 
-// Featured path: the traced chain of payments is the first thing under the filters.
+// The trace shares the explorer detail panel.
 [data-slot="networkPathFeatured"] {
   position: relative;
-  margin-bottom: 2rem;
-  padding: 1.5rem 1.75rem 0.5rem;
-  border-radius: var(--em-radius);
-  background: var(--em-paper);
-  box-shadow: inset 0 5px 0 var(--em-highlight), var(--em-shadow);
   scroll-margin-top: 1rem;
   [data-slot="researchSection"] { margin-bottom: 1rem !important; }
   [data-slot="sectionHeading"] { font-size: 1.25rem; }
@@ -584,12 +560,11 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   padding: 0.75rem 1.125rem;
   border-radius: var(--em-radius-sm);
   background: var(--em-paper);
-  border: 2px solid var(--em-ink);
+  border: 2px solid var(--em-focus-node);
   font-size: 1.0625rem;
   font-weight: 750;
   letter-spacing: -0.01em;
   line-height: 1.25;
-  box-shadow: 0 2px 0 var(--em-ink);
 }
 [data-slot="pathStep"]:first-child > [data-slot="pathNode"]:first-child {
   background: var(--em-focus-node);
@@ -704,7 +679,7 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   --graph-viewport-min-height: 18rem;
   --graph-viewport-max-height: 38rem;
   --graph-node-fill: var(--em-paper);
-  --graph-node-border: var(--em-rule-strong);
+  --graph-node-border: var(--em-focus-node);
   --graph-edge-stroke: var(--em-other);
   --graph-label-color: var(--em-ink);
   display: flex;
@@ -720,15 +695,32 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
     background: var(--em-paper);
     border-bottom: 1px solid var(--em-rule);
   }
+  // Toolbar grid: counts and their citation on the left, zoom pinned right, key on its own row.
   [data-slot="networkToolbar"] {
     order: 1;
-    flex-wrap: wrap;
-    column-gap: 1.5rem !important;
-    row-gap: 0.5rem !important;
-    align-items: center !important;
-    padding: 0.75rem 0.875rem 0.75rem 1.125rem;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 1rem !important;
+    row-gap: 0.625rem !important;
+    align-items: start !important;
+    padding: 0.75rem 1rem 0.75rem 1.125rem;
     font-weight: 700;
     font-size: 0.9375rem;
+    > span:first-child {
+      grid-column: 1;
+      grid-row: 1;
+      line-height: 1.35;
+      > .citation-marker {
+        display: block;
+        margin-top: 0.125rem;
+        font-weight: 500;
+        vertical-align: baseline;
+      }
+    }
+    > [data-slot="networkZoomControls"] {
+      grid-column: 2;
+      grid-row: 1;
+    }
   }
   [data-slot="graphZoomFrame"] {
     order: 2;
@@ -753,13 +745,15 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   }
   .graph-zoom-frame,
   .graph-zoom-content { width: 100%; }
-  .graph-drawing { width: 100%; }
+  .graph-zoom-frame { overflow: auto; max-height: var(--graph-viewport-max-height); }
+  .graph-zoom-content { width: max-content; min-width: 100%; }
+  .graph-drawing { width: attr(data-graph-width px); min-width: 100%; }
   // Height follows the drawing's aspect ratio so short networks do not leave empty space.
   .graph-drawing > div > svg {
     width: 100%;
     height: auto;
     min-height: var(--graph-viewport-min-height);
-    max-height: var(--graph-viewport-max-height);
+    box-sizing: content-box;
     padding-block: 0.5rem;
   }
   .visx-network-node {
@@ -776,7 +770,7 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
     a:hover rect { stroke: var(--em-blue); stroke-width: 2; }
   }
   [data-slot="graphAnchorNode"] {
-    rect { fill: var(--em-focus-node); stroke: var(--em-muted); }
+    rect { fill: var(--em-focus-node); stroke: var(--em-focus-node); }
     text { fill: var(--em-focus-label); }
   }
   .visx-network-link {
@@ -788,7 +782,7 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
     }
     path:not([stroke-dasharray]) { stroke: var(--em-funds); stroke-width: 2.25; }
     text {
-      font-size: 11px;
+      font-size: 12px;
       fill: var(--em-muted);
       paint-order: stroke;
       stroke: var(--em-canvas);
@@ -815,8 +809,8 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   }
 }
 [data-slot="graphLegend"] {
-  order: 3;
-  flex-basis: 100%;
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem 1.125rem;
@@ -956,7 +950,7 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   .citation-marker {
     display: block;
     margin-top: 0.375rem;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     letter-spacing: 0;
     line-height: 1.3;
   }
@@ -973,7 +967,7 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
-    padding: 1rem 3rem 1rem 1.125rem;
+    padding: 1rem 1.125rem;
     border: 1px solid var(--em-rule) !important;
     border-radius: var(--em-radius) !important;
     background: var(--em-paper);
@@ -987,17 +981,19 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
       font-variant-numeric: tabular-nums;
       line-height: 1;
     }
-    > [data-ui="ResearchLink"] {
+    > [data-slot="recordTitleRow"] > [data-ui="ResearchLink"] {
       color: var(--em-ink);
       font-size: 1.125rem;
       font-weight: 750;
       letter-spacing: -0.01em;
       text-decoration: none;
+
       &::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
       &:hover { text-decoration: underline; }
     }
-    > [data-ui="CitedValue"] { position: relative; z-index: 1; }
-    > [data-ui="CitedValue"]:last-child .citation-marker { font-size: 0.6875rem; }
+    [data-ui="CitedValue"] a { position: relative; z-index: 1; }
+    > [data-slot="recordTitleRow"] { padding-inline-end: 2.25rem; }
+    > [data-ui="CitedValue"]:last-child .citation-marker { font-size: 0.75rem; }
   }
   > li:first-child {
     border: 2px solid var(--em-ink) !important;
@@ -1020,16 +1016,39 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   @include paper-panel;
   > li { padding: 0.875rem 1rem; }
 }
-[data-slot="recordRow"] > [data-ui="ResearchLink"] { font-weight: 650; }
+[data-slot="recordRow"] > [data-slot="recordTitleRow"] > [data-ui="ResearchLink"] { font-weight: 650; }
 [data-slot="recordDescription"] { margin-top: 0.125rem; }
 [data-slot="directoryList"] {
-  > li > [data-ui="ResearchLink"] { font-weight: 700; color: var(--em-ink); text-decoration: none; }
-  > li > [data-ui="ResearchLink"]:hover { text-decoration: underline; }
+  > li > [data-slot="recordTitleRow"] > [data-ui="ResearchLink"] { font-weight: 700; color: var(--em-ink); text-decoration: none; }
+  > li > [data-slot="recordTitleRow"] > [data-ui="ResearchLink"]:hover { text-decoration: underline; }
 }
+// Directory entries: name and its citation chips on one wrapping row, type and its chips on the next.
+// Citation wrappers flatten into the row so every chip shares one gap, with no stray inline spacing.
 [data-slot="directoryEntry"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: var(--em-citation-gap);
+  > [data-ui="CitedValue"] { display: contents; }
+  > [data-ui="CitedValue"] > *,
+  > [data-ui="CitedValue"] .citation-marker a { margin: 0; }
+  > [data-slot="recordTitleRow"],
+  > [data-slot="recordTitleRow"] > [data-ui="CitedValue"] { display: contents; }
+  &::before {
+    content: "";
+    order: 1;
+    flex-basis: 100%;
+    block-size: 0;
+  }
+  > [data-slot="recordDescription"],
+  > [data-slot="recordDescription"] ~ * ,
+  > [data-slot="recordDescription"] ~ [data-ui="CitedValue"] > * { order: 2; }
   > [data-slot="recordDescription"] {
-    display: inline-block;
-    margin-top: 0.375rem;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 1.375rem;
+    margin: 0;
     padding: 0 0.5rem;
     border-radius: var(--em-radius-sm);
     background: var(--em-canvas);
@@ -1040,7 +1059,8 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
 [data-slot="directoryList"] > li {
   position: relative;
   padding-block: 1rem;
-  border-top: 2px solid var(--em-ink);
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
 }
 [data-ui="RecordFields"] {
   @include paper-panel;
@@ -1066,7 +1086,7 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
 
 [data-ui="MetricDefinitionFields"] {
   background: var(--em-canvas);
-  border-inline-start: 3px solid var(--em-rule-strong);
+  border: 1px solid var(--em-rule-strong);
   border-radius: var(--em-radius-sm);
   padding: 1rem;
   margin-block: 0.75rem;
@@ -1138,3 +1158,185 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
     clip-path: none;
   }
 }
+
+// Citation chips that follow a name inside a list entry share one gap, start flush with the
+// name and wrap without inline indentation.
+li > [data-ui="CitedValue"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--em-citation-gap);
+  > *,
+  .citation-marker a { margin: 0; }
+}
+.citation-marker { text-wrap: pretty; }
+
+// Transfer amounts on graph lines: the recorded figure above the evidence label.
+[data-ui="RelationshipGraphViewport"] .graph-amount-label text {
+  fill: var(--em-funds-ink);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+[data-ui="RelationshipGraphViewport"] .network-path-edge .graph-amount-label text {
+  fill: var(--em-highlight-ink);
+}
+
+// Table cells: a name's source chip always sits on its own line beneath the name.
+[data-ui="RelationshipTable"] td > .citation-marker {
+  display: block;
+  margin-top: 0.25rem;
+  line-height: 1;
+  a { margin: 0; }
+}
+
+// Stated objective: the entity's own quoted or coded objective, labeled and cited, wherever the
+// entity is introduced (page header, inspector, ranked cards, directory).
+[data-slot="statedPurposeLabel"] {
+  display: block;
+  margin-bottom: 0.125rem;
+  color: var(--em-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+[data-slot="statedPurpose"] [data-ui="CitedValue"] { color: var(--em-ink); }
+[data-slot="statedPurposeEmpty"] { color: var(--em-muted); }
+[data-slot="statedPurposeMore"] {
+  margin-inline-start: 0.375rem;
+  color: var(--em-muted);
+  font-size: 0.75rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+[data-slot="pageLead"] {
+  margin: 1rem 0 0;
+  padding: 0.875rem;
+  border: 1px solid var(--em-rule);
+  border-radius: var(--em-radius);
+  max-inline-size: 60ch;
+  font-size: 1.125rem;
+  font-weight: 550;
+  line-height: 1.45;
+}
+[data-slot="recordDetail"] {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--em-rule);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+[data-slot="directoryEntry"] > [data-slot="recordDetail"] {
+  order: 2;
+  flex-basis: 100%;
+}
+
+// A shared gap belongs to the introduction, including when its chips wrap.
+:root { --em-citation-gap: 0.375rem; }
+[data-ui="CitedValue"], [data-slot="recordTitleRow"] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  max-inline-size: 100%;
+  gap: var(--em-citation-gap);
+}
+[data-slot="recordTitleRow"] > [data-ui="CitedValue"] { display: contents; }
+[data-slot="recordTitleRow"] > a { min-inline-size: 0; overflow-wrap: anywhere; }
+[data-slot="recordDetail"]:empty { display: none; }
+[data-slot="entityPurposes"] { display: grid; gap: 0.75rem; }
+[data-slot="statedPurpose"] {
+  display: block;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+[data-slot="pathNode"] {
+  max-inline-size: 16rem;
+  [data-slot="statedPurpose"] {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border-radius: var(--em-radius-sm);
+    background: var(--em-paper);
+    color: var(--em-ink);
+    font-size: 0.875rem;
+  }
+}
+[data-ui="RelationshipTable"] td [data-slot="statedPurpose"] {
+  margin-top: 0.5rem;
+  min-inline-size: 9rem;
+  max-inline-size: 19rem;
+  font-size: 0.875rem;
+}
+:where([data-ui="AtlasShell"]) small { font-size: max(0.75rem, 0.875em); }
+[data-ui="RelationshipGraphViewport"] .graph-amount-label text { font-size: 14px; }
+
+[data-slot="explorerQuestions"] { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+[data-slot="explorerLayout"] {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+[data-slot="explorerOrientation"], [data-slot="explorerRecords"] { grid-column: 1 / -1; }
+[data-slot="explorerOrientation"] { margin: 0; font-weight: 650; }
+[data-slot="explorerDiagram"] { min-inline-size: 0; }
+[data-slot="explorerDiagram"] > input, [data-slot="explorerDiagram"] > label { display: none; }
+[data-slot="explorerDetails"] { @include paper-panel; padding: 1rem; min-inline-size: 0; }
+[data-slot="explorerDetails"] [data-slot="researchSection"] { border: 0; box-shadow: none; margin: 0; padding: 0.5rem 0; }
+[data-slot="explorerDetails"] > details { margin-block-start: 1rem; }
+[data-slot="explorerDiagram"] [data-slot="graphCaption"] { display: none; }
+@media screen and (min-width: 48rem) {
+  [data-slot="explorerDetails"] { position: sticky; top: 1rem; max-block-size: calc(100dvh - 2rem); overflow: auto; }
+}
+@media screen and (max-width: 47.99rem) {
+  [data-slot="explorerLayout"] { display: flex; flex-direction: column; align-items: stretch; }
+  [data-slot="explorerDetails"] > [data-slot="networkPathFeatured"] { order: -1; }
+  [data-slot="explorerDetails"] { display: flex; flex-direction: column; order: 1; border-radius: var(--em-radius); }
+  [data-slot="explorerDetails"]:has(#network-inspector:target) { position: sticky; bottom: 0; max-block-size: 65dvh; overflow-y: auto; z-index: 2; }
+  [data-slot="explorerRecords"] { order: 2; min-inline-size: 0; }
+  [data-slot="explorerDiagram"] { order: 3; }
+  [data-slot="explorerDiagram"] > input, [data-slot="explorerDiagram"] > label { display: inline-block; }
+  [data-slot="explorerDiagram"] > label { margin-inline-start: 0.5rem; }
+  [data-slot="explorerDiagram"] > input:not(:checked) ~ #explorer-diagram { display: none; }
+}
+@media print {
+  [data-slot="explorerLayout"] { display: block; }
+  [data-slot="explorerDiagram"] [data-slot="graphCaption"] { display: block; }
+}
+
+[data-slot="explorerBreadcrumbs"] { grid-column: 1 / -1; gap: var(--em-citation-gap); }
+[data-slot="explorerBreadcrumbs"] a + a { padding-inline-start: var(--em-citation-gap); border-inline-start: 1px solid var(--em-rule); }
+[data-ui="RelationshipGraphDrawing"] g[data-muted="true"] rect { fill: var(--em-paper); stroke: var(--em-muted); }
+[data-ui="RelationshipGraphDrawing"] g[data-muted="true"] path { opacity: 0.4; }
+[data-ui="RelationshipGraphDrawing"] g[data-trail="true"] path { stroke: var(--em-path); }
+
+[data-slot="diagramSmallTransfers"] { padding: 0.5rem; }
+[data-slot="diagramSmallTransfers"] details { margin-block-end: 0.5rem; }
+[data-slot="diagramObjective"] { pointer-events: none; }
+[data-ui="RelationshipGraphDrawing"] [data-slot="diagramObjective"] text { font-size: 11px; font-weight: 400; }
+[data-ui="RelationshipGraphViewport"] .visx-network-link g[data-amount-band] path { stroke-width: var(--diagram-line-width); }
+[data-amount-band="small"] { --diagram-line-width: 1.5px; }
+[data-amount-band="medium"] { --diagram-line-width: 3px; }
+[data-amount-band="large"] { --diagram-line-width: 5px; }
+[data-amount-band="undisclosed"] { --diagram-line-width: 4px; }
+[data-ui="RelationshipGraphViewport"] .visx-network-link g[data-amount-band] path[data-slot="diagramUndisclosedInterior"] { stroke: var(--em-canvas); stroke-width: 1.5px; }
+
+[data-slot="graphLabelHitTarget"] { fill: transparent; pointer-events: all; }
+
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band="undisclosed"] path:first-child { stroke: var(--em-funds); }
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band][data-trail="true"] path:first-child,
+[data-ui="RelationshipGraphDrawing"] g[data-amount-band][data-slot="networkPathEdge"] path:first-child { stroke: var(--em-path); }
+
+[data-slot="organizationAttributeStrip"] { max-width: 100%; overflow-x: auto; }
+[data-slot="organizationAttributeStrip"] table { font-size: .875rem; }
+[data-slot="organizationAttributeValue"] { overflow-wrap: anywhere; }
+[data-slot="peerDistribution"] { display: grid; gap: var(--em-citation-gap); color: var(--em-muted); }
+[data-slot="peerDistribution"] meter { width: 100%; height: .75rem; background: transparent; border: none; }
+[data-slot="peerDistribution"] meter::-webkit-meter-bar { background: linear-gradient(var(--em-rule),var(--em-rule)) center / 100% 2px no-repeat; border: none; }
+[data-slot="peerDistribution"] meter::-webkit-meter-optimum-value { background: radial-gradient(circle at right center,var(--em-ink) 0 4px,transparent 4.5px); }
+[data-slot="peerDistribution"] meter::-moz-meter-bar { background: radial-gradient(circle at right center,var(--em-ink) 0 4px,transparent 4.5px); }
+
+[data-slot="officialIdentifierSuffix"] { color: var(--em-muted); overflow-wrap: anywhere; }
+[data-slot="graphOfficialIdentifier"] { font-size: 9px; fill: var(--em-ink); }
+[data-slot="contributorShareBar"] { display: block; width: 100%; accent-color: var(--em-ink); }
+
+[data-slot="mechanismLabel"] { border: 1px solid var(--em-rule); padding-inline: .3em; color: var(--em-ink); }
+[data-slot="graphMechanismLabels"] text { fill: var(--em-ink); font-size: 12px; text-decoration: underline; }

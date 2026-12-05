@@ -1,7 +1,19 @@
+import type { Subscription } from "../../lib/queries/getWatchSubscriptions";
+import { WatchSubscriptions } from "../patterns/WatchSubscriptions";
+import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
+import { FilingParticipants } from "../patterns/FilingParticipants";
+import type { ParticipantDetails } from "../../lib/queries/getParticipantDetails";
+import { OfficialName } from "../primitives/OfficialName";
+import { DisclosureHistory } from "../patterns/DisclosureHistory";
+import type { DisclosureFact } from "../../lib/queries/getOrganizationDisclosure";
+import type { DisclosureLink } from "../../lib/queries/getDisclosureLinks";
 import { slot } from "../appearance";
 import { LastDocumented } from "../patterns/LastDocumented";
 import { display } from "../format";
 import { metricName } from "../../lib/metrics";
+import { OrganizationAttributes, CommitteeTimeline, CommitteeReceiptTrace } from "../patterns/OrganizationAttributes";
+import type { AttributeValue } from "../../lib/queries/getOrganizationComparison";
+import type { ReceiptStep } from "../../lib/queries/getCommitteeReceiptTrace";
 import { AttributeSuppressionNotice } from "../patterns/SuppressionNotice";
 import { EntityAttributes } from "../patterns/EntityAttributes";
 import type { EntityAttribute } from "../../lib/queries/getEntityAttributes";
@@ -11,7 +23,7 @@ import {
 } from "../patterns/OutcomeEvidence";
 import type { RecordedOutcome } from "../../lib/queries/getRecordedOutcomes";
 import type { BeneficiaryStatement } from "../../lib/queries/getBeneficiaryStatements";
-import { StatedObjectives } from "../patterns/StatedObjectives";
+import { StatedObjectives, StatedPurpose } from "../patterns/StatedObjectives";
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import type { CampaignDeclaration } from "../../lib/queries/getCampaignDeclarations";
 import { BoundaryFinancialMetrics } from "../patterns/BoundaryFinancialMetrics";
@@ -32,7 +44,7 @@ import {
 } from "../primitives/ResearchContent";
 import { RelationshipGraph } from "../patterns/RelationshipGraph";
 import { RelationshipTable } from "../patterns/RelationshipTable";
-import { human, type Entity, type Edge } from "../../lib/research";
+import { human, profile, type Params, type Entity, type Edge } from "../../lib/research";
 import type {
   EntityIdentifier,
   EntityTransferTotal,
@@ -49,6 +61,8 @@ export function RecordProfile({
   objectives,
   events,
   beneficiaries,
+  subscriptions=[], labels=[], participants, disclosure, comparison = [], receiptTrace = [],
+  graphParams = {},
   transferTotals = [],
   declarations = [],
 }: {
@@ -61,6 +75,10 @@ export function RecordProfile({
   objectives: StatedObjective[];
   events: RecordedOutcome[];
   beneficiaries: BeneficiaryStatement[];
+  subscriptions?:Subscription[]; labels?:MechanismLabel[]; participants?:ParticipantDetails;
+  disclosure?: {day:string;version:string;facts:DisclosureFact[];links:DisclosureLink[]};
+  comparison?: AttributeValue[]; receiptTrace?: ReceiptStep[];
+  graphParams?: Params;
   transferTotals?: EntityTransferTotal[];
   declarations?: CampaignDeclaration[];
 }) {
@@ -94,7 +112,8 @@ export function RecordProfile({
     <section data-ui="RecordProfile">
       <ResearchPage
         section={<CitedValue value={human(e.kind) + copy.profileSectionSuffix} citation={sourceCitation(e.type_evidence)} />}
-        title={<CitedValue value={e.name} citation={sourceCitation(e)} />}
+        title={<CitedValue value={<OfficialName entity={e.id} name={e.name}/>} citation={sourceCitation(e)} />}
+        lead={<StatedPurpose records={objectives} entity={e.id} />}
         summary={campaign ? (
           <BoundaryFinancialMetrics headline totals={totals} boundary="campaign" params={{ campaign: id }} />
         ) : transferTotals.length ? (
@@ -102,8 +121,14 @@ export function RecordProfile({
         ) : undefined}
       >
         <AttributeSuppressionNotice kind="entity" id={e.id} />
+        {subscriptions.length > 0 && <WatchSubscriptions items={subscriptions} />}
+        {disclosure && e.kind==="organization" && <DisclosureHistory id={id} day={disclosure.day} version={disclosure.version} facts={disclosure.facts} links={disclosure.links} />}
+        <OrganizationAttributes labels={labels} ids={[id]} rows={comparison} />
+        {participants && <FilingParticipants ids={[id]} names={{[id]:e.name}} details={participants}/>}
+        <CommitteeTimeline rows={comparison} id={id} />
+        <CommitteeReceiptTrace steps={receiptTrace} />
         <EntityAttributes attributes={attributes} />
-        <StatedObjectives records={objectives} />
+        <StatedObjectives records={objectives.filter(o => o.entity_id === id)} />
         <OfficialEventTimeline events={events} />
         <BeneficiaryStatements statements={beneficiaries} />
         {declarations.length > 0 && (
@@ -164,8 +189,8 @@ export function RecordProfile({
             )
           }
         >
-          <RelationshipGraph anchorLabel={e.name} anchorId={e.id} edges={edges.slice(0, 12)} />
-          <RelationshipTable edges={edges} />
+          <RelationshipGraph labels={labels} graphParams={graphParams} destination={profile(e)} objectives={objectives} anchorLabel={e.name} anchorId={e.id} edges={edges.slice(0, 12)} />
+          <RelationshipTable objectives={objectives} edges={edges} />
         </ResearchSection>
         <ResearchSection title={copy.profileSourcesHeading}>
           {sources.length ? (

@@ -48,7 +48,7 @@ export function createDisplayFormat(locale: string) {
   return {
     number,
     period,
-    timestamp: (value: Date) => timestamp.format(value),
+    timestamp: (value: Date | string) => timestamp.format(typeof value === "string" ? new Date(value) : value),
     currency: (value: string | null, code: string, missing: string) =>
       (value === null ? missing : number(value)) + " " + code,
     statement: (parts: DisplayPart[] | null | undefined, canonical: string) =>

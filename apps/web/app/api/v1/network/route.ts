@@ -1,3 +1,4 @@
+import {mechanismMethods} from "../../../../lib/mechanismMethods";
 import {
   metricHref,
   metricVersion,
@@ -101,6 +102,18 @@ export async function GET(request: Request) {
         href: editionLink(routes.methodology, edition),
         scope: copy.networkExplorerLimits,
         path_selection: copy.networkPathMethod,
+        mechanism_labels: mechanismMethods.map(metric=>({metric,version:metricVersion(metric),href:editionLink(metricHref(metric),edition)})),
+        organization_attributes: {
+          version: metricVersion("organization_attributes"),
+          href: editionLink(metricHref("organization_attributes"), edition),
+          distribution_scope: "edition-type-jurisdiction-period-filter-unit",
+          receipt_trace_version: metricVersion("committee_receipt_trace"),
+        },
+        transfer_diagram: {
+          version: metricVersion("transfer_diagram"),
+          href: editionLink(metricHref("transfer_diagram"), edition),
+          distribution_scope: "reader-edition-per-original-currency",
+        },
         ordering: (
           [
             "export_order",

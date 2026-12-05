@@ -21,11 +21,17 @@ dev:
 demo:
 	$(PROJECT_PYTHON) scripts/db.py demo
 
-test: test-repository-artifacts test-licenses test-computation test-ui test-data test-http
+test: test-repository-artifacts test-spec test-licenses test-computation test-ui test-data test-http
 
 .PHONY: test-repository-artifacts
 test-repository-artifacts:
 	$(PROJECT_PYTHON) -m scripts.check_repository_artifacts
+
+.PHONY: test-spec
+test-spec:
+	node --test tests/spec.mjs
+	node scripts/spec.mjs check
+	node scripts/spec.mjs changed origin/main
 
 .PHONY: test-licenses
 test-licenses:
@@ -71,3 +77,7 @@ test-volume:
 test-volume-projection:
 	npm run build
 	$(PROJECT_PYTHON) -m scripts.publication_projection
+
+.PHONY: watch-feeds
+watch-feeds:
+	$(PROJECT_PYTHON) -m scripts.build_watch

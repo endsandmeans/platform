@@ -37,5 +37,12 @@
   },
   "beneficiary_fields": {
     "entries": "beneficiary_statements"
+  },
+  "diagram_fields": {
+    "lines": "transfer_lines",
+    "label": "label",
+    "purpose": "purpose",
+    "indicator": "indicator",
+    "payer_status": "payer_status"
   }
 }
