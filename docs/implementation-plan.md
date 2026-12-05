@@ -12,7 +12,7 @@
 | 4.4 Comparable attributes | Verified on the synthetic reader | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
 | 4.5 Disclosure timing | Verified on the synthetic reader | Chosen-day replay, filing and publication timestamps, corrections and coverage |
 | 4.6 Infrastructure and contributor counts | Verified on the synthetic reader | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
-| 4.7 Mechanism labels | Pending | Registered thresholds, boundary cases, equivalent treatment and explainers |
+| 4.7 Mechanism labels | Verified on the synthetic reader | Registered thresholds, boundary cases, equivalent treatment and explainers |
 | 4.8 Watch feeds | Pending | Edition caching, canonical filters, conditional requests, rate limits and route budgets |
 | 4.9 Acceptance fixtures | Pending | Paired synthetic structures and documented private acceptance procedure |
 
@@ -66,14 +66,23 @@ Four database and CLI tests passed on a disposable database. A newer withheld fi
 
 The full `make DB=native test` passed 67 Python tests, 25 UI tests and 176 production browser cases (36 official, 136 synthetic and four unavailable), including the new privacy HTTP flow. The additional superseding-filing test passed in the separate four-test participant run. Official imports stayed within their existing sample.
 
+### Mechanism label verification
+
+At spec nodes `s13`, `s14` and `s32`, the diagram and comparison strip read the same four registered methods. Select a badge on the graph or open it from the organization profile. Its explainer gives the threshold. The strip provides the observed value, qualifying organization count and filing links. Shared views and the synthetic download record the label versions. The [threshold decision](decisions/2026-12-05-mechanism-thresholds.md) is due for review before public deployment.
+
+The PostgreSQL boundary cases cover formation before, on and after the 30-day boundary, donor disclosure before, on and after election day, exactly 80% and 79.99% funding in separate currencies, and incomplete receipts. Removing a cited filing changes the measured shares and can remove a chain label. Four focused production browser cases followed the badges to the registered explainers at 390 and 1440 pixels in both themes.
+
+The full `make DB=native test` passed 71 Python tests, 25 UI tests and 180 production browser cases (36 official, 140 synthetic and four unavailable). The independent three-test PostgreSQL run also verified that a cycle through the spender cannot supply a qualifying chain. The specification and private companion link the mechanism rule to note §16.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |
 | --- | --- | --- |
 | Network page and inspector | Traced chain precedes graph; controls live in separate cards | 4.1 consolidated the controls beside the diagram and retained inspection URLs and the accessible table. |
 | Graph drawing | Amount labels exist; a funding category uses one stroke width | 4.3 retains the printed amount, uses per-currency width steps and distinguishes an undisclosed amount with a hollow dashed line. |
-| Privacy policy and intake allowlists | Existing transfer imports discard private fields | Keep official import gated. Exercise keyed synthetic intake and inspect every sink at 4.6. |
+| Privacy policy and intake allowlists | Existing transfer imports discard private fields | 4.6 added a separate minimized synthetic intake, checked the database, exports and logs, and retained the official connector allowlists. |
 | Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | Extend fixtures with each feature and verify balanced cases at 4.9. |
+| Mechanism labels | The diagram and comparison strip lacked threshold methods and filing links | 4.7 uses one reader query for all subjects. The four neutral badges open versioned definitions. Figure and table use the same results. |
 | Election rule | An unconditional alert ban conflicts with reader subscriptions | Amend the Addendum 3 reference, election scope decision and roadmap. Keep site-chosen emphasis prohibited. |
 | Volume fixture | Existing budgets cover four research routes | Add a budget for each new route, including each feed, before marking it complete. |
 

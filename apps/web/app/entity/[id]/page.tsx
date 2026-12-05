@@ -1,3 +1,4 @@
+import {getMechanismLabels} from "../../../lib/queries/getMechanismLabels";
 import { getParticipantDetails } from "../../../lib/queries/getParticipantDetails";
 import { comparisonDay } from "../../../ui/sharedView";
 import { getOrganizationDisclosure } from "../../../lib/queries/getOrganizationDisclosure";
@@ -59,6 +60,7 @@ async function Page({
   ]);
   const shared = await searchParams;
   const day = comparisonDay(shared);
+  const labels=await getMechanismLabels([id,...edges.flatMap(e=>[e.subject,e.object])],{},queryValue(shared,"data_version"));
   const history = e.kind === "organization" ? await getOrganizationDisclosure(id,day) : [];
   const disclosureLinks = history.length ? await getDisclosureLinks(id) : [];
   const comparison = e.kind === "organization" ? await getOrganizationComparison([id]) : [];
@@ -66,7 +68,7 @@ async function Page({
   const receiptTrace = comparison.some(row=>row.org_class==="committee") ? await getCommitteeReceiptTrace([id]) : [];
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
-    <RecordProfile
+    <RecordProfile labels={labels}
       participants={participants} disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}
       comparison={comparison} receiptTrace={receiptTrace}
       graphParams={await searchParams}

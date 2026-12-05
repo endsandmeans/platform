@@ -921,5 +921,73 @@
         "getParticipantLocators"
       ]
     }
+  },
+  "recent_formation": {
+    "1": {
+      "name": "Formed within 30 days of first spending",
+      "definition": "The first documented spending day is 0 through 30 days after the filed formation date.",
+      "formula": "First spending day minus formation day, inclusive of zero and 30.",
+      "inclusion": "Use a reviewed formation date and the earliest dated outgoing transfer. An undated outgoing transfer makes the first day unknown.",
+      "limitations": "Uses the current edition and selected scope. Other filings may change the result. Each matching organization receives the same label.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "maximumDays": 30
+      }
+    }
+  },
+  "post_election_disclosure": {
+    "1": {
+      "name": "Donors first disclosed after a scheduled election",
+      "definition": "The first filing identifying a donor in the available records was filed later than the official election day.",
+      "formula": "Compare the first exact publisher filing day for a disclosed donor with the sourced election day. The difference must exceed zero.",
+      "inclusion": "Include eligible named organization receipts and minimized individual contributor filings. Unknown filing time leaves the comparison unavailable.",
+      "limitations": "Uses the current edition and selected scope. Other filings may change the result. Each matching organization receives the same label.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "minimumDaysAfter": 1
+      }
+    }
+  },
+  "single_source_committee": {
+    "1": {
+      "name": "Single-source committee",
+      "definition": "At least 80% of documented receipts in one currency and scope came from one source.",
+      "formula": "Compare 100 times the largest source amount with 80 times all eligible receipts, before rounding.",
+      "inclusion": "Include itemized individual groups and documented organizational receipts. Unknown amounts, unidentified funders, signed items or a zero total prevent a percentage.",
+      "limitations": "Uses the current edition and selected scope. Other filings may change the result. Each matching organization receives the same label.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "minimumPercent": 80
+      }
+    }
+  },
+  "multi_step_chain": {
+    "1": {
+      "name": "Multi-step chain",
+      "definition": "At least three documented payment steps lead to an expenditure with filed support or oppose.",
+      "formula": "Find two dated funding links followed by a filed expenditure in the same currency. Require distinct organizations and nondecreasing payment dates.",
+      "inclusion": "The cited sequence is a documented path. It does not allocate a particular receipt to a later expenditure.",
+      "limitations": "Uses the current edition and selected scope. Other filings may change the result. Each matching organization receives the same label.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "minimumSteps": 3
+      }
+    }
   }
 }

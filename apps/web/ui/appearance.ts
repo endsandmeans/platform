@@ -3,6 +3,8 @@ export const appearance = {
   organizationAttributeValue: "",
   contributorShareBar: "",
   officialIdentifierSuffix: "",
+  mechanismLabel: "",
+  graphMechanismLabels: "",
   graphOfficialIdentifier: "",
   organizationAttributeStrip: "",
   peerDistribution: "",

@@ -1,3 +1,4 @@
+import {getMechanismLabels} from "../../lib/queries/getMechanismLabels";
 import { getParticipantDetails } from "../../lib/queries/getParticipantDetails";
 import { OfficialName } from "../../ui/primitives/OfficialName";
 import { usesDocumentedEvidence } from "../../lib/discovery";
@@ -89,6 +90,7 @@ async function Network({
   const shown = diagramLines(drawing,p.smaller === "show",selected,path.map(edge => edge.id),trail);
   const drawnNames = [...new Set(shown.edges.flatMap(e => [e.subject, e.object]))];
   const compared = selectedEntity ? [selectedEntity.id] : selectedEdge ? [selectedEdge.subject,selectedEdge.object] : [];
+  const labels=await getMechanismLabels([...drawnNames,...compared],p,param(p,"data_version"));
   const participants=await getParticipantDetails(compared,p);
   const attributes = await getOrganizationComparison(compared,p);
   const receiptTrace = await getCommitteeReceiptTrace(attributes.filter(row=>row.fact==="name" && row.org_class==="committee").map(row=>row.entity_id),p);
@@ -133,7 +135,7 @@ async function Network({
         openBranches={open}
         trail={<NetworkTrail anchor={entity} params={p} edges={edges} trail={trail} />}
         graph={
-          <RelationshipGraph
+          <RelationshipGraph labels={labels}
             anchorLabel={entity.name}
             anchorId={id}
             openBranches={open}
@@ -148,7 +150,7 @@ async function Network({
         }
         detail={
           <>
-            <NetworkInspector
+            <NetworkInspector labels={labels}
               params={p}
               edges={edges}
               selected={selected}

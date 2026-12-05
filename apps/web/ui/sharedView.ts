@@ -1,3 +1,4 @@
+import {mechanismVersionTag} from "../lib/mechanismMethods";
 import { date, type Params } from "../lib/research";
 import { metricVersion } from "../lib/metrics";
 import { networkDepth, anchorMetric } from "../lib/discovery";
@@ -51,6 +52,7 @@ export function sharedViewHref(path: string, params: Params, edition: Edition) {
     query.set("receipt_trace_version", metricVersion("committee_receipt_trace"));
     query.set("attribute_scope", "edition-type-jurisdiction-period-filter-unit");
   }
+  query.set("label_versions",mechanismVersionTag());
   query.set("data_version", edition.version);
   query.set("as_of", edition.day);
   return path + "?" + query;

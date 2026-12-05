@@ -108,5 +108,15 @@
   "sharedWithText": "Shared with ",
   "servedSingularText": " committee · Committees served overall: ",
   "servedText": " committees · Committees served overall: ",
-  "gaveToText": " individual contributors gave to "
+  "gaveToText": " individual contributors gave to ",
+  "noDocumentedMechanism": "No qualifying documented label in this scope",
+  "mechanismHeading": "Documented mechanisms",
+  "organizationsInScope": " qualifying organizations in this scope",
+  "stepUnit": " documented steps",
+  "shortMechanism": {
+    "recent_formation": "Formed within 30 days",
+    "post_election_disclosure": "Donors filed after election",
+    "single_source_committee": "Single-source committee",
+    "multi_step_chain": "Multi-step chain"
+  }
 }

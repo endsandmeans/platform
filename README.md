@@ -21,6 +21,8 @@ For the working evidence-layer demonstration, open <http://127.0.0.1:3000>. Choo
 
 In demonstration mode, open the [shared filing comparison](http://127.0.0.1:3000/network?focus=00000000-0000-0000-0000-000000004651&inspect=claim.00000000-0000-0000-0000-0000000046b5). Select a contributor amount and follow its source to the numbered filing line. The two committees share two contributor groups. The percentage uses the full itemized contributions to each committee in that currency.
 
+A [synthetic committee profile](http://127.0.0.1:3000/entity/00000000-0000-0000-0000-000000004651) shows its documented mechanisms in the attribute table. Open a label to read the threshold or a source marker to inspect the filing.
+
 Each ranking, calculated figure and ordered record list links to its method. Use `npm run ui:where -- metric.gross_known` to locate a metric definition and its calculation owners.
 
 Use `npm run ui:where -- claim-template.relationship.funds` to locate the wording shared by search, evidence and the synthetic export.

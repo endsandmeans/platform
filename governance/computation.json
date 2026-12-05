@@ -133,6 +133,12 @@
       "version": 1,
       "owner": "migrations/067_private_filing_participants.sql",
       "rule": "Shares use all recorded individual contributions to that committee in the period and currency. The overlap requires contributions to every selected committee."
+    },
+    {
+      "id": "documented-mechanism-labels",
+      "version": 1,
+      "owner": "migrations/068_mechanism_labels.sql",
+      "rule": "Use exact filing days, original-currency receipt shares and dated distinct-organization paths to a filed expenditure. Apply the same registered thresholds to all eligible records. Return source locators and scope counts."
     }
   ],
   "reviewed_runtime_packages": [

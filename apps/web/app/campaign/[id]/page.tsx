@@ -1,3 +1,4 @@
+import {getMechanismLabels} from "../../../lib/queries/getMechanismLabels";
 import { routes } from "../../../ui/navigation";
 import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
@@ -45,8 +46,9 @@ async function Page({
     getCampaignDeclarations(id),
   ]);
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
+  const labels=await getMechanismLabels(edges.flatMap(e=>[e.subject,e.object]),{},String((await searchParams).data_version ?? ""));
   return (
-    <RecordProfile
+    <RecordProfile labels={labels}
       graphParams={await searchParams}
       attributes={attributes}
       events={events}

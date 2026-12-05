@@ -2,6 +2,7 @@
 export const graphLayout = {
   nodeWidth: 184,
   nodeHeight: 70,
+  mechanismLineHeight: 14,
   labelCharacters: 24,
   // Two label lines: the recorded amount for transfers, then evidence class and age.
   evidenceLabel: { width: 265, height: 40, labelpos: "l" },

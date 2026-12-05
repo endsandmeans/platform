@@ -1,3 +1,4 @@
+import {mechanismMethods} from "../../lib/mechanismMethods";
 import { EntityPurposes } from "../../ui/patterns/StatedObjectives";
 import { getStatedObjectives } from "../../lib/queries/getStatedObjectives";
 import { LastDocumented } from "../../ui/patterns/LastDocumented";
@@ -40,7 +41,7 @@ async function Methodology({
     isMetric(metric) &&
     version === metricVersion(metric) &&
     definition.kind !== "order" &&
-    !["drawn_graph_counts", "search_page_count"].includes(metric),
+    !["drawn_graph_counts", "search_page_count", ...mechanismMethods].includes(metric),
   );
   const [coverage, records] = await Promise.all([
     getImportCoverage(),

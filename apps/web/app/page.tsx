@@ -1,3 +1,4 @@
+import {getMechanismLabels} from "../lib/queries/getMechanismLabels";
 import { OfficialName } from "../ui/primitives/OfficialName";
 import { display } from "../ui/format";
 import { metricName, metricHref } from "../lib/metrics";
@@ -59,6 +60,7 @@ async function Home({
     getStatedObjectives("entity", [...anchors.map(e => e.id), ...entities.map(e => e.id), ...edges.slice(0, 24).flatMap(e => [e.subject, e.object])]),
   ]);
   const drawing = await getDiagramTransfers(featured.slice(0,12),scope);
+  const labels=await getMechanismLabels(drawing.flatMap(e=>[e.subject,e.object]),scope,param(p,"data_version"));
   return (
     <ResearchPage
       section={copy.discoverySection}
@@ -97,7 +99,7 @@ async function Home({
           >
             {featured.length ? (
               <>
-                <RelationshipGraph anchorLabel={anchor.name} anchorId={anchor.id} edges={drawing} objectives={objectives} graphParams={scope} placeLabel={options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined} />
+                <RelationshipGraph labels={labels} anchorLabel={anchor.name} anchorId={anchor.id} edges={drawing} objectives={objectives} graphParams={scope} placeLabel={options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined} />
                 <SupportingText>{copy.featuredNetworkScope}</SupportingText>
               </>
             ) : (

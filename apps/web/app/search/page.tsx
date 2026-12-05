@@ -1,3 +1,4 @@
+import {getMechanismLabels} from "../../lib/queries/getMechanismLabels";
 import { getOrganizationComparison } from "../../lib/queries/getOrganizationComparison";
 import { getOrderedOrganizationAttribute } from "../../lib/queries/getOrderedOrganizationAttribute";
 import { OrganizationAttributes, OrderedOrganizationAttribute } from "../../ui/patterns/OrganizationAttributes";
@@ -41,6 +42,7 @@ async function Search({
     searchRecords(p),
     getFilterOptions(),
   ]);
+  const labels=await getMechanismLabels(hits.filter(row=>row.kind==="organization").map(row=>row.id),p,param(p,"data_version"));
   const comparison = await getOrganizationComparison(hits.filter(row=>row.kind==="organization").map(row=>row.id),p);
   const objectives = await getStatedObjectives("entity", hits.flatMap(row => row.entities?.map(e => e.id) ?? []));
   return (
@@ -74,7 +76,7 @@ async function Search({
             entries={hits.map((h) => ({
               id: h.href,
               citation: sourceCitation(h),
-              detail: <><OrganizationAttributes ids={[h.id]} rows={comparison} /><EntityPurposes entities={h.entities} records={objectives} showNames={h.destination === "evidence"} /></>,
+              detail: <><OrganizationAttributes labels={labels} ids={[h.id]} rows={comparison} /><EntityPurposes entities={h.entities} records={objectives} showNames={h.destination === "evidence"} /></>,
               title: display.statement(h.title_parts, h.title),
               titleCitation: h.title_evidence ? sourceCitation(h.title_evidence) : undefined,
               href: h.href,

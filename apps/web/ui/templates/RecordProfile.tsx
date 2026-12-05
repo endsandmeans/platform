@@ -1,3 +1,4 @@
+import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
 import { FilingParticipants } from "../patterns/FilingParticipants";
 import type { ParticipantDetails } from "../../lib/queries/getParticipantDetails";
 import { OfficialName } from "../primitives/OfficialName";
@@ -58,7 +59,7 @@ export function RecordProfile({
   objectives,
   events,
   beneficiaries,
-  participants, disclosure, comparison = [], receiptTrace = [],
+  labels=[], participants, disclosure, comparison = [], receiptTrace = [],
   graphParams = {},
   transferTotals = [],
   declarations = [],
@@ -72,7 +73,7 @@ export function RecordProfile({
   objectives: StatedObjective[];
   events: RecordedOutcome[];
   beneficiaries: BeneficiaryStatement[];
-  participants?:ParticipantDetails;
+  labels?:MechanismLabel[]; participants?:ParticipantDetails;
   disclosure?: {day:string;version:string;facts:DisclosureFact[];links:DisclosureLink[]};
   comparison?: AttributeValue[]; receiptTrace?: ReceiptStep[];
   graphParams?: Params;
@@ -119,7 +120,7 @@ export function RecordProfile({
       >
         <AttributeSuppressionNotice kind="entity" id={e.id} />
         {disclosure && e.kind==="organization" && <DisclosureHistory id={id} day={disclosure.day} version={disclosure.version} facts={disclosure.facts} links={disclosure.links} />}
-        <OrganizationAttributes ids={[id]} rows={comparison} />
+        <OrganizationAttributes labels={labels} ids={[id]} rows={comparison} />
         {participants && <FilingParticipants ids={[id]} names={{[id]:e.name}} details={participants}/>}
         <CommitteeTimeline rows={comparison} id={id} />
         <CommitteeReceiptTrace steps={receiptTrace} />
@@ -185,7 +186,7 @@ export function RecordProfile({
             )
           }
         >
-          <RelationshipGraph graphParams={graphParams} destination={profile(e)} objectives={objectives} anchorLabel={e.name} anchorId={e.id} edges={edges.slice(0, 12)} />
+          <RelationshipGraph labels={labels} graphParams={graphParams} destination={profile(e)} objectives={objectives} anchorLabel={e.name} anchorId={e.id} edges={edges.slice(0, 12)} />
           <RelationshipTable objectives={objectives} edges={edges} />
         </ResearchSection>
         <ResearchSection title={copy.profileSourcesHeading}>

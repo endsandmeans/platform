@@ -46,5 +46,6 @@
   "getSourceFactClocks": "lib/queries/getSourceFactClocks.ts",
   "getParticipantDetails": "lib/queries/getParticipantDetails.ts",
   "getParticipantLocators": "lib/queries/getParticipantLocators.ts",
-  "getPageIdentifiers": "lib/queries/getPageIdentifiers.ts"
+  "getPageIdentifiers": "lib/queries/getPageIdentifiers.ts",
+  "getMechanismLabels": "lib/queries/getMechanismLabels.ts"
 }

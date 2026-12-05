@@ -464,6 +464,7 @@ if (!unavailable)
     const data = await response.json();
     expect(data.dataset).toBe(demo ? "synthetic" : "public_record");
     expect(data.schema_version).toBe(1);
+    expect(data.methodology.mechanism_labels.map(label=>label.metric+"."+label.version).join(",")).toBe(new URL(data.view.href,"http://example.invalid").searchParams.get("label_versions"));
     expect(data.methodology.transfer_diagram.version).toBe("1");
     expect(new URL(data.view.href,"http://example.invalid").searchParams.get("attribute_scope")).toBe(data.methodology.organization_attributes.distribution_scope);
     expect(new URL(data.view.href,"http://example.invalid").searchParams.get("distribution_scope")).toBe(data.methodology.transfer_diagram.distribution_scope);
@@ -965,4 +966,18 @@ if (demo) test("shared filing participants reconcile to the two committees and t
   await expect(page).toHaveURL(/#participant-line-12$/);
   await expect(page.locator("#participant-line-12")).toContainText(/Line 12.*Individual contributor.*30 USD/);
   await expect(page.locator("#participant-line-18")).toContainText("FEC committee ID C99018001");
+});
+
+if (demo) test("documented mechanism badges open the same registered methods on nodes and profiles", async ({page}) => {
+  await page.goto("/entity/"+id(18001));
+  const badges=page.locator('[data-ui="MechanismLabels"]');
+  const formation=badges.getByRole("link",{name:"Formed within 30 days of first spending",exact:true});
+  await expect(formation).toBeVisible();
+  await expect(badges).toContainText("28 days");
+  await expect(badges).toContainText("90.9091%");
+  const graph=page.locator('g[data-node="'+id(18001)+'"]');
+  await expect(graph.getByRole("link",{name:"Formed within 30 days of first spending",exact:true})).toHaveAttribute("href",await formation.getAttribute("href"));
+  await formation.click();
+  await expect(page).toHaveURL(/metric=recent_formation.*metric_version=1/);
+  await expect(page.locator("#calculation-method")).toContainText("inclusive of zero and 30");
 });

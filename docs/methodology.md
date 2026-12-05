@@ -179,3 +179,16 @@ Each new official import records the logical release time in the transaction tha
 ## Shared filing details and individual contributors
 
 In the synthetic reader, open a committee or select a transfer between two committees. Shared filing details list the other committees with the same filed item during the selected period and the number the item serves across the edition. The number includes both endpoints. A shared item describes a filing match. Each individual contribution points to its filing line. Amounts are summed within the original currency. Both committees' overlap excludes contributors unique to either one, while each percentage uses all itemized individual contributions to its own committee. A zero denominator or a negative item produces an unknown share. The [privacy policy](privacy.md#explorer-disclosure-records) describes matching and its limits.
+
+## Documented mechanisms
+
+Each badge opens the versioned method. The attribute table supplies the measured value, source locators and number of qualifying organizations in the same scope. Several currencies can qualify separately. One organization counts once per method. Shared links and network exports identify the label versions.
+
+| Method | Provisional threshold and evidence |
+| --- | --- |
+| Formed within 30 days of first spending | The first recorded outgoing transfer falls between the filed formation day and 30 days later, inclusive. An earlier period filter cannot replace the first recorded transfer. A missing spending date prevents a first-day label. |
+| Donors first disclosed after a scheduled election | The earliest exact publisher filing day for an identified donor falls at least one UTC day after the official election day. Eligible organizational and individual receipts both count. A same-day disclosure does not qualify. |
+| Single-source committee | The largest eligible source supplied at least 80% of documented receipts in one original currency and selected period. The threshold uses exact decimals before rounding. Unknown amounts or funders, negative items and zero totals prevent a percentage. |
+| Multi-step chain | Three dated payment steps pass through four distinct organizations in one currency and end in an expenditure carrying filed support or oppose. Tied dates are eligible. The example links establish a path, not the allocation of pooled money. |
+
+The edition covers only collected records. The date of a filing cannot establish the reason for spending. Review these thresholds before public deployment.

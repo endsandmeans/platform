@@ -20,7 +20,11 @@
     ],
     "apps/web/ui/metric-registry.json": [
       "cited_chain_summary",
-      "filing_participants"
+      "filing_participants",
+      "recent_formation",
+      "post_election_disclosure",
+      "single_source_committee",
+      "multi_step_chain"
     ],
     "governance/explorer-wording.json": [
       "explorerQuestionHeading",
@@ -99,7 +103,12 @@
       "sharedWithText",
       "servedSingularText",
       "servedText",
-      "gaveToText"
+      "gaveToText",
+      "noDocumentedMechanism",
+      "mechanismHeading",
+      "organizationsInScope",
+      "stepUnit",
+      "shortMechanism"
     ]
   }
 }

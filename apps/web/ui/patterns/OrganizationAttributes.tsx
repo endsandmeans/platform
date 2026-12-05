@@ -1,4 +1,6 @@
 "use client";
+import { MechanismLabels } from "./MechanismLabels";
+import type { MechanismLabel } from "../../lib/queries/getMechanismLabels";
 import { OfficialName, useFiledName } from "../primitives/OfficialName";
 import type { AttributeValue } from "../../lib/queries/getOrganizationComparison";
 import type { ReceiptStep } from "../../lib/queries/getCommitteeReceiptTrace";
@@ -37,7 +39,7 @@ export function OrganizationAttributeValue({field, items, kind}: {field: string;
   ))}</>;
 }
 
-export function OrganizationAttributes({ids, rows}: {ids:string[]; rows:AttributeValue[]}) {
+export function OrganizationAttributes({ids, rows,labels=[]}: {ids:string[]; rows:AttributeValue[];labels?:MechanismLabel[]}) {
   const organizations=ids.map(id=>rowsForOrganization(id,rows));
   const first = organizations.find(group=>group.length)?.[0];
   if (!first) return null;
@@ -54,7 +56,8 @@ export function OrganizationAttributes({ids, rows}: {ids:string[]; rows:Attribut
         <tbody>{attributeKeys.map(field=><tr key={field}>
           <th scope="row">{copy.organizationAttributeLabels[field as AttributeKey]}</th>{organizations.map((group,i)=>
             <td key={i}><OrganizationAttributeValue field={field} items={group.filter(row=>row.fact===field)} kind={group[0]?.org_class ?? ""} /></td>)}
-        </tr>)}</tbody>
+        </tr>)}<tr><th scope="row">{copy.mechanismHeading}</th>{ids.map(id=>
+          <td key={id}><MechanismLabels labels={labels.filter(row=>row.entity_id===id)}/></td>)}</tr></tbody>
       </Table>
     </div>
   );

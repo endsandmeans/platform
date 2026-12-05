@@ -1,3 +1,4 @@
+import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
 import { diagramLines } from "../../lib/diagramLines";
 import { graphlib, layout } from "@dagrejs/dagre";
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
@@ -70,7 +71,7 @@ function elbowRoute(
 }
 
 export function RelationshipGraph({
-  edges: inputEdges,
+  edges: inputEdges, labels=[],
   objectives = [],
   networkParams,
   graphParams = networkParams ?? {},
@@ -83,7 +84,7 @@ export function RelationshipGraph({
   highlighted = [],
   openBranches = [],
 }: {
-  edges: Edge[];
+  edges: Edge[]; labels?:MechanismLabel[];
   objectives?: StatedObjective[];
   networkParams?: Params;
   graphParams?: Params;
@@ -106,10 +107,12 @@ export function RelationshipGraph({
     names.set(edge.subject, edge.diagram?.undisclosed_payer ? copy.undisclosedPayerNode : edge.src);
     names.set(edge.object, edge.dst);
   }
+  const mechanisms = new Map([...names.keys()].map(id=>[id,[...new Set(labels.filter(row=>row.entity_id===id).map(row=>row.method))]]));
+  const extraHeight=Math.max(0,...Array.from(mechanisms.values(),list=>list.length))*graphLayout.mechanismLineHeight*2;
   for (const id of names.keys())
     graph.setNode(id, {
       width: graphLayout.nodeWidth,
-      height: graphLayout.nodeHeight,
+      height: graphLayout.nodeHeight+extraHeight,
     });
   for (const edge of edges) {
     const age = copy.documentationLabel(edge.documentation, true);
@@ -132,6 +135,7 @@ export function RelationshipGraph({
       y,
       label,
       id,
+      mechanisms:mechanisms.get(id),
       objective: objectives.find(record => record.entity_id === id && record.form !== "not_disclosed")?.statement,
       anchor: id === anchorId,
       accessibleName:

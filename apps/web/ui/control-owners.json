@@ -84,5 +84,7 @@
   "open-earlier-disclosure-record": "ui/patterns/DisclosureHistory.tsx",
   "open-later-disclosure-record": "ui/patterns/DisclosureHistory.tsx",
   "open-infrastructure-organization": "ui/patterns/FilingParticipants.tsx",
-  "open-sharing-committee": "ui/patterns/FilingParticipants.tsx"
+  "open-sharing-committee": "ui/patterns/FilingParticipants.tsx",
+  "open-mechanism-explainer": "ui/patterns/MechanismLabels.tsx",
+  "open-graph-mechanism-explainer": "ui/patterns/MechanismLabels.tsx"
 }

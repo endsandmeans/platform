@@ -1337,3 +1337,6 @@ li > [data-ui="CitedValue"] {
 [data-slot="officialIdentifierSuffix"] { color: var(--em-muted); overflow-wrap: anywhere; }
 [data-slot="graphOfficialIdentifier"] { font-size: 9px; fill: var(--em-ink); }
 [data-slot="contributorShareBar"] { display: block; width: 100%; accent-color: var(--em-ink); }
+
+[data-slot="mechanismLabel"] { border: 1px solid var(--em-rule); padding-inline: .3em; color: var(--em-ink); }
+[data-slot="graphMechanismLabels"] text { fill: var(--em-ink); font-size: 12px; text-decoration: underline; }

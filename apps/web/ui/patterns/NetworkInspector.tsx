@@ -1,4 +1,5 @@
 "use client";
+import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
 import { OfficialName, useFiledName } from "../primitives/OfficialName";
 import { FilingParticipants } from "./FilingParticipants";
 import type { ParticipantDetails } from "../../lib/queries/getParticipantDetails";
@@ -40,7 +41,7 @@ export function NetworkInspector({
   entity,
   claim,
   diagram,
-  participants, compared = [], attributes = [], receiptTrace = [],
+  labels=[], participants, compared = [], attributes = [], receiptTrace = [],
   drawnNames = [],
   totals = [],
   objectives = [],
@@ -51,7 +52,7 @@ export function NetworkInspector({
   entity?: Entity;
   claim?: Claim;
   diagram?: Edge["diagram"];
-  participants?:ParticipantDetails;
+  labels?:MechanismLabel[]; participants?:ParticipantDetails;
   compared?: string[]; attributes?: AttributeValue[]; receiptTrace?: ReceiptStep[];
   drawnNames?: string[];
   totals?: Awaited<ReturnType<typeof getVisibleTransferTotals>>;
@@ -137,7 +138,7 @@ export function NetworkInspector({
             {copy.inspectNetworkAction}
           </Button>
         </Form>
-        <OrganizationAttributes ids={compared} rows={attributes} />
+        <OrganizationAttributes labels={labels} ids={compared} rows={attributes} />
         {entity && <CommitteeTimeline id={entity.id} rows={attributes} />}
         {participants && <FilingParticipants ids={compared} names={Object.fromEntries(names)} details={participants}/>}
         <CommitteeReceiptTrace steps={receiptTrace} />

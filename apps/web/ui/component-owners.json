@@ -59,5 +59,7 @@
   "FilingParticipants": "ui/patterns/FilingParticipants.tsx",
   "ParticipantLocators": "ui/patterns/FilingParticipants.tsx",
   "OfficialName": "ui/primitives/OfficialName.tsx",
-  "OfficialIdentifierScope": "ui/primitives/OfficialName.tsx"
+  "OfficialIdentifierScope": "ui/primitives/OfficialName.tsx",
+  "MechanismLabels": "ui/patterns/MechanismLabels.tsx",
+  "MechanismGraphLabels": "ui/patterns/MechanismLabels.tsx"
 }

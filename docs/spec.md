@@ -757,7 +757,7 @@ Readers can follow money sent or received. Filters precede an orientation senten
 
 Print the amount on each funding line. Thickness uses three registered steps per currency and edition. Undisclosed amounts use a hollow dashed line. Smaller transfers expand individually. Display only the recorded purpose of the specific transfer. Under focus and neighbor nodes, show at most two lines of a recorded objective with its full text in the panel.
 
-Version neutral, evidence-linked rules for recent formation before first spending, first donor disclosure after a scheduled election, single-source committees and multi-step chains. Publish thresholds, use the same rules for every qualifying record and provide a text equivalent. [Supplement §16]
+Version neutral, evidence-linked rules for recent formation before first spending, first donor disclosure after a scheduled election, single-source committees and multi-step chains. Publish thresholds, use the same rules for every qualifying record and provide a text equivalent. The provisional methods use 0–30 days from formation through first spending, a positive day difference after an official election, at least 80% of eligible receipts from one source in one currency, and at least three dated payment steps ending at an expenditure with a filed indicator. Cite the evidence and count distinct qualifying organizations in scope. [Supplement §16]
 
 Use the same cited organization attributes in search, profiles and the explorer. Numeric placement uses a single attribute, original unit, organization type, recorded jurisdiction, data edition and selected filters. State the known-value population and receipt trace bounds. See [comparing organizations](methodology.md#comparing-organizations).
 
@@ -814,7 +814,7 @@ Do not display missing information as zero.
 
 ---
 
-Profiles, explorer selections, search and feeds share a type-specific attribute strip. Compare payer and recipient on aligned rows. A numeric distribution uses the same edition, scope and period, cites its population and method, and suppresses placement below the registered minimum. A chain reports each committee’s own receipt shares. Readers may sort by one attribute. Composite scores and counts of outliers are prohibited.
+Profiles, explorer selections, search and feeds share a type-specific attribute strip. Compare payer and recipient on aligned rows. A numeric distribution uses the same edition, scope and period, cites its population and method, and suppresses placement below the registered minimum. A chain reports each committee’s own receipt shares. Readers may sort by one attribute. Composite scores and counts of outliers are prohibited. A mechanism row links each qualifying rule to its explainer, measured value and supporting filings. The scope count includes each qualifying organization once for that rule. [Supplement §16]
 
 Give equal prominence to the record as filed on a chosen day and the current record. Show reported spending, disclosed funding, the next sourced reporting deadline and later disclosures against earlier gaps. Stamp facts with publisher filing time and first site publication. Display coverage through a stated day on pages and feeds. Preserve amendments and the timing notice. [Supplement §15]
 
@@ -1780,7 +1780,7 @@ Potential exports include:
 
 Only export information that may legally be redistributed. [Supplement §5]
 
-Provide provenance and methodology information alongside exports.
+Provide provenance and methodology information alongside exports. Include the label method identifiers and versions with the edition, comparison day and distribution scope of each shared network view or download. [Supplement §16]
 
 Do not make building a comprehensive public API a prerequisite for delivering the initial functional website.
 
