@@ -59,6 +59,20 @@ def python_pins():
     return pins
 
 
+def check_hypothesis_wheel(pkg):
+    policy = POLICY["hypothesis_wheels"]
+    files = list(pkg.files or [])
+    native = [f for f in files if f.suffix in {".so", ".dll", ".pyd", ".dylib", ".wasm"}]
+    if len(native) != 1 or native[0].parent != Path("hypothesis") or not native[0].name.startswith("_native."):
+        raise ValueError("Unexpected Hypothesis native module inventory")
+    digest = hashlib.sha256(pkg.locate_file(native[0]).read_bytes()).hexdigest()
+    if digest not in policy["extension_sha256"].values():
+        raise ValueError("Unreviewed Hypothesis native module")
+    notice = pkg.read_text("licenses/LICENSE.txt")
+    if not notice or hashlib.sha256(notice.encode()).hexdigest() != policy["notice_sha256"]:
+        raise ValueError("Unreviewed Hypothesis license notice")
+
+
 def check_python(pins):
     for name, version in pins.items():
         pkg = distribution(name)
@@ -70,8 +84,8 @@ def check_python(pins):
             if hashlib.sha256(notice.encode()).hexdigest() != POLICY["sortedcontainers_notice_sha256"]:
                 raise ValueError("Review the sortedcontainers license notice before updating")
             expression = "Apache-2.0"
-        if name == "hypothesis" and any(file.suffix in {".so", ".dll", ".pyd", ".dylib", ".wasm"} for file in pkg.files or []):
-            raise ValueError("Review native Hypothesis components before updating the property-test dependency")
+        if name == "hypothesis":
+            check_hypothesis_wheel(pkg)
         require_license(name, expression)
         check_bundle_version(name, version)
         for raw in pkg.requires or []:

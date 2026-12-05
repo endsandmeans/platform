@@ -1,7 +1,9 @@
 import unittest
+from importlib.metadata import distribution
+from unittest.mock import patch
 
 from scripts.check_advisories import active_ids
-from scripts.check_licenses import admitted, check_bundle_version, check_npm, require_license
+from scripts.check_licenses import POLICY, admitted, check_hypothesis_wheel, check_bundle_version, check_npm, require_license
 
 
 class DependencyPolicyTests(unittest.TestCase):
@@ -23,6 +25,16 @@ class DependencyPolicyTests(unittest.TestCase):
             check_bundle_version("@img/sharp-libvips-linux-x64", "99.0.0")
         with self.assertRaisesRegex(ValueError, "unreviewed"):
             require_license("foreign-renderer", "EPL-2.0", "image-library")
+
+    def test_hypothesis_requires_the_reviewed_binary_and_notice(self):
+        pkg = distribution("hypothesis")
+        check_hypothesis_wheel(pkg)
+        with patch.dict(POLICY["hypothesis_wheels"], extension_sha256={}):
+            with self.assertRaisesRegex(ValueError, "native module"):
+                check_hypothesis_wheel(pkg)
+        with patch.dict(POLICY["hypothesis_wheels"], notice_sha256="unknown"):
+            with self.assertRaisesRegex(ValueError, "notice"):
+                check_hypothesis_wheel(pkg)
 
     def test_only_active_advisories_reported(self):
         self.assertEqual(active_ids({"vulnerabilities": [
