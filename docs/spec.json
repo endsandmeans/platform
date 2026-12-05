@@ -42,6 +42,13 @@
         "s13",
         "s14"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Bound additional branches to the second order and reproduce navigation trails and keyboard selection.",
+      "nodes": [
+        "s13"
+      ]
     }
   ],
   "nodes": [

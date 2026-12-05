@@ -135,7 +135,7 @@ Opening a bare record address selects the available edition. When a shared editi
 
 The graph caption identifies the evidence classes, arrow conventions, displayed scope, period and data edition in the graph itself, including in print. The preview text is shared across records and never repeats a query, claim or name. Connections do not establish coordination, control or intent.
 
-The printable graph caption states the evidence selection. Ranked discovery includes only documented, unchallenged records and names the anchor metric. A profile or unrestricted explorer admits all eligible evidence classes. When a reader expands a branch, the caption names the admitted expansion and distinguishes the initial depth from the branch traversal limit.
+The printable graph caption states the evidence selection. Ranked discovery includes only documented, unchallenged records and names the anchor metric. A profile or unrestricted explorer admits all eligible evidence classes. Additional branches can reach two steps from the original anchor. The initial network depth and a directed record trace can reach three. The caption names admitted expansions. Breadcrumbs describe navigation in either direction. The reader can reopen a cited node without implying that money followed the breadcrumb. A saved trail must follow visible relationships or the reader reconstructs the shortest connected trail in displayed record order.
 
 ## Public layer specification
 

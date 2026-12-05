@@ -1,6 +1,7 @@
 import { graphlib, layout } from "@dagrejs/dagre";
 import type { Edge } from "../../lib/research";
 import { networkInspectionLink, routes, type Params } from "../navigation";
+import { selectionTrail } from "../../lib/selectionTrail";
 import { graphDescription } from "../graphDescription";
 import { type OpenBranch } from "../../lib/networkBranches";
 import { display } from "../format";
@@ -72,6 +73,8 @@ export function RelationshipGraph({
   placeLabel,
   anchorLabel,
   anchorId,
+  selection,
+  trail = [],
   highlighted = [],
   openBranches = [],
 }: {
@@ -81,6 +84,8 @@ export function RelationshipGraph({
   placeLabel?: string;
   anchorLabel?: string;
   anchorId?: string;
+  selection?: string;
+  trail?: string[];
   highlighted?: string[];
   openBranches?: OpenBranch[];
 }) {
@@ -117,12 +122,13 @@ export function RelationshipGraph({
       x,
       y,
       label,
+      id,
       anchor: id === anchorId,
       accessibleName:
         label === name ? name : copy.graphAccessibleName(label, name),
       control: networkParams ? "inspect-network-node" : "open-graph-node",
       href: networkParams
-        ? networkInspectionLink(networkParams, "entity." + id)
+        ? networkInspectionLink({ ...networkParams, trail: selectionTrail(anchorId ?? id, id, edges, [...trail, id].join(".")).join(".") }, "entity." + id)
         : routes.entity(id),
     };
   });
@@ -130,6 +136,7 @@ export function RelationshipGraph({
     const route = graph.edge(edge.subject, edge.object, edge.id);
     const { amount, label } = route;
     return {
+      from: edge.subject, to: edge.object,
       amount,
       points: elbowRoute(
         route.points,
@@ -165,6 +172,8 @@ export function RelationshipGraph({
         focus={nodes.some((node) => node.anchor)}
       >
         <RelationshipGraphDrawing
+          selection={selection}
+          trail={trail}
           nodes={nodes}
           links={links}
           width={width}

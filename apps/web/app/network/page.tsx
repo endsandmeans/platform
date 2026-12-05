@@ -21,6 +21,8 @@ import {
 } from "../../ui/primitives/ResearchContent";
 import { NetworkDiscoveryControls } from "../../ui/patterns/NetworkDiscoveryControls";
 import { NetworkDepthNavigation } from "../../ui/patterns/NetworkDepthNavigation";
+import { selectionTrail, trailDrawingEdges } from "../../lib/selectionTrail";
+import { NetworkTrail } from "../../ui/patterns/NetworkTrail";
 import { NetworkExplorer, NetworkEntryQuestions } from "../../ui/patterns/NetworkExplorer";
 import { getVisibleTransferTotals } from "../../lib/queries/getVisibleTransferTotals";
 import { RelationshipGraph } from "../../ui/patterns/RelationshipGraph";
@@ -75,6 +77,9 @@ async function Network({
       : await getEntity(nodeId)
     : [];
 
+  const trail = selectionTrail(id, selectedEntity?.id ?? selectedEdge?.subject ?? id, edges, param(p, "trail"));
+  const drawing = networkDrawing(edges, trailDrawingEdges(edges, trail, path), 16);
+  const drawnNames = [...new Set(drawing.flatMap(e => [e.subject, e.object]))];
   const visibleTotals = selectedEntity ? await getVisibleTransferTotals(selectedEntity.id, edges.map(edge => edge.id)) : [];
   const placeLabel = options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined;
   return (
@@ -114,12 +119,15 @@ async function Network({
         params={p}
         placeLabel={placeLabel}
         openBranches={open}
+        trail={<NetworkTrail anchor={entity} params={p} edges={edges} trail={trail} />}
         graph={
           <RelationshipGraph
             anchorLabel={entity.name}
             anchorId={id}
             openBranches={open}
-            edges={networkDrawing(edges, path, 16)}
+            edges={drawing}
+            selection={selectedEntity?.id}
+            trail={trail}
             highlighted={path.map((e) => e.id)}
             networkParams={p}
             placeLabel={placeLabel}
@@ -133,6 +141,7 @@ async function Network({
               selected={selected}
               entity={selectedEntity}
               claim={claim}
+              drawnNames={drawnNames}
               totals={visibleTotals}
               objectives={objectives}
             />

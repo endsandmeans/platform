@@ -7,7 +7,7 @@
 | Checkpoint | State | Acceptance |
 | --- | --- | --- |
 | 4.1 Explorer layout | Verified on the synthetic reader | URL selection, two entry questions, responsive panel, no-script and print parity |
-| 4.2 Focus and trail | Pending | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
+| 4.2 Focus and trail | Verified on the synthetic reader | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
 | 4.3 Diagram content | Pending | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
 | 4.4 Comparable attributes | Pending | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
 | 4.5 Disclosure timing | Pending | Chosen-day replay, filing and publication timestamps, corrections and coverage |
@@ -23,6 +23,12 @@ The specification foundation passed `make test-spec` and `make DB=native test`, 
 The before-and-after changes to the explorer are recorded against spec node `s13`. Choose a direction, open an organization, reload its selection and follow its source or profile. On the synthetic reader, Orvindle Relay received USD 105.25 and sent USD 100.00 among the displayed records. An organization with one undisclosed receipt and no outgoing record showed “No known amount USD” received and “0 USD” sent. The inspector distinguishes these two cases with a separate undisclosed count.
 
 `make DB=native test` passed with 36 official, 116 synthetic and four unavailable-reader production browser cases. After the final totals and layout adjustments, `npm run check:ui`, `make test-spec`, `npm run build` and 20 focused production browser checks passed. A separate axe and layout check at 390 and 1440 pixels in light and dark modes found zero violations and no page overflow. The no-JavaScript case also checked the print caption. The cross-type attribute strip and payer comparison are scheduled for 4.4.
+
+### Focus and trail verification
+
+The explorer reconstructs the breadcrumb from visible relationships and preserves its records in the bounded drawing alongside any separate directed transfer trace. Opening a breadcrumb restores that organization. Keyboard and pointer focus dim other links without changing the URL or removing table records. Additional branches stop two steps from the original anchor. Readers may still request the existing three-step initial view and directed trace.
+
+For spec node `s13`, the new tests cover a valid alternate path, disconnected or missing steps, limited drawing capacity, keyboard isolation, reopening a saved path and jumping to a drawn name. The 20 focused production-browser cases passed in four configurations. The full suite ran 25 UI tests, 57 Python tests and 160 production browser cases across the official, synthetic and unavailable readers.
 
 ### Audit of completed work
 

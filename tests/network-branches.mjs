@@ -23,14 +23,14 @@ test("collapsing a branch retains connections supplied by another expanded path"
     rows.filter((e) => [e.subject, e.object].includes(root)).slice(0, limit);
   const requested = [branch(2), branch(3), branch(2, 4), branch(3, 4)];
   const full = await expandNetwork(focus, base, requested, load);
-  assert.equal(full.edges.length, 6);
+  assert.equal(full.edges.length, 5);
   const surviving = readBranches(changeBranch(full.open, [id(2)], 0));
   const reduced = await expandNetwork(focus, base, surviving, load);
-  assert.ok(reduced.edges.some((e) => e.id === "4-5"));
+  assert.ok(!reduced.edges.some((e) => e.id === "4-5"));
   assert.ok(reduced.edges.some((e) => e.id === "2-3"));
   assert.deepEqual(
     reduced.open.map((b) => b.path),
-    [[id(3)], [id(3), id(4)]],
+    [[id(3)]],
   );
 });
 test("branches admit visible parents only and bound distances, page sizes and results", async () => {
@@ -116,4 +116,20 @@ test("directed paths retain order, deterministic ties and original transfer evid
   );
   assert.deepEqual(networkDrawing(graph, [a, b], 3), [a, b, c]);
   assert.deepEqual(networkDrawing(graph, [], 2), graph.slice(0, 2));
+});
+
+import { selectionTrail, trailDrawingEdges } from "../apps/web/lib/selectionTrail.ts";
+test("breadcrumbs admit only connected, visible steps from the anchor", () => {
+  const edges = [edge(1,2),edge(2,3),edge(1,4),edge(4,3)];
+  const alternate = [id(1),id(4),id(3)];
+  assert.deepEqual(selectionTrail(id(1),id(3),edges,alternate.join(".")),alternate);
+  assert.deepEqual(selectionTrail(id(1),id(3),edges,[id(1),id(99),id(3)].join(".")),[id(1),id(2),id(3)]);
+  assert.deepEqual(selectionTrail(id(1),id(99),edges,""),[id(1)]);
+});
+
+
+test("the drawing retains the selection trail and a separately traced transfer", () => {
+  const edges = [edge(1,2), edge(1,3), edge(2,4), edge(3,4)];
+  const required = trailDrawingEdges(edges, [id(1),id(3),id(4)], [edges[2]]);
+  assert.deepEqual(networkDrawing(edges, required, 3), [edges[2], edges[1], edges[3]]);
 });

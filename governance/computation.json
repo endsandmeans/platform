@@ -81,6 +81,12 @@
       "rule": "Lay out same-size nodes and each assertion separately using the pinned Dagre directed multigraph and registered spacing. Route each assertion with right-angle turns through its Dagre label slot, reserving separate lines for a transfer amount and evidence label and keeping Dagre's port spread for parallel assertions. Position conveys no ranking."
     },
     {
+      "id": "selection-trail",
+      "version": 1,
+      "owner": "apps/web/lib/selectionTrail.ts",
+      "rule": "Retain a valid displayed anchor-to-selection trail from the URL or choose the first shortest traversal in displayed record order. Navigation may follow either endpoint."
+    },
+    {
       "id": "visible-path",
       "version": 1,
       "owner": "apps/web/lib/networkPath.ts",

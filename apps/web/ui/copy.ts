@@ -3,6 +3,8 @@ import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  explorerTrail: explorerWording.explorerTrail,
+  explorerJump: explorerWording.explorerJump,
   explorerQuestionHeading: explorerWording.explorerQuestionHeading,
   explorerSentQuestion: explorerWording.explorerSentQuestion,
   explorerReceivedQuestion: explorerWording.explorerReceivedQuestion,
@@ -219,7 +221,7 @@ export const copy = {
   networkExplorerDescription:
     "Explore incoming and outgoing connections. Line direction follows each recorded claim.",
   networkExplorerLimits:
-    "The initial view follows up to 8 relationships per step. Expand up to four branches in pages of eight, up to three pages per branch and three degrees from the focus. The view shows up to 50 table rows and 16 graph edges. Solid lines indicate funding. Select a line to inspect its evidence.",
+    "The initial view follows up to 8 relationships per step. Expand up to four branches in pages of eight, up to three pages per branch and two degrees from the focus. The view shows up to 50 table rows and 16 graph edges. Solid lines indicate funding. Select a line to inspect its evidence.",
   officialEventTimelineHeading: "Official event timeline",
   eventTimingLimitation:
     "Dates show timing only. Financial activity alongside an event does not establish that a payment, activity or network caused the event.",

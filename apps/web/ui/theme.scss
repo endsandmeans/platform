@@ -1301,3 +1301,9 @@ li > [data-ui="CitedValue"] {
   [data-slot="explorerLayout"] { display: block; }
   [data-slot="explorerDiagram"] [data-slot="graphCaption"] { display: block; }
 }
+
+[data-slot="explorerBreadcrumbs"] { grid-column: 1 / -1; gap: var(--em-citation-gap); }
+[data-slot="explorerBreadcrumbs"] a + a { padding-inline-start: var(--em-citation-gap); border-inline-start: 1px solid var(--em-rule); }
+[data-ui="RelationshipGraphDrawing"] g[data-muted="true"] rect { fill: var(--em-paper); stroke: var(--em-muted); }
+[data-ui="RelationshipGraphDrawing"] g[data-muted="true"] path { opacity: 0.4; }
+[data-ui="RelationshipGraphDrawing"] g[data-trail="true"] path { stroke: var(--em-path); }

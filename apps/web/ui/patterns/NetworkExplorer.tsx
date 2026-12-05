@@ -21,8 +21,8 @@ export function NetworkEntryQuestions({params}: {params: Params}) {
   );
 }
 
-export function NetworkExplorer({entity, params, graph, detail, placeLabel, openBranches, list}: {
-  entity: Entity; params: Params; graph: ReactNode; detail: ReactNode; placeLabel?: string; openBranches: OpenBranch[]; list: ReactNode;
+export function NetworkExplorer({entity, params, graph, detail, placeLabel, openBranches, list, trail}: {
+  entity: Entity; params: Params; graph: ReactNode; detail: ReactNode; placeLabel?: string; openBranches: OpenBranch[]; list: ReactNode; trail: ReactNode;
 }) {
   const guide = graphDescription(params, entity.name, placeLabel, openBranches);
   const from = date(param(params,"from")), to = date(param(params,"to"));
@@ -30,6 +30,7 @@ export function NetworkExplorer({entity, params, graph, detail, placeLabel, open
   return (
     <section data-ui="NetworkExplorer" {...slot("explorerLayout")} aria-label={copy.networkExplorerHeading}>
       <p {...slot("explorerOrientation")}>{copy.explorerOrientationV1(entity.name, param(params,"traceMode"), networkDepth(params), period)}</p>
+      {trail}
       <div {...slot("explorerDiagram")}>
         <FormCheckInput id="explorer-diagram-toggle" type="checkbox" aria-controls="explorer-diagram" data-control="toggle-network-diagram" />
         <label htmlFor="explorer-diagram-toggle">{copy.explorerDiagramToggle}</label>

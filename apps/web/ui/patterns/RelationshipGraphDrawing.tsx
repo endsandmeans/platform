@@ -1,5 +1,5 @@
 "use client";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Graph } from "@visx/network";
 import { ScaleSVG } from "@visx/responsive";
 import { LinePath, Bar } from "@visx/shape";
@@ -14,12 +14,15 @@ type Point = { x: number; y: number };
 type Destination = { href: string; accessibleName: string };
 export type DrawingNode = Destination &
   Point & {
+    id: string;
     label: string;
     anchor: boolean;
     control: "inspect-network-node" | "open-graph-node";
   };
 export type DrawingLink = Destination & {
   label: string;
+  from: string;
+  to: string;
   amount: string | null;
   labelX: number;
   labelY: number;
@@ -29,9 +32,9 @@ export type DrawingLink = Destination & {
   control: "inspect-network-edge" | "inspect-graph-edge";
 };
 
-function renderNode({ node }: { node: DrawingNode }) {
+function renderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
   return (
-    <g {...(node.anchor ? slot("graphAnchorNode") : undefined)}>
+    <g data-node={node.id} data-muted={node.muted} {...(node.anchor ? slot("graphAnchorNode") : undefined)}>
       <ResearchLink
         control={node.control}
         href={node.href}
@@ -49,21 +52,10 @@ function renderNode({ node }: { node: DrawingNode }) {
   );
 }
 
-export function RelationshipGraphDrawing({
-  nodes,
-  links,
-  width,
-  height,
-}: {
-  nodes: DrawingNode[];
-  links: DrawingLink[];
-  width: number;
-  height: number;
-}) {
-  const marker = useId();
-  function renderLink({ link }: { link: DrawingLink }) {
+
+function renderLink({link}: { link: DrawingLink & {onTrail:boolean; muted:boolean; marker:string} }) {
     return (
-      <g {...slot(link.highlighted ? "networkPathEdge" : "graphEvidenceEdge")}>
+      <g data-trail={link.onTrail} data-muted={link.muted} {...slot(link.highlighted ? "networkPathEdge" : "graphEvidenceEdge")}>
         <ResearchLink
           control={link.control}
           href={link.href}
@@ -74,7 +66,7 @@ export function RelationshipGraphDrawing({
             x={(point) => point.x}
             y={(point) => point.y}
             curve={curveLinear}
-            markerEnd={"url(#" + marker + ")"}
+            markerEnd={"url(#" + link.marker + ")"}
             strokeDasharray={
               link.funding ? undefined : graphLayout.nonfinancialDashes
             }
@@ -102,12 +94,45 @@ export function RelationshipGraphDrawing({
       </g>
     );
   }
+
+export function RelationshipGraphDrawing({
+  selection, trail = [],
+  nodes,
+  links,
+  width,
+  height,
+}: {
+  selection?: string; trail?: string[];
+  nodes: DrawingNode[];
+  links: DrawingLink[];
+  width: number;
+  height: number;
+}) {
+  const marker = useId();
+  const [hovered, setHovered] = useState<string>();
+  const [focused, setFocused] = useState<string>();
+  const active = focused ?? hovered ?? selection;
+  const neighbors = new Set([active]);
+  for (const link of links) {
+    if (link.from === active) neighbors.add(link.to);
+    if (link.to === active) neighbors.add(link.from);
+  }
+  const decoratedNodes = nodes.map(node => ({
+    ...node, muted:Boolean(active && !node.anchor && !neighbors.has(node.id) && !trail.includes(node.id))
+  }));
+  const decoratedLinks = links.map(link => {
+    const onTrail = trail.some((id, i) => i > 0 && ((id === link.to && trail[i-1] === link.from) || (id === link.from && trail[i-1] === link.to)));
+    return {...link, marker, onTrail, muted:Boolean(active && link.from !== active && link.to !== active && !onTrail)};
+  });
+  const nodeId = (target: EventTarget | null) => target instanceof Element ? target.closest("[data-node]")?.getAttribute("data-node") ?? undefined : undefined;
   return (
-    <div data-ui="RelationshipGraphDrawing" data-graph-width={width} {...slot("graphDrawing")}>
+    <div onPointerOver={e => setHovered(nodeId(e.target))} onPointerLeave={() => setHovered(undefined)}
+      onFocus={e => setFocused(nodeId(e.target))} onBlur={e => setFocused(nodeId(e.relatedTarget))}
+      data-ui="RelationshipGraphDrawing" data-graph-width={width} {...slot("graphDrawing")}>
       <ScaleSVG width={width} height={height} {...componentOptions.graphScale}>
         <MarkerArrow id={marker} {...componentOptions.graphArrow} />
         <Graph
-          graph={{ nodes, links }}
+          graph={{ nodes:decoratedNodes, links:decoratedLinks }}
           linkComponent={renderLink}
           nodeComponent={renderNode}
         />

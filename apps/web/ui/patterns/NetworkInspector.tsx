@@ -1,7 +1,7 @@
 "use client";
 import { LastDocumented } from "./LastDocumented";
 import { display } from "../format";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copy } from "../copy";
 import {
   routes,
@@ -14,7 +14,7 @@ import { displayedRecordsCitation, sourceCitation } from "../citations";
 import { type Edge, type Entity, profile } from "../../lib/research";
 import type { Claim } from "../../lib/queries/types";
 import { slot } from "../appearance";
-import { Form, FormSelect, FormLabel, Button } from "../primitives/bootstrap";
+import { Form, FormSelect, FormControl, FormLabel, Button } from "../primitives/bootstrap";
 import {
   BodyText,
   MetricGroup,
@@ -33,6 +33,7 @@ export function NetworkInspector({
   selected,
   entity,
   claim,
+  drawnNames = [],
   totals = [],
   objectives = [],
 }: {
@@ -41,9 +42,11 @@ export function NetworkInspector({
   selected: string;
   entity?: Entity;
   claim?: Claim;
+  drawnNames?: string[];
   totals?: Awaited<ReturnType<typeof getVisibleTransferTotals>>;
   objectives?: StatedObjective[];
 }) {
+  const [search, setSearch] = useState("");
   const region = useRef<HTMLElement>(null);
   const selector = useRef<HTMLSelectElement>(null);
   useEffect(() => {
@@ -62,6 +65,11 @@ export function NetworkInspector({
     names.set(edge.subject, edge.src);
     names.set(edge.object, edge.dst);
   }
+  const needle = search.trim().toLowerCase();
+  const matchingNames = [...names].filter(([id, name]) =>
+    !needle || (drawnNames.includes(id) && name.toLowerCase().includes(needle))
+  );
+  const initialRecord = needle && matchingNames.length ? "entity." + matchingNames[0][0] : selected;
   if (!edges.length && !selected) return null;
   return (
     <section
@@ -79,27 +87,30 @@ export function NetworkInspector({
           {...slot("networkInspectForm")}
         >
           <PreservedFields params={params} names={queryFields} />
+          <FormLabel htmlFor="explorer-jump">{copy.explorerJump}</FormLabel>
+          <FormControl id="explorer-jump" type="search" data-control="search-visible-nodes" value={search}
+            onChange={event => setSearch(event.currentTarget.value)} aria-controls="network-inspector-select" />
           <FormLabel htmlFor="network-inspector-select">
             {copy.inspectNetworkRecordLabel}
           </FormLabel>
           <FormSelect
             ref={selector}
             id="network-inspector-select"
-            key={selected}
+            key={selected + search}
             name="inspect"
             data-control="select-network-record"
-            defaultValue={selected}
+            defaultValue={initialRecord}
           >
             <option value="">{copy.chooseNetworkRecord}</option>
             <optgroup label={copy.inspectNetworkEntities}>
-              {[...names].map(([id, name]) => (
+              {matchingNames.map(([id, name]) => (
                 <option key={id} value={"entity." + id}>
                   {name}
                 </option>
               ))}
             </optgroup>
             <optgroup label={copy.inspectNetworkRelationships}>
-              {edges.map((edge) => (
+              {!needle && edges.map((edge) => (
                 <option key={edge.id} value={"claim." + edge.id}>
                   {copy.networkEdgeLabel(
                     edge.src,

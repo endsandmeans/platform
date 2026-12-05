@@ -71,5 +71,7 @@
   "trace-money-sent": "ui/patterns/NetworkExplorer.tsx",
   "trace-money-received": "ui/patterns/NetworkExplorer.tsx",
   "open-network-guide": "ui/patterns/NetworkExplorer.tsx",
-  "toggle-network-diagram": "ui/patterns/NetworkExplorer.tsx"
+  "toggle-network-diagram": "ui/patterns/NetworkExplorer.tsx",
+  "reopen-explorer-step": "ui/patterns/NetworkTrail.tsx",
+  "search-visible-nodes": "ui/patterns/NetworkInspector.tsx"
 }

@@ -13,5 +13,7 @@
     "all": "Connections around ",
     "step": " step",
     "steps": " steps"
-  }
+  },
+  "explorerTrail": "Path from the anchor",
+  "explorerJump": "Find a name in the diagram"
 }

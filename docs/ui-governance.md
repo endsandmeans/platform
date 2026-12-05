@@ -105,6 +105,6 @@ Give boxes equal borders on all four sides. Use panel and control radius tokens.
 
 Use `StatedPurpose` wherever a record introduces an entity. Use `EntityPurposes` for multiple participants, deduplicated by canonical ID. Read all required IDs in one `getStatedObjectives` batch within the publication snapshot. Keep each source’s original edition entries for its locator links. Display the first reviewed objective as recorded, cite it, and show the additional count. Preserve the distinction between a recorded “Not disclosed” and “Not collected”. A purpose describes what the source records about that entity.
 
-On the explorer the full caption moves to the on-demand reading guide and remains available in print. Native diagram and detail controls support a reader with scripting disabled.
+On the explorer the full caption moves to the on-demand reading guide and remains available in print. Native diagram and detail controls support a reader with scripting disabled. The `NetworkTrail` component owns the breadcrumb links and `selectionTrail` validates their adjacency. `RelationshipGraphDrawing` owns transient pointer and keyboard focus. The table keeps all displayed records while graph marks dim.
 
 Every graph uses the registered two-column toolbar. Counts and their citation stack at left, zoom stays at right, and the key spans both columns. The drawing reserves two lines for a transfer’s amount and evidence, includes both in the accessible name and routes orthogonal connectors outside the label bounds. The geometry owner is `bounded-graph-layout` v3.

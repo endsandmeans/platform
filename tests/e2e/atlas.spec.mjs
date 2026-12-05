@@ -348,7 +348,7 @@ if (demo)
     await page.emulateMedia({ media: "print" });
     await expect(caption).toBeVisible();
     await expect(caption).toContainText("Expanded at Vellquoin Seedworks");
-    await expect(caption).toContainText("up to 3 degrees from the anchor");
+    await expect(caption).toContainText("up to 2 degrees from the anchor");
     await page.emulateMedia({ media: "screen" });
     await expect(table.getByText("member of", { exact: true })).toHaveCount(0);
     await page.locator('[data-control="collapse-network-branch"]').click();
@@ -835,4 +835,30 @@ if (demo) test("explorer directions, selection and table totals work without Jav
     await expect(panel.locator("dt").filter({hasText:/^Received$/}).locator("..")).toContainText("No known amount");
     await expect(panel.locator("dt").filter({hasText:/^Sent$/}).locator("..")).toContainText(/0(?:\.00)? USD/);
   } finally { await context.close(); }
+});
+
+if (demo) test("a saved trail reopens its steps and focus isolates links without changing the selection", async ({page}) => {
+  const base="/network?focus="+id(1)+"&depth=2&category=funds";
+  await page.goto(base);
+  const toggle = page.locator('[data-control="toggle-network-diagram"]');
+  if(await toggle.isVisible()) await toggle.check();
+  const chosen=page.locator('[data-control="inspect-network-node"][aria-label="Orvindle Relay"]');
+  const current=page.url();
+  await chosen.focus();
+  await expect(chosen).toBeFocused();
+  await expect(page.locator('g[data-muted="true"] path').first()).toBeAttached();
+  expect(page.url()).toBe(current);
+  await page.keyboard.press("Enter");
+  const crumb = page.locator('[data-ui="NetworkTrail"] a');
+  await expect(crumb).toHaveCount(2);
+  expect(new URL(page.url()).searchParams.get("trail")).toBe([id(1),id(2)].join("."));
+  await page.reload(); await expect(crumb.last()).toHaveText("Orvindle Relay");
+  await crumb.first().click(); await expect(crumb).toHaveCount(1);
+  const search=page.locator('[data-control="search-visible-nodes"]');
+  await search.fill("Orvindle Relays");
+  const select=page.locator('[data-control="select-network-record"]');
+  await expect(select).toHaveValue("entity."+id(3));
+  await page.locator('[data-control="inspect-selected-network-record"]').click();
+  await expect(page.locator('[data-control="open-inspected-network-entity"]')).toHaveAttribute("href",new RegExp(id(3)));
+  await expect(page.locator('[data-ui="RelationshipTable"] a').first()).toBeVisible();
 });

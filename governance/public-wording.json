@@ -30,7 +30,9 @@
       "explorerDetailHeading",
       "explorerTotalsHeading",
       "explorerUnknownAmounts",
-      "orientationV1"
+      "orientationV1",
+      "explorerTrail",
+      "explorerJump"
     ]
   }
 }

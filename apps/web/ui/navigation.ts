@@ -28,6 +28,7 @@ export const queryFields = [
   "focus",
   "depth",
   "branches",
+  "trail",
   "traceTo",
   "traceMode",
   "after",
@@ -37,7 +38,7 @@ export function queryValue(p: Params, key: string) {
   return typeof value === "string"
     ? value
         .trim()
-        .slice(0, key === "members" ? 4096 : key === "branches" ? 512 : 150)
+        .slice(0, key === "members" ? 4096 : key === "branches" || key === "trail" ? 512 : 150)
     : "";
 }
 export function researchLink(

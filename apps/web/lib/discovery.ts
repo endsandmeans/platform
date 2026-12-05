@@ -1,6 +1,6 @@
 import { metricIdsFor, type MetricId } from "./metrics";
 import { param, type Params } from "./research";
-import { branchLimits } from "./networkBranches";
+export const maximumNetworkDepth = 3;
 
 export const anchorMetrics = metricIdsFor("getRankedNetworkAnchors", "ranking");
 export type AnchorMetric = MetricId;
@@ -18,7 +18,7 @@ export function networkDepth(params: Params) {
   return Math.max(
     1,
     Math.min(
-      branchLimits.distance,
+      maximumNetworkDepth,
       Number.parseInt(param(params, "depth")) || 1,
     ),
   );

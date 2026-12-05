@@ -46,5 +46,6 @@
   "StatedPurpose": "ui/patterns/StatedObjectives.tsx",
   "EntityPurposes": "ui/patterns/StatedObjectives.tsx",
   "NetworkExplorer": "ui/patterns/NetworkExplorer.tsx",
-  "NetworkEntryQuestions": "ui/patterns/NetworkExplorer.tsx"
+  "NetworkEntryQuestions": "ui/patterns/NetworkExplorer.tsx",
+  "NetworkTrail": "ui/patterns/NetworkTrail.tsx"
 }
