@@ -1,5 +1,11 @@
+import { getParticipantDetails } from "../../../lib/queries/getParticipantDetails";
+import { comparisonDay } from "../../../ui/sharedView";
+import { getOrganizationDisclosure } from "../../../lib/queries/getOrganizationDisclosure";
+import { getDisclosureLinks } from "../../../lib/queries/getDisclosureLinks";
 import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
+import { getOrganizationComparison } from "../../../lib/queries/getOrganizationComparison";
+import { getCommitteeReceiptTrace } from "../../../lib/queries/getCommitteeReceiptTrace";
 import { getEntityAttributes } from "../../../lib/queries/getEntityAttributes";
 import { getRecordedOutcomes } from "../../../lib/queries/getRecordedOutcomes";
 import { getBeneficiaryStatements } from "../../../lib/queries/getBeneficiaryStatements";
@@ -36,7 +42,6 @@ async function Page({
     attributes,
     events,
     beneficiaries,
-    objectives,
     edges,
     identifiers,
     sources,
@@ -45,7 +50,6 @@ async function Page({
     getEntityAttributes("entity", id),
     getRecordedOutcomes("entity", id),
     getBeneficiaryStatements("entity", id),
-    getStatedObjectives("entity", id),
     getEntityRelationships(id),
     getEntityIdentifiers(id),
     getEntitySources(id),
@@ -53,8 +57,19 @@ async function Page({
       ? getEntityTransferTotals(id)
       : Promise.resolve([]),
   ]);
+  const shared = await searchParams;
+  const day = comparisonDay(shared);
+  const history = e.kind === "organization" ? await getOrganizationDisclosure(id,day) : [];
+  const disclosureLinks = history.length ? await getDisclosureLinks(id) : [];
+  const comparison = e.kind === "organization" ? await getOrganizationComparison([id]) : [];
+  const participants = comparison.some(row=>row.org_class==="committee") ? await getParticipantDetails([id]) : undefined;
+  const receiptTrace = comparison.some(row=>row.org_class==="committee") ? await getCommitteeReceiptTrace([id]) : [];
+  const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
     <RecordProfile
+      participants={participants} disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}
+      comparison={comparison} receiptTrace={receiptTrace}
+      graphParams={await searchParams}
       attributes={attributes}
       events={events}
       beneficiaries={beneficiaries}

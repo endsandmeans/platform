@@ -12,6 +12,7 @@ from uuid import NAMESPACE_URL, uuid5
 import zipfile
 
 from scripts.db import writer, ROOT
+from ingestion.publication_time import stamp_new_official_facts
 from ingestion.reconciliation import ParsedRows, mismatched_controls, publisher_row_count, require_matched_controls
 from ingestion.staging import copy_batch
 from ingestion.source_terms import require
@@ -107,6 +108,7 @@ def ingest(source, file, db=None):
             "SELECT core.reconcile_official_import(%s,%s,%s,%s,%s,%s,%s)",
             (source, digest, SAMPLE_RULE, digest, file_count, parsed.count, len(selected)),
         )
+        stamp_new_official_facts(connection)
         failures = mismatched_controls(connection, source, digest)
     require_matched_controls(failures)
     return len(selected), count

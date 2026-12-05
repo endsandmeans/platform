@@ -27,7 +27,8 @@ class Suppression(unittest.TestCase):
           SET LOCAL ROLE em_demo_reader;
           SELECT count(*) FROM api.source WHERE source_key='ledger';
           SELECT count(*) FROM api.suppression_notice WHERE target_kind='source';
-          SELECT count(*) FROM api.transfer;
+          SELECT count(*) FROM api.transfer WHERE namespace='fixture';
+          SELECT count(*) FROM api.transfer_diagram_entry WHERE source_id='{uid(18200)}';
           RESET ROLE;
           {decision('source',uid(102),'release')}
           {decision('source',uid(103))}
@@ -38,7 +39,23 @@ class Suppression(unittest.TestCase):
           SET LOCAL ROLE em_reader;
           SELECT count(*) FROM api.suppression_notice;
           ROLLBACK;""", self.db)
-        self.assertEqual(result.stdout.strip().splitlines(), ["0","2","0","2","0","0","0"])
+        self.assertEqual(result.stdout.strip().splitlines(), ["0","2","0","4","2","0","0","0"])
+
+    def test_diagram_entries_follow_filing_withdrawal_and_reader_scope(self):
+        result = psql(f"""BEGIN;
+          SET LOCAL ROLE em_reader;
+          SELECT count(*) FROM api.transfer_diagram_entry WHERE source_id='{uid(18200)}';
+          RESET ROLE;
+          {decision('source',uid(18200))}
+          SET LOCAL ROLE em_demo_reader;
+          SELECT count(*) FROM api.transfer_diagram_entry WHERE source_id='{uid(18200)}';
+          SELECT count(*) FROM api.transfer WHERE namespace='fixture';
+          RESET ROLE;
+          {decision('source',uid(18200),'release')}
+          SET LOCAL ROLE em_demo_reader;
+          SELECT count(*) FROM api.transfer_diagram_entry WHERE source_id='{uid(18200)}';
+          ROLLBACK;""", self.db)
+        self.assertEqual(result.stdout.strip().splitlines(), ["0", "0", "5", "4"])
 
     def test_attribute_family_hides_current_and_historical_names(self):
         attr = psql(f"""SET ROLE em_demo_reader; SELECT id FROM api.entity_attribute

@@ -1,5 +1,84 @@
 # Working application plan
 
+## Explorer and disclosure
+
+[Addendum 4](addenda/004-explorer-and-disclosure.md) governs this sequence. The starting branch was `design/civic-ledger-redesign` at `3611832`. The supplied JSON, renderer, Make target and amended standing instructions were present in the working tree. The initial spec and private companion check passed. Use the existing synthetic reader and validate each checkpoint before committing it.
+
+| Checkpoint | State | Acceptance |
+| --- | --- | --- |
+| 4.1 Explorer layout | Verified on the synthetic reader | URL selection, two entry questions, responsive panel, no-script and print parity |
+| 4.2 Focus and trail | Verified on the synthetic reader | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
+| 4.3 Diagram content | Verified on the synthetic reader | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
+| 4.4 Comparable attributes | Verified on the synthetic reader | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
+| 4.5 Disclosure timing | Verified on the synthetic reader | Chosen-day replay, filing and publication timestamps, corrections and coverage |
+| 4.6 Infrastructure and contributor counts | Verified on the synthetic reader | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
+| 4.7 Mechanism labels | Pending | Registered thresholds, boundary cases, equivalent treatment and explainers |
+| 4.8 Watch feeds | Pending | Edition caching, canonical filters, conditional requests, rate limits and route budgets |
+| 4.9 Acceptance fixtures | Pending | Paired synthetic structures and documented private acceptance procedure |
+
+The specification foundation passed `make test-spec` and `make DB=native test`, including 57 Python checks and all 152 production browser cases. The new isolated Git fixture exercises malformed notes, stale rendering, documentation-only changes and a site commit following an earlier specification edit.
+
+### Explorer layout verification
+
+The before-and-after changes to the explorer are recorded against spec node `s13`. Choose a direction, open an organization, reload its selection and follow its source or profile. On the synthetic reader, Orvindle Relay received USD 105.25 and sent USD 100.00 among the displayed records. An organization with one undisclosed receipt and no outgoing record showed “No known amount USD” received and “0 USD” sent. The inspector distinguishes these two cases with a separate undisclosed count.
+
+`make DB=native test` passed with 36 official, 116 synthetic and four unavailable-reader production browser cases. After the final totals and layout adjustments, `npm run check:ui`, `make test-spec`, `npm run build` and 20 focused production browser checks passed. A separate axe and layout check at 390 and 1440 pixels in light and dark modes found zero violations and no page overflow. The no-JavaScript case also checked the print caption. The cross-type attribute strip and payer comparison are scheduled for 4.4.
+
+### Focus and trail verification
+
+The explorer reconstructs the breadcrumb from visible relationships and preserves its records in the bounded drawing alongside any separate directed transfer trace. Opening a breadcrumb restores that organization. Keyboard and pointer focus dim other links without changing the URL or removing table records. Additional branches stop two steps from the original anchor. Readers may still request the existing three-step initial view and directed trace.
+
+For spec node `s13`, the new tests cover a valid alternate path, disconnected or missing steps, limited drawing capacity, keyboard isolation, reopening a saved path and jumping to a drawn name. The 20 focused production-browser cases passed in four configurations. The full suite ran 25 UI tests, 57 Python tests and 160 production browser cases across the official, synthetic and unavailable readers.
+
+### Diagram verification
+
+The synthetic diagram filing contains two USD items from the same payer (999 and 1), a separate EUR payment and a receipt whose payer and EUR amount are explicitly undisclosed. The smaller-transfers row opens the 1 USD filing line. Its reported purpose and support indicator stay with that line. Home, profiles and the network use the same transfer marks. Network share links and exports carry the edition, comparison day, distribution scope and method version.
+
+The first withdrawal test assumed the old ledger supplied all transfers. With the independent filing present, the test now checks the exact surviving four assertion IDs and that withdrawing the independent filing also removes its quoted fields. Keyboard-accessible node names and descriptions are separate, and the visible amount label has a registered pointer target. On the bounded official sample, direct query measurement for 12 record IDs with `EXPLAIN (ANALYZE, FORMAT JSON)` took 13.01 seconds before and 1.02 seconds after using the admitted transfer set once and looking up the original filing by its primary key. This measurement does not establish million-transfer performance.
+
+The full `make DB=native test` passed 58 Python tests, 25 UI tests and 164 production browser cases (36 official, 124 synthetic and four unavailable). The browser test measured the three actual SVG stroke widths, checked the separate hollow dashed line, and opened the source-specific purpose from the small transfer on both viewport sizes and themes. The final build also passed the four focused cases with the explicitly undisclosed payer label.
+
+### Organization comparison verification
+
+At spec nodes `s13` and `s14`, the organization strip reuses source citations and original-currency transfer evidence across profile, search and both sides of a selected relationship. A reader can sort one filed attribute across the recorded type and jurisdiction. The trace follows receipts only. Unknown and inapplicable values are separate. Disclosure replay, infrastructure counts and feed rendering use this strip at their respective later checkpoints.
+
+In a five-member USD population the third value placed at 60%, with discrete distribution points of 1, 2, 3, 4 and 5. Filtering the period removed ineligible transactions. In a nine-payer test, eight displayed payers each retained their 11.1111% share of all nine receipts. Three PostgreSQL regression tests passed. The immutable v1 attribute definition remains available. Version 2 adds the ordered search query as a method owner. For the three first eligible IDs of the bounded official sample, the comparison read returned five rows in 2.52 s, with 29 transfers and 108 organizations visible.
+
+The complete `make DB=native test` passed 25 UI tests, 61 Python tests, both HTTP reader flows and 168 production browser cases (36 official, 128 synthetic and four unavailable). Four additional production cases followed the formation-date sort and source links.
+
+### Disclosure timing verification
+
+Open Mavreno Index, choose May 6, 2025 and compare the two columns. The chosen-day record has USD 1,000 of spending, the May 12 reporting deadline and no eligible funding receipt. The current record includes the receipt filed May 13 and first released May 15. May 14 still excludes it. The explicit filing reference links to the earlier spending line. The UTC cutoff, original filing locator and two clocks are shown with the facts.
+
+The PostgreSQL tests exercise separate filing and release days, month precision, absent release history, current withdrawal and an amendment that changes a 15 GBP historical item to 18 GBP on its release day. An initial official-sample query exceeded 10 seconds because the planner revisited the typed filing views within the clock join. Materializing the eligible records once reduced the measured read to 2.67 seconds for the sampled profile. The citation clock read took 0.91 seconds. This measurement covers the bounded sample. The first full run detected migration 066 changing while its disposable test database was active. On the final migration, a new isolated PostgreSQL cluster passed all five focused checks, including deliberate checksum drift, import rollback, immutable clocks on replay, amendment history and current withdrawal.
+
+The hosted 4.4 run was cancelled 15m16s into a job with a 15-minute ceiling. Its 128 synthetic browser cases had passed. The verification job now allows 25 minutes with the same assertions, database statement limits and route budgets. The [hosted 4.5 job](https://github.com/endsandmeans/platform/actions/runs/47548816755) passed in 16m17s. At 4.5 the filing locator also appears in the optional clock table. The ledger regression now checks the visible citation definition.
+
+The final `make DB=native test` passed 64 Python tests, 25 UI tests, both HTTP reader flows, withdrawal and reconciliation flows, and 172 production browser cases (36 official, 132 synthetic, four unavailable). The chosen-day and source-locator paths also passed four focused cases each.
+
+### Filing participant verification
+
+At spec nodes `s13`, `s14` and `s20`, the synthetic intake groups exact normalized contributor name, ZIP and employer inside one key version. The private key and original matching fields stay outside SQL. The CLI checks each line against its immutable minimized source and rejects a changed replay. Namespace-qualified organization matching requires the publisher's organization type. The existing official connectors keep their source-specific allowlists.
+
+Open the comparison between Mavreno Index and Velmora Register. Both report the same treasurer, address, bank and two payee roles. The custodian serves one committee. Both report two common contributor groups. Their amounts are 50 and 15 USD at the first committee, and 75 and 25 USD at the second. Each committee has 100 USD in total itemized contributions. Select the first 50 USD total to inspect both its 30 and 20 USD filing lines. The source also shows the four organization identifiers with their own numbered locators.
+
+Four database and CLI tests passed on a disposable database. A newer withheld filing also removed both kinds of earlier locator. A generated private name, employer, address and secret were absent from its data-only dump and from successful and rejected CLI output. Tests cover normalization, key separation, exact replay, withdrawal, an out-of-period query and active-reader isolation. Eight focused production browser cases passed across both widths and themes. The full suite initially caught an older isolation assertion that assumed no synthetic identifiers existed. Its replacement checks the active dataset and excludes both imported official identifiers explicitly. A separate production HTTP test inserted fresh private canaries, opened the profile, followed its filing locator and downloaded the synthetic network. The HTTP responses, export and running server log contained none of the private fields, code digests or test key. For three organizations on the bounded official reader, the identifier lookup took 0.176 s. The infrastructure query returned no rows in 0.229 s, and the comparison returned five rows in 2.122 s.
+
+The full `make DB=native test` passed 67 Python tests, 25 UI tests and 176 production browser cases (36 official, 136 synthetic and four unavailable), including the new privacy HTTP flow. The additional superseding-filing test passed in the separate four-test participant run. Official imports stayed within their existing sample.
+
+### Audit of completed work
+
+| Component | Conflict or missing evidence | Revision |
+| --- | --- | --- |
+| Network page and inspector | Traced chain precedes graph; controls live in separate cards | 4.1 consolidated the controls beside the diagram and retained inspection URLs and the accessible table. |
+| Graph drawing | Amount labels exist; a funding category uses one stroke width | 4.3 retains the printed amount, uses per-currency width steps and distinguishes an undisclosed amount with a hollow dashed line. |
+| Privacy policy and intake allowlists | Existing transfer imports discard private fields | Keep official import gated. Exercise keyed synthetic intake and inspect every sink at 4.6. |
+| Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | Extend fixtures with each feature and verify balanced cases at 4.9. |
+| Election rule | An unconditional alert ban conflicts with reader subscriptions | Amend the Addendum 3 reference, election scope decision and roadmap. Keep site-chosen emphasis prohibited. |
+| Volume fixture | Existing budgets cover four research routes | Add a budget for each new route, including each feed, before marking it complete. |
+
+**Raised in advance.** At 4.5, existing source retrieval and claim-review timestamps establish those events only. Before presenting historical comparisons, establish first site publication from a publication event, preserve the original filing precision and report unknown history explicitly. Exercise a late filing, amendment, delayed site publication and current withdrawal on separate dates. Before publishing an edition cache, exercise withdrawal and suppression against cached content. Before enabling keyed ingestion, define how a changed key affects comparability across editions.
+
 ## Addendum 3 public layer
 
 Addenda 1 and 2 were present. The working tree was clean and incremental F2 was paused at checkpoint 1. The four publication decisions are recorded in [first user](decisions/first-user.md), [motive and cause](decisions/entity-motive-and-cause.md), [focus comparison](decisions/published-focus-comparison.md) and [race scope](decisions/race-as-scope.md). Work on the public layer uses synthetic records. Incremental F2 remains required before larger real imports.
@@ -381,7 +460,7 @@ At the first delivery, verification used HTTP and database checks. The governanc
 
 ## UI governance checkpoint
 
-The [civic ledger inventory and verification](review/2026-12-04-civic-ledger.md) tracks the cross-route design system, the governance gate and the production browser matrix.
+The [civic ledger inventory and verification](review/2026-12-04-civic-ledger.md) tracks the cross-route design system, the governance gate and the production browser matrix. The [entity introduction and graph label review](review/2026-12-04-stated-objective-design.md) records the completed checkpoint for batched objectives, edition-specific citations and graph layout v3. All 152 production browser cases passed. The four-width review covered 120 route and theme combinations with zero axe violations.
 
 1. Inventory the routes, duplicate controls and rendering dependencies. Preserve GET form fields, stable URLs, evidence links, responsive layouts, both color modes and no-JavaScript reading.
 2. Wire the application to named page templates, reusable research patterns, maintained control and graph libraries, and one theme. Give rendered controls stable inspection pointers and document their owners.

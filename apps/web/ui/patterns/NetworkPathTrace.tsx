@@ -1,3 +1,6 @@
+import { OfficialName } from "../primitives/OfficialName";
+import { StatedPurpose } from "./StatedObjectives";
+import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import { PublicChainSummary } from "./PublicChainSummary";
 import { demo } from "../../lib/dataset";
 import { LastDocumented } from "./LastDocumented";
@@ -39,6 +42,7 @@ export function NetworkPathTrace({
   target,
   mode,
   path,
+  objectives,
   featured = false,
 }: {
   params: Params;
@@ -47,6 +51,7 @@ export function NetworkPathTrace({
   target: string;
   mode: TraceMode | null;
   path: Edge[];
+  objectives: StatedObjective[];
   featured?: boolean;
 }) {
   const entities = new Map<string, string>();
@@ -86,7 +91,7 @@ export function NetworkPathTrace({
         <option value="">{copy.chooseNetworkRecord}</option>
         {[...entities].map(([id, name]) => (
           <option value={id} key={id}>
-            {name}
+            <OfficialName entity={id} name={name} plain/>
           </option>
         ))}
       </FormSelect>
@@ -126,7 +131,7 @@ export function NetworkPathTrace({
                 {ordered.map((e, i) => (
                   <ListGroupItem as="li" key={e.id} {...slot("pathStep")}>
                     {(i === 0 || !chained) && (
-                      <span {...slot("pathNode")}>{e.src}</span>
+                      <span {...slot("pathNode")}><OfficialName entity={e.subject} name={e.src}/><StatedPurpose records={objectives} entity={e.subject} /></span>
                     )}
                     <span {...slot("pathEdge")}>
                       <ResearchLink
@@ -160,7 +165,7 @@ export function NetworkPathTrace({
                         </span>
                       )}
                     </span>
-                    <span {...slot("pathNode")}>{e.dst}</span>
+                    <span {...slot("pathNode")}><OfficialName entity={e.object} name={e.dst}/><StatedPurpose records={objectives} entity={e.object} /></span>
                   </ListGroupItem>
                 ))}
               </ListGroup>

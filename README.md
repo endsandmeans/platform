@@ -19,6 +19,8 @@ To read a synthetic chain now, open the [two-transfer demonstration](http://127.
 
 For the working evidence-layer demonstration, open <http://127.0.0.1:3000>. Choose a ranked network, change its metric or depth, then follow its financial total to the contributing records. Source-declared campaigns are available through search and the entity directory. Search for “Orvindle Reading Room” to follow a historical name to its source field. Search the demonstration for “tidal archive” to open a verbatim objective and its source entry. Geographic filters display a reference code and keep the place ID in shared links. The Orvindle Relay demonstration profile has a dated official event timeline and a separately attributed beneficiary statement. Every demonstration page is labeled synthetic. Use **Share this view** or copy the address to preserve the filters, comparison day and data edition. An unavailable edition offers a link to the available one. Stop the server with Ctrl-C.
 
+In demonstration mode, open the [shared filing comparison](http://127.0.0.1:3000/network?focus=00000000-0000-0000-0000-000000004651&inspect=claim.00000000-0000-0000-0000-0000000046b5). Select a contributor amount and follow its source to the numbered filing line. The two committees share two contributor groups. The percentage uses the full itemized contributions to each committee in that currency.
+
 Each ranking, calculated figure and ordered record list links to its method. Use `npm run ui:where -- metric.gross_known` to locate a metric definition and its calculation owners.
 
 Use `npm run ui:where -- claim-template.relationship.funds` to locate the wording shared by search, evidence and the synthetic export.
@@ -56,7 +58,11 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 
 ## Project records
 
-* [UI ownership and change map](docs/ui-governance.md) · [Design system](docs/ui-governance.md#design-system) · `npm run ui:where -- filter-geographic-role` locates a named control.
+Open a transfer in the explorer to compare the payer and recipient in the same rows. Select a cited attribute to sort comparable organizations by that one field. On an organization profile, choose a day under **What was on file** to compare its dated filings with the current record.
+
+The [explorer and disclosure checkpoints](docs/implementation-plan.md#explorer-and-disclosure) track Addendum 4. Edit the [specification data](docs/spec.json), then run `node scripts/spec.mjs render` and `make test-spec`.
+
+* [UI ownership and change map](docs/ui-governance.md) · [Design system](docs/ui-governance.md#design-system) · [Entity introductions and graph labels](docs/review/2026-12-04-stated-objective-design.md) · `npm run ui:where -- filter-geographic-role` locates a named control.
 * [Implementation plan and checkpoint evidence](docs/implementation-plan.md) · [December 4 addenda review](docs/addenda-review-2026-12-04.md)
 * [Roadmap and limitations](ROADMAP.md)
 * [Architecture and local recovery](docs/architecture.md) · [Stack decision](docs/decisions/2026-12-03-local-research-stack.md)
@@ -65,7 +71,7 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 
 The software is licensed under [AGPL-3.0](LICENSE). Source data retains its own conditions.
 
-In the network explorer, select a node or relationship in the drawing or use **Inspect this network**. The selection URL retains the filters and depth. Open its source or full record, or close inspection to return to the selector.
+In the network explorer, choose **Where did the money go?** or **Who funded this?**. Select an organization or transfer in the diagram or the detail panel. The selection URL keeps the filters and depth. The panel links to evidence and shows amounts sent and received among the displayed records, separately by currency. On a narrow screen, the records appear before the optional diagram. Reopen any breadcrumb to return to that organization, or find a name currently drawn using the detail panel. Open a smaller-transfers row to see each filing line and amount, or draw those lines individually.
 
 To expand a single branch, inspect an entity and choose **Expand this entity’s connections**. The branch list lets you load another page or collapse the branch. Reloading the URL restores admitted branches under the same reader and filters.
 

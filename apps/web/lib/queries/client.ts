@@ -29,14 +29,26 @@ async function checkReader() {
     throw new Error("A matching dedicated read-only login is required");
 }
 
-type Snapshot = { connection: PoolClient; pending: Promise<unknown> };
+// Collect entity keys only in this request's repeatable-read snapshot. Discard
+// them when the response ends; there is no client or watch history.
+const entityFields = new Set(["id","entity_id","subject","object","payer","payee","organization_id","committee","committee_id","participant","beneficiary_id","from_id","anchor","origin","survivor"]);
+function collectEntityIds(items: unknown, ids:Set<string>) {
+  if (Array.isArray(items)) { for (const item of items) collectEntityIds(item,ids); return; }
+  if (!items || typeof items !== "object" || items instanceof Date) return;
+  for (const [key,value] of Object.entries(items)) {
+    if (typeof value==="string" && entityFields.has(key) && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)) ids.add(value);
+    else if (typeof value==="object") collectEntityIds(value,ids);
+  }
+}
+export const pageEntityIds=()=>Array.from(snapshots.getStore()?.entityIds ?? []);
+type Snapshot = { entityIds:Set<string>; connection: PoolClient; pending: Promise<unknown> };
 const snapshots = new AsyncLocalStorage<Snapshot>();
 
 export async function inSnapshot<T>(work: () => Promise<T>, day?: string): Promise<T> {
   if (snapshots.getStore()) return work();
   await validate();
   const connection = await pool.connect();
-  const snapshot: Snapshot = { connection, pending: Promise.resolve() };
+  const snapshot: Snapshot = { entityIds:new Set(), connection, pending: Promise.resolve() };
   try {
     await connection.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
     if (day) await connection.query("SELECT set_config('endsandmeans.documentation_day', $1, true)", [day]);
@@ -69,7 +81,9 @@ export async function rows<T extends QueryResultRow>(
       snapshot.connection.query<T>(sql, params),
     );
     snapshot.pending = result;
-    return (await result).rows;
+    const records=(await result).rows;
+    collectEntityIds(records,snapshot.entityIds);
+    return records;
   }
   await validate();
   return (await pool.query<T>(sql, params)).rows;

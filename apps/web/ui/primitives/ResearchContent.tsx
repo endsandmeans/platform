@@ -152,6 +152,7 @@ export type ListEntry = {
   description?: ReactNode;
   // A ranked score drawn relative to the first entry. The description states the value.
   measure?: { value: number; max: number };
+  detail?: ReactNode;
   label?: ReactNode;
   href?: string;
 };
@@ -197,16 +198,21 @@ export function RecordList({
             key={e.id}
           >
             {e.label && <small {...slot("recordLabel")}>{e.label}</small>}
-            {e.href && control ? (
-              <ResearchLink href={e.href} control={control}>
-                {e.title}
-              </ResearchLink>
-            ) : (
-              e.title
-            )}
-            {e.titleCitation !== undefined && (
-              <CitedValue value={null} citation={e.titleCitation} markerOnly />
-            )}
+            <span {...slot("recordTitleRow")}>
+              {e.href && control ? (
+                <ResearchLink href={e.href} control={control}>
+                  {e.title}
+                </ResearchLink>
+              ) : (
+                e.title
+              )}
+              {e.titleCitation !== undefined && (
+                <CitedValue value={null} citation={e.titleCitation} markerOnly />
+              )}
+              {!shared && !e.titleCitation && !e.description && (
+                <CitedValue value={null} citation={e.citation} markerOnly />
+              )}
+            </span>
             {e.description && (
               <div {...slot("recordDescription")}>{e.description}</div>
             )}
@@ -218,9 +224,10 @@ export function RecordList({
                 max={e.measure.max}
               />
             )}
-            {!shared && (
+            {!shared && (e.titleCitation || e.description) && (
               <CitedValue value={null} citation={e.citation} markerOnly />
             )}
+            {e.detail && <div {...slot("recordDetail")}>{e.detail}</div>}
           </Item>
         ))}
       </List>

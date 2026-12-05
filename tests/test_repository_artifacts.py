@@ -20,6 +20,7 @@ class RepositoryArtifacts(unittest.TestCase):
             ("docs/raw/filing.md", b"example", "private"),
             ("extra/rows.json", b"[]", "unregistered"),
             ("package-lock.json", b"[]", "unrecognized"),
+            ("docs/spec.json", b"[]", "unrecognized"),
             ("governance/computation.json", b"{}", "above"),
         ]
         for path, content, reason in cases:

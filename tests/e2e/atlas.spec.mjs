@@ -54,6 +54,29 @@ for (const path of paths)
     const response = await page.goto(path);
     expect(response.status()).toBe(path.endsWith("/unavailable") ? 404 : 200);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    if (path === "/") {
+      const contrast = await page.locator('[data-slot="masthead"] input[type="search"]').evaluate(input => {
+        // Rasterize the translucent field before comparing its placeholder to the background.
+        const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+        const luminance = () => {
+          const channels = Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3).map(value => {
+            const normalized = value / 255;
+            return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+          });
+          return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
+        };
+        for (const element of [input.closest("header"), input]) {
+          context.fillStyle = getComputedStyle(element).backgroundColor;
+          context.fillRect(0, 0, 1, 1);
+        }
+        const background = luminance();
+        context.fillStyle = getComputedStyle(input, "::placeholder").color;
+        context.fillRect(0, 0, 1, 1);
+        const foreground = luminance();
+        return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+      });
+      expect(contrast).toBeGreaterThanOrEqual(4.5);
+    }
     const audit = await new AxeBuilder({ page }).analyze();
     expect(
       audit.violations.map((v) => ({
@@ -99,6 +122,8 @@ if (demo)
     await control("apply-relationship-filters").focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/category=funds/);
+    const diagramToggle = control("toggle-network-diagram");
+    if (await diagramToggle.isVisible()) await diagramToggle.check();
     await control("zoom-network-in").focus();
     await page.keyboard.press("Space");
     await expect(control("zoom-network-out")).toBeEnabled();
@@ -251,6 +276,8 @@ if (demo)
   }) => {
     const base = "/network?focus=" + id(2) + "&depth=2&category=funds";
     await page.goto(base);
+    const toggle = page.locator('[data-control="toggle-network-diagram"]');
+    if (await toggle.isVisible()) await toggle.check();
     const edge = page.locator('[data-control="inspect-network-edge"]').first();
     const destination = await edge.getAttribute("href");
     await edge.focus();
@@ -261,7 +288,7 @@ if (demo)
       panel.getByRole("link", { name: "Open full evidence record" }),
     ).toBeVisible();
     await expect(
-      panel.locator('[data-control="inspect-value-source"]'),
+      panel.locator('[data-ui="RecordFields"] [data-control="inspect-value-source"]'),
     ).toHaveCount(1);
     expect(
       (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
@@ -321,7 +348,7 @@ if (demo)
     await page.emulateMedia({ media: "print" });
     await expect(caption).toBeVisible();
     await expect(caption).toContainText("Expanded at Vellquoin Seedworks");
-    await expect(caption).toContainText("up to 3 degrees from the anchor");
+    await expect(caption).toContainText("up to 2 degrees from the anchor");
     await page.emulateMedia({ media: "screen" });
     await expect(table.getByText("member of", { exact: true })).toHaveCount(0);
     await page.locator('[data-control="collapse-network-branch"]').click();
@@ -356,11 +383,26 @@ if (demo)
     const drawing = page.locator('[data-ui="RelationshipGraph"]');
     await expect(drawing.locator("g.network-path-edge")).toHaveCount(2);
     await expect(
-      trace.locator('[data-control="inspect-value-source"]'),
+      trace.locator('[data-slot="pathEdgeMeta"] [data-control="inspect-value-source"]'),
     ).toHaveCount(2);
     expect(
       (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
     ).toEqual([]);
+    await expect(trace.locator('[data-slot="pathNode"] [data-ui="StatedPurpose"]')).toHaveCount(3);
+    const collisions = await drawing.locator(".visx-network-link").evaluateAll(groups => {
+      const labels = groups.flatMap(group => [...group.querySelectorAll("text")].map(text => text.getBBox()));
+      return groups.flatMap(group => {
+        const path = group.querySelector("path").getAttribute("d");
+        const points = [...path.matchAll(/[ML]([-\d.]+),([-\d.]+)/g)].map(match => match.slice(1).map(Number));
+        return points.slice(1).filter(([x, y], index) => {
+          const [lastX, lastY] = points[index];
+          return labels.some(box =>
+            Math.min(x, lastX) < box.x + box.width && Math.max(x, lastX) > box.x &&
+            Math.min(y, lastY) < box.y + box.height && Math.max(y, lastY) > box.y);
+        });
+      });
+    });
+    expect(collisions).toEqual([]);
     await steps.first().click();
     await expect(
       page
@@ -422,6 +464,9 @@ if (!unavailable)
     const data = await response.json();
     expect(data.dataset).toBe(demo ? "synthetic" : "public_record");
     expect(data.schema_version).toBe(1);
+    expect(data.methodology.transfer_diagram.version).toBe("1");
+    expect(new URL(data.view.href,"http://example.invalid").searchParams.get("attribute_scope")).toBe(data.methodology.organization_attributes.distribution_scope);
+    expect(new URL(data.view.href,"http://example.invalid").searchParams.get("distribution_scope")).toBe(data.methodology.transfer_diagram.distribution_scope);
     expect(data.view.partial).toBe(true);
     expect(data.methodology.version).toBe("1");
     const order = data.methodology.ordering.find(entry => entry.metric === "export_order");
@@ -536,7 +581,7 @@ if (demo)
     await expect(detail).toContainText("2025-04-01");
     await expect(detail).toContainText("G1");
     await detail.locator('[data-control="inspect-value-source"]').click();
-    await expect(page.getByText("Line 202", { exact: true })).toBeVisible();
+    await expect(page.getByRole("definition").filter({hasText: /^Line 202$/})).toBeVisible();
     await page.goto("/entity/" + id(4));
     await received
       .locator('[data-control="inspect-calculation-records"]')
@@ -634,6 +679,9 @@ if (demo)
     page,
   }) => {
     await page.goto("/search?q=tidal%20archive");
+    await expect(page.locator('[data-slot="recordDetail"] [data-ui="StatedPurpose"]')).toContainText(
+      "We maintain the fictional tidal archive in its original order."
+    );
     const result = page.locator('[data-control="open-search-result"]');
     await expect(result).toHaveCount(1);
     await result.click();
@@ -758,4 +806,163 @@ if (!unavailable) test("shared context stays visible in print and neutral in pre
     await expect(page.locator('[data-slot="graphCaption"]')).not.toContainText("All documented relationships");
     await expect(page.locator('[data-control="inspect-graph-edge"][aria-label*="reported"]').first()).toBeVisible();
   }
+});
+
+if (demo) test("explorer directions, selection and table totals work without JavaScript", async ({ browser, baseURL }, testInfo) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled:false, viewport:testInfo.project.use.viewport, colorScheme:testInfo.project.use.colorScheme });
+  try {
+    const page = await context.newPage();
+    await page.goto("/network?focus=" + id(2) + "&depth=2");
+    await page.getByRole("link", {name:"Who funded this?"}).click();
+    expect(new URL(page.url()).searchParams.get("traceMode")).toBe("incoming-transfers");
+    await expect(page.locator('[data-slot="explorerOrientation"]')).toContainText("Trace money received by Orvindle Relay");
+    const toggle = page.locator('[data-control="toggle-network-diagram"]');
+    if (await toggle.isVisible()) {
+      await expect(page.locator("#explorer-diagram")).toBeHidden();
+      await toggle.check();
+    }
+    await page.getByRole("link", {name:"Orvindle Relay",exact:true}).and(page.locator('[data-control="inspect-network-node"]')).click();
+    await page.reload();
+    const panel = page.locator('[data-slot="explorerDetails"]');
+    await expect(panel.getByText("Transfers in this view · USD")).toBeVisible();
+    await expect(panel.locator("dt").filter({hasText:/^Received$/}).locator("..")).toContainText("105.25 USD");
+    await expect(panel.locator("dt").filter({hasText:/^Sent$/}).locator("..")).toContainText("100.00 USD");
+    const table = page.locator('[data-ui="RelationshipTable"]');
+    const rows = await table.locator("tbody tr").allTextContents();
+    expect(rows.some(row => row.includes("100.00 USD") && row.includes("Orvindle Relay"))).toBe(true);
+    await expect(panel.getByRole("link",{name:"Open full profile"})).toHaveAttribute("href",new RegExp(id(2)));
+    await page.emulateMedia({media:"print"});
+    await expect(page.locator('[data-slot="graphCaption"]')).toBeVisible();
+    await page.emulateMedia({media:"screen"});
+    await page.goto("/network?focus=" + id(1) + "&depth=2&category=funds&inspect=entity." + id(4));
+    await expect(panel.locator("dt").filter({hasText:/^Received$/}).locator("..")).toContainText("No known amount");
+    await expect(panel.locator("dt").filter({hasText:/^Sent$/}).locator("..")).toContainText(/0(?:\.00)? USD/);
+  } finally { await context.close(); }
+});
+
+if (demo) test("a saved trail reopens its steps and focus isolates links without changing the selection", async ({page}) => {
+  const base="/network?focus="+id(1)+"&depth=2&category=funds";
+  await page.goto(base);
+  const toggle = page.locator('[data-control="toggle-network-diagram"]');
+  if(await toggle.isVisible()) await toggle.check();
+  const chosen=page.locator('[data-control="inspect-network-node"][aria-label="Orvindle Relay"]');
+  const current=page.url();
+  await chosen.focus();
+  await expect(chosen).toBeFocused();
+  await expect(page.locator('g[data-muted="true"] path').first()).toBeAttached();
+  expect(page.url()).toBe(current);
+  await page.keyboard.press("Enter");
+  const crumb = page.locator('[data-ui="NetworkTrail"] a');
+  await expect(crumb).toHaveCount(2);
+  expect(new URL(page.url()).searchParams.get("trail")).toBe([id(1),id(2)].join("."));
+  await page.reload(); await expect(crumb.last()).toHaveText("Orvindle Relay");
+  await crumb.first().click(); await expect(crumb).toHaveCount(1);
+  const search=page.locator('[data-control="search-visible-nodes"]');
+  await search.fill("Orvindle Relays");
+  const select=page.locator('[data-control="select-network-record"]');
+  await expect(select).toHaveValue("entity."+id(3));
+  await page.locator('[data-control="inspect-selected-network-record"]').click();
+  await expect(page.locator('[data-control="open-inspected-network-entity"]')).toHaveAttribute("href",new RegExp(id(3)));
+  await expect(page.locator('[data-ui="RelationshipTable"] a').first()).toBeVisible();
+});
+
+if (demo) test("diagram widths and publisher purposes stay on their cited filing lines", async ({ page }) => {
+  await page.goto("/network?focus=" + id(1) + "&depth=2");
+  const objectiveToggle = page.locator('[data-control="toggle-network-diagram"]');
+  if (await objectiveToggle.isVisible()) await objectiveToggle.check();
+  const graphNode = n => page.locator('[data-ui="RelationshipGraphDrawing"] g[data-node="' + id(n) + '"]');
+  await expect(graphNode(1).locator('[data-slot="diagramObjective"] text')).toHaveCount(2);
+  await expect(graphNode(1).locator("a")).toHaveAccessibleDescription(/tidal archive in its original order/);
+  await expect(graphNode(3).locator('[data-slot="diagramObjective"]')).toHaveCount(0);
+  await page.goto("/network?focus=" + id(18001) + "&depth=3");
+  const toggle = page.locator('[data-control="toggle-network-diagram"]');
+  if (await toggle.isVisible()) await toggle.check();
+  const group = page.locator('[data-ui="SmallTransferGroup"]');
+  await expect(group).toContainText("1 smaller transfer");
+  await group.locator("summary").click();
+  await expect(group).toContainText("1 USD");
+  await group.locator('[data-control="toggle-smaller-transfer-lines"]').click();
+  if (await toggle.isVisible()) await toggle.check();
+  const drawing = page.locator('[data-ui="RelationshipGraphDrawing"]');
+  const line = n => drawing.locator('[data-control="inspect-network-edge"][href*="' + id(n) + '"]');
+  await expect(line(18101)).toContainText("Index grant");
+  await expect(line(18101)).not.toContainText("synthetic guide");
+  await expect(line(18102)).toContainText("Publication");
+  await expect(line(18102)).toHaveAccessibleName(/Print the synthetic guide/);
+  await expect(line(18104).locator("..")).toHaveAttribute("data-amount-band","undisclosed");
+  await expect(line(18101).locator("..")).toHaveAttribute("data-amount-band","large");
+  await expect(line(18102).locator("..")).toHaveAttribute("data-amount-band","small");
+  await expect(line(18103).locator("..")).toHaveAttribute("data-amount-band","medium");
+  const widths = await Promise.all([18102,18103,18101].map(n => line(n).locator("path").first().evaluate(p => parseFloat(getComputedStyle(p).strokeWidth))));
+  expect(widths[0]).toBeLessThan(widths[1]);
+  expect(widths[1]).toBeLessThan(widths[2]);
+  await expect(line(18104).locator('[data-slot="diagramUndisclosedInterior"]')).toHaveAttribute("stroke-dasharray", /[0-9]/);
+  await expect(drawing.getByRole("link",{name:"Not disclosed",exact:true})).toBeAttached();
+  const table = page.locator('[data-ui="RelationshipTable"]');
+  await expect(table.locator("tr").filter({hasText:"Print the synthetic guide."})).toHaveCount(1);
+  await line(18102).locator('[data-slot="graphAmountLabel"] text').click();
+  const panel = page.locator('[data-ui="NetworkInspector"]');
+  await expect(panel).toContainText("Print the synthetic guide.");
+  await expect(panel).not.toContainText("Translate the fictional guide.");
+});
+
+if (demo) test("compare filed organization attributes in the same rows on profiles, search and transfers", async ({page}) => {
+  const profile = "/entity/" + id(18001);
+  await page.goto(profile);
+  const strip = page.locator('[data-ui="OrganizationAttributes"]');
+  await expect(strip).toContainText("Mavreno Index");
+  await expect(strip).toContainText("Not enough records to compare");
+  await expect(strip).toContainText("1,000 USD");
+  const labels = await strip.locator("tbody th").allTextContents();
+  const formation = strip.locator("tr").filter({hasText:"Formation date"});
+  await expect(formation).toContainText("2025-04-01");
+  await formation.locator('[data-control="order-organizations-by-attribute"]').click();
+  await expect(page.locator('[data-ui="OrderedOrganizationAttribute"] li')).toHaveText([/Velmora Register.*2010-04-01/,/Mavreno Index.*2025-04-01/]);
+  await page.goto(profile);
+  const citation=formation.locator('[data-control="inspect-value-source"]');
+  await expect(citation).toHaveAttribute("href",/source\/.+#attribute-entry-/);
+  await page.goto("/search?q=Mavreno%20Index");
+  const hit=page.locator('[data-ui="OrganizationAttributes"]').first();
+  expect(await hit.locator("tbody th").allTextContents()).toEqual(labels);
+  await page.goto("/network?focus="+id(18001)+"&depth=2&inspect=claim."+id(18101));
+  await expect(strip.locator("thead th")).toHaveText(["Attribute",/Mavreno Index.*C99018001/,/Velmora Register.*EM-18002/]);
+  expect(await strip.locator("tbody th").allTextContents()).toEqual(labels);
+  await expect(strip.locator("tr").filter({hasText:"Formation date"}).locator("td")).toHaveText([/2025-04-01/,/2010-04-01/]);
+  const trace = page.locator('[data-ui="CommitteeReceiptTrace"]');
+  await expect(trace).toContainText("Velmora Register");
+  await expect(trace).toContainText("100");
+  await expect(trace).not.toContainText("paid for");
+});
+
+if (demo) test("chosen day and current disclosures have separate filing and site clocks", async ({page}) => {
+  await page.goto("/entity/"+id(18001)+"?as_of=2025-05-06");
+  const history=page.locator('[data-ui="DisclosureHistory"]');
+  const funding=history.getByRole("row",{name:/Funding disclosed USD/});
+  await expect(funding.locator("td").first()).toContainText("No eligible record on file");
+  await expect(funding.locator("td").last()).toContainText("1,000 USD");
+  await expect(history).toContainText("2025-05-12");
+  await expect(history).toContainText("2025-05-13T08:00:00Z");
+  await expect(page.locator("footer")).toContainText("Data current through 2025-05-13");
+  await history.locator('[data-control="choose-disclosure-day"]').fill("2025-05-15");
+  await history.locator('[data-control="compare-disclosure-day"]').click();
+  await expect(page).toHaveURL(/as_of=2025-05-15/);
+  await expect(funding.locator("td").first()).toContainText("1,000 USD");
+  await history.locator('[data-control="open-later-disclosure-record"]').click();
+  await expect(page).toHaveURL(new RegExp("/evidence/"+id(18105)));
+});
+
+if (demo) test("shared filing participants reconcile to the two committees and their cited lines", async ({page}) => {
+  await page.goto("/network?focus="+id(18001)+"&depth=2&inspect=claim."+id(18101));
+  const panel=page.locator('[data-ui="FilingParticipants"]');
+  await expect(panel).toContainText(/2 individual contributors gave to Mavreno Index.*C99018001 and Velmora Register.*EM-18002/);
+  await expect(panel).toContainText(/Treasurer as filed.*Shared with 1 committee.*Committees served overall: 2/);
+  await expect(panel).toContainText(/Talvero Index.*IRS EIN 990018003.*SEC CIK 0000018003/);
+  const rows=panel.locator("tbody tr");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.first()).toContainText("50 USD");
+  await expect(rows.first().locator("meter")).toHaveAttribute("value","50");
+  await rows.first().locator('[data-control="inspect-value-source"]').first().click();
+  await expect(page).toHaveURL(/#participant-line-12$/);
+  await expect(page.locator("#participant-line-12")).toContainText(/Line 12.*Individual contributor.*30 USD/);
+  await expect(page.locator("#participant-line-18")).toContainText("FEC committee ID C99018001");
 });

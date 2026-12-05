@@ -1,4 +1,5 @@
 import { date, type Params } from "../lib/research";
+import { metricVersion } from "../lib/metrics";
 import { networkDepth, anchorMetric } from "../lib/discovery";
 import { queryFields, filterFields, routes } from "./navigation";
 
@@ -15,9 +16,9 @@ function viewScope(path: string, params: Params) {
   if (path === routes.methodology)
     return { name: params.metric ? "metric-records" : "coverage", fields: [...ledgerFields, ...filterFields, "after"], depth: "none" };
   if (path === routes.search)
-    return { name: "search", fields: ["q", ...filterFields, "after"], depth: "none" };
+    return { name: "search", fields: ["q", ...filterFields, "after", "attribute", "org_class", "jurisdiction", "unit", "page"], depth: "none" };
   if (path.startsWith(routes.entity("")) || path.startsWith(routes.campaign("")))
-    return { name: "profile", fields: [], depth: "1" };
+    return { name: "profile", fields: ["smaller"], depth: "1" };
   return { name: "record", fields: path.startsWith(routes.source("")) ? ["assertion"] : [], depth: "none" };
 }
 
@@ -41,6 +42,15 @@ export function sharedViewHref(path: string, params: Params, edition: Edition) {
   }
   query.set("period", query.get("from") || query.get("to") ? "selected" : "all-recorded");
   query.set("scope", scope.name);
+  if (scope.name === "anchor-network") {
+    query.set("diagram_version", metricVersion("transfer_diagram"));
+    query.set("distribution_scope", "reader-edition-per-original-currency");
+  }
+  if (["anchor-network","profile","search"].includes(scope.name)) {
+    query.set("attribute_version", metricVersion("organization_attributes"));
+    query.set("receipt_trace_version", metricVersion("committee_receipt_trace"));
+    query.set("attribute_scope", "edition-type-jurisdiction-period-filter-unit");
+  }
   query.set("data_version", edition.version);
   query.set("as_of", edition.day);
   return path + "?" + query;
