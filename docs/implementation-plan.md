@@ -74,6 +74,8 @@ The PostgreSQL boundary cases cover formation before, on and after the 30-day bo
 
 The full `make DB=native test` passed 71 Python tests, 25 UI tests and 180 production browser cases (36 official, 140 synthetic and four unavailable). The independent three-test PostgreSQL run also verified that a cycle through the spender cannot supply a qualifying chain. The specification and private companion link the mechanism rule to note §16.
 
+Hosted checks at 4.6 and 4.7 timed out at the four-second server-start probe. Both jobs completed their Python suite and official-reader browser cases. The probe followed a redirect and attempted a cold homepage render before the synthetic research flow started. The startup check now probes the HTTP listener through a missing route. The research flow still opens the complete homepage with its normal HTTP checks. The separate three-second volume budget remains in force.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |

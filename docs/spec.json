@@ -90,6 +90,13 @@
         "s14",
         "s32"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Verify server readiness independently from the production homepage, which remains covered by the research flow and route budget.",
+      "nodes": [
+        "s32"
+      ]
     }
   ],
   "nodes": [

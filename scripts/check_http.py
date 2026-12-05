@@ -40,10 +40,10 @@ def run(mode, db=None):
                 if server.poll() is not None:
                     raise RuntimeError(f"Server exited. See {log.name}")
                 try:
-                    with urlopen(base+("/search-unavailable-probe" if unavailable else ""),timeout=4):
+                    with urlopen(base+"/server-readiness-probe",timeout=4):
                         break
                 except HTTPError as error:
-                    if unavailable and error.code==404:
+                    if error.code==404:
                         break
                     raise
                 except URLError:
