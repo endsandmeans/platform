@@ -14,7 +14,7 @@
 | 4.6 Infrastructure and contributor counts | Verified on the synthetic reader | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
 | 4.7 Mechanism labels | Verified on the synthetic reader | Registered thresholds, boundary cases, equivalent treatment and explainers |
 | 4.8 Watch feeds | Verified on the synthetic reader and exact million-transfer fixture | Edition caching, canonical filters, conditional requests, rate limits and route budgets |
-| 4.9 Acceptance fixtures | Pending | Paired synthetic structures and documented private acceptance procedure |
+| 4.9 Acceptance fixtures | Verified through the production HTTP reader | Paired synthetic structures and documented private acceptance procedure |
 
 The specification foundation passed `make test-spec` and `make DB=native test`, including 57 Python checks and all 152 production browser cases. The new isolated Git fixture exercises malformed notes, stale rendering, documentation-only changes and a site commit following an earlier specification edit.
 
@@ -102,6 +102,20 @@ The production suite passed all 25 UI checks, 36 official, 144 synthetic and fou
 
 **Raised in advance.** Before exposing a feed cache to another reader, verify the receipt against the database instance, including older transactions that commit after compilation. Before a larger local build, cap PostgreSQL temporary files and measure the compiled index and static files separately. The data-format review is recorded in the [Atom decision](decisions/2026-12-05-watch-format.md).
 
+### Paired disclosure acceptance
+
+[Addendum 4 verification report](addendum-4-report.md)
+
+The isolated corpus uses two different quoted objectives with matching organizational roles and filing histories. Each case includes a recently formed committee, a nested sole-funded committee and a diversified long-standing comparison. Two vendors also serve 200 committees without financial connections to the paired cases. [Private acceptance procedure](operations/private-disclosure-acceptance.md)
+
+The paired database contains 214 organizations and 18 transfers. Across both quoted causes the subjects had the same four labels, a 90% source share and a donor disclosure three days after the election. The nested committees had a 100% source share and a four-day delay. Neither long-standing control qualified. Each treasurer served two committees and each vendor served 204. Six dated profiles and six conditional feeds reconciled to filing evidence. The graph and search results used the same badge order. The official reader returned zero synthetic organizations.
+
+On this fixture the comparison query took 9.430 seconds with its default plan. Preserving the declared join order and preferring set joins took 0.876 seconds with the same results. Repeated relationship scans also exceeded the production five-second SQL limit. The revised reads returned the same four cited relationships in 46 milliseconds. The two bounded readers retained their comparison result digests. The private check of the admitted official sample found 108 organizations and 29 transfers. Missing publication clocks, election attributes, released participant details and quoted objectives limit which real-case checks can be made. No additional intake was needed.
+
+The final native suite passed 25 UI tests, 74 Python and database tests, 36 official, 144 synthetic and four unavailable-reader browser cases, and the paired HTTP workflow. The latter checks the ordered component and control presentation on both paired profiles and resolves a filing citation from every subject, child and control feed.
+
+**Raised in advance.** When hundreds of committees share a filing participant, exercise the actual profile and evidence pages with the reader's five-second SQL limit. Check identical badge order, amounts, timing and source links on both sides. Before applying the procedure to an official sample, record which necessary inputs are present. Carry missing history through as unknown.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |
@@ -109,10 +123,10 @@ The production suite passed all 25 UI checks, 36 official, 144 synthetic and fou
 | Network page and inspector | Traced chain precedes graph; controls live in separate cards | 4.1 consolidated the controls beside the diagram and retained inspection URLs and the accessible table. |
 | Graph drawing | Amount labels exist; a funding category uses one stroke width | 4.3 retains the printed amount, uses per-currency width steps and distinguishes an undisclosed amount with a hollow dashed line. |
 | Privacy policy and intake allowlists | Existing transfer imports discard private fields | 4.6 added a separate minimized synthetic intake, checked the database, exports and logs, and retained the official connector allowlists. |
-| Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | Extend fixtures with each feature and verify balanced cases at 4.9. |
+| Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | 4.5–4.9 added dated disclosures, participant roles, two replicated structures and long-standing controls. |
 | Mechanism labels | The diagram and comparison strip lacked threshold methods and filing links | 4.7 uses one reader query for all subjects. The four neutral badges open versioned definitions. Figure and table use the same results. |
-| Election rule | An unconditional alert ban conflicts with reader subscriptions | Amend the Addendum 3 reference, election scope decision and roadmap. Keep site-chosen emphasis prohibited. |
-| Volume fixture | Existing budgets cover four research routes | Add a budget for each new route, including each feed, before marking it complete. |
+| Election rule | An unconditional alert ban conflicts with reader subscriptions | 4.8 limits subscriptions to reader-chosen scopes and preserves the restriction on site-chosen emphasis. The Addendum 3 reference and roadmap record that boundary. |
+| Volume fixture | Existing budgets cover four research routes | 4.8 verified separate organization, contest, full-year and single-day feed budgets on the canonical fixture. |
 
 **Raised in advance.** At 4.5, existing source retrieval and claim-review timestamps establish those events only. Before presenting historical comparisons, establish first site publication from a publication event, preserve the original filing precision and report unknown history explicitly. Exercise a late filing, amendment, delayed site publication and current withdrawal on separate dates. Before publishing an edition cache, exercise withdrawal and suppression against cached content. Before enabling keyed ingestion, define how a changed key affects comparability across editions.
 

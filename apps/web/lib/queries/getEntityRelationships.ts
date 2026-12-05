@@ -5,7 +5,7 @@ import { edgeSelect } from "./fragments";
 export async function getEntityRelationships(id: string): Promise<Edge[]> {
   const edges = await rows<Edge>(
     edgeSelect + " WHERE r.subject=$1 OR r.object=$1 /* metric:record_order */ ORDER BY r.id LIMIT 50",
-    [id],
+    [id], "entity_relationships",
   );
   return getDiagramTransfers(edges,{});
 }

@@ -62,7 +62,7 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 
 Open a transfer in the explorer to compare the payer and recipient in the same rows. Select a cited attribute to sort comparable organizations by that one field. On an organization profile, choose a day under **What was on file** to compare its dated filings with the current record.
 
-The [explorer and disclosure checkpoints](docs/implementation-plan.md#explorer-and-disclosure) track Addendum 4. Edit the [specification data](docs/spec.json), then run `node scripts/spec.mjs render` and `make test-spec`.
+The [explorer and disclosure checkpoints](docs/implementation-plan.md#explorer-and-disclosure) track Addendum 4. The [verification report](docs/addendum-4-report.md) covers both fictional cases, filing-link checks, million-transfer feed budgets and outstanding review gates. After building the web app, run `EM_DB_BACKEND=native .local/python/bin/python -m tests.paired_flow` with the native database settings above to exercise the paired cases. Edit the [specification data](docs/spec.json), then run `node scripts/spec.mjs render` and `make test-spec`.
 
 * [UI ownership and change map](docs/ui-governance.md) · [Design system](docs/ui-governance.md#design-system) · [Entity introductions and graph labels](docs/review/2026-12-04-stated-objective-design.md) · `npm run ui:where -- filter-geographic-role` locates a named control.
 * [Implementation plan and checkpoint evidence](docs/implementation-plan.md) · [December 4 addenda review](docs/addenda-review-2026-12-04.md)

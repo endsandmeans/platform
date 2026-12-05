@@ -21,7 +21,7 @@ from tests.person_flow import check_people
 from tests.reconciliation_flow import check_reconciliation
 
 
-def run(mode, db=None):
+def run(mode, db=None, *, verify=None):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
@@ -36,7 +36,8 @@ def run(mode, db=None):
         environment.update(PGPORT="1", EM_DB_PORT="1")
     if mode == "demo" and db:
         build_watch(db)
-    with (ROOT/".scratch"/f"http-{mode}.log").open("w") as log:
+    log_name = f"http-{mode}.log" if verify is None else f"http-{verify.__name__}.log"
+    with (ROOT/".scratch"/log_name).open("w") as log:
         server=subprocess.Popen([sys.executable,"-c",f'from scripts.db import serve; serve("{reader}","start")'],
             env=environment,start_new_session=True,stdout=log,stderr=log)
         try:
@@ -54,6 +55,9 @@ def run(mode, db=None):
                     time.sleep(.2)
             else:
                 raise RuntimeError(f"Server startup timed out. See {log.name}")
+            if verify is not None:
+                verify(base, db)
+                return
             if mode == "public":
                 assert watch_request(base,"")[0] == 404
             if not unavailable:
@@ -91,3 +95,6 @@ if __name__=="__main__":
         if watch_directory(db).exists():
             shutil.rmtree(watch_directory(db))
     run("unavailable")
+    from tests.paired_flow import paired_database, check_pages
+    with paired_database() as cases:
+        run("demo", cases, verify=check_pages)

@@ -113,6 +113,15 @@
         "s32",
         "s14"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Verify equal treatment across paired fictional disclosure structures and document a private, source-limited acceptance procedure.",
+      "nodes": [
+        "s13",
+        "s14",
+        "s34"
+      ]
     }
   ],
   "nodes": [
@@ -2071,6 +2080,10 @@
         },
         {
           "text": "---"
+        },
+        {
+          "text": "Test matching structures for different fictional causes through the same reader. Include recent formation and late disclosure, nested committee receipts, shared treasurers and high-prevalence vendors, and long-standing committees with early filings. Keep case-specific checks of real records in private local storage within the admitted sample and source terms.",
+          "notes": []
         }
       ]
     },

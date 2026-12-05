@@ -1889,6 +1889,8 @@ Fixture names must be invented, must not resemble real organizations or people, 
 
 ---
 
+Test matching structures for different fictional causes through the same reader. Include recent formation and late disclosure, nested committee receipts, shared treasurers and high-prevalence vendors, and long-standing committees with early filings. Keep case-specific checks of real records in private local storage within the admitted sample and source terms.
+
 # 35. ORGANIC SUBJECT DISCOVERY
 
 The platform has no pre-selected list of research subjects.

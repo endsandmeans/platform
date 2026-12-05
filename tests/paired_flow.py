@@ -1,0 +1,166 @@
+"""Compare two fictional causes through the same production readers."""
+from contextlib import contextmanager
+from decimal import Decimal
+import hashlib
+from urllib.parse import parse_qs, urlencode, urlsplit
+from uuid import UUID, uuid4
+import shutil
+from xml.etree import ElementTree as ET
+
+from scripts.build_watch import directory
+from scripts.db import ROOT, migrate, psql, writer
+from tests.http_flow import Page
+from tests.watch_flow import ATOM, request
+
+
+def case_id(key):
+    return str(UUID(hashlib.md5(("paired-disclosure/" + key).encode(), usedforsecurity=False).hexdigest()))
+
+
+@contextmanager
+def paired_database():
+    db = "em_test_" + uuid4().hex
+    psql("CREATE DATABASE " + db, "postgres")
+    try:
+        migrate(db)
+        psql((ROOT / "tests/fixtures/paired_disclosures.sql").read_text(), db)
+        psql("ANALYZE", db)
+        yield db
+    finally:
+        psql("DROP DATABASE " + db, "postgres")
+        if directory(db).exists():
+            shutil.rmtree(directory(db))
+
+
+def check_records(db):
+    with writer(db) as c:
+        c.execute("SET LOCAL ROLE em_demo_reader")
+        c.execute("SET LOCAL statement_timeout='20s'")
+        c.execute("SET LOCAL enable_nestloop=off")
+        c.execute("SET LOCAL jit=off")
+        counts = c.execute("SELECT (SELECT count(*) FROM api.entity), (SELECT count(*) FROM api.transfer)").fetchone()
+        assert counts == (214, 18), counts
+        rules = c.execute("""
+            SELECT entity_id,method,observed,scope_count,evidence
+            FROM api.organization_mechanisms(NULL,NULL,NULL,NULL,NULL,NULL,30,80,3,1)
+        """).fetchall()
+        sources = {str(row[0]) for row in c.execute("SELECT id FROM api.source")}
+        def cited(value):
+            if isinstance(value, list):
+                return bool(value) and all(cited(item) for item in value)
+            return str(value['source_id']) in sources
+        assert all(cited(row[4]) for row in rules)
+        items = c.execute("""
+            SELECT role,participant,overall_count,committee_ids,evidence
+            FROM api.infrastructure_in_period(NULL,NULL)
+        """).fetchall()
+        for side in ("marsh", "tram"):
+            def subject(role):
+                return case_id(side + "/" + role)
+            for role, expected_share, days, age in (("subject","90.0000","3","9"),("child","100.0000","4","9")):
+                results = {method:(value,population) for entity,method,value,population,_ in rules
+                           if str(entity) == subject(role)}
+                assert results == {"recent_formation":(age,6), "post_election_disclosure":(days,4),
+                                   "multi_step_chain":("3",4), "single_source_committee":(expected_share,6)}, results
+            assert all(str(row[0]) != subject("control") for row in rules)
+            treasurer = next(row for row in items if row[0] == "treasurer" and subject("subject") in map(str,row[3]))
+            assert treasurer[2] == 2 and set(map(str,treasurer[3])) == {subject("child"),subject("subject")}
+            for vendor, role in (("printing","expenditure_payee"),("delivery","disbursement_payee")):
+                item = next(row for row in items if row[0] == role and str(row[1]) == case_id(vendor))
+                assert item[2] == len(item[3]) == len(item[4]) == 204 and subject("subject") in map(str,item[3])
+            trace = c.execute("""SELECT step,payer,share FROM api.committee_receipt_trace(
+                %s::uuid[],NULL,NULL,NULL,NULL,NULL)""", ([subject("child")],)).fetchall()
+            assert (1,subject("subject"),Decimal(100)) in [(n,str(p),v) for n,p,v in trace]
+            assert (2,subject("parent"),Decimal(90)) in [(n,str(p),v) for n,p,v in trace]
+            for role,expected in (("subject",{"chosen":(80,0),"current":(100,100)}),
+                                  ("control",{"chosen":(100,100),"current":(100,100)})):
+                lines = c.execute("""SELECT snapshot,fact,value,source_id,locator,filing_time,site_time
+                    FROM api.organization_disclosure(%s,'2025-05-06') WHERE fact IN ('receipts','spending')""",
+                                  (subject(role),)).fetchall()
+                for day,(spending,receipts) in expected.items():
+                    assert all(str(source) in sources and locator and filed and released
+                               for period,fact,value,source,locator,filed,released in lines if period == day)
+                    totals = tuple(sum(Decimal(row[2]) for row in lines if row[:2] == (day,fact))
+                                   for fact in ("spending","receipts"))
+                    assert totals == (spending,receipts), (side,role,day,totals)
+        c.execute("RESET ROLE")
+        c.execute("SET LOCAL ROLE em_reader")
+        assert c.execute("SELECT count(*) FROM api.entity").fetchone() == (0,)
+
+
+class ProfilePage(Page):
+    def __init__(self, url):
+        self.presentation = []
+        super().__init__(url, True)
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        component = attributes.get("data-ui")
+        control = attributes.get("data-control")
+        if component in {"OrganizationAttributes", "MechanismLabels", "FilingParticipants"} or control == "open-mechanism-explainer":
+            self.presentation.append((tag, component, control, attributes.get("data-slot"), attributes.get("class")))
+        super().handle_starttag(tag, attrs)
+
+
+def check_pages(base, db):
+    check_records(db)
+    views = {}
+    xhtml = "{http://www.w3.org/1999/xhtml}"
+    def methods_in(links):
+        return tuple(parse_qs(urlsplit(link).query)["metric"][0] for link in links)
+    for side, prefix, objective in (("marsh","Veylorn","fictional marsh survey"),("tram","Tenvora","fictional tram timetable project")):
+        for role in ("subject","child","control"):
+            org = case_id(side + "/" + role)
+            page = ProfilePage(base + "/entity/" + org + "?as_of=2025-05-06")
+            assert objective in page.text and "OrganizationAttributes" in page.components
+            methods = methods_in(page.controls.get("open-mechanism-explainer", []))
+            assert len(methods) == (0 if role == "control" else 4), (side,role,methods)
+            if role != "control":
+                assert "Committees served overall: 204" in page.text and "Committees served overall: 2" in page.text
+            feed = page.controls["subscribe-filing-scope"][0]
+            status, headers, body = request(base, "?" + urlsplit(feed).query)
+            assert status == 200
+            tree = ET.fromstring(body)
+            entries = tree.findall("a:entry",ATOM)
+            assert entries and request(base,"?" + urlsplit(feed).query,headers["ETag"])[0] == 304
+            for entry in entries:
+                content = list(entry.find("a:summary",ATOM)[0])
+                for position, heading in enumerate(content):
+                    if heading.tag != xhtml+"h3" or urlsplit(heading[0].get("href")).path != "/entity/"+org:
+                        continue
+                    fields = content[position+2]
+                    assert fields.tag == xhtml+"dl"
+                    links = [a.get("href") for a in fields[-1].iter(xhtml+"a")
+                             if urlsplit(a.get("href")).path == "/methodology"]
+                    assert methods_in(links) == methods
+                    break
+                else:
+                    continue
+                break
+            else:
+                raise AssertionError("Organization feed has no corresponding attribute strip")
+            if role == "subject":
+                graph = Page(base+"/network?"+urlencode({"focus":org,"depth":1,"inspect":"entity."+org}),True)
+                assert methods_in(graph.controls["open-mechanism-explainer"]) == methods
+                assert set(methods) <= set(methods_in(graph.controls["open-graph-mechanism-explainer"]))
+                search = Page(base+"/search?"+urlencode({"q":prefix+" Index"}),True)
+                assert search.links_to("/entity/"+org)
+                assert methods_in(search.controls["open-mechanism-explainer"]) == methods
+            first = entries[0].find("a:link",ATOM).get("href")
+            filing = Page(base+first,True)
+            assert urlsplit(filing.url).path == urlsplit(first).path
+            locator = entries[0].find("a:summary",ATOM)[0].find(xhtml+"p").find(xhtml+"a").text
+            assert locator in filing.text, (side,role,locator)
+            # Compare the registered controls, order of labels and attribute
+            # layout; the two invented objectives and source IDs differ.
+            signature = (methods, page.presentation)
+            if role in views:
+                assert views[role] == signature, (side,role)
+            views[role] = signature
+    print("Paired profiles, filing links, feeds, thresholds, vendor counts, receipt traces and both disclosure dates passed.",flush=True)
+
+
+if __name__ == "__main__":
+    from scripts.check_http import run
+    with paired_database() as db:
+        run("demo",db,verify=check_pages)
