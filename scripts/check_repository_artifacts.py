@@ -52,6 +52,10 @@ def classification(name, prefix, size):
         return "publisher bulk records"
     if prefix.lstrip().startswith(b"<") and re.search(rb"<(?:[\w-]+:)?(?:ReturnHeader|ReturnData|IRS990(?:EZ|PF)?)\b", prefix):
         return "publisher return document"
+    if name == "docs/spec.json":
+        if not re.match(rb'\s*\{\s*"format"\s*:\s*"ends-and-means\.spec/1"\s*,', prefix):
+            return "unrecognized specification"
+        return None
     if name == "package-lock.json":
         if not re.search(rb'"lockfileVersion"\s*:\s*[0-9]+', prefix) or not re.search(rb'"packages"\s*:\s*\{', prefix):
             return "unrecognized dependency lock"

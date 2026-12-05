@@ -2,6 +2,7 @@
 
 | Area | Working today | Remaining work |
 | --- | --- | --- |
+| Explorer and disclosure | [Decisions and sequenced checkpoints](docs/implementation-plan.md#explorer-and-disclosure) recorded. Existing reader supplies versioned sources, directed paths and separate currency ledgers. | Synthetic implementation and verification of Addendum 4 §§4.1–4.9. |
 | Foundation | Checksummed migrations, PostgreSQL readers, provenance, immutable source and assertion versions, cited attribute revisions and searchable historical names, explicit dataset boundaries. | Production hardening, backup drills, review and correction tools. |
 | Public layer | First-user workflow and publication rules decided in [Addendum 3](docs/addenda/003-public-layer.md). | Synthetic public-layer checkpoints 4.1–4.7, beginning with cited chain summaries. |
 | Discovery | Database-driven network, anchor networks ordered by documented links or transfers, paginated name, alias, official identifier and transaction search, category, role, versioned geographic references and date filters, stable profiles and evidence links. Demonstration profiles and literal search expose exact objective quotations or publisher codes with definitions. | Fuzzy and structured queries, geographic map, additional rankings and presentation of broader coverage. |
@@ -20,7 +21,7 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Raw source archive outside the database | Before the first import beyond bounded samples, or before the first scheduled sync | Content-addressed file storage with checksums, behind a storage interface |
 | Scheduled synchronization | When any source needs a second import | Job runner, incremental update and amended-filing handling for that source |
 | Full transaction ingestion | After Addendum 1 §§5.1, 5.4, 5.5 and 5.9 are complete and the expanded source scope has the required reviews | Review the [storage and hosting estimate](docs/operations/cost-estimate.md), then size committee-to-committee transactions for one cycle. |
-| Individual contributor records | After the people policy is approved and has had legal review | Source-specific publication policy |
+| Individual contributor records | After the people policy is approved and has had legal review | Approve source-specific keyed-code intake. Private names remain excluded. |
 | Additional data sources | One at a time, after a terms record reaches founder review | Connector manifest and terms record |
 | Entity matching beyond exact identifiers | When two sources share entities with no common identifier | Candidate generation with manual review, using the 5.7 tables |
 | Currency conversion and inflation adjustment | Before any total combines currencies or compares across years | Conversion metadata and a documented method in the metric registry |
@@ -51,7 +52,10 @@ These gates govern new work. Prepared government terms permit bounded samples on
 | Proportional attribution through pooled intermediaries | When a reader view needs to attribute downstream spending to an origin | Founder decision, then a registered method labelled as an allocation |
 | Ad topics on funding-tree leaves | When an ad-library source is proposed | Terms record at founder review, then a connector |
 | Address-to-race lookup | Before public deployment of race pages | Official boundary source with a terms record; privacy review before handling any user address |
-| Alerts on new filings | After public deployment | Founder decision and privacy review; no election-timed alerts (1.4) |
+| Email watch notices | Feed uptake reviewed after public deployment | Decide on link-only email, expiring watchlists and separated storage. |
+| Scheduled daily filing updates | Before public deployment showing disclosure timing | Review each publisher feed’s terms, then build its scheduled connector. |
+| Corporate focus codes | Corporate funders are imported | Prepare SEC industry terms and version the crosswalk. |
+| Committee name word frequencies | Explicit request | Decide on a counting method that cannot classify focus. |
 | Deterministic "context for this selection" panel | After 4.1 to 4.4 are verified | Proposal using only timing arithmetic, shared participants, quoted objectives and coverage gaps, with fixed caveats |
 | "Copy as cited prompt" export | After the public API and export gate | Founder decision; exports the selected path with citations for use elsewhere; the platform runs no model |
 | FollowTheMoney schema mapping for exports | When a second export format is planned | Verify the landscape entry, then a decision record comparing its statement model with assertion versions |

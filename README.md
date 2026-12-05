@@ -56,6 +56,8 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 
 ## Project records
 
+The [explorer and disclosure checkpoints](docs/implementation-plan.md#explorer-and-disclosure) track Addendum 4. Edit the [specification data](docs/spec.json), then run `node scripts/spec.mjs render` and `make test-spec`.
+
 * [UI ownership and change map](docs/ui-governance.md) · [Design system](docs/ui-governance.md#design-system) · [Entity introductions and graph labels](docs/review/2026-12-04-stated-objective-design.md) · `npm run ui:where -- filter-geographic-role` locates a named control.
 * [Implementation plan and checkpoint evidence](docs/implementation-plan.md) · [December 4 addenda review](docs/addenda-review-2026-12-04.md)
 * [Roadmap and limitations](ROADMAP.md)

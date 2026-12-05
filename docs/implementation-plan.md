@@ -1,5 +1,36 @@
 # Working application plan
 
+## Explorer and disclosure
+
+[Addendum 4](addenda/004-explorer-and-disclosure.md) governs this sequence. The starting branch was `design/civic-ledger-redesign` at `3611832`. The supplied JSON, renderer, Make target and amended standing instructions were present in the working tree. The initial spec and private companion check passed. Use the existing synthetic reader and validate each checkpoint before committing it.
+
+| Checkpoint | State | Acceptance |
+| --- | --- | --- |
+| 4.1 Explorer layout | Pending | URL selection, two entry questions, responsive panel, no-script and print parity |
+| 4.2 Focus and trail | Pending | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
+| 4.3 Diagram content | Pending | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
+| 4.4 Comparable attributes | Pending | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
+| 4.5 Disclosure timing | Pending | Chosen-day replay, filing and publication timestamps, corrections and coverage |
+| 4.6 Infrastructure and contributor counts | Pending | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
+| 4.7 Mechanism labels | Pending | Registered thresholds, boundary cases, equivalent treatment and explainers |
+| 4.8 Watch feeds | Pending | Edition caching, canonical filters, conditional requests, rate limits and route budgets |
+| 4.9 Acceptance fixtures | Pending | Paired synthetic structures and documented private acceptance procedure |
+
+The specification foundation passed `make test-spec` and `make DB=native test`, including 57 Python checks and all 152 production browser cases. The new isolated Git fixture exercises malformed notes, stale rendering, documentation-only changes and a site commit following an earlier specification edit.
+
+### Audit of completed work
+
+| Component | Conflict or missing evidence | Revision |
+| --- | --- | --- |
+| Network page and inspector | Traced chain precedes graph; controls live in separate cards | Consolidate at 4.1 while preserving inspection URLs and the accessible table. |
+| Graph drawing | Amount labels exist; a funding category uses one stroke width | Preserve the printed amount and register three per-currency steps at 4.3. |
+| Privacy policy and intake allowlists | Existing transfer imports discard private fields | Keep official import gated. Exercise keyed synthetic intake and inspect every sink at 4.6. |
+| Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | Extend fixtures with each feature and verify balanced cases at 4.9. |
+| Election rule | An unconditional alert ban conflicts with reader subscriptions | Amend the Addendum 3 reference, election scope decision and roadmap. Keep site-chosen emphasis prohibited. |
+| Volume fixture | Existing budgets cover four research routes | Add a budget for each new route, including each feed, before marking it complete. |
+
+**Raised in advance.** When choosing the historical record, enforce both publisher and site timestamps so later ingestion cannot leak into earlier snapshots. Before publishing an edition cache, exercise withdrawal and suppression against cached content. Before enabling keyed ingestion, define how a changed key affects comparability across editions.
+
 ## Addendum 3 public layer
 
 Addenda 1 and 2 were present. The working tree was clean and incremental F2 was paused at checkpoint 1. The four publication decisions are recorded in [first user](decisions/first-user.md), [motive and cause](decisions/entity-motive-and-cause.md), [focus comparison](decisions/published-focus-comparison.md) and [race scope](decisions/race-as-scope.md). Work on the public layer uses synthetic records. Incremental F2 remains required before larger real imports.

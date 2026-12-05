@@ -153,3 +153,11 @@ The following methods govern Addendum 3 implementation. The [checkpoint register
 | Mechanism explainers | Cite published guidance, legislation, rulings or established research for general reasons. Use synthetic examples. Each version has a review record. Legal review is required before public deployment. |
 
 Shared views and exports of these features carry the edition, crosswalk and label versions and the base-rate scope.
+
+## Explorer and disclosure methods
+
+The [checkpoint register](implementation-plan.md#explorer-and-disclosure) identifies which methods are available. The target comparison uses documented attributes in identical payer and recipient rows, with one distribution per edition, scope, period and organization type. Publish population sizes, a minimum comparison threshold and the record and method for each value. Readers select individual attributes. Receipt shares apply at the named layer only.
+
+Group transfer widths separately by currency using registered edition boundaries. Hollow dashed lines identify an undisclosed amount. A transfer’s purpose and support or oppose indicator belong to that filing line. Show spending, disclosed receipts and the filing deadline with publisher and first-publication times. Historical comparisons exclude facts unavailable on the chosen day. Keyed exact matches support contributor counts; show both overlap and the overall prevalence of each shared vendor or other item.
+
+Recent formation, later donor disclosure, single-source receipts and multi-step chains require versioned threshold methods. Watch feeds apply identical new-record triggers year-round and may report the time to an officially scheduled date in a reader-selected scope.

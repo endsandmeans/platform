@@ -1,6 +1,8 @@
 # ENDS & MEANS
 ## Addendum 3: The public layer
 
+[Addendum 4 §1.6](004-explorer-and-disclosure.md#16-watch-feeds-replace-election-timed-alert-restrictions-for-user-choices) amends §1.4 for reader-chosen watch feeds.
+
 **Applies to:** endsandmeans/platform
 **Status:** Permanent. Commit this file unchanged as `docs/addenda/003-public-layer.md`.
 **Relationship to earlier instructions:** This adds to `docs/spec.md`, Addendum 1 and Addendum 2. Where they conflict, this addendum wins and you update the earlier documents to match.

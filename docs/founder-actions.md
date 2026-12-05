@@ -11,7 +11,7 @@ The active work uses reversible defaults. No founder decision is needed now. The
 | First source of outcome events | Confirm which official events may appear and how to present them near financing. | Record dated official events. Proximity shows timing alone. |
 | Needing a method beyond the deterministic list, including scanned-document text recognition | Decide the computation boundary and any OCR review policy. | Rule-based parsing, exact and normalized matching, SQL, graph algorithms and classical statistics. |
 | Publishing a real person or importing records principally about individuals | Approve a sourced public-capacity and correction policy, obtain required legal advice and decide export eligibility separately. | Strict capacity requirement, no private contact details or personal identifiers, and no people in bulk exports. |
-| Publishing an individual contributor’s name, collecting a non-US source or publishing a person resident outside the US | Obtain qualified advice on the source, jurisdiction, permitted fields, corrections and rights before adding the record type. | Organization-only US samples. |
+| Collecting a non-US source or publishing a person resident outside the US | Obtain qualified advice on the source, jurisdiction, permitted fields, corrections and rights before adding the record type. | Organization-only US samples. |
 | Merging the first outside contribution | Decide on DCO sign-off, contributor agreement or neither. | Outside contributions remain unmerged. |
 | Activating hosted dependency alerts on the default branch | In repository Settings → Advanced Security (or Code security), verify the dependency graph and enable Dependabot alerts. In personal notification settings choose security alert delivery. Verify the scheduled Dependency advisories workflow runs after merge. | Local license and advisory checks are available. Hosted alert delivery is unverified. |
 | Granting another person access, creating a domain or hosting account, or deploying publicly, whichever comes first | Complete and verify the [account continuity procedure](#account-continuity-procedure). It covers organization 2FA, recovery, branch rules and the private account inventory. | Existing local and repository access only. |
@@ -24,6 +24,9 @@ The active work uses reversible defaults. No founder decision is needed now. The
 | Seeking charitable status | With qualified counsel, revisit candidate-related publication and any limits charitable status would impose. Record the decision before filing or relying on that status. | Uniform methodology and no charitable status assumed. |
 | Before any public deployment | Review the pattern definitions and thresholds, focus crosswalk and wording list. Obtain legal review of the explainers, summary templates, label names and focus wording. | Use the provisional rules in Addendum 3 on synthetic fixtures. |
 | Before attributing downstream spending to an origin through pooled funds | Decide whether to enable proportional attribution and approve a registered allocation method. | Show receipts and spending separately. |
+| Before deploying the explorer publicly | Confirm per-currency thickness boundaries, distribution minimum population and mechanism thresholds. Review the terms for each daily filing feed before publishing disclosure timing. | Synthetic thresholds and edition-specific currency terciles. |
+| After watch feed uptake is reviewed | Decide whether to add email and its retention model. | Reader-chosen Atom feeds only. |
+| Before importing real individual contributions | Review eligible sources and approve keyed-code intake. | Synthetic counts. Private individuals remain unnamed. |
 
 ## Account continuity procedure
 

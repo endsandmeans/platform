@@ -42,3 +42,9 @@ In the fictional demonstration, open the director's profile and follow the cited
 A download excludes people, their incident relationships, paths through them and person-specific source documents. The constructed fictional ledger and identity register have neutral shared metadata and an explicit fixture-only clearance. Their private original contents are never exported. A person-focused download returns 404.
 
 For a correction or withdrawal, give the operator the public profile or evidence URL and the field under review. Keep contact details and private evidence out of public issues. The [withholding procedure](#withholding-and-releasing-a-record) removes the record while its source and capacity are reviewed. A private intake channel and approval of the real-person policy are launch requirements.
+
+## Explorer disclosure records
+
+The synthetic explorer uses the privacy rules in [Addendum 4 §4.6](addenda/004-explorer-and-disclosure.md#46-shared-infrastructure-contributors-and-identifiers). A private individual's matching fields and address may enter a keyed normalization step only in memory. Persist the keyed code, amount and original filing locator. Keep the secret outside the repository and database. Organization names require a publisher organization type. Contributor grouping uses the as-filed name, ZIP and employer; a changed employer can produce a second group. Real individual-contributor imports require separate approval.
+
+Watch URLs carry the reader's choices. Watch and feed requests must be excluded from analytics. Operational logs must have short retention and omit private request scopes. Email and stored watchlists are deferred.
