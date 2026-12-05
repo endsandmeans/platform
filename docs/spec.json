@@ -162,6 +162,14 @@
         "s26",
         "s34"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Collect planner statistics on the disposable browser fixture and record destination request timing when filtered branch or trace evidence misses its existing deadline.",
+      "nodes": [
+        "s13",
+        "s34"
+      ]
     }
   ],
   "nodes": [
