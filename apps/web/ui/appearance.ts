@@ -1,5 +1,12 @@
 // Semantic presentation slots. Values come from Bootstrap or the graph theme.
 export const appearance = {
+  explorerQuestions: "",
+  explorerLayout: "",
+  explorerOrientation: "",
+  explorerDiagram: "",
+  explorerDetails: "",
+  explorerRecords: "",
+
   metricMethodLink: "d-block text-body-secondary mb-1",
   publicationVersion: "text-body-secondary text-break",
   graphEvidenceEdge: "graph-evidence-edge",

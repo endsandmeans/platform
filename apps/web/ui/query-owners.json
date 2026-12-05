@@ -34,5 +34,6 @@
   "getBeneficiaryStatements": "lib/queries/getBeneficiaryStatements.ts",
   "getEntityAttributes": "lib/queries/getEntityAttributes.ts",
   "withReaderSnapshot": "lib/queries/withReaderSnapshot.ts",
-  "getPublishedDataVersion": "lib/queries/getPublishedDataVersion.ts"
+  "getPublishedDataVersion": "lib/queries/getPublishedDataVersion.ts",
+  "getVisibleTransferTotals": "lib/queries/getVisibleTransferTotals.ts"
 }

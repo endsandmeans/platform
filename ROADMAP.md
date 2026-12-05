@@ -2,7 +2,7 @@
 
 | Area | Working today | Remaining work |
 | --- | --- | --- |
-| Explorer and disclosure | [Decisions and sequenced checkpoints](docs/implementation-plan.md#explorer-and-disclosure) recorded. Existing reader supplies versioned sources, directed paths and separate currency ledgers. | Synthetic implementation and verification of Addendum 4 §§4.1–4.9. |
+| Explorer and disclosure | [Decisions and sequenced checkpoints](docs/implementation-plan.md#explorer-and-disclosure) recorded. The explorer now shares selections and shows totals for its visible records. | 4.2 focus and trail, followed by 4.3–4.9 in order. |
 | Foundation | Checksummed migrations, PostgreSQL readers, provenance, immutable source and assertion versions, cited attribute revisions and searchable historical names, explicit dataset boundaries. | Production hardening, backup drills, review and correction tools. |
 | Public layer | First-user workflow and publication rules decided in [Addendum 3](docs/addenda/003-public-layer.md). | Synthetic public-layer checkpoints 4.1–4.7, beginning with cited chain summaries. |
 | Discovery | Database-driven network, anchor networks ordered by documented links or transfers, paginated name, alias, official identifier and transaction search, category, role, versioned geographic references and date filters, stable profiles and evidence links. Demonstration profiles and literal search expose exact objective quotations or publisher codes with definitions. | Fuzzy and structured queries, geographic map, additional rankings and presentation of broader coverage. |

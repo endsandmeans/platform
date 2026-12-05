@@ -9,20 +9,22 @@ import {
   networkInspectionLink,
   type Params,
 } from "../navigation";
-import { sourceCitation } from "../citations";
+import type { getVisibleTransferTotals } from "../../lib/queries/getVisibleTransferTotals";
+import { displayedRecordsCitation, sourceCitation } from "../citations";
 import { type Edge, type Entity, profile } from "../../lib/research";
 import type { Claim } from "../../lib/queries/types";
 import { slot } from "../appearance";
 import { Form, FormSelect, FormLabel, Button } from "../primitives/bootstrap";
 import {
   BodyText,
+  MetricGroup,
   RecordFields,
   ResearchLink,
   ResearchSection,
 } from "../primitives/ResearchContent";
 import { CitedValue } from "../primitives/Citations";
 import { PreservedFields } from "./ResearchForms";
-import { StatedPurpose } from "./StatedObjectives";
+import { EntityPurposes, StatedPurpose } from "./StatedObjectives";
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 
 export function NetworkInspector({
@@ -31,6 +33,7 @@ export function NetworkInspector({
   selected,
   entity,
   claim,
+  totals = [],
   objectives = [],
 }: {
   params: Params;
@@ -38,6 +41,7 @@ export function NetworkInspector({
   selected: string;
   entity?: Entity;
   claim?: Claim;
+  totals?: Awaited<ReturnType<typeof getVisibleTransferTotals>>;
   objectives?: StatedObjective[];
 }) {
   const region = useRef<HTMLElement>(null);
@@ -121,6 +125,14 @@ export function NetworkInspector({
             <BodyText>
               <StatedPurpose records={objectives} entity={entity.id} />
             </BodyText>
+            {totals.map(row => (
+              <MetricGroup key={row.currency} title={copy.explorerTotalsHeading + copy.separator + row.currency} entries={[
+                [copy.entityTransferDirections.incoming, display.currency(row.received, row.currency, copy.noKnownAmount), displayedRecordsCitation("visible_transfer_totals", "explorer-records", true)],
+                [copy.entityTransferDirections.outgoing, display.currency(row.sent, row.currency, copy.noKnownAmount), displayedRecordsCitation("visible_transfer_totals", "explorer-records", true)],
+                [copy.entityTransferDirections.incoming + copy.separator + copy.explorerUnknownAmounts, display.number(row.unknown_received), displayedRecordsCitation("visible_transfer_totals", "explorer-records", true)],
+                [copy.entityTransferDirections.outgoing + copy.separator + copy.explorerUnknownAmounts, display.number(row.unknown_sent), displayedRecordsCitation("visible_transfer_totals", "explorer-records", true)],
+              ]} />
+            ))}
             <ResearchLink
               href={profile(entity)}
               control="open-inspected-network-entity"
@@ -131,11 +143,13 @@ export function NetworkInspector({
         )}
         {claim && (
           <>
+            <EntityPurposes entities={claim.participants} records={objectives} />
             <BodyText><LastDocumented date={claim.documentation} citedSourceId={claim.source_id} assertionId={claim.id} /></BodyText>
             <RecordFields
               citation={sourceCitation(claim)}
               entries={[
                 [copy.networkClaimStatement, display.statement(claim.statement_parts, claim.statement)],
+                ...(claim.currency ? [[copy.transferOriginalAmountLabel, display.currency(claim.amount, claim.currency, copy.amountUndisclosed)] as const] : []),
                 [copy.evidenceClassLabel, claim.classification],
                 [copy.attributedToLabel, claim.attribution],
                 [

@@ -1,8 +1,36 @@
 {
   "version": 1,
-  "terms": ["funneled", "laundered", "hidden", "secret", "behind", "front group", "shadowy", "in order to", "to influence", "bought", "unrelated", "suspicious"],
+  "terms": [
+    "funneled",
+    "laundered",
+    "hidden",
+    "secret",
+    "behind",
+    "front group",
+    "shadowy",
+    "in order to",
+    "to influence",
+    "bought",
+    "unrelated",
+    "suspicious"
+  ],
   "sources": {
-    "apps/web/ui/claim-templates.json": ["public_chain_v1"],
-    "apps/web/ui/metric-registry.json": ["cited_chain_summary"]
+    "apps/web/ui/claim-templates.json": [
+      "public_chain_v1"
+    ],
+    "apps/web/ui/metric-registry.json": [
+      "cited_chain_summary"
+    ],
+    "governance/explorer-wording.json": [
+      "explorerQuestionHeading",
+      "explorerSentQuestion",
+      "explorerReceivedQuestion",
+      "explorerDiagramToggle",
+      "explorerGuide",
+      "explorerDetailHeading",
+      "explorerTotalsHeading",
+      "explorerUnknownAmounts",
+      "orientationV1"
+    ]
   }
 }

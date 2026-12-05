@@ -1,7 +1,19 @@
+import explorerWording from "../../../governance/explorer-wording.json";
 import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  explorerQuestionHeading: explorerWording.explorerQuestionHeading,
+  explorerSentQuestion: explorerWording.explorerSentQuestion,
+  explorerReceivedQuestion: explorerWording.explorerReceivedQuestion,
+  explorerDiagramToggle: explorerWording.explorerDiagramToggle,
+  explorerGuide: explorerWording.explorerGuide,
+  explorerDetailHeading: explorerWording.explorerDetailHeading,
+  explorerTotalsHeading: explorerWording.explorerTotalsHeading,
+  explorerUnknownAmounts: explorerWording.explorerUnknownAmounts,
+  explorerOrientationV1: (name: string, mode: string, depth: number, period: string) =>
+    (mode === "outgoing-transfers" ? explorerWording.orientationV1.outgoing : mode === "incoming-transfers" ? explorerWording.orientationV1.incoming : explorerWording.orientationV1.all) +
+    name + " · " + display.number(depth) + (depth === 1 ? explorerWording.orientationV1.step : explorerWording.orientationV1.steps) + " · " + period,
   invalidComparisonDay: "Choose a valid comparison day through today.",
   shareResearchView: "Share this view",
   openAvailableEdition: "Open this view in the available data edition",

@@ -1,0 +1,17 @@
+{
+  "explorerQuestionHeading": "Choose a transfer direction",
+  "explorerSentQuestion": "Where did the money go?",
+  "explorerReceivedQuestion": "Who funded this?",
+  "explorerDiagramToggle": "Show diagram",
+  "explorerGuide": "How to read this view",
+  "explorerDetailHeading": "Network details",
+  "explorerTotalsHeading": "Transfers in this view",
+  "explorerUnknownAmounts": "Undisclosed amounts",
+  "orientationV1": {
+    "outgoing": "Trace money sent by ",
+    "incoming": "Trace money received by ",
+    "all": "Connections around ",
+    "step": " step",
+    "steps": " steps"
+  }
+}

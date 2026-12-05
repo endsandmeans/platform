@@ -21,6 +21,8 @@ import {
 } from "../../ui/primitives/ResearchContent";
 import { NetworkDiscoveryControls } from "../../ui/patterns/NetworkDiscoveryControls";
 import { NetworkDepthNavigation } from "../../ui/patterns/NetworkDepthNavigation";
+import { NetworkExplorer, NetworkEntryQuestions } from "../../ui/patterns/NetworkExplorer";
+import { getVisibleTransferTotals } from "../../lib/queries/getVisibleTransferTotals";
 import { RelationshipGraph } from "../../ui/patterns/RelationshipGraph";
 import { RelationshipTable } from "../../ui/patterns/RelationshipTable";
 import { RelationshipFilterForm } from "../../ui/patterns/ResearchForms";
@@ -73,6 +75,8 @@ async function Network({
       : await getEntity(nodeId)
     : [];
 
+  const visibleTotals = selectedEntity ? await getVisibleTransferTotals(selectedEntity.id, edges.map(edge => edge.id)) : [];
+  const placeLabel = options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined;
   return (
     <ResearchPage
       section={copy.networkExplorerHeading}
@@ -90,23 +94,12 @@ async function Network({
         />
       }
     >
+      <NetworkEntryQuestions params={p} />
       <RelationshipFilterForm
         params={p}
         options={options}
         action={routes.network}
       />
-      {target && (
-        <NetworkPathTrace
-          objectives={objectives}
-          featured
-          params={p}
-          focus={id}
-          edges={edges}
-          target={target}
-          mode={mode}
-          path={path}
-        />
-      )}
       {usesDocumentedEvidence(p) ? (
         <NetworkDiscoveryControls
           params={p}
@@ -116,47 +109,63 @@ async function Network({
       ) : (
         <NetworkDepthNavigation params={p} depth={depth} />
       )}
-      <RelationshipGraph
-        anchorLabel={entity.name}
-        anchorId={id}
+      <NetworkExplorer
+        entity={entity}
+        params={p}
+        placeLabel={placeLabel}
         openBranches={open}
-        edges={networkDrawing(edges, path, 16)}
-        highlighted={path.map((e) => e.id)}
-        networkParams={p}
-        placeLabel={options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined}
-      />
-      <NetworkInspector
-        params={p}
-        edges={edges}
-        selected={selected}
-        entity={selectedEntity}
-        claim={claim}
-        objectives={objectives}
-      />
-      <NetworkBranchNavigation
-        params={p}
-        selected={selected}
-        open={open}
-        limited={limited}
-        expansionPath={
-          selectedEntity && origins.has(nodeId)
-            ? [...origins.get(nodeId)!, nodeId]
-            : undefined
+        graph={
+          <RelationshipGraph
+            anchorLabel={entity.name}
+            anchorId={id}
+            openBranches={open}
+            edges={networkDrawing(edges, path, 16)}
+            highlighted={path.map((e) => e.id)}
+            networkParams={p}
+            placeLabel={placeLabel}
+          />
+        }
+        detail={
+          <>
+            <NetworkInspector
+              params={p}
+              edges={edges}
+              selected={selected}
+              entity={selectedEntity}
+              claim={claim}
+              totals={visibleTotals}
+              objectives={objectives}
+            />
+            <NetworkBranchNavigation
+              params={p}
+              selected={selected}
+              open={open}
+              limited={limited}
+              expansionPath={
+                selectedEntity && origins.has(nodeId)
+                  ? [...origins.get(nodeId)!, nodeId]
+                  : undefined
+              }
+            />
+            <NetworkPathTrace
+              featured={Boolean(target)}
+              objectives={objectives}
+              params={p}
+              focus={id}
+              edges={edges}
+              target={target}
+              mode={mode}
+              path={path}
+            />
+          </>
+        }
+        list={
+          <>
+            <SupportingText>{copy.networkExplorerLimits}</SupportingText>
+            <RelationshipTable objectives={objectives} params={p} edges={edges} />
+          </>
         }
       />
-      {!target && (
-        <NetworkPathTrace
-          objectives={objectives}
-          params={p}
-          focus={id}
-          edges={edges}
-          target={target}
-          mode={mode}
-          path={path}
-        />
-      )}
-      <SupportingText>{copy.networkExplorerLimits}</SupportingText>
-      <RelationshipTable objectives={objectives} params={p} edges={edges} />
       <BoundaryFinancialMetrics
         totals={totals}
         params={{ ...p, members: members.join(",") }}

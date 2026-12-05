@@ -122,6 +122,8 @@ if (demo)
     await control("apply-relationship-filters").focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/category=funds/);
+    const diagramToggle = control("toggle-network-diagram");
+    if (await diagramToggle.isVisible()) await diagramToggle.check();
     await control("zoom-network-in").focus();
     await page.keyboard.press("Space");
     await expect(control("zoom-network-out")).toBeEnabled();
@@ -274,6 +276,8 @@ if (demo)
   }) => {
     const base = "/network?focus=" + id(2) + "&depth=2&category=funds";
     await page.goto(base);
+    const toggle = page.locator('[data-control="toggle-network-diagram"]');
+    if (await toggle.isVisible()) await toggle.check();
     const edge = page.locator('[data-control="inspect-network-edge"]').first();
     const destination = await edge.getAttribute("href");
     await edge.focus();
@@ -284,7 +288,7 @@ if (demo)
       panel.getByRole("link", { name: "Open full evidence record" }),
     ).toBeVisible();
     await expect(
-      panel.locator('[data-control="inspect-value-source"]'),
+      panel.locator('[data-ui="RecordFields"] [data-control="inspect-value-source"]'),
     ).toHaveCount(1);
     expect(
       (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
@@ -799,4 +803,36 @@ if (!unavailable) test("shared context stays visible in print and neutral in pre
     await expect(page.locator('[data-slot="graphCaption"]')).not.toContainText("All documented relationships");
     await expect(page.locator('[data-control="inspect-graph-edge"][aria-label*="reported"]').first()).toBeVisible();
   }
+});
+
+if (demo) test("explorer directions, selection and table totals work without JavaScript", async ({ browser, baseURL }, testInfo) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled:false, viewport:testInfo.project.use.viewport, colorScheme:testInfo.project.use.colorScheme });
+  try {
+    const page = await context.newPage();
+    await page.goto("/network?focus=" + id(2) + "&depth=2");
+    await page.getByRole("link", {name:"Who funded this?"}).click();
+    expect(new URL(page.url()).searchParams.get("traceMode")).toBe("incoming-transfers");
+    await expect(page.locator('[data-slot="explorerOrientation"]')).toContainText("Trace money received by Orvindle Relay");
+    const toggle = page.locator('[data-control="toggle-network-diagram"]');
+    if (await toggle.isVisible()) {
+      await expect(page.locator("#explorer-diagram")).toBeHidden();
+      await toggle.check();
+    }
+    await page.getByRole("link", {name:"Orvindle Relay",exact:true}).and(page.locator('[data-control="inspect-network-node"]')).click();
+    await page.reload();
+    const panel = page.locator('[data-slot="explorerDetails"]');
+    await expect(panel.getByText("Transfers in this view · USD")).toBeVisible();
+    await expect(panel.locator("dt").filter({hasText:/^Received$/}).locator("..")).toContainText("105.25 USD");
+    await expect(panel.locator("dt").filter({hasText:/^Sent$/}).locator("..")).toContainText("100.00 USD");
+    const table = page.locator('[data-ui="RelationshipTable"]');
+    const rows = await table.locator("tbody tr").allTextContents();
+    expect(rows.some(row => row.includes("100.00 USD") && row.includes("Orvindle Relay"))).toBe(true);
+    await expect(panel.getByRole("link",{name:"Open full profile"})).toHaveAttribute("href",new RegExp(id(2)));
+    await page.emulateMedia({media:"print"});
+    await expect(page.locator('[data-slot="graphCaption"]')).toBeVisible();
+    await page.emulateMedia({media:"screen"});
+    await page.goto("/network?focus=" + id(1) + "&depth=2&category=funds&inspect=entity." + id(4));
+    await expect(panel.locator("dt").filter({hasText:/^Received$/}).locator("..")).toContainText("No known amount");
+    await expect(panel.locator("dt").filter({hasText:/^Sent$/}).locator("..")).toContainText(/0(?:\.00)? USD/);
+  } finally { await context.close(); }
 });

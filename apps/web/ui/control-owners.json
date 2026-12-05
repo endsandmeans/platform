@@ -67,5 +67,9 @@
   "open-geographic-reference": "ui/patterns/ResearchForms.tsx",
   "open-footer-methodology": "ui/templates/PublishedDataFrame.tsx",
   "open-metric-definition": "ui/primitives/ResearchContent.tsx",
-  "inspect-chain-token": "ui/patterns/PublicChainSummary.tsx"
+  "inspect-chain-token": "ui/patterns/PublicChainSummary.tsx",
+  "trace-money-sent": "ui/patterns/NetworkExplorer.tsx",
+  "trace-money-received": "ui/patterns/NetworkExplorer.tsx",
+  "open-network-guide": "ui/patterns/NetworkExplorer.tsx",
+  "toggle-network-diagram": "ui/patterns/NetworkExplorer.tsx"
 }

@@ -657,5 +657,19 @@
         "lib/publicChain.ts"
       ]
     }
+  },
+  "visible_transfer_totals": {
+    "1": {
+      "name": "Transfers in this view",
+      "definition": "Sum eligible transfers displayed for the selected organization, by original currency and direction.",
+      "formula": "Sum known values separately and count undisclosed values in each direction.",
+      "inclusion": "Only eligible transfer assertions in the filtered relationship table. A self-transfer appears on both sides.",
+      "limitations": "The visible network is bounded. An undisclosed value makes that direction incomplete.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getVisibleTransferTotals"
+      ]
+    }
   }
 }

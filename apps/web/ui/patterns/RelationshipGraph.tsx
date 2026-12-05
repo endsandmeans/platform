@@ -1,12 +1,9 @@
 import { graphlib, layout } from "@dagrejs/dagre";
 import type { Edge } from "../../lib/research";
 import { networkInspectionLink, routes, type Params } from "../navigation";
-import { date } from "../../lib/research";
-import { anchorMetric, networkDepth, usesDocumentedEvidence } from "../../lib/discovery";
-import { branchLimits, type OpenBranch } from "../../lib/networkBranches";
-import { metricName } from "../../lib/metrics";
+import { graphDescription } from "../graphDescription";
+import { type OpenBranch } from "../../lib/networkBranches";
 import { display } from "../format";
-import { queryValue } from "../navigation";
 import { copy } from "../copy";
 import { graphLayout } from "./graphSettings";
 import {
@@ -157,30 +154,11 @@ export function RelationshipGraph({
         label,
     };
   });
-  const from = date(queryValue(graphParams, "from"));
-  const to = date(queryValue(graphParams, "to"));
-  const scope = copy.networkScopeSummary(
-    anchorLabel ? copy.graphAnchor(anchorLabel) : copy.graphScopeLabel,
-    networkDepth(graphParams),
-    from || to
-      ? copy.networkPeriodRange(display.period(from) ?? copy.periodOpen, display.period(to) ?? copy.periodOpen)
-      : copy.allRecordedDates,
-    placeLabel || queryValue(graphParams, "place") || copy.allRecordedPlaces,
-    queryValue(graphParams, "role") || copy.allGeographicRoles,
-    queryValue(graphParams, "category") || copy.graphAllRelationshipTypes,
-  );
-  const evidence = usesDocumentedEvidence(graphParams)
-    ? copy.graphRankedEvidenceScope(metricName(anchorMetric(graphParams)))
-    : copy.graphAllEvidenceClasses;
-  const details = [scope, evidence];
-  if (openBranches.length) {
-    details.push(copy.graphExpandedScope(openBranches.map(branch => branch.name), branchLimits.distance));
-  }
   const { width, height } = graph.graph();
   return (
     <div data-ui="RelationshipGraph">
       <RelationshipGraphViewport
-        summary={details.join(copy.separator)}
+        summary={graphDescription(graphParams, anchorLabel, placeLabel, openBranches)}
         entities={nodes.length}
         relationships={links.length}
         highlighted={links.some((link) => link.highlighted)}

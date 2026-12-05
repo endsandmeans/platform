@@ -34,6 +34,14 @@
         "s32",
         "s17.ingestion-architecture"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Compose the URL-selected explorer panel, visible-record totals, reading guide, direction questions and optional mobile drawing.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
     }
   ],
   "nodes": [

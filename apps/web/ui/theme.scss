@@ -489,30 +489,8 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   }
 }
 
-// Network page: when no path is traced, inspection and tracing sit side by side under the graph.
-@media (min-width: 992px) {
-  [data-ui="ResearchPage"]:has(> [data-slot="networkPathPanel"]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 1.5rem;
-    align-items: start;
-    > * { grid-column: 1 / -1; }
-    > [data-ui="NetworkInspector"] { grid-column: 1; }
-    > [data-slot="networkPathPanel"] { grid-column: 2; grid-row: span 3; }
-    > [data-ui="NetworkBranchNavigation"],
-    > [data-slot="networkPathPanel"] + [data-ui="SupportingText"] { grid-column: 1; }
-    > [data-ui="NetworkDepthNavigation"],
-    > [data-ui="ResearchLink"] { justify-self: start; }
-  }
-}
-[data-ui="NetworkInspector"],
-[data-slot="networkPathPanel"] {
-  border: 1px solid var(--em-rule);
-  border-radius: var(--em-radius);
-  padding: 1.25rem 1.25rem 0.25rem;
-  margin-bottom: 1.5rem !important;
+[data-ui="NetworkInspector"], [data-slot="networkPathPanel"] {
   scroll-margin-top: 1rem;
-  [data-slot="researchSection"] { margin-bottom: 1rem !important; }
   [data-slot="sectionHeading"] { font-size: 1.1875rem; }
 }
 [data-ui="NetworkInspector"] [data-slot="networkInspectForm"] {
@@ -534,14 +512,9 @@ footer [data-slot="citationMarker"] [data-slot="publicationVersion"] {
   .btn { align-self: flex-start; }
 }
 
-// Featured path: the traced chain of payments is the first thing under the filters.
+// The trace shares the explorer detail panel.
 [data-slot="networkPathFeatured"] {
   position: relative;
-  margin-bottom: 2rem;
-  padding: 1.5rem 1.75rem 0.5rem;
-  border-radius: var(--em-radius);
-  background: var(--em-paper);
-  border-color: var(--em-path);
   scroll-margin-top: 1rem;
   [data-slot="researchSection"] { margin-bottom: 1rem !important; }
   [data-slot="sectionHeading"] { font-size: 1.25rem; }
@@ -1294,3 +1267,37 @@ li > [data-ui="CitedValue"] {
 }
 :where([data-ui="AtlasShell"]) small { font-size: max(0.75rem, 0.875em); }
 [data-ui="RelationshipGraphViewport"] .graph-amount-label text { font-size: 14px; }
+
+[data-slot="explorerQuestions"] { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+[data-slot="explorerLayout"] {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(17rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+[data-slot="explorerOrientation"], [data-slot="explorerRecords"] { grid-column: 1 / -1; }
+[data-slot="explorerOrientation"] { margin: 0; font-weight: 650; }
+[data-slot="explorerDiagram"] { min-inline-size: 0; }
+[data-slot="explorerDiagram"] > input, [data-slot="explorerDiagram"] > label { display: none; }
+[data-slot="explorerDetails"] { @include paper-panel; padding: 1rem; min-inline-size: 0; }
+[data-slot="explorerDetails"] [data-slot="researchSection"] { border: 0; box-shadow: none; margin: 0; padding: 0.5rem 0; }
+[data-slot="explorerDetails"] > details { margin-block-start: 1rem; }
+[data-slot="explorerDiagram"] [data-slot="graphCaption"] { display: none; }
+@media screen and (min-width: 48rem) {
+  [data-slot="explorerDetails"] { position: sticky; top: 1rem; max-block-size: calc(100dvh - 2rem); overflow: auto; }
+}
+@media screen and (max-width: 47.99rem) {
+  [data-slot="explorerLayout"] { display: flex; flex-direction: column; align-items: stretch; }
+  [data-slot="explorerDetails"] > [data-slot="networkPathFeatured"] { order: -1; }
+  [data-slot="explorerDetails"] { display: flex; flex-direction: column; order: 1; border-radius: var(--em-radius); }
+  [data-slot="explorerDetails"]:has(#network-inspector:target) { position: sticky; bottom: 0; max-block-size: 65dvh; overflow-y: auto; z-index: 2; }
+  [data-slot="explorerRecords"] { order: 2; min-inline-size: 0; }
+  [data-slot="explorerDiagram"] { order: 3; }
+  [data-slot="explorerDiagram"] > input, [data-slot="explorerDiagram"] > label { display: inline-block; }
+  [data-slot="explorerDiagram"] > label { margin-inline-start: 0.5rem; }
+  [data-slot="explorerDiagram"] > input:not(:checked) ~ #explorer-diagram { display: none; }
+}
+@media print {
+  [data-slot="explorerLayout"] { display: block; }
+  [data-slot="explorerDiagram"] [data-slot="graphCaption"] { display: block; }
+}

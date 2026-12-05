@@ -6,7 +6,7 @@
 
 | Checkpoint | State | Acceptance |
 | --- | --- | --- |
-| 4.1 Explorer layout | Pending | URL selection, two entry questions, responsive panel, no-script and print parity |
+| 4.1 Explorer layout | Verified on the synthetic reader | URL selection, two entry questions, responsive panel, no-script and print parity |
 | 4.2 Focus and trail | Pending | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
 | 4.3 Diagram content | Pending | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
 | 4.4 Comparable attributes | Pending | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
@@ -18,11 +18,17 @@
 
 The specification foundation passed `make test-spec` and `make DB=native test`, including 57 Python checks and all 152 production browser cases. The new isolated Git fixture exercises malformed notes, stale rendering, documentation-only changes and a site commit following an earlier specification edit.
 
+### Explorer layout verification
+
+The before-and-after changes to the explorer are recorded against spec node `s13`. Choose a direction, open an organization, reload its selection and follow its source or profile. On the synthetic reader, Orvindle Relay received USD 105.25 and sent USD 100.00 among the displayed records. An organization with one undisclosed receipt and no outgoing record showed “No known amount USD” received and “0 USD” sent. The inspector distinguishes these two cases with a separate undisclosed count.
+
+`make DB=native test` passed with 36 official, 116 synthetic and four unavailable-reader production browser cases. After the final totals and layout adjustments, `npm run check:ui`, `make test-spec`, `npm run build` and 20 focused production browser checks passed. A separate axe and layout check at 390 and 1440 pixels in light and dark modes found zero violations and no page overflow. The no-JavaScript case also checked the print caption. The cross-type attribute strip and payer comparison are scheduled for 4.4.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |
 | --- | --- | --- |
-| Network page and inspector | Traced chain precedes graph; controls live in separate cards | Consolidate at 4.1 while preserving inspection URLs and the accessible table. |
+| Network page and inspector | Traced chain precedes graph; controls live in separate cards | 4.1 consolidated the controls beside the diagram and retained inspection URLs and the accessible table. |
 | Graph drawing | Amount labels exist; a funding category uses one stroke width | Preserve the printed amount and register three per-currency steps at 4.3. |
 | Privacy policy and intake allowlists | Existing transfer imports discard private fields | Keep official import gated. Exercise keyed synthetic intake and inspect every sink at 4.6. |
 | Synthetic reader | Existing transfer chains lack deadlines, registration infrastructure and late disclosure pairs | Extend fixtures with each feature and verify balanced cases at 4.9. |
