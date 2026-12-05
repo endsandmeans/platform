@@ -1324,3 +1324,12 @@ li > [data-ui="CitedValue"] {
 [data-ui="RelationshipGraphDrawing"] g[data-amount-band="undisclosed"] path:first-child { stroke: var(--em-funds); }
 [data-ui="RelationshipGraphDrawing"] g[data-amount-band][data-trail="true"] path:first-child,
 [data-ui="RelationshipGraphDrawing"] g[data-amount-band][data-slot="networkPathEdge"] path:first-child { stroke: var(--em-path); }
+
+[data-slot="organizationAttributeStrip"] { max-width: 100%; overflow-x: auto; }
+[data-slot="organizationAttributeStrip"] table { font-size: .875rem; }
+[data-slot="organizationAttributeValue"] { overflow-wrap: anywhere; }
+[data-slot="peerDistribution"] { display: grid; gap: var(--em-citation-gap); color: var(--em-muted); }
+[data-slot="peerDistribution"] meter { width: 100%; height: .75rem; background: transparent; border: none; }
+[data-slot="peerDistribution"] meter::-webkit-meter-bar { background: linear-gradient(var(--em-rule),var(--em-rule)) center / 100% 2px no-repeat; border: none; }
+[data-slot="peerDistribution"] meter::-webkit-meter-optimum-value { background: radial-gradient(circle at right center,var(--em-ink) 0 4px,transparent 4.5px); }
+[data-slot="peerDistribution"] meter::-moz-meter-bar { background: radial-gradient(circle at right center,var(--em-ink) 0 4px,transparent 4.5px); }

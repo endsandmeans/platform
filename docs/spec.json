@@ -56,6 +56,14 @@
       "nodes": [
         "s13"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Align cited organization attributes, peer populations and receipts-only traces across reader surfaces.",
+      "nodes": [
+        "s13",
+        "s14"
+      ]
     }
   ],
   "nodes": [
@@ -770,6 +778,9 @@
               "ref": "16"
             }
           ]
+        },
+        {
+          "text": "Use the same cited organization attributes in search, profiles and the explorer. Numeric placement uses a single attribute, original unit, organization type, recorded jurisdiction, data edition and selected filters. State the known-value population and receipt trace bounds. See [comparing organizations](methodology.md#comparing-organizations)."
         }
       ]
     },

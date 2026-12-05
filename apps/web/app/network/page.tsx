@@ -25,6 +25,8 @@ import { diagramLines } from "../../lib/diagramLines";
 import { selectionTrail, trailDrawingEdges } from "../../lib/selectionTrail";
 import { NetworkTrail } from "../../ui/patterns/NetworkTrail";
 import { NetworkExplorer, NetworkEntryQuestions } from "../../ui/patterns/NetworkExplorer";
+import { getOrganizationComparison } from "../../lib/queries/getOrganizationComparison";
+import { getCommitteeReceiptTrace } from "../../lib/queries/getCommitteeReceiptTrace";
 import { getDiagramTransfers } from "../../lib/queries/getDiagramTransfers";
 import { getVisibleTransferTotals } from "../../lib/queries/getVisibleTransferTotals";
 import { RelationshipGraph } from "../../ui/patterns/RelationshipGraph";
@@ -84,6 +86,9 @@ async function Network({
   const drawing = networkDrawing(edges, trailDrawingEdges(edges, trail, path), 16);
   const shown = diagramLines(drawing,p.smaller === "show",selected,path.map(edge => edge.id),trail);
   const drawnNames = [...new Set(shown.edges.flatMap(e => [e.subject, e.object]))];
+  const compared = selectedEntity ? [selectedEntity.id] : selectedEdge ? [selectedEdge.subject,selectedEdge.object] : [];
+  const attributes = await getOrganizationComparison(compared,p);
+  const receiptTrace = await getCommitteeReceiptTrace(attributes.filter(row=>row.fact==="name" && row.org_class==="committee").map(row=>row.entity_id),p);
   const visibleTotals = selectedEntity ? await getVisibleTransferTotals(selectedEntity.id, edges.map(edge => edge.id)) : [];
   const placeLabel = options.find(o => o.key === "place" && o.value === param(p, "place"))?.label ?? undefined;
   return (
@@ -147,6 +152,7 @@ async function Network({
               entity={selectedEntity}
               claim={claim}
               diagram={selectedEdge?.diagram}
+              compared={compared} attributes={attributes} receiptTrace={receiptTrace}
               drawnNames={drawnNames}
               totals={visibleTotals}
               objectives={objectives}

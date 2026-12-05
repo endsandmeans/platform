@@ -36,5 +36,8 @@
   "withReaderSnapshot": "lib/queries/withReaderSnapshot.ts",
   "getPublishedDataVersion": "lib/queries/getPublishedDataVersion.ts",
   "getVisibleTransferTotals": "lib/queries/getVisibleTransferTotals.ts",
-  "getDiagramTransfers": "lib/queries/getDiagramTransfers.ts"
+  "getDiagramTransfers": "lib/queries/getDiagramTransfers.ts",
+  "getOrganizationComparison": "lib/queries/getOrganizationComparison.ts",
+  "getCommitteeReceiptTrace": "lib/queries/getCommitteeReceiptTrace.ts",
+  "getOrderedOrganizationAttribute": "lib/queries/getOrderedOrganizationAttribute.ts"
 }

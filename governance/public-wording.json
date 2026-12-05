@@ -40,7 +40,32 @@
       "filedPurpose",
       "filedIndicator",
       "graphEvidenceLegendV2",
-      "undisclosedPayerNode"
+      "undisclosedPayerNode",
+      "organizationAttributeLabels",
+      "organizationAttributeHeading",
+      "attributeColumn",
+      "notApplicableAttribute",
+      "notCollectedAttribute",
+      "peerPosition",
+      "peerQuartiles",
+      "committeeTimeline",
+      "receiptTraceHeading",
+      "undisclosedSourceName",
+      "receiptCycle",
+      "receiptLimit",
+      "fewPeers",
+      "peerOrganizations",
+      "sameJurisdiction",
+      "positionText",
+      "ageUnit",
+      "receiptFrom",
+      "receivedText",
+      "ofIts",
+      "unknownReceiptFraction",
+      "receiptUnit",
+      "receiptTraceBoundary",
+      "orderAttribute",
+      "ascendingAttributeOrder"
     ]
   }
 }

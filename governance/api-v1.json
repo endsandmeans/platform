@@ -6,6 +6,7 @@
     "campaign_members(campaign_id uuid)": "uuid[]",
     "campaign_totals(campaign_id uuid, since date DEFAULT NULL::date, until_date date DEFAULT NULL::date)": "TABLE(currency text, gross_known numeric, external_known numeric, internal_known numeric, outgoing_known numeric, unknown_amounts bigint, transaction_count bigint)",
     "campaign_transfer_basis(campaign_id uuid)": "TABLE(assertion_id uuid, currency text, amount numeric, booked_on date, payer_in boolean, payee_in boolean)",
+    "committee_receipt_trace(targets uuid[], category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(root uuid, step integer, payee uuid, recipient_name text, payer uuid, payer_name text, currency text, share numeric, terminal text, visited uuid[], evidence jsonb)",
     "documentation_age(candidates jsonb, compared_on date, threshold_days integer, method_version integer)": "jsonb",
     "documentation_day()": "date",
     "entity_transfer_basis(entity_id uuid)": "TABLE(assertion_id uuid, direction text, currency text, amount numeric)",
@@ -13,12 +14,14 @@
     "list_relationships(category text DEFAULT NULL::text, since date DEFAULT NULL::date, until_date date DEFAULT NULL::date, place_name text DEFAULT NULL::text, place_role text DEFAULT NULL::text, after_id uuid DEFAULT NULL::uuid, page_size integer DEFAULT 50)": "SETOF api.relationship",
     "matches_period(first_period text, last_period text, since date, until_date date)": "boolean",
     "matches_place(selector text, place_id uuid, label text)": "boolean",
+    "organization_comparison(targets uuid[], category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(entity_id uuid, entity_name text, org_class text, jurisdiction text, fact text, unit text, value text, population bigint, placement numeric, quartiles numeric[], evidence jsonb)",
     "period_end(p text)": "date",
     "period_label(exact_day date, reported text)": "text",
     "period_precision(p text)": "text",
     "period_start(p text)": "date",
     "read_entity_redirects()": "SETOF api.permitted_entity_redirect",
     "render_tokens(parts jsonb, fields jsonb)": "text",
+    "scoped_org_transfers(filter_category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(assertion_id uuid, payer uuid, payee uuid, amount numeric, currency text, booked_on date, source_id uuid)",
     "walk(start_id uuid, depth_limit integer DEFAULT 2)": "TABLE(entity_path uuid[], edge_path uuid[])"
   },
   "major": 1,
@@ -202,6 +205,11 @@
       "code text",
       "label text",
       "definition text"
+    ],
+    "organization_class": [
+      "id uuid",
+      "name text",
+      "org_class text"
     ],
     "permitted_entity_redirect": [
       "dataset text",

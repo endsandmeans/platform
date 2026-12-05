@@ -56,6 +56,8 @@ Work on feature branches and submit a PR. Keep schema changes in numbered SQL mi
 
 ## Project records
 
+Open a transfer in the explorer to compare the payer and recipient in the same rows. Select a cited attribute to sort comparable organizations by that one field.
+
 The [explorer and disclosure checkpoints](docs/implementation-plan.md#explorer-and-disclosure) track Addendum 4. Edit the [specification data](docs/spec.json), then run `node scripts/spec.mjs render` and `make test-spec`.
 
 * [UI ownership and change map](docs/ui-governance.md) · [Design system](docs/ui-governance.md#design-system) · [Entity introductions and graph labels](docs/review/2026-12-04-stated-objective-design.md) · `npm run ui:where -- filter-geographic-role` locates a named control.

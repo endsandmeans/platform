@@ -9,7 +9,7 @@
 | 4.1 Explorer layout | Verified on the synthetic reader | URL selection, two entry questions, responsive panel, no-script and print parity |
 | 4.2 Focus and trail | Verified on the synthetic reader | Shareable breadcrumbs, two-step limit, keyboard isolation and name jump |
 | 4.3 Diagram content | Verified on the synthetic reader | Currency-specific steps, objectives, expandable small transfers and edge-local purposes |
-| 4.4 Comparable attributes | Pending | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
+| 4.4 Comparable attributes | Verified on the synthetic reader | Same-scope distributions, aligned rows, cited timelines and receipts-only trace |
 | 4.5 Disclosure timing | Pending | Chosen-day replay, filing and publication timestamps, corrections and coverage |
 | 4.6 Infrastructure and contributor counts | Pending | Keyed ingestion, exact grouping, no private plaintext and reconciled filing locators |
 | 4.7 Mechanism labels | Pending | Registered thresholds, boundary cases, equivalent treatment and explainers |
@@ -38,6 +38,14 @@ The first withdrawal test assumed the old ledger supplied all transfers. With th
 
 The full `make DB=native test` passed 58 Python tests, 25 UI tests and 164 production browser cases (36 official, 124 synthetic and four unavailable). The browser test measured the three actual SVG stroke widths, checked the separate hollow dashed line, and opened the source-specific purpose from the small transfer on both viewport sizes and themes. The final build also passed the four focused cases with the explicitly undisclosed payer label.
 
+### Organization comparison verification
+
+At spec nodes `s13` and `s14`, the organization strip reuses source citations and original-currency transfer evidence across profile, search and both sides of a selected relationship. A reader can sort one filed attribute across the recorded type and jurisdiction. The trace follows receipts only. Unknown and inapplicable values are separate. Disclosure replay, infrastructure counts and feed rendering use this strip at their respective later checkpoints.
+
+In a five-member USD population the third value placed at 60%, with discrete distribution points of 1, 2, 3, 4 and 5. Filtering the period removed ineligible transactions. In a nine-payer test, eight displayed payers each retained their 11.1111% share of all nine receipts. Three PostgreSQL regression tests passed. The immutable v1 attribute definition remains available. Version 2 adds the ordered search query as a method owner. For the three first eligible IDs of the bounded official sample, the comparison read returned five rows in 2.52 s, with 29 transfers and 108 organizations visible.
+
+The complete `make DB=native test` passed 25 UI tests, 61 Python tests, both HTTP reader flows and 168 production browser cases (36 official, 128 synthetic and four unavailable). Four additional production cases followed the formation-date sort and source links.
+
 ### Audit of completed work
 
 | Component | Conflict or missing evidence | Revision |
@@ -49,7 +57,7 @@ The full `make DB=native test` passed 58 Python tests, 25 UI tests and 164 produ
 | Election rule | An unconditional alert ban conflicts with reader subscriptions | Amend the Addendum 3 reference, election scope decision and roadmap. Keep site-chosen emphasis prohibited. |
 | Volume fixture | Existing budgets cover four research routes | Add a budget for each new route, including each feed, before marking it complete. |
 
-**Raised in advance.** When choosing the historical record, enforce both publisher and site timestamps so later ingestion cannot leak into earlier snapshots. Before publishing an edition cache, exercise withdrawal and suppression against cached content. Before enabling keyed ingestion, define how a changed key affects comparability across editions.
+**Raised in advance.** At 4.5, existing source retrieval and claim-review timestamps establish those events only. Before presenting historical comparisons, establish first site publication from a publication event, preserve the original filing precision and report unknown history explicitly. Exercise a late filing, amendment, delayed site publication and current withdrawal on separate dates. Before publishing an edition cache, exercise withdrawal and suppression against cached content. Before enabling keyed ingestion, define how a changed key affects comparability across editions.
 
 ## Addendum 3 public layer
 

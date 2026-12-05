@@ -465,6 +465,7 @@ if (!unavailable)
     expect(data.dataset).toBe(demo ? "synthetic" : "public_record");
     expect(data.schema_version).toBe(1);
     expect(data.methodology.transfer_diagram.version).toBe("1");
+    expect(new URL(data.view.href,"http://example.invalid").searchParams.get("attribute_scope")).toBe(data.methodology.organization_attributes.distribution_scope);
     expect(new URL(data.view.href,"http://example.invalid").searchParams.get("distribution_scope")).toBe(data.methodology.transfer_diagram.distribution_scope);
     expect(data.view.partial).toBe(true);
     expect(data.methodology.version).toBe("1");
@@ -903,4 +904,32 @@ if (demo) test("diagram widths and publisher purposes stay on their cited filing
   const panel = page.locator('[data-ui="NetworkInspector"]');
   await expect(panel).toContainText("Print the synthetic guide.");
   await expect(panel).not.toContainText("Translate the fictional guide.");
+});
+
+if (demo) test("compare filed organization attributes in the same rows on profiles, search and transfers", async ({page}) => {
+  const profile = "/entity/" + id(18001);
+  await page.goto(profile);
+  const strip = page.locator('[data-ui="OrganizationAttributes"]');
+  await expect(strip).toContainText("Mavreno Index");
+  await expect(strip).toContainText("Not enough records to compare");
+  await expect(strip).toContainText("1,000 USD");
+  const labels = await strip.locator("tbody th").allTextContents();
+  const formation = strip.locator("tr").filter({hasText:"Formation date"});
+  await expect(formation).toContainText("2025-04-01");
+  await formation.locator('[data-control="order-organizations-by-attribute"]').click();
+  await expect(page.locator('[data-ui="OrderedOrganizationAttribute"] li')).toHaveText([/Velmora Register.*2010-04-01/,/Mavreno Index.*2025-04-01/]);
+  await page.goto(profile);
+  const citation=formation.locator('[data-control="inspect-value-source"]');
+  await expect(citation).toHaveAttribute("href",/source\/.+#attribute-entry-/);
+  await page.goto("/search?q=Mavreno%20Index");
+  const hit=page.locator('[data-ui="OrganizationAttributes"]').first();
+  expect(await hit.locator("tbody th").allTextContents()).toEqual(labels);
+  await page.goto("/network?focus="+id(18001)+"&depth=2&inspect=claim."+id(18101));
+  await expect(strip.locator("thead th")).toHaveText(["Attribute","Mavreno Index","Velmora Register"]);
+  expect(await strip.locator("tbody th").allTextContents()).toEqual(labels);
+  await expect(strip.locator("tr").filter({hasText:"Formation date"}).locator("td")).toHaveText([/2025-04-01/,/2010-04-01/]);
+  const trace = page.locator('[data-ui="CommitteeReceiptTrace"]');
+  await expect(trace).toContainText("Velmora Register");
+  await expect(trace).toContainText("100");
+  await expect(trace).not.toContainText("paid for");
 });

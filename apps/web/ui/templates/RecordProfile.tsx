@@ -2,6 +2,9 @@ import { slot } from "../appearance";
 import { LastDocumented } from "../patterns/LastDocumented";
 import { display } from "../format";
 import { metricName } from "../../lib/metrics";
+import { OrganizationAttributes, CommitteeTimeline, CommitteeReceiptTrace } from "../patterns/OrganizationAttributes";
+import type { AttributeValue } from "../../lib/queries/getOrganizationComparison";
+import type { ReceiptStep } from "../../lib/queries/getCommitteeReceiptTrace";
 import { AttributeSuppressionNotice } from "../patterns/SuppressionNotice";
 import { EntityAttributes } from "../patterns/EntityAttributes";
 import type { EntityAttribute } from "../../lib/queries/getEntityAttributes";
@@ -49,6 +52,7 @@ export function RecordProfile({
   objectives,
   events,
   beneficiaries,
+  comparison = [], receiptTrace = [],
   graphParams = {},
   transferTotals = [],
   declarations = [],
@@ -62,6 +66,7 @@ export function RecordProfile({
   objectives: StatedObjective[];
   events: RecordedOutcome[];
   beneficiaries: BeneficiaryStatement[];
+  comparison?: AttributeValue[]; receiptTrace?: ReceiptStep[];
   graphParams?: Params;
   transferTotals?: EntityTransferTotal[];
   declarations?: CampaignDeclaration[];
@@ -105,6 +110,9 @@ export function RecordProfile({
         ) : undefined}
       >
         <AttributeSuppressionNotice kind="entity" id={e.id} />
+        <OrganizationAttributes ids={[id]} rows={comparison} />
+        <CommitteeTimeline rows={comparison} id={id} />
+        <CommitteeReceiptTrace steps={receiptTrace} />
         <EntityAttributes attributes={attributes} />
         <StatedObjectives records={objectives.filter(o => o.entity_id === id)} />
         <OfficialEventTimeline events={events} />

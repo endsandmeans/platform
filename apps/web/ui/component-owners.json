@@ -48,5 +48,10 @@
   "NetworkExplorer": "ui/patterns/NetworkExplorer.tsx",
   "NetworkEntryQuestions": "ui/patterns/NetworkExplorer.tsx",
   "NetworkTrail": "ui/patterns/NetworkTrail.tsx",
-  "SmallTransferGroup": "ui/patterns/SmallTransferGroup.tsx"
+  "SmallTransferGroup": "ui/patterns/SmallTransferGroup.tsx",
+  "OrganizationAttributes": "ui/patterns/OrganizationAttributes.tsx",
+  "CommitteeTimeline": "ui/patterns/OrganizationAttributes.tsx",
+  "CommitteeReceiptTrace": "ui/patterns/OrganizationAttributes.tsx",
+  "OrganizationAttributeValue": "ui/patterns/OrganizationAttributes.tsx",
+  "OrderedOrganizationAttribute": "ui/patterns/OrganizationAttributes.tsx"
 }

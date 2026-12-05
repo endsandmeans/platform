@@ -1,5 +1,7 @@
 import { publishedPage } from "../../../lib/publishedPage";
 import { MissingResearchRecord } from "../../../ui/patterns/SuppressionNotice";
+import { getOrganizationComparison } from "../../../lib/queries/getOrganizationComparison";
+import { getCommitteeReceiptTrace } from "../../../lib/queries/getCommitteeReceiptTrace";
 import { getEntityAttributes } from "../../../lib/queries/getEntityAttributes";
 import { getRecordedOutcomes } from "../../../lib/queries/getRecordedOutcomes";
 import { getBeneficiaryStatements } from "../../../lib/queries/getBeneficiaryStatements";
@@ -51,9 +53,12 @@ async function Page({
       ? getEntityTransferTotals(id)
       : Promise.resolve([]),
   ]);
+  const comparison = e.kind === "organization" ? await getOrganizationComparison([id]) : [];
+  const receiptTrace = comparison.some(row=>row.org_class==="committee") ? await getCommitteeReceiptTrace([id]) : [];
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   return (
     <RecordProfile
+      comparison={comparison} receiptTrace={receiptTrace}
       graphParams={await searchParams}
       attributes={attributes}
       events={events}

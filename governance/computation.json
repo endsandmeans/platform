@@ -103,6 +103,18 @@
       "version": 1,
       "owner": "apps/web/lib/queries/getDiagramTransfers.ts",
       "rule": "Compute discrete per-currency edition terciles for admitted absolute amounts. Group only complete payer outflows. Keep original signed amounts and publisher fields on each cited transfer."
+    },
+    {
+      "id": "organization-attributes",
+      "version": 1,
+      "owner": "migrations/065_organization_comparisons.sql",
+      "rule": "Place each comparable known attribute in its own type, jurisdiction, time and currency cohort."
+    },
+    {
+      "id": "receipts-at-each-layer",
+      "version": 1,
+      "owner": "migrations/065_organization_comparisons.sql",
+      "rule": "Trace only documented receipts. Recompute the percentage separately at each recipient, with cycle and depth limits."
     }
   ],
   "reviewed_runtime_packages": [

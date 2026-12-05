@@ -75,5 +75,8 @@
   "reopen-explorer-step": "ui/patterns/NetworkTrail.tsx",
   "search-visible-nodes": "ui/patterns/NetworkInspector.tsx",
   "list-smaller-transfers": "ui/patterns/SmallTransferGroup.tsx",
-  "toggle-smaller-transfer-lines": "ui/patterns/SmallTransferGroup.tsx"
+  "toggle-smaller-transfer-lines": "ui/patterns/SmallTransferGroup.tsx",
+  "order-organizations-by-attribute": "ui/patterns/OrganizationAttributes.tsx",
+  "open-comparable-organization": "ui/patterns/OrganizationAttributes.tsx",
+  "next-organization-attribute-page": "ui/patterns/OrganizationAttributes.tsx"
 }

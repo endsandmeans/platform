@@ -1,4 +1,7 @@
 "use client";
+import { OrganizationAttributes, CommitteeTimeline, CommitteeReceiptTrace } from "./OrganizationAttributes";
+import type { AttributeValue } from "../../lib/queries/getOrganizationComparison";
+import type { ReceiptStep } from "../../lib/queries/getCommitteeReceiptTrace";
 import { LastDocumented } from "./LastDocumented";
 import { display } from "../format";
 import { useEffect, useRef, useState } from "react";
@@ -34,6 +37,7 @@ export function NetworkInspector({
   entity,
   claim,
   diagram,
+  compared = [], attributes = [], receiptTrace = [],
   drawnNames = [],
   totals = [],
   objectives = [],
@@ -44,6 +48,7 @@ export function NetworkInspector({
   entity?: Entity;
   claim?: Claim;
   diagram?: Edge["diagram"];
+  compared?: string[]; attributes?: AttributeValue[]; receiptTrace?: ReceiptStep[];
   drawnNames?: string[];
   totals?: Awaited<ReturnType<typeof getVisibleTransferTotals>>;
   objectives?: StatedObjective[];
@@ -127,6 +132,9 @@ export function NetworkInspector({
             {copy.inspectNetworkAction}
           </Button>
         </Form>
+        <OrganizationAttributes ids={compared} rows={attributes} />
+        {entity && <CommitteeTimeline id={entity.id} rows={attributes} />}
+        <CommitteeReceiptTrace steps={receiptTrace} />
         {entity && (
           <>
             <BodyText>

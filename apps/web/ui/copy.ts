@@ -3,6 +3,29 @@ import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  receiptCurrency: (currency:string) => currency + explorerWording.receiptUnit,
+  organizationAttributeLabels: explorerWording.organizationAttributeLabels,
+  organizationAttributeHeading: explorerWording.organizationAttributeHeading,
+  attributeColumn: explorerWording.attributeColumn,
+  notApplicableAttribute: explorerWording.notApplicableAttribute,
+  notCollectedAttribute: explorerWording.notCollectedAttribute,
+  peerPosition: explorerWording.peerPosition,
+  peerQuartiles: explorerWording.peerQuartiles,
+  committeeTimeline: explorerWording.committeeTimeline,
+  receiptTraceHeading: explorerWording.receiptTraceHeading,
+  undisclosedSourceName: explorerWording.undisclosedSourceName,
+  receiptCycle: explorerWording.receiptCycle,
+  receiptTraceBoundary: explorerWording.receiptTraceBoundary,
+  orderAttribute: explorerWording.orderAttribute,
+  ascendingAttributeOrder: explorerWording.ascendingAttributeOrder,
+  receiptLimit: explorerWording.receiptLimit,
+  ageDays: (days:string) => days + explorerWording.ageUnit,
+  tooFewPeers: (n:string) => explorerWording.fewPeers + " · " + n + explorerWording.peerOrganizations,
+  populationPosition: (n:string,p:string,jurisdiction:string,kind:string) => n + explorerWording.peerOrganizations + " · " + kind + explorerWording.sameJurisdiction + jurisdiction + " · " + explorerWording.positionText + " " + p + "%",
+  receiptStep: (recipient:string,share:string | null,currency:string,payer:string) =>
+    recipient + explorerWording.receivedText + (share === null ? "" : share + explorerWording.ofIts) +
+      currency + explorerWording.receiptFrom + payer + (share === null ? explorerWording.unknownReceiptFraction : ""),
+
   undisclosedPayerNode: explorerWording.undisclosedPayerNode,
   smallerTransferCount: (n: number) => display.number(n) + (n === 1 ? explorerWording.smallerSingular : explorerWording.smallerPlural),
   collapseSmallerLines: explorerWording.collapseSmallerLines,

@@ -759,6 +759,8 @@ Print the amount on each funding line. Thickness uses three registered steps per
 
 Version neutral, evidence-linked rules for recent formation before first spending, first donor disclosure after a scheduled election, single-source committees and multi-step chains. Publish thresholds, use the same rules for every qualifying record and provide a text equivalent. [Supplement §16]
 
+Use the same cited organization attributes in search, profiles and the explorer. Numeric placement uses a single attribute, original unit, organization type, recorded jurisdiction, data edition and selected filters. State the known-value population and receipt trace bounds. See [comparing organizations](methodology.md#comparing-organizations).
+
 # 14. ENTITY PROFILE PAGES
 
 Every public entity has a stable entry address. The shared view pins its data edition, source-age comparison day, period, filters, depth and scope. Every network graph includes its evidence legend, limitation, period and data edition in a printable caption. Neutral page and social metadata name the evidence classes and state that connections do not establish coordination, control or intent. If the edition is unavailable, the reader explicitly opens the available edition. [Sharing rules](methodology.md#sharing-a-view).

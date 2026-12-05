@@ -689,5 +689,192 @@
         "collapseShare": "0.02"
       }
     }
+  },
+  "organization_attributes": {
+    "1": {
+      "kind": "amount",
+      "name": "Standardized organization attributes",
+      "owners": [
+        "getOrganizationComparison",
+        "ui/patterns/OrganizationAttributes.tsx"
+      ],
+      "formula": "Use empirical cumulative placement, discrete quartiles and the known-value population. Place only values with five or more comparable records.",
+      "inclusion": "Current documented, unchallenged reader-eligible records under the selected filters and period.",
+      "definition": "Compare one filed or calculated attribute at a time for organizations with the same recorded type and jurisdiction. Show original currencies separately.",
+      "parameters": {
+        "rows": [
+          "name",
+          "organization_class",
+          "jurisdiction",
+          "objective",
+          "formation",
+          "age_at_first_spending",
+          "spending",
+          "receipts",
+          "top_source_share",
+          "committee_layers",
+          "shared_infrastructure",
+          "candidate_supported",
+          "candidate_opposed"
+        ],
+        "types": {
+          "committee": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "age_at_first_spending",
+            "spending",
+            "receipts",
+            "top_source_share",
+            "committee_layers",
+            "shared_infrastructure",
+            "candidate_supported",
+            "candidate_opposed"
+          ],
+          "foundation": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "spending",
+            "receipts",
+            "top_source_share"
+          ],
+          "organization": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "spending",
+            "receipts",
+            "top_source_share"
+          ]
+        },
+        "timeline": [
+          "formation",
+          "first_receipt",
+          "first_spending",
+          "scheduled_election",
+          "report_due",
+          "donor_disclosure"
+        ],
+        "committeeOnly": [
+          "age_at_first_spending",
+          "committee_layers",
+          "shared_infrastructure",
+          "candidate_supported",
+          "candidate_opposed"
+        ],
+        "minimumPopulation": 5
+      },
+      "limitations": "An unknown amount or missing field is retained as unknown. Shared participants and the order of filings do not establish causation.",
+      "methodologyVersion": "1"
+    },
+    "2": {
+      "name": "Standardized organization attributes",
+      "definition": "Compare one filed or calculated attribute at a time for organizations with the same recorded type and jurisdiction. Show original currencies separately.",
+      "formula": "Use empirical cumulative placement, discrete quartiles and the known-value population. Place only values with five or more comparable records.",
+      "inclusion": "Current documented, unchallenged reader-eligible records under the selected filters and period.",
+      "limitations": "An unknown amount or missing field is retained as unknown. Shared participants and the order of filings do not establish causation.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getOrganizationComparison",
+        "ui/patterns/OrganizationAttributes.tsx",
+        "getOrderedOrganizationAttribute"
+      ],
+      "parameters": {
+        "rows": [
+          "name",
+          "organization_class",
+          "jurisdiction",
+          "objective",
+          "formation",
+          "age_at_first_spending",
+          "spending",
+          "receipts",
+          "top_source_share",
+          "committee_layers",
+          "shared_infrastructure",
+          "candidate_supported",
+          "candidate_opposed"
+        ],
+        "committeeOnly": [
+          "age_at_first_spending",
+          "committee_layers",
+          "shared_infrastructure",
+          "candidate_supported",
+          "candidate_opposed"
+        ],
+        "minimumPopulation": 5,
+        "timeline": [
+          "formation",
+          "first_receipt",
+          "first_spending",
+          "scheduled_election",
+          "report_due",
+          "donor_disclosure"
+        ],
+        "types": {
+          "committee": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "age_at_first_spending",
+            "spending",
+            "receipts",
+            "top_source_share",
+            "committee_layers",
+            "shared_infrastructure",
+            "candidate_supported",
+            "candidate_opposed"
+          ],
+          "foundation": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "spending",
+            "receipts",
+            "top_source_share"
+          ],
+          "organization": [
+            "name",
+            "organization_class",
+            "jurisdiction",
+            "objective",
+            "formation",
+            "spending",
+            "receipts",
+            "top_source_share"
+          ]
+        }
+      }
+    }
+  },
+  "committee_receipt_trace": {
+    "1": {
+      "name": "Receipts by committee layer",
+      "definition": "Follow receipts to a reported non-committee organization, a repeated committee or a three-step boundary.",
+      "formula": "For each recipient and original currency separately, divide each payer’s receipts by its complete nonnegative receipts in the same scope.",
+      "inclusion": "Current documented, unchallenged reader-eligible records under the selected filters and period.",
+      "limitations": "Display the first eight payers in stable identifier order per recipient and currency. Shares use all eligible receipts. A trace ending at the boundary can omit original sources.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getCommitteeReceiptTrace"
+      ],
+      "parameters": {
+        "maximumSteps": 3,
+        "payersPerRecipientAndCurrency": 8
+      }
+    }
   }
 }
