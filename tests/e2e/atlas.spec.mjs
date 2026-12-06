@@ -9,7 +9,7 @@ const id = (n) =>
 const demo = process.env.ATLAS_TEST_MODE === "demo";
 const unavailable = process.env.ATLAS_TEST_MODE === "unavailable";
 
-async function checkNetworkNavigation(page, link, verifyDestination) {
+async function checkNetworkNavigation(page, link, verifyDestination, activate = () => link.click()) {
   const control = await link.getAttribute("data-control");
   const target = new URL(await link.getAttribute("href"), page.url());
   target.searchParams.sort();
@@ -19,16 +19,23 @@ async function checkNetworkNavigation(page, link, verifyDestination) {
     url.searchParams.sort();
     return url.pathname === target.pathname && url.search === target.search;
   };
-  const started = Date.now();
+  const activation = await link.evaluateHandle(element => {
+    const observed = {clicked:false};
+    element.addEventListener("click", () => { observed.clicked = true; }, {capture:true, once:true});
+    return observed;
+  });
+  const requests = [];
+  const recordRequest = request => {
+    if (new URL(request.url()).pathname === target.pathname) requests.push(request);
+  };
+  page.on("request", recordRequest);
   try {
-    await link.click();
+    await activate();
     await verifyDestination();
   } catch (error) {
-    const requests = (await page.requests()).filter(request =>
-      request.timing().startTime >= started && new URL(request.url()).pathname === target.pathname
-    );
     console.error("Network navigation", {
       control,
+      activation: await activation.jsonValue().catch(() => null),
       destinationCommitted: matches(page.url()),
       requests: requests.map(request => ({
         matchesDestination: matches(request.url()), type: request.resourceType(),
@@ -38,6 +45,9 @@ async function checkNetworkNavigation(page, link, verifyDestination) {
       })),
     });
     throw error;
+  } finally {
+    page.off("request", recordRequest);
+    await activation.dispose();
   }
 }
 
@@ -1003,23 +1013,25 @@ if (demo) test("a saved trail reopens its steps and focus isolates links without
   await expect(page.locator('[data-ui="RelationshipTable"] a').first()).toBeVisible();
 });
 
-if (demo) test("diagram widths and publisher purposes stay on their cited filing lines", async ({ page }) => {
+if (demo) test("diagram widths and publisher purposes stay on their cited filing lines", async ({ page }, testInfo) => {
   await page.goto("/network?focus=" + id(1) + "&depth=2");
-  const objectiveToggle = page.locator('[data-control="toggle-network-diagram"]');
-  if (await objectiveToggle.isVisible()) await objectiveToggle.check();
+  const mobile = testInfo.project.use.isMobile;
+  const toggle = page.locator('[data-control="toggle-network-diagram"]');
+  if (mobile) await toggle.check();
   const graphNode = n => page.locator('[data-ui="RelationshipGraphDrawing"] g[data-node="' + id(n) + '"]');
   await expect(graphNode(1).locator('[data-slot="diagramObjective"] text')).toHaveCount(2);
   await expect(graphNode(1).locator("a")).toHaveAccessibleDescription(/tidal archive in its original order/);
   await expect(graphNode(3).locator('[data-slot="diagramObjective"]')).toHaveCount(0);
   await page.goto("/network?focus=" + id(18001) + "&depth=3");
-  const toggle = page.locator('[data-control="toggle-network-diagram"]');
-  if (await toggle.isVisible()) await toggle.check();
+  if (mobile) await toggle.check();
   const group = page.locator('[data-ui="SmallTransferGroup"]');
   await expect(group).toContainText("1 smaller transfer");
   await group.locator("summary").click();
   await expect(group).toContainText("1 USD");
-  await group.locator('[data-control="toggle-smaller-transfer-lines"]').click();
-  if (await toggle.isVisible()) await toggle.check();
+  const expand = group.locator('[data-control="toggle-smaller-transfer-lines"]');
+  const expandedUrl = new URL(await expand.getAttribute("href"), page.url()).href;
+  await checkNetworkNavigation(page, expand, () => expect(page).toHaveURL(expandedUrl));
+  if (mobile) await toggle.check();
   const drawing = page.locator('[data-ui="RelationshipGraphDrawing"]');
   const line = n => drawing.locator('[data-control="inspect-network-edge"][href*="' + id(n) + '"]');
   await expect(line(18101)).toContainText("Index grant");
@@ -1037,10 +1049,20 @@ if (demo) test("diagram widths and publisher purposes stay on their cited filing
   await expect(drawing.getByRole("link",{name:"Not disclosed",exact:true})).toBeAttached();
   const table = page.locator('[data-ui="RelationshipTable"]');
   await expect(table.locator("tr").filter({hasText:"Print the synthetic guide."})).toHaveCount(1);
-  await line(18102).locator('[data-slot="graphAmountLabel"] text').click();
+  const transfer = line(18102);
+  const amount = transfer.locator('[data-slot="graphAmountLabel"] text');
   const panel = page.locator('[data-ui="NetworkInspector"]');
-  await expect(panel).toContainText("Print the synthetic guide.");
+  await checkNetworkNavigation(page, transfer,
+    () => expect(panel).toContainText("Print the synthetic guide."),
+    () => testInfo.project.use.hasTouch ? amount.tap() : amount.click());
   await expect(panel).not.toContainText("Translate the fictional guide.");
+  const source = panel.locator('[data-ui="RecordFields"] [data-control="inspect-value-source"]');
+  const sourceUrl = new URL(await source.getAttribute("href"), page.url());
+  expect(sourceUrl.pathname).toBe("/source/" + id(18200));
+  expect(sourceUrl.searchParams.get("assertion")).toBe(id(18102));
+  await source.click();
+  const locatorField = page.getByRole("term").filter({hasText:"Page, section or record locator"});
+  await expect(locatorField.locator("..").locator("dd")).toHaveText("transfer_lines.18102");
 });
 
 if (demo) test("compare filed organization attributes in the same rows on profiles, search and transfers", async ({page}) => {
