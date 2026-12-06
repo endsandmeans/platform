@@ -1,7 +1,7 @@
 """Verify edition-wide focus counts and current evidence through the built reader."""
 from urllib.parse import parse_qs, urlsplit
 
-from scripts.db import psql
+from scripts.db import psql, writer
 from tests.http_flow import Page
 from tests.test_data import uid
 from tests.test_suppression import decision
@@ -11,6 +11,9 @@ def check_focus(base, db):
     def evidence(n):
         return Page(base + "/evidence/" + uid(n), True)
 
+    funding_view = base + "/network?focus=" + uid(1) + "&category=funds"
+    funding = Page(funding_view, True)
+    assert "1 of 9 documented transfers" in funding.text
     first = evidence(202)
     assert "1 of 10 documented transfers link different stated focuses (10.0%)" in first.text
     pinned = parse_qs(urlsplit(first.url).query)
@@ -43,6 +46,8 @@ def check_focus(base, db):
     try:
         changed = evidence(202)
         assert changed.data_versions.isdisjoint(first.data_versions)
+        assert "1 of 8 documented transfers" in Page(funding_view, True).text
+        assert "FocusComparison" not in Page(funding.url, True).components
         assert "1 of 9 documented transfers link different stated focuses (11.1%)" in changed.text
         assert "different stated focus" not in Page(first.url, True).text
     finally:
@@ -52,6 +57,26 @@ def check_focus(base, db):
     try:
         changed = evidence(202)
         assert "no stated focus" in changed.text and "B29" not in changed.text
+        funding = Page(funding_view, True)
+        assert "different stated focus" not in funding.text and "B29" not in funding.text
     finally:
         psql(decision("source", uid(18500), "release"), db)
     print("Focus comparisons, code locators, scoped denominators, minimum count and edition changes passed.")
+
+def check_large_funding_scope(base, db):
+    """Cross the 64-transfer reuse limit on the disposable browser database."""
+    from tests.test_accounting_properties import Line, write_filing
+
+    with writer(db) as connection:
+        for key in range(3000, 3065):
+            write_filing(connection, key, 1, Line(1, 2, "USD", 100, "accepted"))
+        connection.execute("SET LOCAL ROLE em_demo_reader")
+        total, different = connection.execute("""
+            SELECT count(*), count(*) FILTER (WHERE
+                (payer=%s AND payee=ANY(%s::uuid[])) OR (payee=%s AND payer=ANY(%s::uuid[])))
+            FROM api.scoped_org_transfers('funds',NULL,NULL,NULL,NULL)
+        """, (uid(1), [uid(2),uid(3)], uid(1), [uid(2),uid(3)])).fetchone()
+    assert total >= 65 and different >= 65
+    page = Page(base + "/network?focus=" + uid(1) + "&category=funds", True)
+    assert f"{different} of {total} documented transfers" in page.text
+    print("Funding comparison above the reuse limit matched the full published population.")

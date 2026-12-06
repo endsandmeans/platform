@@ -179,6 +179,15 @@
         "s13",
         "s34"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Reuse complete published funding inputs in bounded synthetic editions. Recheck the edition before selection, discard superseded comparisons and preserve full scoped calculations beyond the reuse limit.",
+      "nodes": [
+        "s8",
+        "s13",
+        "s34"
+      ]
     }
   ],
   "nodes": [

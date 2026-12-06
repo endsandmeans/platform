@@ -182,6 +182,10 @@ The synthetic reader compares reviewed NTEE assignments in transfer tables, trac
 
 Across desktop and mobile, in both themes, the focus test opened the payer’s code at its source-field anchor and the five contributing records from the rate. Shared links and synthetic export metadata identify the same crosswalk and population. An unsupported crosswalk version displayed the unavailable-view page. The local checks passed 75 Python tests, 25 UI tests and 188 production browser cases (36 official, 148 synthetic and four unavailable-reader).
 
+The [initial hosted run](https://github.com/endsandmeans/platform/actions/runs/47585953089) passed all four focus cases. One desktop-dark trace selection missed five seconds after the server returned HTTP 200 and before the response finished. Two local readers selecting the same trace six times repeatedly triggered population queries. For calls over 20 ms the probe recorded 12 mechanism reads, six organization comparisons and four focus reads. Reusing the complete built-in funding population for a verified synthetic edition reduced those counts to one each. The six final evidence links appeared in 0.84–1.43 seconds locally. The first two response bodies took 1.30 seconds, versus 0.97–0.98 seconds in the initial local run. These local runs did not reproduce the five-second timeout.
+
+Only the fixed, all-dates funding view with at most 64 published transfers shares these results. Date, place and role filters use their scoped queries. The 65th transfer switches the edition to the full calculation. Every request checks its edition and keeps its own selected identifiers.
+
 The provisional minimum is five transfers. Review it with the crosswalk before public deployment. The next synthetic checkpoint is 4.3, pattern labels. Incremental F2 is still required before larger real imports.
 
 ### Audit of existing surfaces

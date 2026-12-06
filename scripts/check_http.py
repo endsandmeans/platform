@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from scripts.db import ROOT, load_demo, migrate, psql
 from tests.http_flow import check
-from tests.focus_flow import check_focus
+from tests.focus_flow import check_focus, check_large_funding_scope
 from tests.suppression_flow import check_suppression
 from tests.resolution_flow import check_resolution
 from tests.watch_flow import check_watch, request as watch_request
@@ -73,6 +73,7 @@ def run(mode, db=None, *, verify=None):
                 check_people(base,db)
                 check_participants(base,db,log.name)
                 check_watch(base,db,log.name)
+                check_large_funding_scope(base,db)
                 print("Synthetic watch publication, conditional requests, withdrawal and peer limits passed")
         finally:
             if server.poll() is None:

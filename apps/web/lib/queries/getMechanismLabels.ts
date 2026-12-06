@@ -1,3 +1,5 @@
+import { editionValue, fundingEdition } from "../fundingEdition";
+import { getFundingEditionTransfers } from "./getFundingEditionTransfers";
 import methods from "../../ui/metric-registry.json";
 import type { MechanismId } from "../mechanismMethods";
 import { filterArgs, type Params } from "../research";
@@ -17,15 +19,17 @@ type DatabaseLabel = Omit<MechanismLabel, "evidence"> & {
   evidence: (SourcePointer | SourcePointer[])[];
 };
 
-// Only the unfiltered edition is shared. Filtered queries leave no request history.
+// The unfiltered edition and bounded built-in funding edition have separate results.
 let unfiltered: { edition: string; labels: Promise<MechanismLabel[]> } | undefined;
+
+const fundedLabels = editionValue<MechanismLabel[]>();
 
 export async function getMechanismLabels(
   ids: string[], params: Params, edition: string,
 ): Promise<MechanismLabel[]> {
   if (!ids.length) return [];
   const scope = filterArgs(params);
-  const load = async (targets: string[] | null) => {
+  const load = async (targets: string[] | null, identifierScope: "page" | "edition" = "page") => {
     const records = await rows<DatabaseLabel>(
       "SELECT * FROM api.organization_mechanisms($1::uuid[],$2,$3::date,$4::date,$5,$6,$7,$8,$9,$10)",
       [
@@ -34,10 +38,20 @@ export async function getMechanismLabels(
         methods.single_source_committee["1"].parameters.minimumPercent,
         methods.multi_step_chain["1"].parameters.minimumSteps,
         methods.post_election_disclosure["1"].parameters.minimumDaysAfter,
-      ], "organization_mechanisms",
+      ], "organization_mechanisms", identifierScope,
     );
     return records.map(row => ({ ...row, evidence: row.evidence.flat() }));
   };
+  if (fundingEdition(params, edition)) {
+    const population = await getFundingEditionTransfers(edition);
+    if (population) {
+      if (ids.every(id => population.entities.includes(id))) {
+        const labels = await fundedLabels(edition, () => load(population.entities, "edition"));
+        const requested = new Set(ids);
+        return labels.filter(row => requested.has(row.entity_id));
+      }
+    }
+  }
   if (scope.some(Boolean) || !edition) return load(ids);
   if (unfiltered?.edition !== edition) {
     const current = { edition, labels: load(null) };
