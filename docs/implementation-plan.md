@@ -220,6 +220,12 @@ The paired synthetic fixture reproduced the same visible transfers, percentages,
 
 The source reader also evaluated the same private-document exclusions for each of 120,000 source records. Computing the excluded keys once applied the existing export rule to that population in 0.596 seconds. The regression fixture compares each visible source with the original rule, including an institutional-capacity filing and reviewed shared synthetic documents.
 
+With the tree, clocks, primary locators and filter options indexed, all 20 links matched on the million-transfer fixture and the selected filing opened. The timed pages took 4.072, 3.968 and 3.727 seconds. The page identifier lookup took about 1.5 seconds even when the registry and individual filing lines had no identifiers. Checking both inputs first reduced that lookup to 0.09 seconds. Populated FEC, IRS and synthetic filing identifiers passed their positive, withdrawal and replacement controls.
+
+The first [hosted run](https://github.com/endsandmeans/platform/actions/runs/47685296362) passed 52 public and 180 synthetic browser cases. A later index assertion expected a restricted filing after the privacy flow had withdrawn it. The production reproduction counted one restricted filing before withdrawal and zero afterward. The index assertion now checks the original fixture immediately after publication. The later privacy and watch flows still run their withdrawal and access checks.
+
+The repaired million-transfer edition met the three-second budget on all three timed reads and opened the expected filing locator. After withdrawal, the old shared URL refused the edition. Before republication both live paths returned HTTP 500. See the [measured requests](operations/volume-test.md#synthetic-funding-tree). The replacement-edition check is the next checkpoint.
+
 ### 4.5 Mechanism explainer verification
 
 Open **Methods & coverage → Mechanisms in the filings**, select a subject and follow the reference beside a paragraph. A pattern badge opens its explanation and calculation on the same page. Chain summaries explain earmarking, while focus and spending markers link to the corresponding filing guidance. The publication check compared the article titles and text with 168 distinct official names and aliases in the retained local database.

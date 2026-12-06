@@ -15,7 +15,7 @@ from tests.http_flow import check
 from tests.focus_flow import check_focus, check_large_funding_scope
 from tests.suppression_flow import check_suppression
 from tests.resolution_flow import check_resolution
-from tests.watch_flow import check_watch, request as watch_request
+from tests.watch_flow import check_restricted_publication, check_watch, request as watch_request
 from scripts.build_watch import build as build_watch, directory as watch_directory
 from tests.participant_flow import check_participants
 from tests.person_flow import check_people
@@ -37,6 +37,8 @@ def run(mode, db=None, *, verify=None):
         environment.update(PGPORT="1", EM_DB_PORT="1")
     if mode == "demo" and db:
         build_watch(db)
+        if verify is None:
+            check_restricted_publication(db)
     log_name = f"http-{mode}.log" if verify is None else f"http-{verify.__name__}.log"
     with (ROOT/".scratch"/log_name).open("w") as log:
         server=subprocess.Popen([sys.executable,"-c",f'from scripts.db import serve; serve("{reader}","start")'],

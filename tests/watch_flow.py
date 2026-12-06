@@ -27,6 +27,26 @@ def request(base, query, tag=None):
         return response.status, response.headers, response.read()
 
 
+def check_restricted_publication(db):
+    # The subsequent privacy flow deliberately withdraws the capacity filing.
+    root = directory(db)
+    receipt = json.loads((root / "current.json").read_text())
+    path = root / "-".join(receipt[key] for key in ("instance", "edition", "revision"))
+    with writer(db) as connection, closing(sqlite3.connect(path / "records.sqlite")) as index:
+        connection.execute("SET LOCAL ROLE em_demo_reader")
+        restricted = connection.execute("SELECT id FROM api.source WHERE NOT export_allowed").fetchall()
+        assert restricted and not index.execute("SELECT 1 FROM tree_coverage").fetchone()
+        for source, in restricted:
+            assert not index.execute("SELECT 1 FROM clock_source WHERE source=?", (str(source),)).fetchone()
+            assert not index.execute("SELECT 1 FROM filing_fact WHERE source=?", (str(source),)).fetchone()
+        additional = connection.execute("SELECT DISTINCT source_id FROM api.evidence WHERE stance<>'basis'").fetchall()
+        assert additional
+        for source, in additional:
+            assert not index.execute("SELECT 1 FROM basis_only_source WHERE source=?", (str(source),)).fetchone()
+        assert connection.execute("SELECT 1 FROM api.place LIMIT 1").fetchone()
+        assert not index.execute("SELECT 1 FROM filter_options").fetchone()
+
+
 def check_watch(base, db, server_log):
     edition, _ = build(db)
     root = directory(db)
@@ -40,17 +60,6 @@ def check_watch(base, db, server_log):
             connection.execute("SET LOCAL ROLE em_demo_reader")
             expected = {str(row[0]) for row in connection.execute("SELECT id FROM api.watch_organization")}
             assert expected == {row[0] for row in index.execute("SELECT id FROM org")}
-            restricted = connection.execute("SELECT id FROM api.source WHERE NOT export_allowed").fetchall()
-            assert restricted and not index.execute("SELECT 1 FROM tree_coverage").fetchone()
-            for source, in restricted:
-                assert not index.execute("SELECT 1 FROM clock_source WHERE source=?", (str(source),)).fetchone()
-                assert not index.execute("SELECT 1 FROM filing_fact WHERE source=?", (str(source),)).fetchone()
-            additional = connection.execute("SELECT DISTINCT source_id FROM api.evidence WHERE stance<>'basis'").fetchall()
-            assert additional
-            for source, in additional:
-                assert not index.execute("SELECT 1 FROM basis_only_source WHERE source=?", (str(source),)).fetchone()
-            assert connection.execute("SELECT 1 FROM api.place LIMIT 1").fetchone()
-            assert not index.execute("SELECT 1 FROM filter_options").fetchone()
     verify_catalog()
     assert build(db) == (edition, False) and static.stat().st_mtime_ns == stamp
     # An empty write dirties the receipt without changing any filing. Its

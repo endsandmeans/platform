@@ -263,7 +263,7 @@
     },
     {
       "date": "2026-12-06",
-      "summary": "A complete current synthetic edition may serve unfiltered funding-tree rows and filing clocks. Preserve the published filing, locator, period, currency denominators and reader permissions. A withdrawal invalidates the edition before it can supply another read.",
+      "summary": "A complete current synthetic edition may serve unfiltered funding-tree rows and filing clocks. Preserve the published filing, locator, period, currency denominators and reader permissions. A withdrawal invalidates the edition before it can supply another read. Show identifiers only where the registry entry agrees with its published filing field in the active dataset.",
       "nodes": [
         "s13",
         "s16.evidence-inspection",
