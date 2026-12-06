@@ -114,3 +114,16 @@ The first published run returned the cold page in 3.957 seconds and the three ti
 The compiler originally re-read the full graph and documentation views for each selected payment. A single lookup was still running after 152 seconds. The final compiler reads the selected IDs once, then takes their filed amounts, periods and cited names from the same transfer and identity scans used for publication. The campaign-free paired fixture checks the indexed result against a fresh live response. The volume measurements apply to the synthetic population described above. Larger real imports remain gated on F2.
 
 The combined benchmark and withdrawal command passed on a second publication. The cold request took 2.999 seconds. Timed requests took 1.346, 1.353 and 1.316 seconds. The withdrawal response took 12.067 seconds and showed zero payment links, zero pattern links and the unavailable notice. Both runs exercised the same synthetic population.
+
+## Synthetic funding tree
+
+On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
+
+| Synthetic fixture | Warmup | Three timed requests | Filing verification |
+| --- | --- | --- | --- |
+| 1,010 transfers across 101 funding filings | 1.911 s | 1.961, 1.094, 1.187 s | All 20 source links matched. The selected filing contained its locator. A deliberately substituted source failed the control. |
+| 1,000,000 transfers across 100,000 funding filings | HTTP 500 in 9.508 s | HTTP 500 in 6.041, 6.065, 5.965 s | No tree rendered. Opening the expected filing directly also returned HTTP 500. |
+
+The database log identified `api.funding_tree_level` on all four tree requests and `api.fact_clock` on the direct filing request. Both reached the five-second statement deadline. The tree query materializes the scoped transfer and receipt population before selecting the requested parents. In read-only trials, an outgoing lookup for one parent timed out. Even supplying the 20 expected assertion IDs to `api.funding_tree_basis` timed out with nested loops both enabled and disabled. Changing the filing-clock query from a generic plan to a custom plan also timed out.
+
+The million-transfer budget remains unmet. A bounded read must preserve eligibility, complete currency denominators including contributor receipts, filing clocks and source locators before scale acceptance. Exercise both the tree and its linked filing on a current edition and after withdrawal. The benchmark uses the ordinary reader and leaves incremental F2 at its existing gate.

@@ -210,6 +210,10 @@ The first browser check expected a shortened percentage. The reader rendered its
 
 The first hosted run returned HTTP 500 on page one of the 101-payment denominator ledger. The runner did not retain the database error code. On a local fixture with the preceding 65 payments and the 101 test payments, the original plan executed in 3,412 ms. The identical SQL took 193 ms with the population settings already used by the tree. Production HTTP page times for 50, 50 and one record fell from 2.154, 1.437 and 0.545 seconds to 0.645, 0.267 and 0.213 seconds. The five-second database deadline and all 101 links were preserved. A synthetic HTTP failure now reports available PostgreSQL error codes. [Initial hosted run](https://github.com/endsandmeans/platform/actions/runs/47596664625)
 
+#### Funding-tree volume verification
+
+The benchmark now opens the tree for volume organization 42 and verifies the first page against the fixture. The 1,010-transfer control met the three-second budget and followed its filing citation. On the published million-transfer fixture the tree returned HTTP 500 on all four requests. The tree-level query exceeded the five-second database deadline. The independent filing request timed out reading disclosure clocks. Scale acceptance remains open for both paths. [Measurements and bounded-query trials](operations/volume-test.md#synthetic-funding-tree)
+
 ### 4.5 Mechanism explainer verification
 
 Open **Methods & coverage → Mechanisms in the filings**, select a subject and follow the reference beside a paragraph. A pattern badge opens its explanation and calculation on the same page. Chain summaries explain earmarking, while focus and spending markers link to the corresponding filing guidance. The publication check compared the article titles and text with 168 distinct official names and aliases in the retained local database.

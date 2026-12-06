@@ -101,6 +101,7 @@ def check_tree(base, db):
 def check_tree_limit(base, db):
     from unittest.mock import patch
     from tests.test_accounting_properties import Line, write_filing
+    from scripts.volume import check_funding_tree_page
 
     day = '2036-01-08'
     path = base + '/funding-tree/' + uid(1) + '?from=' + day + '&to=' + day
@@ -127,6 +128,14 @@ def check_tree_limit(base, db):
         with writer(db) as c:
             write_filing(c,4200,1,Line(1,2,'CAD',100,'accepted'))
     limited = TreePage(path)
+    with writer(db) as connection:
+        expected = connection.execute("""
+            SELECT a.id::text,a.source_id::text,a.locator FROM core.assertion a
+            JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+            WHERE a.dataset='synthetic' AND a.subject=%s AND t.currency='CAD' AND t.booked_on=%s
+            ORDER BY a.id LIMIT 20""", (uid(1), day)).fetchall()
+    citation, locator = check_funding_tree_page(limited, expected)
+    assert locator in Page(base + citation, True).parts
     assert len(limited.lines) == 20 and 'One-step view' in limited.text
     assert uid(2) in limited.controls['continue-funding-tree'][0]
     assert '0.9901%' in limited.text

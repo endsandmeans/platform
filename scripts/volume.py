@@ -1,4 +1,4 @@
-"""Rebuild and time four production HTTP routes against a disposable synthetic database."""
+"""Rebuild and time production HTTP routes against a disposable synthetic database."""
 
 import argparse
 from decimal import Decimal
@@ -7,7 +7,6 @@ import json
 import os
 import re
 import signal
-import socket
 import socket
 import subprocess
 import sys
@@ -33,6 +32,7 @@ CASES = (
     ("homepage", "/", 3, "/evidence/"),
     ("research-register", "/?view=research", 3, "/evidence/"),
     ("entity", f"/entity/{FOCUS}", 2, "/network?"),
+    ("funding-tree", f"/funding-tree/{FOCUS}", 3, "/source/"),
     ("search", "/search?q=Volume%20organization%20000042", 2, f"/entity/{FOCUS}"),
     ("depth-two", f"/network?focus={FOCUS}&depth=2", 2, "/evidence/"),
 )
@@ -248,14 +248,42 @@ def verify_homepage_withdrawal(base, db):
         psql(decision("assertion", filing, "release"), db)
 
 
-def timed_case(base, title, path, budget, target):
+def check_funding_tree_page(page, expected):
+    citations = {}
+    for href in page.controls.get("inspect-value-source", []):
+        url = urlsplit(href)
+        assertion = parse_qs(url.query).get("assertion", [])
+        if len(assertion) == 1 and url.path.startswith("/source/"):
+            citations[(assertion[0], url.path)] = href
+    expected_pairs = {(claim, "/source/" + source) for claim, source, _ in expected}
+    if (not expected_pairs or citations.keys() != expected_pairs or "FundingTree" not in page.components
+            or "next-funding-tree-page" not in page.controls):
+        raise ValueError("Funding tree does not cite the expected first page of transfers")
+    claim, source, locator = expected[0]
+    return citations[(claim, "/source/" + source)], locator
+
+
+def funding_tree_filings(db):
+    policy = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
+    limit = policy["funding_tree_page"]["1"]["parameters"]["pageSize"]
+    with writer(db) as connection:
+        return connection.execute("""
+            SELECT a.id::text,a.source_id::text,a.locator FROM core.assertion a
+            JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+            WHERE a.dataset='synthetic' AND a.subject=%s
+            ORDER BY a.id LIMIT %s""", (FOCUS, limit)).fetchall()
+
+
+def timed_case(base, title, path, budget, target, tree_filings=None):
     attempts = []
-    for _ in range(4):
+    for sample in range(4):
         start = time.monotonic()
         try:
             page = Page(base + path, True)
             if not any(link.startswith(target) for link in page.links):
                 raise ValueError("Expected result link missing")
+            if title == "funding-tree":
+                citation, locator = check_funding_tree_page(page, tree_filings)
             if title == "homepage" and (len(page.controls.get("inspect-public-chain-payment", [])) < 2
                                        or len(page.controls.get("open-public-pattern-records", [])) != 5):
                 raise ValueError("Missing cited chain or pattern counts on the public homepage")
@@ -265,22 +293,29 @@ def timed_case(base, title, path, budget, target):
         except (OSError, HTTPError, AssertionError, ValueError) as exc:
             error = type(exc).__name__ + ": " + str(exc)
         attempts.append({"seconds": round(time.monotonic() - start, 3), "error": error})
+        if title == "funding-tree" and sample == 0 and error is None:
+            try:
+                filing = Page(base + citation, True)
+                if locator not in filing.parts:
+                    raise ValueError("Funding tree citation did not open its filing locator")
+            except (OSError, HTTPError, AssertionError, ValueError) as exc:
+                attempts[0]["error"] = "Source citation: " + str(exc)
         print(title, attempts[-1], flush=True)
     return {
         "budget_seconds": budget,
         "warmup": attempts[0],
         "timed": attempts[1:],
-        "pass": all(
+        "pass": (title != "funding-tree" or attempts[0]["error"] is None) and all(
             a["error"] is None and a["seconds"] <= budget for a in attempts[1:]
         ),
     }
 
 
-def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepage_only=False):
+def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepage_only=False, funding_tree_only=False):
     db = owned_database()
     from scripts.build_watch import build, directory
     compiler = None
-    if contests_only or homepage_only:
+    if contests_only or homepage_only or funding_tree_only:
         verify_volume_counts(db)
         build(db)
     if feeds_only:
@@ -329,8 +364,11 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
             route_cases = CONTEST_CASES if contests_only else CASES + CONTEST_CASES
             if homepage_only:
                 route_cases = [case for case in CASES if case[0] == "homepage"]
+            if funding_tree_only:
+                route_cases = [case for case in CASES if case[0] == "funding-tree"]
             for title, path, budget, target in (() if feeds_only else route_cases):
-                report["routes"][title] = timed_case(base, title, path, budget, target)
+                filings = funding_tree_filings(db) if title == "funding-tree" else None
+                report["routes"][title] = timed_case(base, title, path, budget, target, filings)
                 report_path.write_text(json.dumps(report, indent=2))
             for title, path, budget in (FEED_CASES if feeds_only else ()):
                 report["routes"][title] = timed_feed(base, path, budget, db)
@@ -350,12 +388,14 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds", "contests", "homepage"])
+    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds", "contests", "homepage", "funding-tree"])
     action = parser.parse_args().action
     if action == "cleanup":
         cleanup()
     elif action == "prepare":
         prepare()
+    elif action == "funding-tree":
+        sys.exit(0 if measure(funding_tree_only=True) else 1)
     elif action == "homepage":
         sys.exit(0 if measure(homepage_only=True) else 1)
     elif action == "contests":
