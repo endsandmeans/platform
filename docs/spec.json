@@ -278,6 +278,15 @@
         "s16.evidence-inspection",
         "s18"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Keep synthetic race receipt traces available during republication. Use all admitted receipts in each original currency. Skip the mechanism calculation only when the selected spender cannot meet any method. Apply the full population count to any qualified label.",
+      "nodes": [
+        "s13",
+        "s16.evidence-inspection",
+        "s18"
+      ]
     }
   ],
   "nodes": [

@@ -252,6 +252,16 @@ The sample House contest has three USD payments. Its independent publisher contr
 
 The timed selector requests peaked at 0.953 s and the published contest page peaked at 2.740 s on the million-transfer fixture. A committed invalidation returned the correct USD 21.25 line and citation in 10.489 s with a notice that the optional context was unavailable. On the smaller fixture, withdrawing EX-01 reduced USD 66.55 to USD 25.30 and changed the control status to unreconciled. The indexed and live HTML text and control destinations matched before the withdrawal. [Volume measurements](operations/volume-test.md#synthetic-contest-pages).
 
+#### Race context during republication
+
+The next checks reproduce the missing receipt trace and mechanism labels on the million-transfer fixture, compare a scoped trace with the existing ordered receipts and citations, then verify the production race page after invalidation. Keep the five-second database deadline and the three-second published-page budget.
+
+**Raised in advance.** Receipt concentration can change if a smaller payer or a negative amount is omitted. The trace must use the complete admitted receipts for each currency. A mechanism label's count covers the full eligible population. A fast empty result is valid only when the selected spender cannot meet any registered rule.
+
+Both original queries reached the five-second database deadline on the million-transfer fixture. The scoped reader returned eight receipt steps in 0.840 seconds. The spender was in the ordinary-organization class and had no documented outgoing transfer carrying either of the publisher codes needed for its possible mechanisms. Checking that took 0.816 seconds. If a spender can qualify, the reader still computes the full registered label population before displaying its count.
+
+The published contest passed all three timing checks at 0.961–1.082 seconds. After withdrawing one cited receipt, the live race page opened in 9.191 seconds with its unchanged USD 21.25 spending line, eight corrected receipt shares and the expected replacement filing locator. The first withdrawal trial timed out when opening its replacement filing. The source-keyed clock reader now skips attribute and typed projections when the filing has no corresponding records. The [benchmark](operations/volume-test.md#live-race-context-after-invalidation) records the earlier anomaly, the corrected behavior and the remaining scale coverage.
+
 The native suite passed 77 database tests, 26 UI tests and 220 production browser cases. Both reader roles exercised the selector and the indexed and live paths. The synthetic coverage assertion now accounts separately for the eight contest records, and the coverage footer uses the latest fictional filing date. The publication check rejects a mismatched compiler revision.
 
 **Raised in advance.** Section 4.5 uses federal filing guidance to explain general uses. Qualified legal review of the public wording remains due at deployment. Before §4.6 imports any Schedule E lines or candidate records, extend the prepared FEC terms record and verify the permitted fields. Synthetic contest fixtures can exercise candidate identity, support or oppose, and reconciled totals.
