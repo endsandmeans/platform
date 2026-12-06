@@ -5,6 +5,15 @@
   "revisions": [
     {
       "date": "2026-12-06",
+      "summary": "Preserve the cited synthetic homepage chain ranking when few payers can form an eligible pair.",
+      "nodes": [
+        "s13",
+        "s16.evidence-inspection",
+        "s34"
+      ]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Verify committed graph navigation and selected filing content separately in the production browser check.",
       "nodes": [
         "s13",

@@ -310,6 +310,11 @@ The production homepage returned HTTP 200 in 12.538 seconds and marked both calc
 
 The next repair checkpoint is to narrow candidates before applying current funding admission, then verify both ranked pairs and all original filing locators. The separate pattern checkpoint must preserve exact counts for the complete qualifying population and repeat the validation under the same deadline.
 
+1. **Sparse chain repair verified.** The reader keeps the indexed first batch and narrows subsequent candidates to senders with a raw incoming funding claim under current redirects. Current funding admission still decides whether both payments qualify. The live query returned both independently ranked pairs in 2.503 seconds on one million transfers. Production HTTP showed four payment links, and all four original filing locators resolved. The redirect test verified a chain that appears after an approved merge and disappears after the split.
+2. **Pattern count repair.** Compute the exact homepage population without assembling evidence for every organization. Verify all five counts against the independent stress fixture and preserve the existing registered methods, filing rights and treatment of unknown amounts.
+
+**Raised in advance.** The raw chain filter can keep candidates ruled out later by review, withdrawal, dates or original currency. Keeping an extra candidate affects work size. Dropping an eligible candidate changes the ranking. Pattern totals count distinct organizations across original currencies and must use complete admitted receipts, including contributor records when the reader admits them.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.
