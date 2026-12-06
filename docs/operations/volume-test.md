@@ -136,4 +136,15 @@ With the complete identifier lookup, the cold page took 4.757 seconds and the th
 
 Republication after withdrawal took 401.186 seconds. The replacement page opened in 2.187 seconds. All 20 replacement links agreed with the independent assertion-to-source mapping, the withdrawn claim was absent, and the selected filing contained its expected locator. Across the two editions, the 40 sampled amounts and 80 incoming and outgoing shares matched independent sums from the fixture's original transfers, rounded to four decimal places. The benchmark restores the synthetic claim after the check.
 
-The three-second target is met for the current synthetic edition. Continuous access during rebuilding is still open. In that interval the database canceled the live filter-options and filing-clock statements at the five-second deadline. The failed HTTP responses contained no verified current calculation.
+PR #25 met the three-second target for the current synthetic edition. During that trial the database canceled live filter-options and filing-clock queries at the five-second statement deadline.
+
+### Live reads during republication
+
+The current reader selects tree lines by admitted assertion ID before loading their shares. It applies claim-family withdrawals before selecting the page and calculates the displayed shares using all admitted receipts and spending in the currency. Filing reads constrain clocks and supplemental citations by the original source. The official category list retains its population query.
+
+| Million-transfer request after withdrawal | Before rebuild | During rebuild | After republication |
+| --- | ---: | ---: | ---: |
+| Current funding tree | 6.189 s | 7.014 s | 2.106 s |
+| Linked surviving filing | 7.295 s | 7.993 s | Locator verified |
+
+The rebuild took 291.863 seconds. The previous shared edition was refused. The live page and replacement edition returned all 20 expected citation links. An independent sum of the fixture transfers matched all 20 amounts and 40 four-decimal shares displayed during the rebuild. The final withdrawal run started the production server before compiling a replacement edition. The preceding published-edition control measured 1.972, 1.961 and 2.100 seconds after warmup. The live requests exceeded the three-second published-edition target and completed within the HTTP check's 15-second deadline.
