@@ -252,6 +252,14 @@
       "nodes": [
         "s13"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Measure the funding-tree route on the million-transfer synthetic fixture and verify the displayed transfers against their original filings.",
+      "nodes": [
+        "s13",
+        "s31"
+      ]
     }
   ],
   "nodes": [
