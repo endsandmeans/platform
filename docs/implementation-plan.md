@@ -294,6 +294,20 @@ One desktop-dark filing navigation reached the assertion deadline while the comp
 
 **Raised in advance.** The latest qualifying chain date determines the ranking window. An indexed candidate can be held, withdrawn, superseded or lack an earlier receipt. Continue past those candidates before selecting the date or a ranked payment. Keep the full registered pattern calculation when any organization can qualify.
 
+#### Sparse chains and qualifying pattern populations
+
+Use the following checkpoints on a separate disposable synthetic fixture.
+
+1. Generate one million dated USD transfers, with two eligible payment pairs and 9,999 committee recipients funded by a single documented payer each. Verify the expected payments and organization population directly from the authored records.
+2. Time the live chain and pattern calculations independently at the ordinary reader deadline. Open the production homepage without a publication receipt and check whether it can display the filing links and exact count. Record unavailable calculations as failed availability checks.
+3. Record the measured boundary in the roadmap and volume report before proposing any further reader changes.
+
+**Raised in advance.** A dense fixture can find two eligible pairs in its first candidate batch. This fixture separates large search cost from the number of displayed relationships. A large positive label count exercises the full calculation that the empty-population check skips.
+
+The production homepage returned HTTP 200 in 12.538 seconds and marked both calculations unavailable. The chain lookup faced 757,474 candidates before reaching the most recent qualified pair. The independent committee count, eligibility probe and full pattern query also reached the reader deadline. The benchmark records the failure separately from the successful dense fixture. [Stress results and reproduction](operations/volume-test.md#sparse-chains-and-qualifying-pattern-populations).
+
+The next repair checkpoint is to narrow candidates before applying current funding admission, then verify both ranked pairs and all original filing locators. The separate pattern checkpoint must preserve exact counts for the complete qualifying population and repeat the validation under the same deadline.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

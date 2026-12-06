@@ -139,6 +139,24 @@ A cold smoke request returned all five pattern counts but timed out on the chain
 
 The full withdrawal check opened the cold published page in 2.746 seconds and the three timed pages in 0.735, 0.655 and 0.646 seconds. After withdrawal, the live homepage opened in 6.117 seconds before rebuild and 5.145 seconds during rebuild. The replacement build took 341.653 seconds and served the new page in 0.928 seconds. Every phase matched the four payment links ranked independently from the fixture transfers, opened all original filing locators and returned five zero pattern counts. The old shared URL refused the stale edition.
 
+### Sparse chains and qualifying pattern populations
+
+Build the web application with `npm run build`. With the local database environment set and no owned volume fixture active, run `.local/python/bin/python -m scripts.volume prepare --homepage-stress` and then `.local/python/bin/python -m scripts.volume homepage-stress`. The command uses the ordinary five-second reader deadline and production HTTP path without a publication receipt. It exits nonzero when a live homepage calculation is unavailable. Run `.local/python/bin/python -m scripts.volume cleanup` after retaining the measurement.
+
+The fixture keeps 1,000,000 transfers, 120,000 sources and 20,000 organizations. Transfers ordinarily flow from a payer with no receipts to one fictional committee. Two authored outgoing payments continue from one of those committees. An independent read of the original transfers identifies both ranked pairs and 9,999 committees with one positive documented payer each. Those committees meet the registered concentration threshold at 100% in USD.
+
+| Check | Result |
+| --- | --- |
+| Live chain ranking | PostgreSQL `57014` in 5.001 seconds. There were 757,474 dated candidates ahead of the latest qualifying outgoing payment. The reader currently advances eight candidates at a time. |
+| Committee count | PostgreSQL `57014` in 5.213 seconds while counting current committee classifications. |
+| Pattern eligibility | PostgreSQL `57014` in 5.004 seconds. The probe starts by looking for a current committee classification. |
+| Full pattern calculation | PostgreSQL `57014` in 5.043 seconds when exercised separately from the eligibility probe. |
+| Production homepage | HTTP 200 in 12.538 seconds. Both sections showed their unavailable message. The page kept the race selector and research link. It returned no ranked payment citations or pattern counts. |
+
+A repeat returned HTTP 200 in 12.099 seconds and the same two unavailable notices. All four database statements again reached the reader deadline. A separate check of the default fixture generated rows across the 20,000-organization wrap and matched their original payer and payee IDs and all 40,000 organization attributes.
+
+The fixture demonstrates separate limits in finding eligible payments, checking the committee population and calculating positive counts. Completing a future stress run requires both ranked pairs with their original filing locators and all five pattern counts, including 9,999 organizations for the single-source committee label.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
