@@ -1121,5 +1121,47 @@
         "getContestChoices"
       ]
     }
+  },
+  "recent_large_chains": {
+    "1": {
+      "name": "Recent large documented chains",
+      "definition": "Compare the final payment in two connected filings, within its original currency.",
+      "formula": "For each currency, take the 365 days ending on the latest eligible final payment. Show the two largest final payments, breaking ties by most recent payment date and then filing identifier.",
+      "inclusion": "Require two positive, dated, documented payments in one currency involving three distinct parties. Choose the earliest eligible receipt at the intermediate organization, breaking ties by assertion identifier.",
+      "limitations": "These are separate reported payments. The filings do not assign the earlier receipt to the later payment.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getPublicEntryChains"
+      ]
+    }
+  },
+  "pattern_organization_order": {
+    "1": {
+      "name": "Qualifying organization order",
+      "definition": "Page through the contributing records by stable record ID.",
+      "formula": "Order distinct qualifying organizations by their stable identifier, then continue after the last organization shown.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getPatternLedger"
+      ]
+    }
+  },
+  "public_pattern_frequency": {
+    "1": {
+      "name": "Organizations meeting each rule",
+      "definition": "Count distinct qualifying organizations once per rule within the visible edition.",
+      "formula": "Order rules by descending organization count. Break ties by the registered rule identifier.",
+      "inclusion": "Include all registered filing patterns, including a rule with no qualifying organization.",
+      "limitations": "An organization may meet more than one rule. The counts cannot be added together.",
+      "kind": "order",
+      "methodologyVersion": "1",
+      "owners": [
+        "getPublicPatternCounts"
+      ]
+    }
   }
 }

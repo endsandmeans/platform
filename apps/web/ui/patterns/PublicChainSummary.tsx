@@ -1,9 +1,9 @@
 import { ExplainerLink } from "./MechanismExplainers";
 import { publicChain } from "../../lib/publicChain";
-import type { Edge } from "../../lib/research";
+import type { PublicChainStep } from "../../lib/publicChain";
 import { BodyText, MetricMethodLink, ResearchLink } from "../primitives/ResearchContent";
 
-export function PublicChainSummary({ path, incoming }: { path: Edge[]; incoming: boolean }) {
+export function PublicChainSummary({ path, incoming }: { path: PublicChainStep[]; incoming: boolean }) {
   const sentences = publicChain(path, incoming);
   if (!sentences.length) return null;
   return (

@@ -222,3 +222,9 @@ Filing items show publisher and first site publication clocks separately. An unk
 ## Contest spending
 
 The synthetic race register supplies office, state, district, cycle and candidate identifiers. Outside spending uses the filed candidate identifier and support or oppose code. The reader sums distinct currently admitted lines in USD and compares the contest total with its control when available. It orders spenders by documented amount. The receipts trace separates each recipient and currency, stops at cycles and follows up to eight payers and three steps. It attributes no downstream payment to an original donor. Results come from a separate dated filing. Selecting a comparison day preserves the same contest content from the edition.
+
+## Finding records from the public homepage
+
+The demonstration uses two positive, dated payments in the same currency involving three distinct parties. The intermediate organization must receive a payment on or before its outgoing payment date. Choose its earliest eligible receipt by date and assertion ID. For each currency, take the 365 days ending on the latest eligible outgoing payment and show the two largest final payments. Break ties by final payment date, then assertion ID. The summaries omit pairs that lack a citation for a required token. An earlier receipt does not establish which funds paid for a later transaction.
+
+Each pattern count counts distinct qualifying organizations across the visible edition. A single organization may appear under several rules. The ledger lists the organizations by stable ID and links their qualifying units to the original filings. Rules are ordered by descending count, then rule identifier. Sources, methods and data edition travel with the links. Published examples use synthetic filings. The public homepage, the research register and existing saved research views have independent entry points.

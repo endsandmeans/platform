@@ -256,7 +256,7 @@ Build an evidence-based public research instrument.
 
 # 7. DISCOVERY-FIRST USER EXPERIENCE
 
-The first reader is a member of the public with no research background. The homepage opens with a state and district race selector, recent large documented chains, pattern counts and mechanism explainers. Universal search and the research view remain available. Every public statement has a “Show the records” path to its evidence.
+The first reader is a member of the public with no research background. The homepage opens with a state and district race selector, recent large documented chains, pattern counts and mechanism explainers. Universal search and the research view remain available. Every public statement has a “Show the records” path to its evidence. The public entry and research register have distinct share scopes. Preserve ranked-network and filtered research links. Open each summary payment at its evidence page and each pattern count at its contributing organizations and filing locators.
 
 A race page groups reported independent expenditures by spender and candidate, using the publisher’s candidate ID and support or oppose field. A reader can follow a spender’s funding tree, inspect its sources and reopen the research view. Use the same methods and ordering throughout the year. Match the candidate identifier within the filed contest. Show the reported position, amounts in the original currency and the publisher control when available. The state and district selector requires no address.
 
@@ -313,7 +313,7 @@ The product should feel like an interactive atlas of influence rather than a con
 
 # 8. NETWORK DISCOVERY AND HOMEPAGE ORDERING
 
-The public homepage orders chains and patterns by disclosed, registered metrics. Contest spending uses documented spending within the selected contest. The research view retains its network rankings and scope controls. Show the applicable edition, coverage and metric beside each ranking.
+The public homepage orders chains and patterns by disclosed, registered metrics. Contest spending uses documented spending within the selected contest. The research view retains its network rankings and scope controls. Show the applicable edition, coverage and metric beside each ranking. Rank final payments within their original currency and disclose the date window. Order pattern counts by distinct qualifying organizations with a registered tie break.
 
 Support ordering by:
 

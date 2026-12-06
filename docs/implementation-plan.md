@@ -164,7 +164,7 @@ Addenda 1 and 2 were present. The working tree was clean and incremental F2 was 
 | 4.4 Funding tree | Verified on synthetic fixtures | Three-step traversal, both original-currency ledgers, focus against the origin, native keyboard navigation, withdrawal and pagination passed. All 101 payments above the 100-line limit remained reachable on six pages. |
 | 4.5 Mechanism explainers | Verified locally | Ten versioned entries cover the six initial subjects and five pattern labels. Follow each reference from the methodology catalog. |
 | 4.6 Race pages | Verified on the synthetic reader | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
-| 4.7 Public entry point | Pending | Race selection, cited chains, counts, explainers and direct access to the research view. |
+| 4.7 Public entry point | Verified on synthetic fixtures | Race selection, cited chains, counts, explainers and direct access to the research view. |
 
 ### Checkpoint 4.1 verification
 
@@ -228,18 +228,32 @@ The native suite passed 77 database tests, 26 UI tests and 220 production browse
 
 **Raised in advance.** Verification of §§4.1–4.4 triggers a proposal for the optional selection-context panel. A selected filing could show its dated interval to an official event, participants shared on cited filings, a quoted objective, and which coverage fields are missing. Each statement would use a fixed template and link to its filing. Timing and matches would carry the existing interpretation limits. Implementation requires a separate scope decision. The next sequential checkpoint after synthetic race pages is §4.7, the public entry point.
 
+The first hosted race run passed the contest cases but failed the mobile keyboard-zoom case. Zoom out was still disabled after Space. The test had checked the mobile toggle with an immediate visibility probe and sent Space to the document. The corrected test waits for the pinned URL, checks the mobile toggle, and verifies visibility and keyboard focus before exercising both zoom directions. Six local mobile repetitions passed. [Original CI log](https://github.com/endsandmeans/platform/actions/runs/47606374465).
+
+### 4.7 Public entry verification
+
+The homepage opens on the public reader. Choose a race, open a payment at its assertion or original source field, or open a filing pattern to list the organizations and underlying records. The research register remains one click away. Existing ranked and filtered URLs keep their original scope. The official reader exposes the catalog and the research register. Synthetic examples stay in the demonstration reader.
+
+The campaign-free paired fixture contains two independently authored structures. A second implementation enumerates every eligible transfer pair, uses decimal amounts, and compares its selected assertions with the production HTML. The pass-through count opens a four-organization ledger. Source suppression, index invalidation, and evidence links have separate checks. Each case uses the same admission rules for every organization.
+
+The native verification used `source .local/native-review/environment.sh && make DB=native test`. It passed 77 database tests, 26 UI tests and 236 production browser cases (52 official, 180 synthetic and four unavailable). The initial campaign-free research register exceeded its SQL deadline while expanding detailed attributions before limiting the page. The reader now selects the original ordered IDs first, then loads attributions only for those rows. The shared-URL check preserves the keyboard fragment while comparing the canonical document URL.
+
+On one million transfers, the three published homepage requests took 1.822, 1.912 and 1.817 seconds after a 3.957-second cold request. A withdrawal invalidated the published page. The current edition, race selector and research link remained available in 12.893 seconds. The reader omitted the withdrawn payment and showed an unavailable notice for the timed-out calculations. The [volume report](operations/volume-test.md#synthetic-public-homepage) records the method, limits and repeat command. The [Addendum 3 report](addendum-3-report.md) includes the original audit, all seven checkpoints and the founder-action record.
+
+**Raised in advance.** A high-volume edition with many currencies or qualifying organizations can make a complete selection expensive. Before expanding a real edition, reproduce the largest expected currency and committee populations, including withdrawals, against the existing route budgets. The public route uses the published snapshot only when it can reproduce the full visible result. The research register reads its original ledger independently.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.
 
 | Component | Conflict with Addendum 3 | Revision or implementation checkpoint |
 | --- | --- | --- |
-| Homepage and discovery | The current route opens on ranked networks. | Revised spec §§7–8. Checkpoint 4.7 moves the default entry and preserves the research view. |
-| Claim templates | Version 1 renders individual relationships. | At 4.1 extend the registry through a forward migration and verify each cited token. Retain version 1. |
-| Fixtures | The volume corpus has transfers and organizations, but no contest, candidate position or focus code. | Extend synthetic fixtures at 4.2 and 4.6. Keep real sources bounded. |
-| Entity profile and ledger | The profile already loads stated objectives and entity transfer totals independently. | At 4.4 reuse the ledger and citation queries for the tree and reconcile each level. |
+| Homepage and discovery | The original homepage opened on ranked networks. | Section 4.7 opens on the public reader and preserves the ranked research view and saved URLs. |
+| Claim templates | Version 1 renders individual relationships. | Section 4.1 added a separate versioned chain template and tested each cited token. The individual relationship templates retain version 1. |
+| Fixtures | The original volume corpus had transfers and organizations, with no contest, candidate position or focus code. | Sections 4.2 and 4.6 added synthetic code assignments, contest rosters and filed positions. |
+| Entity profile and ledger | The profile already loads stated objectives and entity transfer totals independently. | Section 4.4 reused the ledger and citation queries for the funding tree and reconciled each level. |
 | Landscape | Expanded entries have a lower verification standard. | No expanded entry supports the four new decisions. Verify a primary source before relying on one. |
-| Volume checks | The current harness covers home, profile, search and graph. | Add each new public route and its budget as it is implemented. |
+| Volume checks | The original harness covered home, profile, search and graph. | Funding tree, race selection, contest detail and the public homepage now have route cases. The research-register case retains its original three-second budget. |
 | Publication governance | Earlier product documents deferred the first user and did not define the focus comparison. | Decisions, roadmap, founder actions, spec, methodology and standing instructions updated. |
 
 **Raised in advance.** At 4.3, receipt windows can overlap. The method counts each cited payment once and compares it with all eligible receipts in its currency. The pre-deployment review covers the dominant-source clock and the use of explicit expenditure codes. At 4.4, keep different currencies separate when calculating a share. For high fan-out, preserve every filing through cursor pages with full-scope denominators and a link to continue from the recipient. At 4.6, distinguish an undisclosed funder from a contest with no filing in the edition.

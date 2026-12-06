@@ -45,7 +45,7 @@ def check_people(base, database):
     unavailable(evidence)
     unavailable("/network?focus=" + PERSON)
     unavailable("/source/" + CAPACITY)
-    assert not page("/").links_to(evidence)
+    assert not page("/?view=research").links_to(evidence)
     assert not page(graph).links_to(evidence)
     assert "No published records match" in page("/search?" + urlencode({"q":"Quelluvo Fenwickle"})).text
     assert "Orvindle Relay" in page("/entity/" + INSTITUTION).text

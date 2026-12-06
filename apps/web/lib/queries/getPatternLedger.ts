@@ -1,0 +1,24 @@
+import { demo } from "../dataset";
+import { type MechanismId } from "../mechanismMethods";
+import { getMechanismLabels, type MechanismLabel } from "./getMechanismLabels";
+import { filterArgs, type Params } from "../research";
+import { getCompiledPublicEntry } from "./getCompiledPublicEntry";
+import { rows } from "./client";
+
+export async function getPatternLedger(method:MechanismId, params:Params, edition:string, after:string): Promise<{organizations:{id:string;name?:string;labels:MechanismLabel[]}[];next:string|null}> {
+  if (!demo) return {organizations:[],next:null};
+  if (!filterArgs(params).some(Boolean)) {
+    const index = await getCompiledPublicEntry();
+    if (index && !index.counts[method]) return {organizations:[],next:null};
+  }
+  const labels = (await getMechanismLabels(null,params,edition)).filter(label => label.method === method);
+  const ids = [...new Set(labels.map(label => label.entity_id))] /* metric:pattern_organization_order */.sort().filter(id => id > after);
+  const page = ids.slice(0,25);
+  const names = page.length ? await rows<{id:string;name:string}>(
+    "SELECT id,name FROM api.entity WHERE id=ANY($1::uuid[])",[page]) : [];
+  const byId = new Map(names.map(row => [row.id,row.name]));
+  return {
+    organizations: page.map(id => ({id,name:byId.get(id),labels:labels.filter(label => label.entity_id === id)})),
+    next: ids.length > page.length ? page[page.length-1] : null,
+  };
+}

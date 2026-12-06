@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urlsplit, parse_qs
+from urllib.parse import urlencode, urlsplit, parse_qs, urldefrag
 from urllib.request import urlopen
 
 
@@ -17,6 +17,7 @@ COMPONENT_OWNERS = json.loads((UI / "component-owners.json").read_text())
 class Page(HTMLParser):
     def __init__(self, url, demo):
         super().__init__(convert_charrefs=True)
+        self.anchors=set()
         self.links=[]
         self.controls={}
         self.parts=[]
@@ -34,6 +35,7 @@ class Page(HTMLParser):
 
     def handle_starttag(self,tag,attrs):
         attributes=dict(attrs)
+        if attributes.get("id"): self.anchors.add(attributes["id"])
         if "data-version" in attributes: self.data_versions.add(attributes["data-version"])
         if component := attributes.get("data-ui"):
             assert component in COMPONENT_OWNERS, component
@@ -61,7 +63,8 @@ class Page(HTMLParser):
 
 def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False):
     def get(path): return Page(base+path,demo)
-    home=get("/")
+    entry=get("/")
+    home=get(entry.controls["open-public-research-records"][0])
     if not demo:
         assert "FocusComparison" not in home.components
     assert "See how influence works." in home.text
@@ -101,9 +104,9 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
     assert catalog["wording"]["unavailable"] in missing.text and "open-explainer-reference" not in missing.controls
     version=next(iter(home.data_versions))
     assert re.fullmatch(r"em1-[0-9a-f]{24}",version)
-    for result in (home, coverage):
+    for result in (entry, home, coverage):
         shared = result.controls["share-research-view"][0]
-        assert base + shared == result.url
+        assert base + shared == urldefrag(result.url).url
         pinned = parse_qs(urlsplit(shared).query, keep_blank_values=True)
         assert pinned["data_version"] == [version] and pinned["period"] == ["all-recorded"]
         assert all(field in pinned for field in ("as_of","scope","depth","category","role","place","from","to"))

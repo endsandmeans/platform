@@ -43,7 +43,7 @@ async function checkNetworkNavigation(page, link, verifyDestination) {
 
 const paths = unavailable
   ? []
-  : ["/", "/races", "/search?q=Relay", "/methodology", "/entity/unavailable"];
+  : ["/", "/?view=research", "/races", "/search?q=Relay", "/methodology", "/entity/unavailable"];
 if (demo)
   paths.push(
     "/entity/" + id(2),
@@ -55,6 +55,37 @@ if (demo)
     "/source/" + id(102) + "?assertion=" + id(202),
     "/methodology?metric=gross_known&campaign=" + id(5) + "&currency=USD",
   );
+
+if (!unavailable) test("public entry opens race selection, pattern records and the research controls", async ({page}) => {
+  await page.goto("/");
+  const home = page.url();
+  const unsupported = new URL(home);
+  unsupported.searchParams.set("chain_order_version","999");
+  await page.goto(unsupported.href);
+  await expect(page.locator('[data-control="open-available-edition"]')).toBeVisible();
+  await page.goto(home);
+  const entry = page.locator('[data-ui="PublicDiscovery"]');
+  await expect(entry.getByRole("heading").first()).toHaveText("Find your race");
+  await expect(entry.locator('[data-control="open-editorial-explainer"]')).not.toHaveCount(0);
+  const patterns = entry.locator('[data-control="open-public-pattern-records"]');
+  await expect(patterns).toHaveCount(demo ? 5 : 0);
+  if (demo) {
+    await patterns.first().click();
+    await expect(page.locator('[data-ui="PatternLedger"]')).toBeVisible();
+    await page.goBack();
+  } else {
+    await expect(entry).toContainText("synthetic filings");
+    await expect(entry.locator('[data-ui="PublicChainSummary"]')).toHaveCount(0);
+  }
+  await entry.locator('[data-control="open-public-research-records"]').click();
+  await expect(page.locator("#research-records")).toBeInViewport();
+  if (demo) {
+    await page.goBack();
+    await expect(entry.locator('[data-ui="PublicChainSummary"]').first()).toBeAttached();
+    await entry.locator('[data-control="open-contest"]').first().click();
+    await expect(page.locator('[data-ui="RacePage"]')).toBeVisible();
+  }
+});
 
 if (demo) test("find a contest and verify the filed position and spending source", async ({page}) => {
   await page.goto("/races");
@@ -111,7 +142,7 @@ if (demo) test("compare published focus codes and follow the scoped transfer cou
 });
 
 if (demo) test("source and calculation citations carry the footer release across navigation", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=research");
   const footer = page.locator("footer [data-version]").last();
   const version = await footer.getAttribute("data-version");
   expect(version).toMatch(/^em1-[0-9a-f]{24}$/);
@@ -123,7 +154,7 @@ if (demo) test("source and calculation citations carry the footer release across
 });
 
 if (demo) test("a directory order and network ranking open their registered definitions", async ({page}) => {
-  await page.goto("/");
+  await page.goto("/?view=research");
   const order=page.locator('[data-control="open-metric-definition"][href*="metric=name_order"]');
   await order.click();
   await expect(page.locator('[data-ui="MetricDefinitionFields"]')).toContainText("Entity name order");
@@ -185,7 +216,7 @@ if (demo)
   test("keyboard search, filters, graph zoom and full source citation", async ({
     page,
   }, testInfo) => {
-    await page.goto("/");
+    await page.goto("/?view=research");
     const control = (name) =>
       page.locator('[data-control="' + name + '"]').first();
     await page.keyboard.press("Tab");
@@ -274,7 +305,7 @@ if (!unavailable)
   test("coverage count reconciles with its paginated records and versioned method", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?view=research");
     const metric = page
       .locator("dt")
       .filter({ hasText: /^records$/ })
@@ -306,7 +337,7 @@ if (!demo && !unavailable)
   test("public reader can inspect each available source and evidence view", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?view=research");
     const evidence = page
       .locator('[data-control="inspect-relationship-evidence"]')
       .first();
@@ -350,7 +381,7 @@ if (unavailable)
   test("database error boundary offers a keyboard-operable retry", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?view=research");
     await expect(
       page.getByRole("heading", { name: "Research data unavailable" }),
     ).toBeVisible();
@@ -534,7 +565,7 @@ if (!unavailable)
     if (!demo) {
       const hidden = await request.get("/api/v1/network?focus=" + id(2));
       expect(hidden.status()).toBe(404);
-      await page.goto("/");
+      await page.goto("/?view=research");
       await expect(
         page.locator('[data-control="download-network-records"]'),
       ).toHaveCount(0);
@@ -701,7 +732,7 @@ if (demo)
   test("network discovery changes its metric, depth, period and geographic scope", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?view=research");
     const anchors = page.locator('[data-control="open-ranked-network"]');
     const anchor = anchors.first();
     await expect(anchor).toBeVisible();
@@ -758,7 +789,7 @@ if (!demo && !unavailable)
   test("a reader with no declared campaigns can discover any available documented networks", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?view=research");
     await expect(
       page.getByRole("heading", { name: "Networks by anchor" }),
     ).toBeVisible();

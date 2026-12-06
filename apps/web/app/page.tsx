@@ -1,3 +1,8 @@
+import { PublicDiscovery } from "../ui/patterns/PublicDiscovery";
+import { getCompiledPublicEntry } from "../lib/queries/getCompiledPublicEntry";
+import { getPublicEntryChains } from "../lib/queries/getPublicEntryChains";
+import { getPublicPatternCounts } from "../lib/queries/getPublicPatternCounts";
+import { getContestChoices } from "../lib/queries/getContestChoices";
 import { withFocusComparisons } from "../lib/focusComparisons";
 import {getMechanismLabels} from "../lib/queries/getMechanismLabels";
 import { OfficialName } from "../ui/primitives/OfficialName";
@@ -40,6 +45,21 @@ async function Home({
   searchParams: Promise<Params>;
 }) {
   const p = await searchParams;
+  if (param(p,"scope") === "public-discovery") {
+    const publicIndex = await getCompiledPublicEntry();
+    const choices = await getContestChoices();
+    const chains = await getPublicEntryChains(publicIndex);
+    const counts = await getPublicPatternCounts(param(p,"data_version"),publicIndex);
+    return (
+      <ResearchPage
+        section={copy.discoverySection}
+        title={atlasBrand.tagline}
+        description={copy.publicDiscovery.intro}
+      >
+        <PublicDiscovery choices={choices} chains={chains} counts={counts}/>
+      </ResearchPage>
+    );
+  }
   const metric = anchorMetric(p),
     depth = networkDepth(p);
   const [edges, anchors, options, coverage, entities] = await Promise.all([
@@ -64,11 +84,8 @@ async function Home({
   const drawing = await getDiagramTransfers(featured.slice(0,12),scope);
   const labels=await getMechanismLabels(drawing.flatMap(e=>[e.subject,e.object]),scope,param(p,"data_version"));
   return (
-    <ResearchPage
-      section={copy.discoverySection}
-      title={atlasBrand.tagline}
-      description={copy.discoveryDescription}
-      summary={
+    <ResearchPage section={copy.discoverySection} title={atlasBrand.tagline} description={copy.discoveryDescription}>
+      <ResearchSection id="research-records" title={copy.publicDiscovery.research}>
         <MetricGroup
           unreconciled={coverage.some(row => row.unreconciled)}
           entries={coverage.map((row) => [
@@ -77,8 +94,7 @@ async function Home({
             calculationCitation(row.metric),
           ])}
         />
-      }
-    >
+      </ResearchSection>
       <RelationshipFilterForm params={p} options={options} />
       <NetworkDiscoveryControls params={p} options={options} />
       <DiscoveryColumns

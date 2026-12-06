@@ -31,6 +31,7 @@ FOCUS = str(
 NAME = "Volume organization 000042"
 CASES = (
     ("homepage", "/", 3, "/evidence/"),
+    ("research-register", "/?view=research", 3, "/evidence/"),
     ("entity", f"/entity/{FOCUS}", 2, "/network?"),
     ("search", "/search?q=Volume%20organization%20000042", 2, f"/entity/{FOCUS}"),
     ("depth-two", f"/network?focus={FOCUS}&depth=2", 2, "/evidence/"),
@@ -223,6 +224,30 @@ def server_ready(base, server):
     raise RuntimeError("Volume server did not start")
 
 
+def verify_homepage_withdrawal(base, db):
+    from tests.test_suppression import decision
+
+    page = Page(base + "/", True)
+    filing = urlsplit(page.controls["inspect-public-chain-payment"][-1]).path.rsplit("/", 1)[1]
+    ledger = Page(base + page.controls["open-public-pattern-records"][0], True)
+    assert "PatternLedger" in ledger.components
+    psql(decision("assertion", filing), db)
+    try:
+        start = time.monotonic()
+        current = Page(base + "/", True)
+        elapsed = time.monotonic() - start
+        for control in ("inspect-public-chain-payment", "inspect-chain-token"):
+            assert all(filing not in href for href in current.controls.get(control, []))
+        assert current.data_versions != page.data_versions
+        assert "open-contest" in current.controls and "open-public-research-records" in current.controls
+        print("Homepage after withdrawal:", round(elapsed, 3), "seconds;",
+              len(current.controls.get("inspect-public-chain-payment", [])), "payment links;",
+              len(current.controls.get("open-public-pattern-records", [])), "pattern links;",
+              "unavailable notice:", "Calculation unavailable" in current.text, flush=True)
+    finally:
+        psql(decision("assertion", filing, "release"), db)
+
+
 def timed_case(base, title, path, budget, target):
     attempts = []
     for _ in range(4):
@@ -231,6 +256,9 @@ def timed_case(base, title, path, budget, target):
             page = Page(base + path, True)
             if not any(link.startswith(target) for link in page.links):
                 raise ValueError("Expected result link missing")
+            if title == "homepage" and (len(page.controls.get("inspect-public-chain-payment", [])) < 2
+                                       or len(page.controls.get("open-public-pattern-records", [])) != 5):
+                raise ValueError("Missing cited chain or pattern counts on the public homepage")
             if title in {"entity", "search"} and NAME not in page.text:
                 raise ValueError("Expected organization name missing")
             error = None
@@ -248,11 +276,11 @@ def timed_case(base, title, path, budget, target):
     }
 
 
-def measure(*, verify_reader=None, feeds_only=False, contests_only=False):
+def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepage_only=False):
     db = owned_database()
     from scripts.build_watch import build, directory
     compiler = None
-    if contests_only:
+    if contests_only or homepage_only:
         verify_volume_counts(db)
         build(db)
     if feeds_only:
@@ -299,12 +327,16 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False):
         try:
             server_ready(base, server)
             route_cases = CONTEST_CASES if contests_only else CASES + CONTEST_CASES
+            if homepage_only:
+                route_cases = [case for case in CASES if case[0] == "homepage"]
             for title, path, budget, target in (() if feeds_only else route_cases):
                 report["routes"][title] = timed_case(base, title, path, budget, target)
                 report_path.write_text(json.dumps(report, indent=2))
             for title, path, budget in (FEED_CASES if feeds_only else ()):
                 report["routes"][title] = timed_feed(base, path, budget, db)
                 report_path.write_text(json.dumps(report, indent=2))
+            if homepage_only:
+                verify_homepage_withdrawal(base,db)
             if contests_only:
                 verify_contest_invalidation(base,db)
             if verify_reader is not None:
@@ -318,12 +350,14 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds", "contests"])
+    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds", "contests", "homepage"])
     action = parser.parse_args().action
     if action == "cleanup":
         cleanup()
     elif action == "prepare":
         prepare()
+    elif action == "homepage":
+        sys.exit(0 if measure(homepage_only=True) else 1)
     elif action == "contests":
         sys.exit(0 if measure(contests_only=True) else 1)
     elif action == "feeds":

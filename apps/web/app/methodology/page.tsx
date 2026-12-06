@@ -1,3 +1,5 @@
+import { PatternLedger } from "../../ui/patterns/PublicDiscovery";
+import { getPatternLedger } from "../../lib/queries/getPatternLedger";
 import { MechanismExplainers } from "../../ui/patterns/MechanismExplainers";
 import { getFocusComparisons } from "../../lib/queries/getFocusComparisons";
 import { FocusComparison } from "../../ui/patterns/FocusComparison";
@@ -50,12 +52,16 @@ async function Methodology({
     getImportCoverage(),
     showLedger ? getCalculationRecords(metric, p) : Promise.resolve([]),
   ]);
+  const method = mechanismMethods.find(id => id === metric);
+  const ledger = method && version === metricVersion(method)
+    ? await getPatternLedger(method,p,param(p,"data_version"),param(p,"after")) : null;
   const comparisons = await getFocusComparisons(metric === "stated_focus_rate" ? records.slice(0,50).map(row => row.id) : [],p);
   const objectives = await getStatedObjectives("entity", records.slice(0, 50).flatMap(row => row.entities?.map(e => e.id) ?? []));
   const next = new URLSearchParams();
   for (const [k, v] of Object.entries(p))
     if (typeof v === "string") next.set(k, v);
   if (records.length > 50) next.set("after", records[49].id);
+  if (ledger?.next) next.set("after",ledger.next);
   return (
     <ResearchPage
       reading
@@ -74,6 +80,7 @@ async function Methodology({
             ) : (
               <BodyText>{copy.calculationUnavailable}</BodyText>
             )}
+            {ledger && <PatternLedger ledger={ledger} next={routes.methodology + "?" + next}/>}
             {showLedger && (
               <>
                 <RecordList

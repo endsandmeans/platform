@@ -17,6 +17,9 @@ function viewScope(path: string, params: Params) {
     return { name: "funding-tree", fields: [...filterFields,"after"], depth: String(metrics.funding_tree["1"].parameters.defaultDepth) };
   if (path === routes.network || path === routes.networkExport)
     return { name: "anchor-network", fields: [...queryFields, "inspect"], depth: String(networkDepth(params)) };
+  if (path === routes.atlas && params.view !== "research" && params.scope !== "ranked-anchors" &&
+      !queryFields.some(field => field === "depth" ? Boolean(params.depth && params.depth !== "none") : Boolean(params[field])))
+    return {name:"public-discovery",fields:[],depth:"none"};
   if (path === routes.atlas)
     return { name: "ranked-anchors", fields: queryFields, depth: String(networkDepth(params)) };
   if (path === routes.methodology)
@@ -31,7 +34,7 @@ function viewScope(path: string, params: Params) {
 export function sharedViewHref(path: string, params: Params, edition: Edition) {
   const scope = viewScope(path, params);
   const state = { ...params };
-  if (path === routes.atlas) state.order = anchorMetric(params);
+  if (scope.name === "ranked-anchors") state.order = anchorMetric(params);
   state.depth = scope.depth;
   if (scope.name === "funding-tree" && (typeof state.after !== "string" || !uuid(state.after))) delete state.after;
   for (const field of ["from", "to"]) {
@@ -49,6 +52,10 @@ export function sharedViewHref(path: string, params: Params, edition: Edition) {
   }
   query.set("period", query.get("from") || query.get("to") ? "selected" : "all-recorded");
   query.set("scope", scope.name);
+  if (scope.name === "public-discovery") {
+    query.set("chain_order_version",metricVersion("recent_large_chains"));
+    query.set("pattern_order_version",metricVersion("public_pattern_frequency"));
+  }
   if (scope.name === "funding-tree") {
     query.set("tree_version",metricVersion("funding_tree"));
     query.set("tree_page_version",metricVersion("funding_tree_page"));

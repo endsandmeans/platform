@@ -13,6 +13,8 @@ make demo
 
 Setup installs the pinned database driver into `.local/python`. Make targets use that environment. For direct Python commands, activate it with `source .local/python/bin/activate`. See the [database tooling decision](docs/decisions/2026-12-04-database-tooling.md).
 
+Start on the homepage to find a race, follow the two payments in a documented chain, or open a pattern count to inspect its organizations and filings. **Show the records** opens the research register with its existing filters, network, directory and ledgers. Saved research links still open that view. The official reader keeps the public examples on the synthetic reader until the source and publication gates clear.
+
 Open **Methods & coverage → Mechanisms in the filings** to read the versioned explainers and follow their source references.
 
 In the synthetic reader, choose **Find your race**, select Vermont (VT) and district 00, then open the House contest. Follow a spender’s receipts, compare the filed positions or open a spending line to see its source. [Race-page verification](docs/implementation-plan.md#46-race-page-verification).

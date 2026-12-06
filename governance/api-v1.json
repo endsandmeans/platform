@@ -626,6 +626,12 @@
       "source_id uuid",
       "fact_key text",
       "first_published_at timestamp with time zone"
+    ],
+    "public_entry_chain": [
+      "incoming uuid",
+      "outgoing uuid",
+      "currency text",
+      "position bigint"
     ]
   }
 }
