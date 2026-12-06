@@ -193,6 +193,8 @@ Three steps are shown. Each organization has one entry at its shortest distance 
 
 ## Documented mechanisms
 
+Select a pattern label to read its calculation and a short explanation of the filings it describes. The methodology catalog also explains independent spending, transfers, donor disclosure, earmarking and activity codes. Each paragraph links to federal guidance or a versioned calculation. The edition preserves the text, source locators and editorial review date. Qualified legal review remains due before deployment.
+
 Each badge opens the versioned method. The attribute table supplies the measured value, source locators and number of qualifying organizations in the same scope. Several currencies can qualify separately. One organization counts once per method. Shared links and network exports identify the label versions.
 
 | Method | Provisional threshold and evidence |

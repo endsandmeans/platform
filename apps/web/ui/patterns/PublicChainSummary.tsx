@@ -1,3 +1,4 @@
+import { ExplainerLink } from "./MechanismExplainers";
 import { publicChain } from "../../lib/publicChain";
 import type { Edge } from "../../lib/research";
 import { BodyText, MetricMethodLink, ResearchLink } from "../primitives/ResearchContent";
@@ -15,6 +16,7 @@ export function PublicChainSummary({ path, incoming }: { path: Edge[]; incoming:
             </ResearchLink>
           ))}
           {" "}<MetricMethodLink metric="cited_chain_summary" />
+        {" "}<ExplainerLink topic="earmarked_funds" />
         </BodyText>
       ))}
     </div>

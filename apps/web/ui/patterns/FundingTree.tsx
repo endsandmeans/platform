@@ -1,3 +1,4 @@
+import { ExplainerLink } from "./MechanismExplainers";
 import type { FundingTreeData, TreeLine } from "../../lib/queries/getFundingTree";
 import type { Entity, Params } from "../../lib/research";
 import metrics from "../metric-registry.json";
@@ -46,6 +47,7 @@ export function FundingTree({origin,tree,params}: {origin:Entity; tree:FundingTr
       <div>{words.out}{copy.separator}{edge.payer
         ? <CitedValue value={percent(edge.out_share)} citation={ledger(edge.payer,"outgoing",edge.currency,edge.out_share === null)} />
         : words.unknown}</div>
+      {edge.independent_expenditure && <ExplainerLink topic="independent_expenditures" />}
       {activity.length > 0 && <div>{words.activity}{copy.separator}
         <CitedValue value={activity.join(copy.separator)} citation={sourceCitation(edge)} /></div>}
     </div>;
@@ -79,6 +81,7 @@ export function FundingTree({origin,tree,params}: {origin:Entity; tree:FundingTr
       <FocusComparison result={focus} params={params} againstOrigin />
       {item.undisclosed.length > 0 && <ListGroup as="ul" role="list">{item.undisclosed.map(receipt => <ListGroupItem as="li" key={receipt.assertion_id}>
         {words.received}{copy.separator}{words.notDisclosed}{copy.separator}{words.missing}
+        <ExplainerLink topic="nonprofit_disclosure" />
         {payment(receipt)}
       </ListGroupItem>)}</ListGroup>}
       {item.outgoing.length > 0 ? <ListGroup as="ul" role="list">

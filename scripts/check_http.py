@@ -104,6 +104,8 @@ if __name__=="__main__":
     # The persistent public preview can predate the current application build.
     migrate()
     load_demo()
+    from tests.explainer_names import check_explainer_names
+    check_explainer_names()
     run("public")
     db="em_test_"+uuid4().hex
     psql("CREATE DATABASE "+db,"postgres")

@@ -120,6 +120,10 @@
     ],
     "governance/ntee-focus-v1.json": [
       "majorGroups"
+    ],
+    "apps/web/ui/mechanism-explainers.json": [
+      "wording",
+      "editions"
     ]
   }
 }

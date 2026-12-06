@@ -1,0 +1,289 @@
+{
+  "wording": {
+    "heading": "Mechanisms in the filings",
+    "unavailable": "This explainer edition is unavailable.",
+    "reviewed": "Sources reviewed",
+    "edition": "Edition"
+  },
+  "editions": {
+    "1": {
+      "review": {
+        "date": "2026-12-05",
+        "scope": "Editorial source check against the linked guidance and calculation definitions. Qualified legal review is due before public deployment."
+      },
+      "sources": {
+        "registration": {
+          "title": "Registering as a Super PAC",
+          "publisher": "FEC",
+          "url": "https://www.fec.gov/help-candidates-and-committees/filing-pac-reports/registering-super-pac/",
+          "locator": "Independent activity and statement of organization"
+        },
+        "spending": {
+          "title": "Independent expenditures",
+          "publisher": "FEC",
+          "url": "https://www.fec.gov/help-candidates-and-committees/filing-pac-reports/nonconnected-committee-independent-expenditures/",
+          "locator": "Reporting independent expenditures"
+        },
+        "transfers": {
+          "title": "Transfers between a candidate’s committees",
+          "publisher": "FEC",
+          "url": "https://www.fec.gov/help-candidates-and-committees/making-disbursements/transfers/",
+          "locator": "Authorized committees and joint fundraising"
+        },
+        "joint": {
+          "title": "Joint fundraising transfers",
+          "publisher": "FEC",
+          "url": "https://www.fec.gov/help-candidates-and-committees/filing-reports/joint-fundraising-transfers/",
+          "locator": "Reporting net proceeds and underlying contributions"
+        },
+        "earmarks": {
+          "title": "Earmarked contributions",
+          "publisher": "FEC",
+          "url": "https://www.fec.gov/updates/earmarked-contributions/",
+          "locator": "Designation, conduits and reporting"
+        },
+        "disclosure": {
+          "title": "Instructions for Schedule B (Form 990)",
+          "publisher": "IRS",
+          "url": "https://www.irs.gov/instructions/i990sb",
+          "locator": "Public Inspection"
+        },
+        "activity": {
+          "title": "Instructions for Form 1023",
+          "publisher": "IRS",
+          "url": "https://www.irs.gov/instructions/i1023",
+          "locator": "National Taxonomy of Exempt Entities (NTEE) code"
+        },
+        "calendar": {
+          "title": "Reports due in 2026",
+          "publisher": "FEC",
+          "url": "https://www.fec.gov/updates/reports-due-in-2026/",
+          "locator": "Quarterly and monthly filing schedules"
+        },
+        "focus_method": {
+          "title": "Published focus comparison",
+          "publisher": "Ends & Means",
+          "url": "/methodology?metric=stated_focus_rate&metric_version=1#metric-definition",
+          "locator": "Calculation method, version 1"
+        },
+        "pass_through_method": {
+          "title": "Pass-through spending",
+          "publisher": "Ends & Means",
+          "url": "/methodology?metric=pass_through_spending&metric_version=1#metric-definition",
+          "locator": "Calculation method, version 1"
+        },
+        "formation_method": {
+          "title": "Formed within 30 days of first spending",
+          "publisher": "Ends & Means",
+          "url": "/methodology?metric=recent_formation&metric_version=1#metric-definition",
+          "locator": "Calculation method, version 1"
+        },
+        "disclosure_method": {
+          "title": "Donors first disclosed after a scheduled election",
+          "publisher": "Ends & Means",
+          "url": "/methodology?metric=post_election_disclosure&metric_version=1#metric-definition",
+          "locator": "Calculation method, version 1"
+        },
+        "single_method": {
+          "title": "Single-source committee",
+          "publisher": "Ends & Means",
+          "url": "/methodology?metric=single_source_committee&metric_version=1#metric-definition",
+          "locator": "Calculation method, version 1"
+        },
+        "chain_method": {
+          "title": "Multi-step chain",
+          "publisher": "Ends & Means",
+          "url": "/methodology?metric=multi_step_chain&metric_version=1#metric-definition",
+          "locator": "Calculation method, version 1"
+        }
+      },
+      "articles": {
+        "independent_expenditures": {
+          "title": "Super PACs and independent expenditures",
+          "paragraphs": [
+            {
+              "text": "A super PAC can raise unlimited contributions for independent political activity. An independent expenditure pays for a communication expressly supporting or opposing a clearly identified candidate, without coordination with the candidate or party.",
+              "citations": [
+                "registration",
+                "spending"
+              ]
+            },
+            {
+              "text": "A super PAC cannot contribute directly to a federal candidate. Its spending reports identify the candidate, indicate support or opposition, and itemize reportable expenditures on Schedule E. Additional notices can be due close to an election.",
+              "citations": [
+                "registration",
+                "spending"
+              ]
+            }
+          ]
+        },
+        "committee_transfers": {
+          "title": "Transfers between committees",
+          "paragraphs": [
+            {
+              "text": "A committee can receive money from another committee. Federal rules depend on the committees’ relationship. Transfers between authorized committees of the same candidate are permitted under conditions that include how outstanding debts are handled.",
+              "citations": [
+                "transfers"
+              ]
+            },
+            {
+              "text": "One documented use is dividing the net proceeds of a joint fundraiser. A participating House or Senate campaign reports the transfer and itemizes underlying contributions when required. The incoming transfer and those entries describe different parts of the same event.",
+              "citations": [
+                "joint"
+              ]
+            }
+          ]
+        },
+        "nonprofit_disclosure": {
+          "title": "When a public return omits donor names",
+          "paragraphs": [
+            {
+              "text": "A tax-exempt organization may report contributions on Schedule B. Whether the public can see contributor names and addresses depends on which return the organization files and its tax classification.",
+              "citations": [
+                "disclosure"
+              ]
+            },
+            {
+              "text": "For many Form 990 and 990-EZ filers, the public copy may omit contributor names and addresses. Different disclosure rules apply to private foundations and section 527 political organizations. A blank name in a public copy does not identify who supplied the money.",
+              "citations": [
+                "disclosure"
+              ]
+            }
+          ]
+        },
+        "earmarked_funds": {
+          "title": "Earmarked contributions and pooled funds",
+          "paragraphs": [
+            {
+              "text": "A contributor can direct money through an intermediary to a particular federal candidate or authorized committee. The designation makes it an earmarked contribution. Contribution limits and reporting duties apply to the original contribution.",
+              "citations": [
+                "earmarks"
+              ]
+            },
+            {
+              "text": "A joint fundraiser can instead collect contributions, pay expenses and distribute net proceeds under its allocation agreement. The transfer record documents that distribution. Following ordinary receipts and payments alone cannot establish that one donor designated a later payment.",
+              "citations": [
+                "joint",
+                "earmarks"
+              ]
+            }
+          ]
+        },
+        "focus_codes": {
+          "title": "What stated-focus codes mean",
+          "paragraphs": [
+            {
+              "text": "A tax-exemption applicant selects the activity code that best describes the organization. The code groups organizations by their stated activities. It is a broad classification and does not establish the purpose of an individual payment.",
+              "citations": [
+                "activity"
+              ]
+            },
+            {
+              "text": "The reader compares the codes in the available records using a versioned crosswalk. Missing or unmapped codes leave the comparison open. The calculation page explains which records enter the comparison.",
+              "citations": [
+                "focus_method"
+              ]
+            }
+          ]
+        },
+        "pass_through_spending": {
+          "title": "Pass-through spending",
+          "paragraphs": [
+            {
+              "text": "This label compares receipts from a large source with subsequent reported independent spending. The calculation uses amounts, currency and dates. It does not trace a particular donor’s money into an expenditure or determine whether a contribution was earmarked.",
+              "citations": [
+                "pass_through_method",
+                "earmarks"
+              ]
+            },
+            {
+              "text": "A committee may raise money for independent electoral communications and report qualifying spending on Schedule E. The legal rules for independence apply regardless of whether the reader’s timing and amount thresholds are met.",
+              "citations": [
+                "registration",
+                "spending"
+              ]
+            }
+          ]
+        },
+        "recent_formation": {
+          "title": "Recent formation",
+          "paragraphs": [
+            {
+              "text": "A committee registers its organization to report its activity. The statement of organization supplies registration information and expenditure reports document spending. The reader compares the filed formation date with the first spending day in the available records.",
+              "citations": [
+                "registration",
+                "spending",
+                "formation_method"
+              ]
+            },
+            {
+              "text": "The interval describes timing. Federal registration and spending reports have their own requirements. The interval alone cannot establish why a committee formed or whether it met a deadline.",
+              "citations": [
+                "registration",
+                "spending"
+              ]
+            }
+          ]
+        },
+        "post_election_disclosure": {
+          "title": "Donor disclosure after an election",
+          "paragraphs": [
+            {
+              "text": "Committees file periodic reports on a schedule. Some expenditure notices have separate deadlines. A spending notice and a report identifying a donor can therefore become public on different days.",
+              "citations": [
+                "calendar",
+                "spending"
+              ]
+            },
+            {
+              "text": "The label compares an official election date with the filing date of the first available record identifying a donor. Whether a report was due earlier depends on the report type and applicable filing calendar.",
+              "citations": [
+                "disclosure_method",
+                "calendar"
+              ]
+            }
+          ]
+        },
+        "single_source_committee": {
+          "title": "Receipts concentrated in one source",
+          "paragraphs": [
+            {
+              "text": "The reader adds documented receipts in one currency and measures the share from the largest source. This describes concentration in the available filings. A legal contribution limit depends on the type of committee and contribution.",
+              "citations": [
+                "single_method",
+                "registration"
+              ]
+            },
+            {
+              "text": "A super PAC may accept large contributions for independent activity. A committee receiving joint fundraising proceeds may report a transfer alongside information on underlying contributions. Each filing must be read in its own reporting context.",
+              "citations": [
+                "registration",
+                "joint"
+              ]
+            }
+          ]
+        },
+        "multi_step_chain": {
+          "title": "Several payment steps before an expenditure",
+          "paragraphs": [
+            {
+              "text": "A chain connects reported payments through shared recipients and payers. The reader labels qualifying chains that end with a filed support or oppose indicator. Each step has its own filing.",
+              "citations": [
+                "chain_method",
+                "spending"
+              ]
+            },
+            {
+              "text": "A joint fundraising transfer can distribute net receipts. A separate expenditure can pay for an independent communication. The filings document these uses individually. Successive steps do not establish that an earlier contributor directed the final payment.",
+              "citations": [
+                "joint",
+                "spending",
+                "earmarks"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

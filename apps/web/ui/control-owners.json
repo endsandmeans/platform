@@ -95,5 +95,7 @@
   "expand-smaller-tree-transfers": "ui/patterns/FundingTree.tsx",
   "continue-funding-tree": "ui/patterns/FundingTree.tsx",
   "next-funding-tree-page": "ui/patterns/FundingTree.tsx",
-  "first-funding-tree-page": "ui/patterns/FundingTree.tsx"
+  "first-funding-tree-page": "ui/patterns/FundingTree.tsx",
+  "open-editorial-explainer": "ui/patterns/MechanismExplainers.tsx",
+  "open-explainer-reference": "ui/patterns/MechanismExplainers.tsx"
 }

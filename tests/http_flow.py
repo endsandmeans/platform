@@ -72,6 +72,33 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
     assert "absent connection does not establish inactivity" in coverage.text
     assert coverage.controls["open-disclosure-guidance"][0].startswith("https://www.irs.gov/")
     assert ("bounded local collection covers" in coverage.text) != demo
+    catalog=json.loads((UI / "mechanism-explainers.json").read_text())
+    edition=catalog["editions"]["1"]
+    articles=edition["articles"]
+    links=coverage.controls["open-editorial-explainer"]
+    assert len(links)==len(articles)
+    for link in links:
+        query=parse_qs(urlsplit(link).query)
+        assert query["explainer_version"]==["1"]
+        article=articles[query["explainer"][0]]
+        page=get(link)
+        assert article["title"] in page.text
+        references=page.controls["open-explainer-reference"]
+        for paragraph in article["paragraphs"]:
+            assert paragraph["text"] in page.text
+            for key in paragraph["citations"]:
+                source=edition["sources"][key]
+                assert source["locator"] in page.text
+                target=urlsplit(source["url"])
+                if target.netloc:
+                    assert source["url"] in references
+                else:
+                    params=parse_qs(target.query)
+                    assert any(urlsplit(url).path==target.path and urlsplit(url).fragment==target.fragment
+                               and all(parse_qs(urlsplit(url).query).get(k)==v for k,v in params.items())
+                               for url in references)
+    missing=get("/methodology?explainer=committee_transfers&explainer_version=999")
+    assert catalog["wording"]["unavailable"] in missing.text and "open-explainer-reference" not in missing.controls
     version=next(iter(home.data_versions))
     assert re.fullmatch(r"em1-[0-9a-f]{24}",version)
     for result in (home, coverage):

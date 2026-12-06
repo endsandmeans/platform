@@ -1,4 +1,5 @@
 "use client";
+import { ExplainerLink } from "./MechanismExplainers";
 import { focusMethod } from "../../lib/focusMethod";
 import { MetricMethodLink } from "../primitives/ResearchContent";
 import type { FocusResult } from "../../lib/queries/getFocusComparisons";
@@ -38,6 +39,7 @@ export function FocusComparison({ result, params = {}, againstOrigin = false }: 
         {copy.separator}{wording.scope.replace("{day}",edition.day)}{copy.separator}{scope.join(copy.separator) || wording.all}
         {copy.separator}<CitedValue value={rate} citation={calculationCitation("stated_focus_rate", params, false)} />
       </>}
+    {copy.separator}<ExplainerLink topic="focus_codes" />
     </small>
   );
 }

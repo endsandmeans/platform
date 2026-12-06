@@ -9,7 +9,7 @@ export function MetricDefinitionFields({
   version: string;
 }) {
   return (
-    <div data-ui="MetricDefinitionFields">
+    <div id="metric-definition" data-ui="MetricDefinitionFields">
       <BodyText>{copy.namedMetricVersion(definition.name, version)}</BodyText>
       <BodyText>{definition.definition}</BodyText>
       {definition.formula !== definition.definition && (
