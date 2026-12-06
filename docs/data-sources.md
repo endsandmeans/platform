@@ -6,6 +6,10 @@ Ends & Means collects, stores, displays and redistributes third-party data only 
 
 No terms record means ingestion is closed. Prepared, checksummed terms allow bounded local samples from an official government publisher. A founder review is required before exceeding the sample, ingesting a non-government source, deploying its data publicly or exporting it. Legal review requires a qualified lawyer and is a separate gate for restrictive or ambiguous terms, real public APIs, bulk distribution and deployment. The synthetic terms apply only to generated demonstration records.
 
+## Publisher focus codes
+
+Checkpoint 4.2 uses an authored synthetic NTEE register. The existing IRS Form 990 index sample supplies no NTEE assignments. The candidate official record type is the IRS Exempt Organizations Business Master File extract, field NTEE_CD. Before taking any sample, prepare a record-type terms review covering attribution, field selection, permitted display and redistribution. The fictional register grants no permissions for an IRS extract. [IRS file description](https://www.irs.gov/pub/irs-soi/eo-info.pdf)
+
 ## Geographic reference for the existing filing jurisdiction
 
 The one real geographic entry maps the federal filing jurisdiction already present in the local samples to country code `US`. The IRS identifies that code in the Form 8975 instructions and explains its relationship to ISO 3166-1. Source checked December 4, 2026. The reference includes the publisher URL, section locator and existing IRS terms key. The IRS asks for credit when reusing its federal-employee content and distinguishes third-party material. The prepared review permits this one local reference. Public deployment and export remain gated. No country list or additional filing population was imported. [IRS Form 8975 instructions](https://www.irs.gov/instructions/i8975) · [IRS content terms](https://www.irs.gov/about-irs/use-of-content-from-irsgov).

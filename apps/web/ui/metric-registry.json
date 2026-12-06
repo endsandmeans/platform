@@ -1031,5 +1031,24 @@
         "maximumScopedCashRows": 4096
       }
     }
+  },
+  "stated_focus_rate": {
+    "1": {
+      "name": "Published focus comparison",
+      "definition": "Compare the major groups of the two publisher-assigned NTEE codes using crosswalk v1.",
+      "formula": "Documented transfers with different mapped groups divided by all documented transfers in the selected edition, category, period and geography.",
+      "inclusion": "Count each admitted transfer once, including transfers without two mapped codes. All currencies count equally. Five documented transfers are required to show a rate.",
+      "limitations": "Missing, conflicting or unclassified codes cannot establish a focus. The comparison describes published codes only.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getFocusComparisons",
+        "getCalculationRecords"
+      ],
+      "parameters": {
+        "minimumCount": 5
+      },
+      "scope": "edition-documented-transfers-by-category-period-place-role"
+    }
   }
 }

@@ -1,3 +1,5 @@
+import { editionValue, fundingEdition } from "../fundingEdition";
+import { getFundingEditionTransfers } from "./getFundingEditionTransfers";
 import { rows } from "./client";
 import { filterArgs, type Params } from "../research";
 import type { SourcePointer } from "./types";
@@ -8,12 +10,27 @@ export type AttributeValue = {
   fact: string; unit: string; value: string | null; population: string; placement:string|null;
   quartiles:string[]|null; evidence:SourcePointer[];
 };
+const fundedAttributes = editionValue<AttributeValue[]>();
+
 export async function getOrganizationComparison(targets: string[], params: Params = {}): Promise<AttributeValue[]> {
   if (!targets.length) return [];
   const [category,from,to,place,role] = filterArgs(params);
-  const records = await rows<Omit<AttributeValue,"coverage">>(
-    "SELECT * FROM api.organization_comparison($1::uuid[],$2,$3::date,$4::date,$5,$6)",
-    [[...new Set(targets)], ...filterArgs(params)], "organization_comparison"
-  );
-  return records.map(row => ({...row, coverage:{from,to,category,place,role}}));
+  const ids = [...new Set(targets)];
+  const edition = fundingEdition(params, typeof params.data_version === "string" ? params.data_version : "");
+  if (edition) {
+    const population = await getFundingEditionTransfers(edition);
+    if (population && ids.every(id => population.entities.includes(id))) {
+      const attributes = await fundedAttributes(edition, () => load(population.entities, "edition"));
+      return attributes.filter(row => ids.includes(row.entity_id));
+    }
+  }
+  return load(ids, "page");
+
+  async function load(subjects: string[], identifierScope: "page" | "edition") {
+    const records = await rows<Omit<AttributeValue,"coverage">>(
+      "SELECT * FROM api.organization_comparison($1::uuid[],$2,$3::date,$4::date,$5,$6)",
+      [subjects, category, from, to, place, role], "organization_comparison", identifierScope,
+    );
+    return records.map(row => ({...row, coverage:{from,to,category,place,role}}));
+  }
 }

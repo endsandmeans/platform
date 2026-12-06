@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from scripts.db import ROOT, load_demo, migrate, psql
 from tests.http_flow import check
+from tests.focus_flow import check_focus, check_large_funding_scope
 from tests.suppression_flow import check_suppression
 from tests.resolution_flow import check_resolution
 from tests.watch_flow import check_watch, request as watch_request
@@ -65,12 +66,14 @@ def run(mode, db=None, *, verify=None):
             subprocess.run(["npm","run","test:browser"],cwd=ROOT,check=True,
                 env={**os.environ,"ATLAS_TEST_URL":base,"ATLAS_TEST_MODE":mode})
             if mode=="demo" and db:
+                check_focus(base,db)
                 check_reconciliation(base,db)
                 check_suppression(base,db)
                 check_resolution(base,db)
                 check_people(base,db)
                 check_participants(base,db,log.name)
                 check_watch(base,db,log.name)
+                check_large_funding_scope(base,db)
                 print("Synthetic watch publication, conditional requests, withdrawal and peer limits passed")
         finally:
             if server.poll() is None:

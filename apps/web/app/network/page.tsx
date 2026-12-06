@@ -1,3 +1,4 @@
+import { withFocusComparisons } from "../../lib/focusComparisons";
 import { WatchSubscriptions } from "../../ui/patterns/WatchSubscriptions";
 import {getMechanismLabels} from "../../lib/queries/getMechanismLabels";
 import { getParticipantDetails } from "../../lib/queries/getParticipantDetails";
@@ -63,9 +64,11 @@ async function Network({
     limited,
     target,
     mode,
-    path,
+    path: rawPath,
   } = view;
-  const edges = await getDiagramTransfers(rawEdges,p);
+  const edges = await withFocusComparisons(await getDiagramTransfers(rawEdges,p),p);
+  const byId = new Map(edges.map(edge => [edge.id, edge]));
+  const path = rawPath.map(edge => byId.get(edge.id) ?? edge);
   const members = Array.from(
     new Set([id, ...edges.flatMap((e) => [e.subject, e.object])]),
   ) /* metric:member_order */.sort();

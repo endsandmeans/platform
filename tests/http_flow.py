@@ -62,6 +62,8 @@ class Page(HTMLParser):
 def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False):
     def get(path): return Page(base+path,demo)
     home=get("/")
+    if not demo:
+        assert "FocusComparison" not in home.components
     assert "See how influence works." in home.text
     coverage=get("/methodology")
     assert len(home.data_versions)==1 and coverage.data_versions==home.data_versions

@@ -141,5 +141,23 @@
     "raceIndex": "Contest filing index",
     "previous": "Previous filings",
     "latest": "Latest filings"
+  },
+  "focusComparison": {
+    "same": "same stated focus",
+    "different": "different stated focus",
+    "unknown": "no stated focus",
+    "insufficient": "not enough records to compare",
+    "rate": "{different} of {total} documented transfers link different stated focuses ({percent}%).",
+    "scope": "Current edition · comparison day {day}",
+    "all": "All documented transfers",
+    "crosswalk": "NTEE crosswalk v{version}",
+    "category": "Relationship",
+    "from": "From",
+    "to": "Through",
+    "place": "Place",
+    "role": "Place role",
+    "payer": "Payer code",
+    "payee": "Recipient code",
+    "heading": "Published focus of the payer and recipient"
   }
 }

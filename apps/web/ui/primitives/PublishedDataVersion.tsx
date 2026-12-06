@@ -8,6 +8,8 @@ import { editionLink, type Edition } from "../sharedView";
 
 const DataVersion = createContext<Edition | null>(null);
 
+export const usePublishedEdition = () => useContext(DataVersion);
+
 export const useEditionLink = (href: string) => editionLink(href, useContext(DataVersion));
 
 export function PublishedDataScope({

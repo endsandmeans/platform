@@ -1,3 +1,4 @@
+import { withFocusComparisons } from "../focusComparisons";
 import { getDiagramTransfers } from "./getDiagramTransfers";
 import { rows } from "./client";
 import type { Edge } from "../research";
@@ -7,5 +8,5 @@ export async function getEntityRelationships(id: string): Promise<Edge[]> {
     edgeSelect + " WHERE r.subject=$1 OR r.object=$1 /* metric:record_order */ ORDER BY r.id LIMIT 50",
     [id], "entity_relationships",
   );
-  return getDiagramTransfers(edges,{});
+  return withFocusComparisons(await getDiagramTransfers(edges,{}),{});
 }

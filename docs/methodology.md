@@ -145,7 +145,7 @@ The following methods govern Addendum 3 implementation. The [checkpoint register
 | --- | --- |
 | Chain summaries | Use the public chain v1 templates on a selected synthetic path of two or more documented, unchallenged transfers. Read incoming paths in payment order. Cite names to their individual published attributes and amounts and reported starting periods to the transfer locator. Preserve decimal precision, original currency and period precision. Withhold the whole summary if any step lacks evidence. Link the method. Timing arithmetic about a dated official event carries the timing notice. |
 | Focus comparison | Map publisher-assigned codes through a single versioned crosswalk, initially NTEE major groups. Report “same stated focus”, “different stated focus” or “no stated focus”. Missing or unmapped codes yield “no stated focus”. Names, quotes and descriptions never supply a category. |
-| Base rate | Count documented transfers linking different stated focuses and divide by all documented transfers in the same edition and scope, including those lacking a code. Display scope and date. Below the registered minimum count, display “not enough records to compare”. |
+| Base rate | Count documented transfers linking different stated focuses and divide by all documented transfers in the same edition and scope, including those lacking a code. Display scope and date. With fewer than five documented transfers, display “not enough records to compare”. Count each current, admitted transfer once regardless of amount or currency. Scope uses the relationship category, recorded period, place and place role. The displayed graph boundary does not restrict the edition-wide denominator. |
 | Single-source committee | One source supplied at least 80% of the committee’s period receipts. |
 | Pass-through spending | One source supplied at least 80% of period receipts and the intermediary reported independent expenditures of at least 50% of receipts within 60 days of receipt. |
 | Multi-step chain | At least three documented steps connect the origin to an expenditure. Publish the applicable thresholds, matching case count, scope, edition and explainer with each label. |
@@ -153,6 +153,8 @@ The following methods govern Addendum 3 implementation. The [checkpoint register
 | Mechanism explainers | Cite published guidance, legislation, rulings or established research for general reasons. Use synthetic examples. Each version has a review record. Legal review is required before public deployment. |
 
 Shared views and exports of these features carry the edition, crosswalk and label versions and the base-rate scope.
+
+The [v1 crosswalk](../governance/ntee-focus-v1.json) maps the leading letter of a three-character NTEE core code to its major group. Groups A through Y are named. Z, malformed codes and unassigned groups have no mapped focus. Missing or conflicting assignments yield “no stated focus”. Markers link each current reviewed assignment to its filing field. The calculation link lists the contributing transfers in the same edition and scope. The demo register uses fictional assignments. [IRS taxonomy reference](https://www.irs.gov/pub/irs-soi/eo-info.pdf)
 
 ## Explorer and disclosure methods
 

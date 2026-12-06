@@ -1,3 +1,5 @@
+import { getFocusComparisons } from "../../lib/queries/getFocusComparisons";
+import { FocusComparison } from "../../ui/patterns/FocusComparison";
 import {mechanismMethods} from "../../lib/mechanismMethods";
 import { EntityPurposes } from "../../ui/patterns/StatedObjectives";
 import { getStatedObjectives } from "../../lib/queries/getStatedObjectives";
@@ -47,6 +49,7 @@ async function Methodology({
     getImportCoverage(),
     showLedger ? getCalculationRecords(metric, p) : Promise.resolve([]),
   ]);
+  const comparisons = await getFocusComparisons(metric === "stated_focus_rate" ? records.slice(0,50).map(row => row.id) : [],p);
   const objectives = await getStatedObjectives("entity", records.slice(0, 50).flatMap(row => row.entities?.map(e => e.id) ?? []));
   const next = new URLSearchParams();
   for (const [k, v] of Object.entries(p))
@@ -76,7 +79,7 @@ async function Methodology({
                   control="open-calculation-record"
                   entries={records.slice(0, 50).map((r) => ({
                     id: r.id,
-                    detail: <EntityPurposes entities={r.entities} records={objectives} showNames={r.destination === "evidence"} />,
+                    detail: <><FocusComparison result={comparisons.get(r.id)} params={p} /><EntityPurposes entities={r.entities} records={objectives} showNames={r.destination === "evidence"} /></>,
                     title: display.statement(r.title_parts, r.title),
                     href: r.href,
                     label: r.documentation ? <>{copy.calculationBasisLabels[r.basis]}{copy.separator}<LastDocumented date={r.documentation} citedSourceId={r.source_id} assertionId={r.assertion_id} /></> : copy.calculationBasisLabels[r.basis],

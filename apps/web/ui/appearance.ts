@@ -6,6 +6,7 @@ export const appearance = {
   mechanismLabel: "",
   graphMechanismLabels: "",
   graphOfficialIdentifier: "",
+  focusComparison: "d-block text-body-secondary",
   organizationAttributeStrip: "",
   peerDistribution: "",
   graphLabelHitTarget: "",

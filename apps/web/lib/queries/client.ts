@@ -77,9 +77,10 @@ export async function rows<T extends QueryResultRow>(
   sql: string,
   params: unknown[] = [],
   planName?: string,
+  identifierScope: "page" | "edition" = "page",
 ): Promise<T[]> {
   const snapshot = snapshots.getStore();
-  if (!snapshot && planName) return inSnapshot(() => rows<T>(sql, params, planName));
+  if (!snapshot && planName) return inSnapshot(() => rows<T>(sql, params, planName, identifierScope));
   if (snapshot) {
     const result = snapshot.pending.then(async () => {
       if (!planName) return snapshot.connection.query<T>(sql, params);
@@ -102,7 +103,7 @@ export async function rows<T extends QueryResultRow>(
     });
     snapshot.pending = result;
     const records=(await result).rows;
-    collectEntityIds(records,snapshot.entityIds);
+    if (identifierScope === "page") collectEntityIds(records,snapshot.entityIds);
     return records;
   }
   await validate();

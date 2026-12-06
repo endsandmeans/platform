@@ -1,3 +1,4 @@
+import { withFocusComparisons } from "../lib/focusComparisons";
 import {getMechanismLabels} from "../lib/queries/getMechanismLabels";
 import { OfficialName } from "../ui/primitives/OfficialName";
 import { display } from "../ui/format";
@@ -59,6 +60,7 @@ async function Home({
     anchor ? getNetworkRelationships(scope, anchor.id, depth) : [],
     getStatedObjectives("entity", [...anchors.map(e => e.id), ...entities.map(e => e.id), ...edges.slice(0, 24).flatMap(e => [e.subject, e.object])]),
   ]);
+  const tableEdges = await withFocusComparisons(edges.slice(0,24),p);
   const drawing = await getDiagramTransfers(featured.slice(0,12),scope);
   const labels=await getMechanismLabels(drawing.flatMap(e=>[e.subject,e.object]),scope,param(p,"data_version"));
   return (
@@ -142,7 +144,7 @@ async function Home({
         }
       />
       <ResearchSection title={copy.relationshipRegisterHeading}>
-        <RelationshipTable objectives={objectives} params={p} edges={edges.slice(0, 24)} />
+        <RelationshipTable objectives={objectives} params={p} edges={tableEdges} />
         {edges.length === 25 && (
           <ResearchLink
             control="next-relationships-page"
