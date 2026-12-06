@@ -224,7 +224,7 @@ With the tree, clocks, primary locators and filter options indexed, all 20 links
 
 The first [hosted run](https://github.com/endsandmeans/platform/actions/runs/47685296362) passed 52 public and 180 synthetic browser cases. A later index assertion expected a restricted filing after the privacy flow had withdrawn it. The production reproduction counted one restricted filing before withdrawal and zero afterward. The index assertion now checks the original fixture immediately after publication. The later privacy and watch flows still run their withdrawal and access checks.
 
-The repaired million-transfer edition met the three-second budget on all three timed reads and opened the expected filing locator. After withdrawal, the old shared URL refused the edition. Before republication both live paths returned HTTP 500. See the [measured requests](operations/volume-test.md#synthetic-funding-tree). The replacement-edition check is the next checkpoint.
+The repaired million-transfer edition met the three-second budget on all three timed reads and opened the expected filing locator. After withdrawal, the old shared URL refused the edition. Before republication both live paths returned HTTP 500. See the [measured requests](operations/volume-test.md#synthetic-funding-tree). Republication took 401.186 seconds. The replacement page opened in 2.187 seconds with the expected 20 links and filing locator. All 40 sampled amounts and 80 percentages across both editions reconciled to the original fixture transfers. The remaining scale gate is the interval between withdrawal and republication. Incremental F2 remains paused at checkpoint 1.
 
 ### 4.5 Mechanism explainer verification
 
