@@ -184,7 +184,7 @@ for (const path of paths)
 if (demo)
   test("keyboard search, filters, graph zoom and full source citation", async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.goto("/");
     const control = (name) =>
       page.locator('[data-control="' + name + '"]').first();
@@ -210,17 +210,28 @@ if (demo)
     }
     await control("apply-relationship-filters").focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/category=funds/);
+    await page.waitForURL(url =>
+      url.searchParams.get("category") === "funds" &&
+      url.searchParams.get("scope") === "anchor-network" &&
+      Boolean(url.searchParams.get("data_version")));
     const diagramToggle = control("toggle-network-diagram");
-    if (await diagramToggle.isVisible()) await diagramToggle.check();
-    await expect(control("zoom-network-in")).toBeEnabled();
-    await control("zoom-network-in").focus();
-    await page.keyboard.press("Space");
-    await expect(control("zoom-network-out")).toBeEnabled();
+    const zoomIn = control("zoom-network-in");
+    const zoomOut = control("zoom-network-out");
+    if (testInfo.project.name.startsWith("mobile")) {
+      await expect(diagramToggle).toBeVisible();
+      await diagramToggle.check();
+      await expect(diagramToggle).toBeChecked();
+    }
+    await expect(zoomIn).toBeVisible();
+    await expect(zoomIn).toBeEnabled();
+    await zoomIn.focus();
+    await expect(zoomIn).toBeFocused();
+    await zoomIn.press("Space");
+    await expect(zoomOut).toBeEnabled();
     await page.keyboard.press("Shift+Tab");
-    await expect(control("zoom-network-out")).toBeFocused();
-    await page.keyboard.press("Enter");
-    await expect(control("zoom-network-out")).toBeDisabled();
+    await expect(zoomOut).toBeFocused();
+    await zoomOut.press("Enter");
+    await expect(zoomOut).toBeDisabled();
     const table = page.locator('[data-ui="RelationshipTable"]');
     await table
       .locator('[data-control="open-relationship-subject"]')
