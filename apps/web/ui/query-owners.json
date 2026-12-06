@@ -63,5 +63,6 @@
   "getPatternLedger": "lib/queries/getPatternLedger.ts",
   "getPublicPatternCounts": "lib/queries/getPublicPatternCounts.ts",
   "getPublicEntryChains": "lib/queries/getPublicEntryChains.ts",
-  "getCompiledPublicEntry": "lib/queries/getCompiledPublicEntry.ts"
+  "getCompiledPublicEntry": "lib/queries/getCompiledPublicEntry.ts",
+  "getCurrentWatchIndex": "lib/queries/getCurrentWatchIndex.ts"
 }

@@ -8,6 +8,8 @@ from urllib.parse import parse_qs, urlsplit
 from scripts.build_watch import directory
 from scripts.db import psql, writer
 from tests.http_flow import Page
+from tests.funding_tree_flow import TreePage
+from tests.paired_flow import case_id
 from tests.test_suppression import decision
 
 
@@ -42,6 +44,24 @@ def check_public_home(base, db):
         stored = index.execute("SELECT page FROM public_entry").fetchone()
         assert stored, "Expected a compiled homepage on the all-synthetic paired fixture"
         assert json.loads(stored[0])["counts"]["pass_through_spending"] == "4"
+        assert index.execute("SELECT complete FROM tree_coverage").fetchall() == [(1,)]
+        assert index.execute("SELECT count(*) FROM tree_line").fetchone()[0] == len(funds)
+        filing_id, key, cited_locator = index.execute("""SELECT f.source,f.fact_key,f.locator FROM filing_fact f
+            JOIN basis_only_source b ON b.source=f.source WHERE f.fact_key LIKE 'assertion/%' LIMIT 1""").fetchone()
+        with writer(db) as connection:
+            connection.execute("SET LOCAL ROLE em_demo_reader")
+            expected_clocks = connection.execute("""SELECT fact_key,locator,publisher_filed_at,filing_period,first_published_at
+                FROM api.fact_clock WHERE source_id=%s ORDER BY locator,fact_key""", (filing_id,)).fetchall()
+        assert index.execute("""SELECT fact_key,locator,filed,period,released FROM filing_fact
+            WHERE source=? ORDER BY rowid""",(filing_id,)).fetchall() == [
+                (key, locator, filed.isoformat() if filed else None, period, released.isoformat() if released else None)
+                for key, locator, filed, period, released in expected_clocks]
+    tree_path = base + "/funding-tree/" + case_id("marsh/origin")
+    published_tree = TreePage(tree_path)
+    assert published_tree.lines and published_tree.controls["inspect-value-source"]
+    filing_path = base + "/source/" + filing_id + "?assertion=" + key.removeprefix("assertion/")
+    published_filing = Page(filing_path, True)
+    assert cited_locator in published_filing.parts
     page = Page(base + "/",True)
     assert {"PublicDiscovery","PublicChainSummary","RaceSelector","MechanismExplainers"} <= page.components
     register = Page(base+page.controls["open-public-research-records"][0],True)
@@ -75,13 +95,22 @@ def check_public_home(base, db):
         if target.fragment:
             assert target.fragment in Page(base+link,True).anchors
     psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false",db)
+    live_tree = TreePage(tree_path)
+    assert (live_tree.lines, live_tree.text, live_tree.controls) == (
+        published_tree.lines, published_tree.text, published_tree.controls)
+    live_filing = Page(filing_path, True)
+    assert (live_filing.text, live_filing.controls) == (published_filing.text, published_filing.controls)
     live = Page(base + "/",True)
     assert live.text == page.text and live.controls == page.controls
     withdrawn = str(expected[0][1][0])
+    payer = next(row[1] for row in funds if str(row[0]) == withdrawn)
+    withdrawal_path = base + "/funding-tree/" + str(payer)
+    assert withdrawn in TreePage(withdrawal_path).lines
     psql(decision("assertion",withdrawn),db)
     try:
         refreshed = Page(base + "/",True)
         assert all(withdrawn not in href for href in refreshed.controls.get("inspect-chain-token",[]))
+        assert withdrawn not in TreePage(withdrawal_path).lines
     finally:
         psql(decision("assertion",withdrawn,"release"),db)
-    print("Campaign-free homepage, linked filing fields, chain ordering, four pattern organizations and withdrawal passed.",flush=True)
+    print("Campaign-free homepage, published and live funding trees, exact filing clocks, citations and withdrawal passed.",flush=True)

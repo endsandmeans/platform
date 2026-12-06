@@ -17,6 +17,22 @@ class PersonPublication(unittest.TestCase):
         migrate(cls.db)
         load_demo(cls.db)
 
+    def test_source_export_matches_individual_filing_decisions(self):
+        with writer(self.db) as db:
+            expected = dict(db.execute("""
+                SELECT s.id,(t.policy->>'allow_export')::boolean AND (t.policy->>'allow_redistribution')::boolean
+                    AND NOT EXISTS (SELECT FROM core.person_documents d WHERE (d.dataset,d.source_id)=(s.dataset,s.id)
+                        AND NOT EXISTS (SELECT FROM core.synthetic_shared_document reviewed
+                            WHERE (reviewed.dataset,reviewed.source_id)=(s.dataset,s.id)))
+                FROM core.source_record s JOIN core.admitted_terms t USING(terms_key) WHERE s.dataset='synthetic'
+            """).fetchall())
+            shared = {row[0] for row in db.execute("SELECT source_id FROM core.synthetic_shared_document")}
+            db.execute("SET LOCAL ROLE em_demo_reader")
+            visible = dict(db.execute("SELECT id,export_allowed FROM api.source").fetchall())
+            self.assertEqual(set(visible.values()), {True, False})
+            self.assertEqual(visible, {source:expected[source] for source in visible})
+            self.assertTrue(any(visible.get(source) for source in shared))
+
     def test_capacity_is_exact_current_evidence_and_excluded_from_export(self):
         with writer(self.db) as db:
             db.execute("SET LOCAL ROLE em_demo_reader")

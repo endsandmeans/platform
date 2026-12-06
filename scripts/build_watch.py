@@ -1,4 +1,5 @@
 """Compile export-eligible synthetic filings in one publication snapshot."""
+from scripts.funding_tree_index import compile_filing_clocks, compile_filter_options, compile_funding_tree
 from scripts.contest_index import compile_contests, mechanism_rows
 import contextlib
 from datetime import datetime, timezone
@@ -18,7 +19,7 @@ def compiler_revision():
     # The static serializer and the database compiler share this format.
     # A wording or method change must invalidate previously rendered bytes.
     files = [
-        ROOT / 'scripts/build_watch.py', ROOT / 'scripts/contest_index.py', ROOT / 'scripts/render_watch.mjs',
+        ROOT / 'scripts/build_watch.py', ROOT / 'scripts/funding_tree_index.py', ROOT / 'scripts/contest_index.py', ROOT / 'scripts/render_watch.mjs',
         ROOT / 'governance/watch-index-v1.json', ROOT / 'governance/explorer-wording.json',
         ROOT / 'governance/public-wording.json', POLICY, ROOT / 'package-lock.json',
         *(ROOT / 'apps/web/lib').glob('watch*.ts'),
@@ -187,6 +188,7 @@ def write_index(pg, dest, edition):
             if str(org) in names:
                 add(org,source,'identifier/'+str(line),namespace+' '+identifier,'participant-line-'+str(line),[org])
         db.execute('CREATE INDEX entry_source ON entry(source,kind)')
+        complete_tree = complete_home and bool(names)
         db.execute("""INSERT OR IGNORE INTO member SELECT m.org,filing.id FROM member m
             JOIN entry item ON item.id=m.entry JOIN entry filing ON filing.source=item.source AND filing.kind='source'""")
         source_entries = dict(db.execute("SELECT source,id FROM entry WHERE kind='source'"))
@@ -224,6 +226,8 @@ def write_index(pg, dest, edition):
                   FROM api.documented_transfer_scope ORDER BY assertion_id""")
                 for assertion, payer, payee, amount, currency, source, period in postings:
                     if str(assertion) not in safe_assertions:
+                        # Omitted transfers can still change another payment's denominator.
+                        complete_tree = False
                         incomplete_receipts.add(str(payee))
                         local_cash.difference_update((str(payer),str(payee)))
                         continue
@@ -288,6 +292,15 @@ def write_index(pg, dest, edition):
                     case['scopeCount'] = label_counts[case['method']]
             db.executemany('UPDATE org SET local_cash=1 WHERE id=?', ((id,) for id in sorted(local_cash)))
             db.executemany('UPDATE org SET kind=?,attributes=?,labels=? WHERE id=?',[(kinds.get(id,'organization'),json.dumps(attrs.get(id,[])),json.dumps(labels.get(id,[])),id) for id in names])
+        # On these full scans PostgreSQL can merge only on dataset and
+        # compare unrelated assertions afterward. Match the complete keys.
+        previous_mergejoin, = pg.execute("SHOW enable_mergejoin").fetchone()
+        pg.execute("SET LOCAL enable_mergejoin=off")
+        compile_filter_options(pg, db)
+        compile_filing_clocks(pg, db, permitted)
+        compile_funding_tree(pg, db, complete_tree, permitted, safe_assertions, safe_entities,
+                             catalog['transfer_diagram']['1']['parameters']['collapseShare'])
+        pg.execute("SELECT set_config('enable_mergejoin',%s,true)", (previous_mergejoin,))
         db.execute("CREATE TABLE public_entry(page TEXT NOT NULL)")
         if complete_home and names and selected == steps.keys():
             paths = [[steps[first],steps[last]] for first,last in pairs]

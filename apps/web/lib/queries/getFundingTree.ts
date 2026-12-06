@@ -1,7 +1,8 @@
 import metrics from "../../ui/metric-registry.json";
 import { demo } from "../dataset";
 import { filterArgs, uuid, type Params } from "../research";
-import { rows } from "./client";
+import { getCurrentWatchIndex } from "./getCurrentWatchIndex";
+import { collectPageEntityIds, rows } from "./client";
 import { getFocusComparisons, type FocusResult } from "./getFocusComparisons";
 import { getStatedObjectives, type StatedObjective } from "./getStatedObjectives";
 
@@ -44,7 +45,7 @@ export async function getFundingTree(origin: string, params: Params): Promise<Fu
     }
     return discovered;
   }
-  const level = (parents: string[], outgoing: boolean, limit: number, after?: string) => rows<TreeLine>(
+  const liveLevel = (parents: string[], outgoing: boolean, limit: number, after?: string) => rows<TreeLine>(
     "SELECT * FROM api.funding_tree_level($1::uuid[],$2,$3,$4,$5,$6,$7,$8,$9,$10)",
     [parents,...filterArgs(params),outgoing,limit,metrics.transfer_diagram["1"].parameters.collapseShare,after ?? null],
     "funding_tree_cursor_v1",
@@ -56,21 +57,36 @@ export async function getFundingTree(origin: string, params: Params): Promise<Fu
     if (records.length > lines.length) tree.next = lines[lines.length-1].assertion_id;
     attach(lines,0);
   }
-  start();
-  if (typeof params.after === "string" && uuid(params.after)) {
-    page(await level([origin],true,metrics.funding_tree_page["1"].parameters.pageSize+1,params.after));
-  } else {
-    let frontier = [origin];
-    let remaining = policy.maximumLines;
-    for (let depth=0; frontier.length && depth<=policy.defaultDepth; depth++) {
-      const records = await level(frontier,depth<policy.defaultDepth,remaining+1);
-      if (records.length > remaining) {
-        page(depth === 0 ? records : await level([origin],true,metrics.funding_tree_page["1"].parameters.pageSize+1));
-        break;
+  const index = filterArgs(params).some(Boolean) ? undefined : await getCurrentWatchIndex();
+  try {
+    const compiled = index?.statement("fundingTreeCoverage").get();
+    const level = compiled && index
+      ? (parents: string[], outgoing: boolean, size: number, after = "") => {
+          const records = index.statement("fundingTreeLevel").all({
+            parents:JSON.stringify(parents), outgoing:Number(outgoing), size, after:after.toLowerCase(),
+          }).map(row => JSON.parse(String(row.payload)) as TreeLine);
+          collectPageEntityIds(records);
+          return records;
+        }
+      : liveLevel;
+    start();
+    if (typeof params.after === "string" && uuid(params.after)) {
+      page(await level([origin],true,metrics.funding_tree_page["1"].parameters.pageSize+1,params.after));
+    } else {
+      let frontier = [origin];
+      let remaining = policy.maximumLines;
+      for (let depth=0; frontier.length && depth<=policy.defaultDepth; depth++) {
+        const records = await level(frontier,depth<policy.defaultDepth,remaining+1);
+        if (records.length > remaining) {
+          page(depth === 0 ? records : await level([origin],true,metrics.funding_tree_page["1"].parameters.pageSize+1));
+          break;
+        }
+        remaining -= records.length;
+        frontier = attach(records,depth);
       }
-      remaining -= records.length;
-      frontier = attach(records,depth);
     }
+  } finally {
+    index?.close();
   }
   // A repeated destination may also close a cycle across two branches.
   function reaches(start: string, end: string) {

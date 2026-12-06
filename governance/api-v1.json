@@ -33,7 +33,8 @@
     "render_tokens(parts jsonb, fields jsonb)": "text",
     "scoped_org_transfers(filter_category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(assertion_id uuid, payer uuid, payee uuid, amount numeric, currency text, booked_on date, source_id uuid)",
     "walk(start_id uuid, depth_limit integer DEFAULT 2)": "TABLE(entity_path uuid[], edge_path uuid[])",
-    "watch_snapshot_current(instance_id uuid, built_snapshot pg_snapshot)": "boolean"
+    "watch_snapshot_current(instance_id uuid, built_snapshot pg_snapshot)": "boolean",
+    "funding_tree_rows(parents uuid[], category text, date_from date, date_to date, place_key text, role_key text, outgoing boolean, row_limit integer, small_share numeric, after_id uuid, whole_edition boolean)": "TABLE(assertion_id uuid, source_id uuid, payer uuid, payee uuid, payee_name text, name_source_id uuid, name_attribute_id uuid, amount text, currency text, first_period text, last_period text, out_share text, in_share text, small boolean, undisclosed boolean, unreconciled boolean, purpose text, purpose_code text, independent_expenditure boolean, indicator text, candidate text)"
   },
   "major": 1,
   "schema": "api",
@@ -632,6 +633,15 @@
       "outgoing uuid",
       "currency text",
       "position bigint"
+    ],
+    "research_filter_option": [
+      "key text",
+      "value text",
+      "label text",
+      "code text",
+      "code_scheme text",
+      "reference_url text",
+      "locator text"
     ]
   }
 }

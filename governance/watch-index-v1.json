@@ -17,6 +17,13 @@
     "races": "SELECT id FROM race ORDER BY id",
     "scopedCash": "SELECT c.payer,c.payee,c.currency,c.amount,c.known_payer,e.record AS assertion_id,e.source AS source_id\nFROM member m JOIN cash c ON c.entry=m.entry JOIN entry e ON e.id=c.entry\nWHERE m.org=:org AND (:category IS NULL OR e.category=:category) AND (:first IS NULL OR e.last>=:first)\nAND (:last IS NULL OR e.first<=:last) AND ((:place IS NULL AND :role IS NULL) OR EXISTS\n(SELECT 1 FROM geography g WHERE g.record=e.record AND (:place IS NULL OR g.place=:place) AND (:role IS NULL OR g.role=:role)))\nORDER BY e.record LIMIT :size",
     "contestFirstPage": "SELECT page FROM contest_page WHERE id=?",
-    "publicEntry": "SELECT page FROM public_entry"
+    "publicEntry": "SELECT page FROM public_entry",
+    "fundingTreeCoverage": "SELECT complete FROM tree_coverage",
+    "fundingTreeLevel": "SELECT payload FROM (\n    SELECT claim,payload FROM tree_line WHERE :outgoing=1 AND payer IN (SELECT value FROM json_each(:parents)) AND claim>:after\n    UNION ALL SELECT claim,payload FROM tree_line WHERE hidden_payee IN (SELECT value FROM json_each(:parents)) AND claim>:after\n) ORDER BY claim LIMIT :size",
+    "completeClockSource": "SELECT 1 AS present FROM clock_source WHERE source=?",
+    "researchFilterOptions": "SELECT payload FROM filter_options",
+    "basisOnlySource": "SELECT 1 AS present FROM basis_only_source WHERE source=?",
+    "filingBasisLocators": "SELECT source AS source_id,locator FROM filing_fact WHERE source=:source AND fact_key IN (SELECT 'assertion/'||value FROM json_each(:claims)) GROUP BY source,locator ORDER BY min(rowid)",
+    "sourceFactClocks": "SELECT fact_key,locator,filed AS publisher_filed_at,period AS filing_period,released AS first_published_at FROM filing_fact WHERE source=? ORDER BY rowid"
   }
 }
