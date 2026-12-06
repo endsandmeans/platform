@@ -61,11 +61,18 @@ def run(mode, db=None, *, verify=None):
                 return
             if mode == "public":
                 assert watch_request(base,"")[0] == 404
+                try:
+                    with urlopen(base + "/funding-tree/00000000-0000-0000-0000-000000000001",timeout=10):
+                        raise AssertionError("Synthetic funding tree opened on the public reader")
+                except HTTPError as error:
+                    assert error.code == 404, error.code
             if not unavailable:
                 check(base,mode=="demo",False)
             subprocess.run(["npm","run","test:browser"],cwd=ROOT,check=True,
                 env={**os.environ,"ATLAS_TEST_URL":base,"ATLAS_TEST_MODE":mode})
             if mode=="demo" and db:
+                from tests.funding_tree_flow import check_tree, check_tree_limit
+                check_tree(base,db)
                 check_focus(base,db)
                 check_reconciliation(base,db)
                 check_suppression(base,db)
@@ -74,7 +81,19 @@ def run(mode, db=None, *, verify=None):
                 check_participants(base,db,log.name)
                 check_watch(base,db,log.name)
                 check_large_funding_scope(base,db)
+                check_tree_limit(base,db)
                 print("Synthetic watch publication, conditional requests, withdrawal and peer limits passed")
+        except HTTPError as error:
+            if mode == "demo" and db and db.startswith("em_test_") and error.code >= 500:
+                # Preserve the database failure class from the disposable synthetic
+                # server without logging queries, connection settings or record data.
+                from pathlib import Path
+                import re
+                output = Path(log.name).read_text(errors="replace")
+                states = sorted(set(re.findall(r"\bcode: ['\"]([A-Z0-9]{5})['\"]", output)))
+                print("Synthetic reader HTTP",error.code,"PostgreSQL states",states,
+                      "statement timeout reported", "statement timeout" in output,flush=True)
+            raise
         finally:
             if server.poll() is None:
                 os.killpg(server.pid,signal.SIGTERM)

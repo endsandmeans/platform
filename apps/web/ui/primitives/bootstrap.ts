@@ -19,3 +19,5 @@ export { default as ButtonGroup } from "react-bootstrap/ButtonGroup";
 export { default as Stack } from "react-bootstrap/Stack";
 export { default as Form } from "react-bootstrap/Form";
 export { default as RouteLink } from "next/link";
+
+export { default as FragmentAnchor } from "react-bootstrap/Anchor";

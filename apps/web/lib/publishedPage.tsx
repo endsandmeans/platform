@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { routes } from "../ui/navigation";
+import { metricVersion } from "./metrics";
 import { focusMethodAvailable } from "./focusMethod";
 import { redirect } from "next/navigation";
 import { hasUnreconciledImports } from "./queries/hasUnreconciledImports";
@@ -28,7 +30,10 @@ function publishedPage<P>(
       return await withReaderSnapshot(async () => {
         const version = await getPublishedDataVersion();
         const share = path && sharedViewHref(path, params, { version, day });
-        if (share && (!focusMethodAvailable(params) || (params.data_version !== undefined && params.data_version !== version) || (params.as_of !== undefined && params.as_of !== day)))
+        const treeUnavailable = path?.startsWith(routes.fundingTree("")) && (
+          (params.tree_version !== undefined && params.tree_version !== metricVersion("funding_tree")) ||
+          (params.tree_page_version !== undefined && params.tree_page_version !== metricVersion("funding_tree_page")));
+        if (share && (!focusMethodAvailable(params) || treeUnavailable || (params.data_version !== undefined && params.data_version !== version) || (params.as_of !== undefined && params.as_of !== day)))
           return <PublishedDataFrame version={null} credits={[]}><StatusPage availableEdition={share} /></PublishedDataFrame>;
         if (share && !matchesSharedView(share, params)) {
           readingPage = true;

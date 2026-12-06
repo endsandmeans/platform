@@ -105,11 +105,15 @@ class ProfilePage(Page):
 
 def check_pages(base, db):
     check_records(db)
+    from tests.funding_tree_flow import TreePage
     views = {}
     xhtml = "{http://www.w3.org/1999/xhtml}"
     def methods_in(links):
         return tuple(parse_qs(urlsplit(link).query)["metric"][0] for link in links)
     for side, prefix, objective in (("marsh","Veylorn","fictional marsh survey"),("tram","Tenvora","fictional tram timetable project")):
+        origin_tree = TreePage(base + "/funding-tree/" + case_id(side + "/origin"))
+        assert "SYN-GRANT-01" in origin_tree.text
+        assert case_id(side + "/child-spend") not in origin_tree.lines
         for role in ("subject","child","control"):
             org = case_id(side + "/" + role)
             page = ProfilePage(base + "/entity/" + org + "?as_of=2025-05-06")
@@ -150,6 +154,9 @@ def check_pages(base, db):
             else:
                 raise AssertionError("Organization feed has no corresponding attribute strip")
             if role == "subject":
+                funding = TreePage(base + page.controls["open-funding-tree"][0])
+                assert "Independent expenditure" in funding.text and "supporting Fictional Estuary Candidate" in funding.text
+                assert "opposing Fictional Estuary Candidate" in funding.text and "paid for" not in funding.text
                 graph = Page(base+"/network?"+urlencode({"focus":org,"depth":1,"inspect":"entity."+org}),True)
                 assert methods_in(graph.controls["open-mechanism-explainer"]) == methods
                 assert set(methods) <= set(methods_in(graph.controls["open-graph-mechanism-explainer"]))

@@ -89,5 +89,11 @@
   "open-graph-mechanism-explainer": "ui/patterns/MechanismLabels.tsx",
   "subscribe-filing-filter": "ui/patterns/WatchSubscriptions.tsx",
   "subscribe-filing-scope": "ui/patterns/WatchSubscriptions.tsx",
-  "inspect-contest-assignment": "ui/patterns/WatchSubscriptions.tsx"
+  "inspect-contest-assignment": "ui/patterns/WatchSubscriptions.tsx",
+  "open-funding-tree": "ui/templates/RecordProfile.tsx",
+  "revisit-funding-tree-node": "ui/patterns/FundingTree.tsx",
+  "expand-smaller-tree-transfers": "ui/patterns/FundingTree.tsx",
+  "continue-funding-tree": "ui/patterns/FundingTree.tsx",
+  "next-funding-tree-page": "ui/patterns/FundingTree.tsx",
+  "first-funding-tree-page": "ui/patterns/FundingTree.tsx"
 }

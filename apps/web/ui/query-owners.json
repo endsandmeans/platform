@@ -53,5 +53,6 @@
   "getScopedWatchPage": "lib/queries/getScopedWatchPage.ts",
   "getWatchSubscriptions": "lib/queries/getWatchSubscriptions.ts",
   "getFocusComparisons": "lib/queries/getFocusComparisons.ts",
-  "getFundingEditionTransfers": "lib/queries/getFundingEditionTransfers.ts"
+  "getFundingEditionTransfers": "lib/queries/getFundingEditionTransfers.ts",
+  "getFundingTree": "lib/queries/getFundingTree.ts"
 }

@@ -1069,5 +1069,42 @@
         "maximumDays": 60
       }
     }
+  },
+  "funding_tree": {
+    "1": {
+      "name": "Funding tree",
+      "definition": "Follow documented outgoing transfers for up to three steps from the chosen origin. Each step describes the organizations on that filing.",
+      "formula": "Divide the payment by all documented receipts of the recipient or all documented outgoing payments of the sender in the same currency and scope. Itemized contributor receipts enter the receipts denominator.",
+      "inclusion": "Count each current filing line once per direction. Unknown or signed amounts, unreconciled lines and zero denominators withhold the affected share. Show an undisclosed source on its own cited line.",
+      "limitations": "An organization can pool receipts. A later payment does not identify which earlier receipt funded it. A repeated organization links to its first entry.",
+      "methodologyVersion": "1",
+      "kind": "amount",
+      "owners": [
+        "getFundingTree",
+        "getCalculationRecords"
+      ],
+      "parameters": {
+        "defaultDepth": 3,
+        "maximumLines": 100,
+        "smallTransferMethod": "transfer_diagram.1"
+      }
+    }
+  },
+  "funding_tree_page": {
+    "1": {
+      "name": "Funding tree filing pages",
+      "definition": "When the three-step tree exceeds its filing limit, read one step per page and continue from a recipient.",
+      "formula": "Order the origin’s outgoing payments and undisclosed receipts by filing assertion identifier. Resume strictly after the last line of the preceding page.",
+      "inclusion": "Use the same edition, filters and complete denominators on every page.",
+      "limitations": "Each page covers one step. Continuing from a recipient chooses a new origin for focus comparisons.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getFundingTree"
+      ],
+      "parameters": {
+        "pageSize": 20
+      }
+    }
   }
 }

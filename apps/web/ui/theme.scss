@@ -1340,3 +1340,23 @@ li > [data-ui="CitedValue"] {
 
 [data-slot="mechanismLabel"] { border: 1px solid var(--em-rule); padding-inline: .3em; color: var(--em-ink); }
 [data-slot="graphMechanismLabels"] text { fill: var(--em-ink); font-size: 12px; text-decoration: underline; }
+
+[data-slot="fundingTree"] ul {
+  list-style: none;
+  border-inline-start: 1px solid var(--em-rule);
+  padding-inline-start: clamp(.5rem, 2vw, 1.5rem);
+}
+[data-slot="fundingTree"] li {
+  position: relative;
+  margin-block: .5rem;
+  overflow-wrap: anywhere;
+}
+[data-slot="fundingTree"] li::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: 100%;
+  top: 1rem;
+  width: clamp(.5rem, 2vw, 1.5rem);
+  border-block-start: 1px solid var(--em-rule);
+}
+[data-slot="fundingTree"] summary { cursor: pointer; }

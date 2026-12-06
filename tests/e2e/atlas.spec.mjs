@@ -47,6 +47,7 @@ const paths = unavailable
 if (demo)
   paths.push(
     "/entity/" + id(2),
+    "/funding-tree/" + id(18001),
     "/campaign/" + id(5),
     "/network?focus=" + id(2),
     "/evidence/" + id(202),
@@ -1054,4 +1055,42 @@ if (demo) test("subscribe to filing updates from an organization, a contest and 
   await expect(contest).toHaveAttribute("href","/api/v1/watch?race="+id(18301));
   await page.goto("/network?focus="+id(18001)+"&category=funds&from=2025-01-01");
   await expect(page.locator('[data-control="subscribe-filing-filter"]')).toHaveAttribute("href","/api/v1/watch?category=funds&from=2025-01-01");
+});
+
+if (demo) test("follow the funding tree and expand a small transfer with the keyboard", async ({ page, browser, baseURL }, testInfo) => {
+  await page.goto("/entity/" + id(18001));
+  await page.locator('[data-control="open-funding-tree"]').click();
+  const tree = page.locator('[data-ui="FundingTree"]');
+  await expect(tree).toBeVisible();
+  const origin = tree.locator('[data-tree-node="' + id(18001) + '"]');
+  const smaller = origin.locator('[data-control="expand-smaller-tree-transfers"]').first();
+  await smaller.focus();
+  await page.keyboard.press("Enter");
+  const payment = origin.locator('[data-assertion="' + id(18102) + '"]');
+  await expect(payment).toBeVisible();
+  await expect(payment).toContainText("0.1000%");
+  await expect(tree.locator('[data-tree-node="' + id(18003) + '"]')).toHaveCount(1);
+  await smaller.focus();
+  await page.keyboard.press("Enter");
+  const repeat = tree.locator('[data-control="revisit-funding-tree-node"]').first();
+  const target = await repeat.getAttribute("href");
+  await repeat.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(target)).toBeFocused();
+  await expect(tree.getByRole("list").first()).toBeVisible();
+  const plain = await browser.newContext({baseURL,javaScriptEnabled:false,viewport:testInfo.project.use.viewport});
+  try {
+    const list = await plain.newPage();
+    await list.goto(page.url().split("#")[0]);
+    const records = p => p.locator('[data-ui="FundingTree"] [data-assertion]').evaluateAll(
+      items => items.map(item => [item.dataset.assertion,item.textContent]));
+    expect(await records(list)).toEqual(await records(page));
+    const toggle = list.locator('[data-control="expand-smaller-tree-transfers"]').first();
+    await toggle.focus();
+    await list.keyboard.press("Enter");
+    await expect(list.locator('[data-assertion="' + id(18102) + '"]')).toBeVisible();
+  } finally {
+    await plain.close();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

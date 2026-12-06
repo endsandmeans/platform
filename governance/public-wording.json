@@ -27,7 +27,9 @@
       "multi_step_chain",
       "pass_through_spending",
       "watch_publication",
-      "stated_focus_rate"
+      "stated_focus_rate",
+      "funding_tree",
+      "funding_tree_page"
     ],
     "governance/explorer-wording.json": [
       "explorerQuestionHeading",
@@ -113,7 +115,8 @@
       "stepUnit",
       "shortMechanism",
       "watch",
-      "focusComparison"
+      "focusComparison",
+      "fundingTree"
     ],
     "governance/ntee-focus-v1.json": [
       "majorGroups"

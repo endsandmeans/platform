@@ -21,10 +21,10 @@ export type FocusResult = {
 
 const readFundingComparisons = editionValue<Map<string, FocusResult>>();
 
-export async function getFocusComparisons(ids: string[], params: Params = {}): Promise<Map<string, FocusResult>> {
+export async function getFocusComparisons(ids: string[], params: Params = {}, origin?: string): Promise<Map<string, FocusResult>> {
   if (!demo || !ids.length) return new Map<string, FocusResult>();
   const edition = fundingEdition(params, typeof params.data_version === "string" ? params.data_version : "");
-  if (edition) {
+  if (edition && !origin) {
     const population = await getFundingEditionTransfers(edition);
     if (population) {
       const complete = await readFundingComparisons(edition, () => load(population.assertions));
@@ -55,7 +55,12 @@ export async function getFocusComparisons(ids: string[], params: Params = {}): P
            WHEN p.focus=r.focus THEN 'same' ELSE 'different' END AS outcome
          FROM api.scoped_org_transfers($1,$2,$3,$4,$5) t LEFT JOIN codes p ON p.entity_id=t.payer LEFT JOIN codes r ON r.entity_id=t.payee
        ), selected AS MATERIALIZED (
-         SELECT * FROM population WHERE assertion_id=ANY($7::uuid[])
+         SELECT * FROM population WHERE $9::uuid IS NULL AND assertion_id=ANY($7::uuid[])
+         UNION ALL
+         SELECT n.id,$9::uuid,n.id,CASE WHEN p.focus IS NULL OR r.focus IS NULL THEN 'unknown'
+           WHEN p.focus=r.focus THEN 'same' ELSE 'different' END
+         FROM unnest($7::uuid[]) n(id) LEFT JOIN codes p ON p.entity_id=$9 LEFT JOIN codes r ON r.entity_id=n.id
+         WHERE $9 IS NOT NULL
        ), totals AS (
          SELECT /* metric:stated_focus_rate */ count(*) AS n, /* metric:stated_focus_rate */ count(*) FILTER (WHERE outcome='different') AS d FROM population
          WHERE EXISTS (SELECT FROM selected WHERE outcome='different')
@@ -64,7 +69,7 @@ export async function getFocusComparisons(ids: string[], params: Params = {}): P
          n::text AS total_count,d::text AS different_count,
          CASE WHEN n >= $8::integer THEN round(100.0*d/nullif(n,0),1)::text END AS percent
        FROM selected t CROSS JOIN totals LEFT JOIN codes p ON p.entity_id=t.payer LEFT JOIN codes r ON r.entity_id=t.payee`,
-      [...filterArgs(params), crosswalk.majorGroups, targets, focusMethod.minimumCount],
+      [...filterArgs(params), crosswalk.majorGroups, targets, focusMethod.minimumCount, origin ?? null],
       "published_focus_comparisons_v1",
     );
     const place = params.place;

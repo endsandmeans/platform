@@ -95,7 +95,9 @@ SELECT 'synthetic',pg_temp.case_id(key||'/filing'),'Fictional paired register',k
  jsonb_build_object('transfer_lines',jsonb_build_object(ref,jsonb_strip_nulls(jsonb_build_object(
  'payer',pg_temp.case_id(payer),'payee',pg_temp.case_id(payee),'amount',amount,'currency','USD',
  'date',booked,'expenditure_type',CASE WHEN ref IN ('spend','child-spend') THEN 'IE' END,
- 'indicator',indicator,'earlier_report_line',earlier)))),
+ 'purpose_code',CASE WHEN ref='capital' THEN 'SYN-GRANT-01' END,
+ 'indicator',indicator,'candidate',CASE WHEN indicator IS NOT NULL THEN 'Fictional Estuary Candidate' END,
+ 'earlier_report_line',earlier)))),
  'Authored filing','One reviewed payment with its original amount, date and locator.' FROM payments;
 WITH claims AS (
  INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,attribution,

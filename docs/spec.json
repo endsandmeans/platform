@@ -197,6 +197,23 @@
         "s13",
         "s34"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "The synthetic funding tree follows documented outgoing transfers for three steps. Edge percentages open scoped, original-currency ledgers. A single nested list presents cited activities, repeated nodes, cycles and undisclosed sources.",
+      "nodes": [
+        "s7",
+        "s8",
+        "s13"
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Funding-tree denominator ledgers use the registered population read plan for each evidence page and retain the same five-second reader deadline.",
+      "nodes": [
+        "s8",
+        "s13"
+      ]
     }
   ],
   "nodes": [
@@ -365,7 +382,7 @@
           "text": "The platform should be capable of documenting and exploring the complete chain:"
         },
         {
-          "text": "The funding tree and computed pattern labels present this multilayered example. Each step links to its source. Unless the filing records an earmark, show the intermediary’s receipts and spending separately. No path or focus comparison establishes motive or cause."
+          "text": "The funding tree and computed pattern labels present this multilayered example. Each step links to its source. Unless the filing records an earmark, show the intermediary’s receipts and spending separately. No path or focus comparison establishes motive or cause. In the synthetic reader the tree and both percentage ledgers use the same filtered filing lines. A tree that exceeds its registered line budget offers cursor-paged outgoing payments and a link to continue from each recipient."
         },
         {
           "text": "Trace source-documented transfers and activities through their named participants. Show an official dated event separately on a timeline. A financial or activity path never ends in an assertion that it caused an outcome."

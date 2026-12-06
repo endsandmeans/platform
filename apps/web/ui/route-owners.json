@@ -11,5 +11,6 @@
   "entity/[id]": "app/entity/[id]/page.tsx",
   "evidence/[id]": "app/evidence/[id]/page.tsx",
   "network-export-v1": "app/api/v1/network/route.ts",
-  "watch-feed-v1": "app/api/v1/watch/route.ts"
+  "watch-feed-v1": "app/api/v1/watch/route.ts",
+  "funding-tree/[id]": "app/funding-tree/[id]/page.tsx"
 }

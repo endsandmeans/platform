@@ -147,7 +147,7 @@ The original organization's documented strategic interest may concern the candid
 
 The platform should be capable of documenting and exploring the complete chain:
 
-The funding tree and computed pattern labels present this multilayered example. Each step links to its source. Unless the filing records an earmark, show the intermediary’s receipts and spending separately. No path or focus comparison establishes motive or cause.
+The funding tree and computed pattern labels present this multilayered example. Each step links to its source. Unless the filing records an earmark, show the intermediary’s receipts and spending separately. No path or focus comparison establishes motive or cause. In the synthetic reader the tree and both percentage ledgers use the same filtered filing lines. A tree that exceeds its registered line budget offers cursor-paged outgoing payments and a link to continue from each recipient.
 
 Trace source-documented transfers and activities through their named participants. Show an official dated event separately on a timeline. A financial or activity path never ends in an assertion that it caused an outcome.
 

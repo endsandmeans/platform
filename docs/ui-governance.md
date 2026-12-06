@@ -37,6 +37,8 @@ React Bootstrap supplies form fields, buttons, responsive tables, alerts and con
 
 The network path’s public sentences are owned by [PublicChainSummary](../apps/web/ui/patterns/PublicChainSummary.tsx). Find their wording under `claim-template.public_chain_v1.transfer` and `claim-template.public_chain_v1.dated_transfer`. The `inspect-chain-token` control opens its cited record. The [public wording register](../governance/public-wording.json) names the copy surfaces checked by CI.
 
+The [funding-tree pattern](../apps/web/ui/patterns/FundingTree.tsx) owns the nested list, cycle links and small-transfer disclosure. The named `fundingTree` slot controls its branching lines and spacing. The profile control `open-funding-tree` opens the versioned reader.
+
 ## Contribution contract
 
 Route modules load records and compose registered templates, patterns and primitives. Define a new domain pattern only when existing components cannot express its behavior. Bind presentation to a named appearance slot. Put the behavior name and owning file in the [control registry](../apps/web/ui/control-owners.json) and register reusable regions in the [component registry](../apps/web/ui/component-owners.json).

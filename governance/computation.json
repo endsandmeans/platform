@@ -163,6 +163,24 @@
       "version": 1,
       "owner": "migrations/074_public_pattern_labels.sql",
       "rule": "Count publisher-coded independent expenditure payments once in the inclusive windows of the dominant funding source. Compare exact original-currency receipts and spending before rounding."
+    },
+    {
+      "id": "funding-tree-shares",
+      "version": 1,
+      "owner": "migrations/075_funding_tree.sql",
+      "rule": "Both tree percentages and their ledgers use the same filtered, original-currency lines. Withhold shares if the corresponding denominator is zero, incomplete, signed or unreconciled."
+    },
+    {
+      "id": "funding-tree-traversal",
+      "version": 1,
+      "owner": "apps/web/lib/queries/getFundingTree.ts",
+      "rule": "Visit outgoing records in stable breadth-first order, display each entity once and point subsequent paths to that entry. Repeated edges that close a directed cycle are marked. Above the line limit show one step with continuation from a recipient."
+    },
+    {
+      "id": "funding-tree-pagination",
+      "version": 1,
+      "owner": "migrations/076_funding_tree_pagination.sql",
+      "rule": "Page eligible lines by immutable assertion identifier before loading their filing details. Compute receipt and spending denominators across the full selected scope on every page."
     }
   ],
   "reviewed_runtime_packages": [
