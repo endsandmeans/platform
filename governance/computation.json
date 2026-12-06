@@ -228,7 +228,13 @@
       "id": "public-entry-live-chains",
       "version": 2,
       "owner": "migrations/091_sparse_public_entry_chains.sql",
-      "rule": "Walk filed dates to find the latest qualifying payment, then walk exact final amounts within the registered period. If the first batch is insufficient, intersect raw funding endpoints using current redirects before continuing. Admit both steps through current funding admission and select the earliest qualifying receipt."
+      "rule": "Walk filed dates to find the latest qualifying payment, then walk exact final amounts within the registered period. If the first batch is insufficient, intersect raw funding endpoints using current redirects before continuing. Use one current funding admission pass per batch and select the earliest qualifying receipt."
+    },
+    {
+      "id": "public-chain-candidate-admission",
+      "version": 1,
+      "owner": "migrations/093_shared_public_chain_admission.sql",
+      "rule": "Resolve the raw payer of each indexed candidate, gather its possible receipt keys and admit both sets together using the current funding reader."
     },
     {
       "id": "public-pattern-population-eligibility",

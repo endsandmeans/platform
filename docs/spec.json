@@ -5,6 +5,14 @@
   "revisions": [
     {
       "date": "2026-12-06",
+      "summary": "Reuse current funding admission across both payments in the ranked homepage chain search.",
+      "nodes": [
+        "s13",
+        "s34"
+      ]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Return exact unfiltered synthetic homepage concentration counts without building every citation when the current records prove a single organization payer and no other method can qualify.",
       "nodes": [
         "s13",
