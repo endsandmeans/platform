@@ -49,6 +49,25 @@ class DisclosureTiming(unittest.TestCase):
             self.assertFalse(c.execute("""SELECT * FROM api.organization_disclosure(%s,'2025-04-30')
                 WHERE snapshot='chosen'""",(uid(1),)).fetchall())
 
+    def test_filing_clock_lookup_matches_published_facts(self):
+        with writer(self.db) as c:
+            c.execute("SET LOCAL ROLE em_demo_reader")
+
+            def clocks(view, source):
+                return c.execute(f"SELECT * FROM {view} WHERE source_id=%s ORDER BY locator,fact_key",(source,)).fetchall()
+
+            attributes = c.execute("SELECT DISTINCT source_id FROM api.fact_clock WHERE fact_key LIKE 'attribute/%'").fetchall()
+            self.assertTrue(attributes)
+            for source in [row[0] for row in attributes]+[uid(18202),uid(19004)]:
+                published = clocks("api.fact_clock", source)
+                self.assertTrue(published, source)
+                self.assertEqual(clocks("api.filing_fact_clock", source), published)
+            c.execute("RESET ROLE")
+            c.execute(decision("source",uid(18202)))
+            c.execute("SET LOCAL ROLE em_demo_reader")
+            self.assertEqual(clocks("api.filing_fact_clock", uid(18202)), [])
+            c.rollback()
+
     def test_amendment_replaces_the_amount_only_on_its_release_day(self):
         from tests.test_accounting_properties import Line, write_filing
         with writer(self.db) as c:

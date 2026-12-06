@@ -106,15 +106,46 @@ def verify_filter_filing(db, path, tree, namespaces):
 
 
 def verify_contest_invalidation(base, db):
-    """Invalidate compiled data without changing the authoritative ledger."""
+    """Verify race receipts and filing links with the compiled edition invalidated."""
+    from tests.test_suppression import decision
+
     psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false", db)
-    start = time.monotonic()
-    page = Page(base + "/races?contest=" + RACE, True)
-    assert "21.25 USD" in page.text and "VOL-01" in page.text
-    assert any(urlsplit(href).fragment == "contest-filing" for href in page.controls["inspect-value-source"])
-    context = "deadline reached" if "Calculation unavailable" in page.text else "live context"
-    print("Invalidated contest index: current filing and USD 21.25 verified;",
-          context, round(time.monotonic()-start,3), "seconds",flush=True)
+
+    def verify(excluded=None):
+        start = time.monotonic()
+        page = Page(base + "/races?contest=" + RACE, True)
+        elapsed = round(time.monotonic()-start,3)
+        assert "21.25 USD" in page.text and "VOL-01" in page.text
+        assert any(urlsplit(href).fragment == "contest-filing" for href in page.controls["inspect-value-source"])
+        assert "Calculation unavailable" not in page.text and "CommitteeReceiptTrace" in page.components
+        with writer(db) as connection:
+            expected = connection.execute("""
+                SELECT a.id::text,a.source_id::text,a.locator,e.name,t.currency,
+                    round(100*t.amount/sum(t.amount) OVER (PARTITION BY t.currency),4)
+                FROM core.assertion a JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+                JOIN core.entity e ON (e.dataset,e.id)=(a.dataset,a.subject)
+                WHERE a.dataset='synthetic' AND a.object=%s AND a.id IS DISTINCT FROM %s::uuid
+                ORDER BY a.subject LIMIT 8
+            """,(FOCUS,excluded)).fetchall()
+        citations = {parse_qs(urlsplit(href).query)["assertion"][0]:href
+                     for href in page.controls["inspect-value-source"] if "assertion=" in href}
+        assert len(expected) == 8 and set(citations) == {row[0] for row in expected}
+        for claim,source,_,payer,currency,share in expected:
+            assert urlsplit(citations[claim]).path == "/source/" + source
+            assert f"{share}% of its {currency} receipts from {payer}" in page.text
+        claim,_,locator,*_ = expected[0]
+        assert locator in Page(base+citations[claim],True).parts
+        print("Current contest", "after receipt withdrawal" if excluded else "without a current index",
+              "USD 21.25, VOL-01, eight receipt shares and citations verified in",elapsed,"seconds",flush=True)
+        return claim, page.data_versions
+
+    withdrawn, old_versions = verify()
+    psql(decision("assertion",withdrawn),db)
+    try:
+        _, new_versions = verify(withdrawn)
+        assert new_versions != old_versions
+    finally:
+        psql(decision("assertion",withdrawn,"release"),db)
 
 
 def timed_feed(base, path, budget, db=None):

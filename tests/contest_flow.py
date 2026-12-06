@@ -28,11 +28,18 @@ def check_contest(base, db):
     assert live.text==page.text and live.controls==page.controls
     with writer(db) as c:
         c.execute("SET LOCAL ROLE em_demo_reader")
+        spenders = [row[0] for row in c.execute("SELECT DISTINCT spender FROM api.contest_expenditure WHERE contest_id=%s", (contest,))]
+        expected_trace = c.execute("SELECT * FROM api.contest_receipt_trace(%s)", (spenders,)).fetchall()
+        assert expected_trace
+        assert c.execute("SELECT * FROM api.contest_live_receipt_trace(%s)", (spenders,)).fetchall() == expected_trace
+        assert c.execute("SELECT api.contest_mechanisms_possible(%s)", (spenders,)).fetchone() == (True,)
+        assert c.execute("SELECT api.contest_mechanisms_possible(ARRAY[]::uuid[])").fetchone() == (False,)
         assert c.execute("SELECT line_id,candidate_id,indicator FROM api.contest_expenditure WHERE contest_id=%s ORDER BY line_id",(contest,)).fetchall() == [
             ("EX-01","SYN-A","support"),("EX-02","SYN-B","oppose"),("EX-03","SYN-A","oppose")]
         c.execute("RESET ROLE")
         c.execute("SET LOCAL ROLE em_reader")
         assert not c.execute("SELECT 1 FROM api.contest_filing LIMIT 1").fetchall()
+        assert not c.execute("SELECT * FROM api.contest_live_receipt_trace(%s)", (spenders,)).fetchall()
     # A matching display name in a different contest cannot supply a candidate
     # key. An unrecognized position never turns into support or opposition.
     with writer(db) as c:

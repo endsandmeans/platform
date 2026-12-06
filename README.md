@@ -17,7 +17,7 @@ Start on the homepage to find a race, follow the two payments in a documented ch
 
 Open **Methods & coverage → Mechanisms in the filings** to read the versioned explainers and follow their source references.
 
-In the synthetic reader, choose **Find your race**, select Vermont (VT) and district 00, then open the House contest. Follow a spender’s receipts, compare the filed positions or open a spending line to see its source. [Race-page verification](docs/implementation-plan.md#46-race-page-verification).
+In the synthetic reader, choose **Find your race**, select Vermont (VT) and district 00, then open the House contest. Follow a spender’s receipts, compare the filed positions or open a spending line to see its source. The [race volume check](docs/operations/volume-test.md#synthetic-contest-pages) verifies spending, receipt shares and filing links with the published index invalidated.
 
 Open the [synthetic funding tree](http://127.0.0.1:3000/funding-tree/00000000-0000-0000-0000-000000004651) to expand smaller transfers, follow cited payment purposes, and inspect the receipt and outgoing ledgers for each percentage. The [funding-tree volume check](docs/operations/volume-test.md#synthetic-funding-tree) times the first page, follows the original filing locator and repeats the citation check before, during and after a replacement edition builds following a withdrawal.
 

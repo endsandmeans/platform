@@ -105,6 +105,20 @@ The original live reader returned the selector in 3.173–3.355 seconds after wa
 
 A committed no-op core write invalidated the index. The live route returned its current USD 21.25 total, filing VOL-01 and source link in 10.489 seconds. The optional funding trace and pattern calculation reached the reader deadline and displayed an unavailable notice. This path exceeds the published-page budget. The [incremental reader experiment](../implementation-plan.md#f2-incremental-publication-experiment) remains paused and precedes larger real imports.
 
+### Live race context after invalidation
+
+The original receipt trace and full mechanism calculation reached the five-second SQL deadline. The scoped trace returned eight receipt steps in 0.840 seconds. A 0.816-second check proved that the ordinary-organization spender had no outgoing payment with the filed codes required for a possible mechanism. Committee spenders and other possible matches still use the full label calculation and population counts.
+
+| Million-transfer check | Result |
+| --- | --- |
+| Published state and district selector | 1.130, 1.074 and 1.071 s after a 4.295 s cold request |
+| Published contest spending page | 1.063, 1.082 and 0.961 s after a 1.096 s warmup |
+| Live contest after a committed no-op write | 8.343 s, eight matching receipt citations |
+| Final live check before receipt withdrawal | 4.504 s, eight receipt shares and citations verified |
+| Final live check after one cited receipt was withdrawn | 9.191 s, a new edition stamp and eight corrected receipt shares and citations verified |
+
+Both final live requests returned USD 21.25 and VOL-01. The replacement trace excluded the withdrawn assertion and matched independent receipt sums in USD. The surviving citation opened the expected locator. The first withdrawal trial timed out on that filing's fact clocks. The filing reader now constrains its lookup to the cited source and checks for attribute and typed records before expanding those projections. The final live check used the production server with the index invalidated, without timing a concurrent rebuild. Committee-heavy populations and the full label path at a million transfers remain unmeasured.
+
 ## Synthetic public homepage
 
 With the disposable million-transfer database prepared, run `.local/python/bin/python -m scripts.volume homepage`. The test warms the production homepage, makes three timed requests under its existing three-second budget, checks the payment evidence links and all five pattern links, then withdraws and releases a displayed synthetic assertion. The research register retains its own three-second case at `/?view=research`.

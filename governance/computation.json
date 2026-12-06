@@ -201,6 +201,18 @@
       "rule": "Trace the filed receipts of each spender and upstream committees. Bound each recipient and currency to eight payers and three steps, use all eligible receipts for its share and identify repeated nodes."
     },
     {
+      "id": "contest-live-receipts",
+      "version": 1,
+      "owner": "migrations/088_live_contest_funding_context.sql",
+      "rule": "Use the indexed payer and recipient keys to admit receipts for spenders and upstream committees. Apply the same currency denominators, citations, payer order and trace limits as the published contest."
+    },
+    {
+      "id": "contest-mechanism-eligibility",
+      "version": 1,
+      "owner": "migrations/088_live_contest_funding_context.sql",
+      "rule": "Committee spenders can match any registered mechanism. Other organization classes require a publisher-coded support or oppose indicator or an independent expenditure type. Calculate labels and their edition-wide counts for any possible match."
+    },
+    {
       "id": "contest-edition-publication",
       "version": 1,
       "owner": "scripts/contest_index.py",

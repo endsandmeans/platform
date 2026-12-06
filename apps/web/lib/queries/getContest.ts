@@ -20,10 +20,13 @@ export async function getContest(id:string, after:string|null):Promise<ContestDa
   ]);
   const roster=filings.filter(row=>row.record_type==="contest_candidate");
   if (!roster.length) return;
-  const spenders=totals.flatMap(row=>row.spender ? [row.spender] : []);
+  const spenders=[...new Set(totals.flatMap(row=>row.spender ? [row.spender] : []))];
   const context=await optionalCalculation(async ()=>{
     const steps=await getContestReceiptTrace(spenders);
-    const labels=spenders.length ? await getMechanismLabels(spenders,{},await getPublishedDataVersion()) : [];
+    const [eligibility] = spenders.length ? await rows<{possible:boolean}>(
+      "SELECT api.contest_mechanisms_possible($1::uuid[]) AS possible", [spenders],
+    ) : [];
+    const labels=eligibility?.possible ? await getMechanismLabels(spenders,{},await getPublishedDataVersion()) : [];
     return {steps,labels};
   });
   return {roster,totals,filings,lines:lines.slice(0,20),next:lines.length>20 ? lines[19].source_id : null,steps:context?.steps ?? [],labels:context?.labels ?? [],contextUnavailable:!context};
