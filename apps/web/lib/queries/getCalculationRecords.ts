@@ -132,6 +132,9 @@ export async function getCalculationRecords(
      SELECT ${recordEntities("contributions")} AS entities, contributions.*, (SELECT d.documentation FROM dates d WHERE d.assertion_id=contributions.assertion_id) documentation,
        EXISTS(SELECT FROM api.unreconciled_assertion u WHERE u.id=contributions.assertion_id) unreconciled FROM (${sql}) contributions WHERE ($${args.length}::uuid IS NULL OR id > $${args.length}) /* metric:ledger_order */ ORDER BY id LIMIT 51`,
     args,
+    // The tree denominator joins the full admitted transfer and contributor population.
+    // Reuse the population plan across currencies and cursor pages.
+    metric === "funding_tree" ? "funding_tree_ledger_v1" : undefined,
   );
   return result.map((r) => ({ ...r, href: r.source_anchor && r.destination === "source" ? routes.source(r.source_id!) + "#" + r.source_anchor : routes[r.destination](r.id) }));
 }

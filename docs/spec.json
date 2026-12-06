@@ -206,6 +206,14 @@
         "s8",
         "s13"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Funding-tree denominator ledgers use the registered population read plan for each evidence page and retain the same five-second reader deadline.",
+      "nodes": [
+        "s8",
+        "s13"
+      ]
     }
   ],
   "nodes": [

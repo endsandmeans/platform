@@ -83,6 +83,17 @@ def run(mode, db=None, *, verify=None):
                 check_large_funding_scope(base,db)
                 check_tree_limit(base,db)
                 print("Synthetic watch publication, conditional requests, withdrawal and peer limits passed")
+        except HTTPError as error:
+            if mode == "demo" and db and db.startswith("em_test_") and error.code >= 500:
+                # Preserve the database failure class from the disposable synthetic
+                # server without logging queries, connection settings or record data.
+                from pathlib import Path
+                import re
+                output = Path(log.name).read_text(errors="replace")
+                states = sorted(set(re.findall(r"\bcode: ['\"]([A-Z0-9]{5})['\"]", output)))
+                print("Synthetic reader HTTP",error.code,"PostgreSQL states",states,
+                      "statement timeout reported", "statement timeout" in output,flush=True)
+            raise
         finally:
             if server.poll() is None:
                 os.killpg(server.pid,signal.SIGTERM)
