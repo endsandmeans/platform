@@ -107,5 +107,11 @@
   "show-contest-records": "ui/patterns/RacePage.tsx",
   "return-to-race-selector": "ui/patterns/RacePage.tsx",
   "first-contest-filing-page": "ui/patterns/RacePage.tsx",
-  "open-race-selector": "ui/templates/AtlasShell.tsx"
+  "open-race-selector": "ui/templates/AtlasShell.tsx",
+  "open-public-chain-records": "ui/patterns/PublicDiscovery.tsx",
+  "open-public-pattern-records": "ui/patterns/PublicDiscovery.tsx",
+  "open-public-research-records": "ui/patterns/PublicDiscovery.tsx",
+  "open-pattern-organization": "ui/patterns/PublicDiscovery.tsx",
+  "next-pattern-organizations": "ui/patterns/PublicDiscovery.tsx",
+  "inspect-public-chain-payment": "ui/patterns/PublicDiscovery.tsx"
 }

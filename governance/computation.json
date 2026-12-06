@@ -199,6 +199,12 @@
       "version": 1,
       "owner": "scripts/contest_index.py",
       "rule": "Build synthetic first pages from the reader snapshot, retaining only pages with eligible filing references, receipt denominators and peer counts. Use the live reader when the edition changes or the page is ineligible."
+    },
+    {
+      "id": "public-entry-chain-order",
+      "version": 1,
+      "owner": "migrations/079_public_entry_chains.sql",
+      "rule": "Choose recent documented payment pairs and rank their final payments separately by currency."
     }
   ],
   "reviewed_runtime_packages": [

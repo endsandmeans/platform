@@ -25,9 +25,9 @@ let unfiltered: { edition: string; labels: Promise<MechanismLabel[]> } | undefin
 const fundedLabels = editionValue<MechanismLabel[]>();
 
 export async function getMechanismLabels(
-  ids: string[], params: Params, edition: string,
+  ids: string[] | null, params: Params, edition: string,
 ): Promise<MechanismLabel[]> {
-  if (!ids.length) return [];
+  if (ids?.length === 0) return [];
   const scope = filterArgs(params);
   const load = async (targets: string[] | null, identifierScope: "page" | "edition" = "page") => {
     const records = await rows<DatabaseLabel>(
@@ -45,7 +45,7 @@ export async function getMechanismLabels(
     );
     return records.map(row => ({ ...row, evidence: row.evidence.flat() }));
   };
-  if (fundingEdition(params, edition)) {
+  if (ids && fundingEdition(params, edition)) {
     const population = await getFundingEditionTransfers(edition);
     if (population) {
       if (ids.every(id => population.entities.includes(id))) {
@@ -57,12 +57,13 @@ export async function getMechanismLabels(
   }
   if (scope.some(Boolean) || !edition) return load(ids);
   if (unfiltered?.edition !== edition) {
-    const current = { edition, labels: load(null) };
+    const current = { edition, labels: load(null, "edition") };
     unfiltered = current;
     current.labels.catch(() => {
       if (unfiltered === current) unfiltered = undefined;
     });
   }
+  if (!ids) return unfiltered.labels;
   const visible = new Set(ids);
   return (await unfiltered.labels).filter(row => visible.has(row.entity_id));
 }

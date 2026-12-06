@@ -1,0 +1,19 @@
+import { optionalCalculation } from "./client";
+import { demo } from "../dataset";
+import type { PublicEntryIndex } from "./getCompiledPublicEntry";
+import { mechanismMethods, type MechanismId } from "../mechanismMethods";
+import { getMechanismLabels } from "./getMechanismLabels";
+
+export async function getPublicPatternCounts(edition:string,index?:PublicEntryIndex): Promise<{method:MechanismId;count:string}[] | undefined> {
+  if (!demo) return [];
+  return optionalCalculation(async () => {
+    const counts = index ? new Map(Object.entries(index.counts)) :
+      new Map((await getMechanismLabels(null,{},edition)).map(label => [label.method,label.scope_count]));
+    return mechanismMethods.map(method => ({method,count:counts.get(method) ?? "0"}))
+      /* metric:public_pattern_frequency */.sort((a,b) => {
+        const difference = BigInt(b.count) - BigInt(a.count);
+        if (difference !== BigInt(0)) return difference > BigInt(0) ? 1 : -1;
+        return a.method.localeCompare(b.method,"en");
+      });
+  });
+}

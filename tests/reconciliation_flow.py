@@ -11,7 +11,7 @@ def check_reconciliation(base, database):
     def page(path):
         return Page(base + path, True)
 
-    before = page("/").data_versions
+    before = page("/?view=research").data_versions
     claim = uid(202)
     def assess(delta):
         with writer(database) as connection:
@@ -28,7 +28,7 @@ def check_reconciliation(base, database):
             """, (delta, claim))
 
     assess(1)
-    home = page("/")
+    home = page("/?view=research")
     failed = home.data_versions
     assert failed != before and "Unreconciled totals" in home.text
     register = page(home.controls["review-import-checks"][0])

@@ -33,7 +33,10 @@ function publishedPage<P>(
         const treeUnavailable = path?.startsWith(routes.fundingTree("")) && (
           (params.tree_version !== undefined && params.tree_version !== metricVersion("funding_tree")) ||
           (params.tree_page_version !== undefined && params.tree_page_version !== metricVersion("funding_tree_page")));
-        if (share && (!focusMethodAvailable(params) || treeUnavailable || (params.data_version !== undefined && params.data_version !== version) || (params.as_of !== undefined && params.as_of !== day)))
+        const publicOrderUnavailable = path === routes.atlas && (
+          (params.chain_order_version !== undefined && params.chain_order_version !== metricVersion("recent_large_chains")) ||
+          (params.pattern_order_version !== undefined && params.pattern_order_version !== metricVersion("public_pattern_frequency")));
+        if (share && (!focusMethodAvailable(params) || treeUnavailable || publicOrderUnavailable || (params.data_version !== undefined && params.data_version !== version) || (params.as_of !== undefined && params.as_of !== day)))
           return <PublishedDataFrame version={null} credits={[]}><StatusPage availableEdition={share} /></PublishedDataFrame>;
         if (share && !matchesSharedView(share, params)) {
           readingPage = true;

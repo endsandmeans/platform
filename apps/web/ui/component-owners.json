@@ -69,5 +69,7 @@
   "ExplainerLink": "ui/patterns/MechanismExplainers.tsx",
   "RaceSelector": "ui/patterns/RacePage.tsx",
   "RacePage": "ui/patterns/RacePage.tsx",
-  "ContestFilingFields": "ui/patterns/RacePage.tsx"
+  "ContestFilingFields": "ui/patterns/RacePage.tsx",
+  "PublicDiscovery": "ui/patterns/PublicDiscovery.tsx",
+  "PatternLedger": "ui/patterns/PublicDiscovery.tsx"
 }

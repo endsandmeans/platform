@@ -77,11 +77,15 @@ def write_index(pg, dest, edition):
           CREATE TABLE cash(entry INTEGER PRIMARY KEY,payer TEXT,payee TEXT,amount TEXT,currency TEXT,known_payer INTEGER);
           CREATE TABLE geography(record TEXT,place TEXT,role TEXT);
         """)
-        documents = {
-            str(row[0]): row[1:] for row in pg.execute("""
-                SELECT id,source_key,coalesce(filed_on,published_on),retrieved_at,attribution,terms_url
-                FROM api.source WHERE dataset='synthetic' AND export_allowed ORDER BY id""")
-        }
+        documents = {}
+        complete_home = True
+        for source, key, day, retrieved, attribution, terms, export in pg.execute("""
+                SELECT id,source_key,coalesce(filed_on,published_on),retrieved_at,attribution,terms_url,export_allowed
+                FROM api.source WHERE dataset='synthetic' ORDER BY id"""):
+            if export:
+                documents[str(source)] = (key,day,retrieved,attribution,terms)
+            else:
+                complete_home = False
         clocks = {
             str(source): filed.astimezone(timezone.utc).isoformat() if filed else period
             for source, filed, period in pg.execute(
@@ -93,12 +97,15 @@ def write_index(pg, dest, edition):
         released = {(str(source),fact): stamp for source,fact,stamp in pg.execute(
             'SELECT source_id,fact_key,first_published_at FROM api.watch_release')}
         eligible_entities = {}
-        for entity, kind, name, name_source, type_source in pg.execute("""
-            SELECT id,kind,name,name_source_id,type_source_id FROM api.entity
+        name_fields = {}
+        for entity, kind, name, name_source, type_source, name_attribute in pg.execute("""
+            SELECT id,kind,name,name_source_id,type_source_id,name_attribute_id FROM api.entity
             WHERE dataset='synthetic' AND kind<>'person' ORDER BY id
         """):
             if str(name_source) in permitted and str(type_source) in permitted:
                 eligible_entities[str(entity)] = (kind, name)
+                if name_attribute:
+                    name_fields[str(entity)] = (name,str(name_source),str(name_attribute))
         names = {entity: name for entity, (kind, name) in eligible_entities.items()
                  if kind == 'organization'}
         memberships = []
@@ -193,6 +200,17 @@ def write_index(pg, dest, edition):
         # Reuse the profile computation. Preserve field-level withholding when
         # the evidence needed for a calculated value is ineligible for export.
         incomplete_receipts = set()
+        # A compiled public homepage is reusable only for a complete exportable
+        # population. Restricted editions keep their normal live reader.
+        pattern_counts = {}
+        pairs = []
+        steps = {}
+        selected = set()
+        if complete_home and names:
+            pairs = [(str(first),str(last)) for first,last in pg.execute(
+                "SELECT incoming,outgoing FROM api.public_entry_chain ORDER BY currency,position")]
+            selected = {record for pair in pairs for record in pair}
+
         if names:
             # Some organizations have neither a peer jurisdiction nor a
             # committee-specific measure. Their scoped strip depends only on
@@ -202,13 +220,22 @@ def write_index(pg, dest, edition):
             db.execute('CREATE INDEX entry_record ON entry(record)')
             with pg.cursor(name='watch_cash') as postings:
                 postings.itersize = 2048
-                postings.execute("""SELECT assertion_id,payer,payee,amount::text,currency
-                  FROM api.scoped_org_transfers(NULL,NULL,NULL,NULL,NULL) ORDER BY assertion_id""")
-                for assertion, payer, payee, amount, currency in postings:
+                postings.execute("""SELECT assertion_id,payer,payee,amount::text,currency,source_id,first_period
+                  FROM api.documented_transfer_scope ORDER BY assertion_id""")
+                for assertion, payer, payee, amount, currency, source, period in postings:
                     if str(assertion) not in safe_assertions:
                         incomplete_receipts.add(str(payee))
                         local_cash.difference_update((str(payer),str(payee)))
                         continue
+                    record, subject, target = str(assertion), str(payer), str(payee)
+                    if record in selected and subject in name_fields and target in name_fields:
+                        src, src_source, src_attr = name_fields[subject]
+                        dst, dst_source, dst_attr = name_fields[target]
+                        steps[record] = dict(id=record, assertion_id=record, subject=subject, object=target,
+                            src=src, src_source_id=src_source, src_attribute_id=src_attr,
+                            dst=dst, dst_source_id=dst_source, dst_attribute_id=dst_attr,
+                            source_id=str(source), filter_start_period=period, currency=currency, amount=amount,
+                            classification="documented", challenged=False)
                     db.execute("""INSERT INTO cash
                        SELECT id,?,?,?,?,? FROM entry WHERE record=? AND kind=?""",
                        (str(payer),str(payee),amount,currency,int(str(payer) in names),
@@ -243,8 +270,11 @@ def write_index(pg, dest, edition):
             for source_id, in expenditure_sources:
                 local_cash.difference_update(row[0] for row in db.execute(
                     'SELECT m.org FROM member m JOIN entry e ON e.id=m.entry WHERE e.source=?', (str(source_id),)))
-            if 'committee' in kinds.values() or expenditure_sources:
-                for entity, method, unit, value, evidence, _ in mechanism_rows(pg, None, catalog):
+            if pg.execute("SELECT EXISTS (SELECT FROM api.organization_class WHERE org_class='committee')").fetchone()[0] or expenditure_sources:
+                for entity, method, unit, value, evidence, count in mechanism_rows(pg, None, catalog):
+                    pattern_counts[method] = str(count)
+                    if str(entity) not in names or not safe(evidence):
+                        complete_home = False
                     entity = str(entity)
                     local_cash.discard(entity)
                     if entity in names and safe(evidence):
@@ -258,6 +288,10 @@ def write_index(pg, dest, edition):
                     case['scopeCount'] = label_counts[case['method']]
             db.executemany('UPDATE org SET local_cash=1 WHERE id=?', ((id,) for id in sorted(local_cash)))
             db.executemany('UPDATE org SET kind=?,attributes=?,labels=? WHERE id=?',[(kinds.get(id,'organization'),json.dumps(attrs.get(id,[])),json.dumps(labels.get(id,[])),id) for id in names])
+        db.execute("CREATE TABLE public_entry(page TEXT NOT NULL)")
+        if complete_home and names and selected == steps.keys():
+            paths = [[steps[first],steps[last]] for first,last in pairs]
+            db.execute("INSERT INTO public_entry VALUES (?)", (json.dumps({"chains":paths,"counts":pattern_counts}),))
         compile_contests(pg, db, catalog, permitted, safe_assertions, names, incomplete_receipts)
         db.executescript("""
           CREATE INDEX IF NOT EXISTS entry_record ON entry(record);

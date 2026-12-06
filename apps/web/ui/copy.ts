@@ -3,6 +3,7 @@ import type { Documentation } from "../lib/queries/types";
 import { display } from "./format";
 // Interface copy. Original record text stays attributed to its publisher.
 export const copy = {
+  publicDiscovery: explorerWording.publicDiscovery["1"],
   racePage: explorerWording.racePage,
   fundingTree: explorerWording.fundingTree["1"],
   focusComparison: explorerWording.focusComparison,

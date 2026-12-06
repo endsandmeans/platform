@@ -104,6 +104,7 @@ class ProfilePage(Page):
 
 
 def check_pages(base, db):
+    from tests.public_home_flow import check_public_home
     check_records(db)
     from tests.funding_tree_flow import TreePage
     views = {}
@@ -178,6 +179,7 @@ def check_pages(base, db):
                 assert views[role] == signature, (side,role)
             views[role] = signature
     print("Paired profiles, filing links, feeds, thresholds, vendor counts, receipt traces and both disclosure dates passed.",flush=True)
+    check_public_home(base, db)
 
 
 if __name__ == "__main__":

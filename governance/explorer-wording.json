@@ -240,5 +240,21 @@
     "first": "First spending filings",
     "position": "Filed position",
     "read": "How independent spending is reported"
+  },
+  "publicDiscovery": {
+    "1": {
+      "chains": "Recent large payments in documented chains",
+      "chainScope": "Within each currency, these chains have the largest final payments in the most recent year of eligible records. The filings document each payment separately.",
+      "noChains": "This edition has no qualifying chain with complete citations.",
+      "patterns": "Patterns in the filings",
+      "countScope": "Each count is the number of distinct organizations meeting the published rule in this edition. Open the records to see the organizations and their filings.",
+      "records": "Show the records",
+      "patternRecords": "Organizations and supporting filings",
+      "emptyLedger": "No qualifying organizations on this page.",
+      "organization": "Organization record",
+      "research": "Research records",
+      "intro": "Find a race, follow documented payments and see the filings that support each result.",
+      "editionScope": "The demonstration edition shows examples from synthetic filings."
+    }
   }
 }

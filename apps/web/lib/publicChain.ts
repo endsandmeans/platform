@@ -3,10 +3,15 @@ import { sourceCitation } from "../ui/citations";
 import { display } from "../ui/format";
 import { uuid, type Edge } from "./research";
 
+export type PublicChainStep = Pick<Edge,
+  "id" | "subject" | "object" | "src" | "dst" | "src_source_id" | "dst_source_id" |
+  "src_attribute_id" | "dst_attribute_id" | "source_id" | "assertion_id" |
+  "classification" | "challenged" | "amount" | "currency" | "filter_start_period">;
+
 type CitedToken = { text: string; href: string };
 export type ChainSentence = Array<string | CitedToken>;
 
-function sentence(edge: Edge): ChainSentence | null {
+function sentence(edge: PublicChainStep): ChainSentence | null {
   if (edge.classification !== "documented" || edge.challenged || !edge.currency || edge.amount == null)
     return null;
   const evidenceIds = [edge.id, edge.source_id, edge.src_attribute_id, edge.src_source_id,
@@ -38,7 +43,7 @@ export function renderCitedTokens(template: string[], fields: Record<string, Cit
   });
 }
 
-export function publicChain(path: Edge[], incoming: boolean): ChainSentence[] {
+export function publicChain(path: PublicChainStep[], incoming: boolean): ChainSentence[] {
   if (path.length < 2) return [];
   const ordered = incoming ? [...path].reverse() : path;
   const sentences: ChainSentence[] = [];

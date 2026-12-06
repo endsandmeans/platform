@@ -30,7 +30,10 @@
       "stated_focus_rate",
       "funding_tree",
       "funding_tree_page",
-      "contest_spending"
+      "contest_spending",
+      "recent_large_chains",
+      "public_pattern_frequency",
+      "pattern_organization_order"
     ],
     "governance/explorer-wording.json": [
       "explorerQuestionHeading",
@@ -118,7 +121,8 @@
       "watch",
       "focusComparison",
       "fundingTree",
-      "racePage"
+      "racePage",
+      "publicDiscovery"
     ],
     "governance/ntee-focus-v1.json": [
       "majorGroups"

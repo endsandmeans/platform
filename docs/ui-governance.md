@@ -120,3 +120,5 @@ Use the pointer `explainer.editions.1.articles.earmarked_funds` to locate the ar
 
 The race selector, contest sections and filed values use the RaceSelector, RacePage and ContestFilingFields patterns. Their wording pointer is `copy.racePage`. The published expenditure order and calculation use `metric.contest_spending`.
 The race detail retains the filing ledger and its totals if an optional funding calculation reaches the reader deadline. The unavailable state uses the shared calculation, receipt trace and mechanism wording.
+
+The public entry uses `PublicDiscovery` and the existing race selector, chain summary and explainer catalog. `copy.publicDiscovery` owns the versioned wording. `inspect-public-chain-payment` opens the exact assertion, `open-public-chain-records` opens the explorer, and `open-public-research-records` opens the research register. `open-public-pattern-records` opens the registered method and its `PatternLedger`. Both the count and its ledger use the same mechanism definitions.
