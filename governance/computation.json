@@ -183,6 +183,12 @@
       "rule": "Page eligible lines by immutable assertion identifier. The published edition and live reader use the same filing details and complete currency denominators, including receipts outside the displayed page."
     },
     {
+      "id": "funding-tree-live-pagination",
+      "version": 1,
+      "owner": "migrations/086_live_funding_tree.sql",
+      "rule": "Admit indexed candidate assertion keys in order, then calculate shares from the complete currency denominators for displayed lines. Check branch capacity before computing shares for a branch that would be discarded."
+    },
+    {
       "id": "contest-spending",
       "version": 1,
       "owner": "migrations/077_contest_filings.sql",

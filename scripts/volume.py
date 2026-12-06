@@ -1,6 +1,7 @@
 """Rebuild and time production HTTP routes against a disposable synthetic database."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 import hashlib
 import json
@@ -275,7 +276,7 @@ def funding_tree_filings(db, *, excluded=None):
 
 
 def verify_funding_tree_withdrawal(base, db):
-    from scripts.build_watch import build
+    from scripts.build_watch import build, directory
     from tests.test_suppression import decision
 
     path = "/funding-tree/" + FOCUS
@@ -289,24 +290,34 @@ def verify_funding_tree_withdrawal(base, db):
         assert "FundingTree" not in stale.components and withdrawn not in str(stale.controls)
         expected = funding_tree_filings(db, excluded=withdrawn)
         claim, source, locator = expected[0]
-        live = {}
-        for name, url in (("tree", path), ("filing", "/source/" + source + "?assertion=" + claim)):
-            started = time.monotonic()
-            try:
+        def read_current(phase):
+            results = {}
+            for name, url in (("tree", path), ("filing", "/source/" + source + "?assertion=" + claim)):
+                started = time.monotonic()
                 response = Page(base + url, True)
+                assert response.data_versions and response.data_versions != page.data_versions
+                assert withdrawn not in str(response.controls)
                 if name == "tree":
                     check_funding_tree_page(response, expected)
                 else:
                     assert locator in response.parts
-                result = "verified"
-            except HTTPError as error:
-                result = f"HTTP {error.code}"
-            except TimeoutError:
-                result = "request timed out"
-            live[name] = {"result": result, "seconds": round(time.monotonic() - started, 3)}
-        print("Funding tree and filing before republication", live, flush=True)
+                results[name] = round(time.monotonic() - started, 3)
+                print("Current", name, phase, results[name], "seconds", flush=True)
+            return results
+
+        live = read_current("before rebuild")
+        root = directory(db)
+        staging = set(root.glob(".building-*"))
         started = time.monotonic()
-        edition, generated = build(db)
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            rebuild = worker.submit(build, db)
+            while not set(root.glob(".building-*")) - staging:
+                if rebuild.done() or time.monotonic() - started > 60:
+                    raise RuntimeError("Could not observe an active funding-tree rebuild")
+                time.sleep(0.2)
+            concurrent = read_current("during rebuild")
+            assert not rebuild.done(), "Rebuild finished before the live read check"
+            edition, generated = rebuild.result()
         assert generated
         build_seconds = round(time.monotonic() - started, 3)
         started = time.monotonic()
@@ -315,7 +326,8 @@ def verify_funding_tree_withdrawal(base, db):
         assert current.data_versions != page.data_versions and edition in current.data_versions
         citation, locator = check_funding_tree_page(current, expected)
         assert withdrawn not in str(current.controls) and locator in Page(base + citation, True).parts
-        return {"before_republication": live, "replacement_page_seconds": elapsed, "rebuild_seconds": build_seconds,
+        return {"before_rebuild": live, "during_rebuild": concurrent,
+                "replacement_page_seconds": elapsed, "rebuild_seconds": build_seconds,
                 "expected_links": len(expected), "stale_edition_refused": True, "filing_locator_verified": True}
     finally:
         psql(decision("assertion", withdrawn, "release"), db)

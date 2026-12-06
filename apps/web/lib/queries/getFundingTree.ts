@@ -45,10 +45,9 @@ export async function getFundingTree(origin: string, params: Params): Promise<Fu
     }
     return discovered;
   }
-  const liveLevel = (parents: string[], outgoing: boolean, limit: number, after?: string) => rows<TreeLine>(
-    "SELECT * FROM api.funding_tree_level($1::uuid[],$2,$3,$4,$5,$6,$7,$8,$9,$10)",
-    [parents,...filterArgs(params),outgoing,limit,metrics.transfer_diagram["1"].parameters.collapseShare,after ?? null],
-    "funding_tree_cursor_v1",
+  const liveLevel = (parents: string[], outgoing: boolean, limit: number, after?: string, includeShares = true) => rows<TreeLine>(
+    "SELECT * FROM api.funding_tree_live_level($1::uuid[],$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)",
+    [parents,...filterArgs(params),outgoing,limit,metrics.transfer_diagram["1"].parameters.collapseShare,after ?? null,includeShares],
   );
   function page(records: TreeLine[]) {
     start();
@@ -60,8 +59,8 @@ export async function getFundingTree(origin: string, params: Params): Promise<Fu
   const index = filterArgs(params).some(Boolean) ? undefined : await getCurrentWatchIndex();
   try {
     const compiled = index?.statement("fundingTreeCoverage").get();
-    const level = compiled && index
-      ? (parents: string[], outgoing: boolean, size: number, after = "") => {
+    const level: typeof liveLevel = compiled && index
+      ? async (parents: string[], outgoing: boolean, size: number, after = "") => {
           const records = index.statement("fundingTreeLevel").all({
             parents:JSON.stringify(parents), outgoing:Number(outgoing), size, after:after.toLowerCase(),
           }).map(row => JSON.parse(String(row.payload)) as TreeLine);
@@ -73,16 +72,32 @@ export async function getFundingTree(origin: string, params: Params): Promise<Fu
     if (typeof params.after === "string" && uuid(params.after)) {
       page(await level([origin],true,metrics.funding_tree_page["1"].parameters.pageSize+1,params.after));
     } else {
+      const pageSize = metrics.funding_tree_page["1"].parameters.pageSize;
       let frontier = [origin];
       let remaining = policy.maximumLines;
+      let rootRecords: TreeLine[] = [];
+      const levels: { parents: string[]; depth: number; records: TreeLine[] }[] = [];
       for (let depth=0; frontier.length && depth<=policy.defaultDepth; depth++) {
-        const records = await level(frontier,depth<policy.defaultDepth,remaining+1);
+        const records = await level(frontier,depth<policy.defaultDepth,remaining+1,undefined,Boolean(compiled));
+        if (depth === 0) rootRecords = records;
         if (records.length > remaining) {
-          page(depth === 0 ? records : await level([origin],true,metrics.funding_tree_page["1"].parameters.pageSize+1));
+          page(compiled ? rootRecords : await liveLevel([origin],true,pageSize+1));
           break;
         }
         remaining -= records.length;
+        levels.push({parents:frontier,depth,records});
         frontier = attach(records,depth);
+      }
+      if (!compiled && !tree.limited) {
+        // Only calculate shares for lines this snapshot will display. Each
+        // page still uses every admitted payment in its currency denominator.
+        start();
+        for (const {parents,depth,records} of levels) {
+          for (let offset=0; offset<records.length; offset+=pageSize) {
+            const size = records.slice(offset,offset+pageSize).length;
+            attach(await liveLevel(parents,depth<policy.defaultDepth,size,records[offset-1]?.assertion_id),depth);
+          }
+        }
       }
     }
   } finally {

@@ -34,7 +34,8 @@
     "scoped_org_transfers(filter_category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(assertion_id uuid, payer uuid, payee uuid, amount numeric, currency text, booked_on date, source_id uuid)",
     "walk(start_id uuid, depth_limit integer DEFAULT 2)": "TABLE(entity_path uuid[], edge_path uuid[])",
     "watch_snapshot_current(instance_id uuid, built_snapshot pg_snapshot)": "boolean",
-    "funding_tree_rows(parents uuid[], category text, date_from date, date_to date, place_key text, role_key text, outgoing boolean, row_limit integer, small_share numeric, after_id uuid, whole_edition boolean)": "TABLE(assertion_id uuid, source_id uuid, payer uuid, payee uuid, payee_name text, name_source_id uuid, name_attribute_id uuid, amount text, currency text, first_period text, last_period text, out_share text, in_share text, small boolean, undisclosed boolean, unreconciled boolean, purpose text, purpose_code text, independent_expenditure boolean, indicator text, candidate text)"
+    "funding_tree_rows(parents uuid[], category text, date_from date, date_to date, place_key text, role_key text, outgoing boolean, row_limit integer, small_share numeric, after_id uuid, whole_edition boolean)": "TABLE(assertion_id uuid, source_id uuid, payer uuid, payee uuid, payee_name text, name_source_id uuid, name_attribute_id uuid, amount text, currency text, first_period text, last_period text, out_share text, in_share text, small boolean, undisclosed boolean, unreconciled boolean, purpose text, purpose_code text, independent_expenditure boolean, indicator text, candidate text)",
+    "funding_tree_live_level(parents uuid[], category text, date_from date, date_to date, place_key text, role_key text, outgoing boolean, row_limit integer, small_share numeric, after_id uuid, include_shares boolean)": "TABLE(assertion_id uuid, source_id uuid, payer uuid, payee uuid, payee_name text, name_source_id uuid, name_attribute_id uuid, amount text, currency text, first_period text, last_period text, out_share text, in_share text, small boolean, undisclosed boolean, unreconciled boolean, purpose text, purpose_code text, independent_expenditure boolean, indicator text, candidate text, shares_complete boolean)"
   },
   "major": 1,
   "schema": "api",
@@ -642,6 +643,22 @@
       "code_scheme text",
       "reference_url text",
       "locator text"
+    ],
+    "filing_evidence": [
+      "dataset text",
+      "assertion_id uuid",
+      "source_id uuid",
+      "stance text",
+      "locator text"
+    ],
+    "filing_fact_clock": [
+      "dataset text",
+      "source_id uuid",
+      "fact_key text",
+      "locator text",
+      "publisher_filed_at timestamp with time zone",
+      "filing_period text",
+      "first_published_at timestamp with time zone"
     ]
   }
 }

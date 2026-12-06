@@ -269,6 +269,15 @@
         "s16.evidence-inspection",
         "s18"
       ]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "During republication, read current tree and filing records from the database snapshot. Page admitted tree lines by assertion identifier and apply the complete currency denominators to displayed lines. Resolve filing clocks and supplemental citations by the cited source.",
+      "nodes": [
+        "s13",
+        "s16.evidence-inspection",
+        "s18"
+      ]
     }
   ],
   "nodes": [

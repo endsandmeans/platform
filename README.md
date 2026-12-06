@@ -19,7 +19,7 @@ Open **Methods & coverage → Mechanisms in the filings** to read the versioned 
 
 In the synthetic reader, choose **Find your race**, select Vermont (VT) and district 00, then open the House contest. Follow a spender’s receipts, compare the filed positions or open a spending line to see its source. [Race-page verification](docs/implementation-plan.md#46-race-page-verification).
 
-Open the [synthetic funding tree](http://127.0.0.1:3000/funding-tree/00000000-0000-0000-0000-000000004651) to expand smaller transfers, follow cited payment purposes, and inspect the receipt and outgoing ledgers for each percentage. The [funding-tree volume check](docs/operations/volume-test.md#synthetic-funding-tree) times the first page, follows the original filing locator and repeats the citation check after a withdrawal and republication.
+Open the [synthetic funding tree](http://127.0.0.1:3000/funding-tree/00000000-0000-0000-0000-000000004651) to expand smaller transfers, follow cited payment purposes, and inspect the receipt and outgoing ledgers for each percentage. The [funding-tree volume check](docs/operations/volume-test.md#synthetic-funding-tree) times the first page, follows the original filing locator and repeats the citation check before, during and after a replacement edition builds following a withdrawal.
 
 To read a synthetic chain now, open the [two-transfer demonstration](http://127.0.0.1:3000/network?focus=00000000-0000-0000-0000-000000000001&depth=2&category=funds&traceTo=00000000-0000-0000-0000-000000000003&traceMode=outgoing-transfers#network-path) in demonstration mode. Open a name to reach its filed attribute, or a payment amount or period to reach the corresponding transfer locator. Each sentence links to its versioned method.
 

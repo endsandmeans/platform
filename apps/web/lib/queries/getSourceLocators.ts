@@ -17,7 +17,7 @@ export async function getSourceLocators(
     index?.close();
   }
   return rows(
-    "SELECT DISTINCT source_id,locator FROM api.evidence WHERE source_id=$1 AND assertion_id=ANY($2::uuid[]) /* metric:citation_order */ ORDER BY locator",
+    "SELECT DISTINCT source_id,locator FROM api.filing_evidence WHERE source_id=$1 AND assertion_id=ANY($2::uuid[]) /* metric:citation_order */ ORDER BY locator",
     [sourceId, assertions],
   );
 }

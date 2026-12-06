@@ -57,8 +57,21 @@ def check_tree(base, db):
     # All three levels use the same independent ledger rows. Include outgoing amounts
     # that are outside the displayed branch and individual receipts in their denominators.
     with writer(db) as c:
+        c.execute('SET LOCAL ROLE em_reader')
+        assert not c.execute("""SELECT * FROM api.funding_tree_level(%s,NULL,NULL,NULL,NULL,NULL,true,101,.02,NULL)""",
+                               ([uid(18001)],)).fetchall()
         c.execute('SET LOCAL ROLE em_demo_reader')
         c.execute('SET LOCAL jit=off')
+        for filters in ((None,None,None,None,None),('funds','2025-01-01','2025-12-31',None,None)):
+            args = ([uid(18001)], *filters)
+            live = c.execute("""SELECT * FROM api.funding_tree_level(%s,%s,%s,%s,%s,%s,true,101,.02,NULL)""",
+                             args).fetchall()
+            canonical = c.execute("""SELECT * FROM api.funding_tree_rows(%s,%s,%s,%s,%s,%s,true,101,.02,NULL,false)""",
+                                  args).fetchall()
+            assert live == canonical, (filters, live, canonical)
+            selected = c.execute("""SELECT assertion_id,out_share,in_share,shares_complete FROM
+                api.funding_tree_live_level(%s,%s,%s,%s,%s,%s,true,101,.02,NULL,false)""", args).fetchall()
+            assert selected == [(row[0], None, None, False) for row in canonical]
         level = [uid(18001)]
         seen = set(level)
         for _ in range(3):
