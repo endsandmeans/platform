@@ -86,3 +86,78 @@ class Mechanisms(unittest.TestCase):
             c.execute(decision('source',uid(20000+7200+1)))
             self.assertNotIn(('multi_step_chain','EUR'),self.labels(c,18002))
             c.rollback()
+
+    def test_pass_through_thresholds_receipt_windows_and_withdrawal(self):
+        with writer(self.db) as c:
+            def filed(key, revision, day, payer, payee, cents, fields=None, currency='GBP'):
+                with patch('tests.test_accounting_properties.BOOKED', str(day)):
+                    write_filing(c, key, revision, Line(payer, payee, currency, cents, 'accepted'), filed_fields=fields)
+
+            def result(reader='em_demo_reader', last='2034-09-01'):
+                c.execute('SET LOCAL ROLE ' + reader)
+                rows = c.execute("""SELECT entity_id,unit,observed,evidence,scope_count
+                    FROM api.organization_mechanisms(NULL,NULL,'2034-06-01',%s,NULL,NULL,30,80,3,1,80,50,60)
+                    WHERE method='pass_through_spending'""", (last,)).fetchall()
+                c.execute('RESET ROLE')
+                return rows
+
+            ie = {'expenditure_type': 'IE'}
+            first = date(2034, 6, 1)
+            last = (first + timedelta(days=60)).isoformat()
+            outside = (first + timedelta(days=61)).isoformat()
+            filed(731, 1, first, 1, 18001, 4000)
+            filed(732, 1, first, 1, 18001, 4000)
+            filed(733, 1, last, 2, 18001, 2000)
+            filed(734, 1, last, 18001, 3, 4999, ie)
+            filed(735, 1, outside, 18001, 3, 50000, ie)
+            filed(736, 1, last, 18001, 3, 10000, {'indicator': 'support', 'expenditure_type': 'OTHER'})
+            filed(737, 1, last, 18001, 3, 50000, ie, 'EUR')
+            self.assertEqual(result(), [])
+            filed(734, 2, last, 18001, 3, 5000, ie)
+            rows = result()
+            self.assertEqual([(str(org), unit, value, n) for org, unit, value, _, n in rows],
+                             [(uid(18001), 'GBP', '50.0000', 1)])
+            citations = [p for group in rows[0][3] for p in group]
+            self.assertEqual({p['assertion_id'] for p in citations},
+                             {uid(10000+key*10+rev) for key, rev in [(731,1),(732,1),(733,1),(734,2)]})
+            self.assertEqual(len(citations), 4)
+            self.assertEqual(result(), rows)
+            self.assertEqual(result('em_reader'), [])
+            self.assertEqual(result(last=(first+timedelta(days=59)).isoformat()), [])
+            # Keep the spending share over 50% while moving only the receipt share below 80%.
+            filed(734, 3, last, 18001, 3, 5100, ie)
+            filed(733, 2, last, 2, 18001, 2001)
+            self.assertEqual(result(), [])
+            filed(733, 3, last, 2, 18001, 1999)
+            filed(734, 4, first, 18001, 3, 5001, ie)
+            self.assertTrue(result())
+            filed(738, 1, last, 18001, 3, None, ie)
+            self.assertEqual(result(), [])
+            c.execute(decision('source',uid(20000+738*10+1)))
+            self.assertTrue(result())
+            c.execute(decision('source',uid(20000+734*10+4)))
+            self.assertEqual(result(), [])
+            c.rollback()
+
+    def test_pattern_population_counts_organizations_before_target_filter(self):
+        with writer(self.db) as c:
+            # Two non-committee intermediaries qualify. One qualifies in two currencies.
+            for key, payer, payee, unit, spent in [
+                    (751, 1, 2, 'GBP', False), (752, 2, 4, 'GBP', True),
+                    (753, 1, 2, 'CAD', False), (754, 2, 4, 'CAD', True),
+                    (755, 1, 3, 'GBP', False), (756, 3, 4, 'GBP', True)]:
+                write_filing(c, key, 1, Line(payer, payee, unit, 100, 'accepted'),
+                             filed_fields={'expenditure_type': 'IE'} if spent else None)
+            def scoped(category):
+                c.execute('SET LOCAL ROLE em_demo_reader')
+                rows = c.execute("""SELECT unit,observed,scope_count FROM api.organization_mechanisms(
+                    %s::uuid[],%s,%s,%s,NULL,NULL,30,80,3,1,80,50,60)
+                    WHERE method='pass_through_spending' ORDER BY unit""",
+                                 ([uid(2)], category, BOOKED, BOOKED)).fetchall()
+                c.execute('RESET ROLE')
+                return rows
+            self.assertEqual(scoped('funds'), [('CAD','100.0000',2), ('GBP','100.0000',2)])
+            self.assertEqual(scoped('contract'), [])
+            c.execute(decision('source',uid(20000+756*10+1)))
+            self.assertEqual(scoped('funds'), [('CAD','100.0000',1), ('GBP','100.0000',1)])
+            c.rollback()

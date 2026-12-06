@@ -107,8 +107,14 @@ export function RelationshipGraph({
     names.set(edge.subject, edge.diagram?.undisclosed_payer ? copy.undisclosedPayerNode : edge.src);
     names.set(edge.object, edge.dst);
   }
-  const mechanisms = new Map([...names.keys()].map(id=>[id,[...new Set(labels.filter(row=>row.entity_id===id).map(row=>row.method))]]));
-  const extraHeight=Math.max(0,...Array.from(mechanisms.values(),list=>list.length))*graphLayout.mechanismLineHeight*2;
+  const mechanisms = new Map<string,Map<MechanismLabel["method"],Pick<MechanismLabel,"method"|"scope_count">>>();
+  for (const {entity_id,method,scope_count} of labels) {
+    if (!names.has(entity_id)) continue;
+    const badges = mechanisms.get(entity_id) ?? new Map();
+    badges.set(method,{method,scope_count});
+    mechanisms.set(entity_id,badges);
+  }
+  const extraHeight=Math.max(0,...Array.from(mechanisms.values(),list=>list.size))*graphLayout.mechanismLineHeight*2;
   for (const id of names.keys())
     graph.setNode(id, {
       width: graphLayout.nodeWidth,
@@ -135,7 +141,7 @@ export function RelationshipGraph({
       y,
       label,
       id,
-      mechanisms:mechanisms.get(id),
+      mechanisms:Array.from(mechanisms.get(id)?.values() ?? []),
       objective: objectives.find(record => record.entity_id === id && record.form !== "not_disclosed")?.statement,
       anchor: id === anchorId,
       accessibleName:

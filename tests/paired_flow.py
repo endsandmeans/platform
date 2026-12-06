@@ -42,7 +42,7 @@ def check_records(db):
         assert counts == (214, 18), counts
         rules = c.execute("""
             SELECT entity_id,method,observed,scope_count,evidence
-            FROM api.organization_mechanisms(NULL,NULL,NULL,NULL,NULL,NULL,30,80,3,1)
+            FROM api.organization_mechanisms(NULL,NULL,NULL,NULL,NULL,NULL,30,80,3,1,80,50,60)
         """).fetchall()
         sources = {str(row[0]) for row in c.execute("SELECT id FROM api.source")}
         def cited(value):
@@ -61,7 +61,8 @@ def check_records(db):
                 results = {method:(value,population) for entity,method,value,population,_ in rules
                            if str(entity) == subject(role)}
                 assert results == {"recent_formation":(age,6), "post_election_disclosure":(days,4),
-                                   "multi_step_chain":("3",4), "single_source_committee":(expected_share,6)}, results
+                                   "multi_step_chain":("3",4), "single_source_committee":(expected_share,6),
+                                   "pass_through_spending":("80.0000" if role=="subject" else "100.0000",4)}, results
             assert all(str(row[0]) != subject("control") for row in rules)
             treasurer = next(row for row in items if row[0] == "treasurer" and subject("subject") in map(str,row[3]))
             assert treasurer[2] == 2 and set(map(str,treasurer[3])) == {subject("child"),subject("subject")}
@@ -114,8 +115,14 @@ def check_pages(base, db):
             page = ProfilePage(base + "/entity/" + org + "?as_of=2025-05-06")
             assert objective in page.text and "OrganizationAttributes" in page.components
             methods = methods_in(page.controls.get("open-mechanism-explainer", []))
-            assert len(methods) == (0 if role == "control" else 4), (side,role,methods)
+            assert len(methods) == (0 if role == "control" else 5), (side,role,methods)
             if role != "control":
+                assert "Pass-through spending" in page.text and "60 days" in page.text
+                assert "4 qualifying organizations in this scope" in page.text
+                link = next(href for href in page.controls["open-mechanism-explainer"] if parse_qs(urlsplit(href).query)["metric"] == ["pass_through_spending"])
+                assert parse_qs(urlsplit(link).query)["metric_version"] == ["1"]
+                method_page = Page(base + link,True)
+                assert "50%" in method_page.text, (link, method_page.url)
                 assert "Committees served overall: 204" in page.text and "Committees served overall: 2" in page.text
             feed = page.controls["subscribe-filing-scope"][0]
             status, headers, body = request(base, "?" + urlsplit(feed).query)
@@ -133,6 +140,9 @@ def check_pages(base, db):
                     links = [a.get("href") for a in fields[-1].iter(xhtml+"a")
                              if urlsplit(a.get("href")).path == "/methodology"]
                     assert methods_in(links) == methods
+                    if role != "control":
+                        label_text = "".join(fields[-1].itertext())
+                        assert "4 qualifying organizations in this scope" in label_text and "60 days" in label_text
                     break
                 else:
                     continue

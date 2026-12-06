@@ -117,7 +117,8 @@
     "recent_formation": "Formed within 30 days",
     "post_election_disclosure": "Donors filed after election",
     "single_source_committee": "Single-source committee",
-    "multi_step_chain": "Multi-step chain"
+    "multi_step_chain": "Multi-step chain",
+    "pass_through_spending": "Pass-through spending"
   },
   "watch": {
     "title": "Filing updates",

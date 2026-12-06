@@ -31,13 +31,16 @@ export async function getMechanismLabels(
   const scope = filterArgs(params);
   const load = async (targets: string[] | null, identifierScope: "page" | "edition" = "page") => {
     const records = await rows<DatabaseLabel>(
-      "SELECT * FROM api.organization_mechanisms($1::uuid[],$2,$3::date,$4::date,$5,$6,$7,$8,$9,$10)",
+      "SELECT * FROM api.organization_mechanisms($1::uuid[],$2,$3::date,$4::date,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
       [
         targets, ...scope,
         methods.recent_formation["1"].parameters.maximumDays,
         methods.single_source_committee["1"].parameters.minimumPercent,
         methods.multi_step_chain["1"].parameters.minimumSteps,
         methods.post_election_disclosure["1"].parameters.minimumDaysAfter,
+        methods.pass_through_spending["1"].parameters.minimumReceiptPercent,
+        methods.pass_through_spending["1"].parameters.minimumSpendingPercent,
+        methods.pass_through_spending["1"].parameters.maximumDays,
       ], "organization_mechanisms", identifierScope,
     );
     return records.map(row => ({ ...row, evidence: row.evidence.flat() }));
