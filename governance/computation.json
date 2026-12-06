@@ -223,6 +223,18 @@
       "version": 1,
       "owner": "migrations/079_public_entry_chains.sql",
       "rule": "Choose recent documented payment pairs and rank their final payments separately by currency."
+    },
+    {
+      "id": "public-entry-live-chains",
+      "version": 1,
+      "owner": "migrations/090_live_public_entry.sql",
+      "rule": "Walk filed dates to find the latest qualifying payment, then walk exact final amounts within the registered period. Admit both steps through current funding admission and select the earliest qualifying receipt."
+    },
+    {
+      "id": "public-pattern-population-eligibility",
+      "version": 1,
+      "owner": "migrations/090_live_public_entry.sql",
+      "rule": "Use the full registered label calculation whenever a committee or an admitted coded expenditure filing could qualify. Return empty counts only when there are no such inputs."
     }
   ],
   "reviewed_runtime_packages": [

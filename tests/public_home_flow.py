@@ -13,17 +13,7 @@ from tests.paired_flow import case_id
 from tests.test_suppression import decision
 
 
-def check_public_home(base, db):
-    with writer(db) as connection:
-        connection.execute("SET LOCAL ROLE em_demo_reader")
-        assert connection.execute("SELECT count(*) FROM api.campaign_declaration").fetchone() == (0,)
-        assert connection.execute("SELECT DISTINCT dataset FROM api.source").fetchall() == [("synthetic",)]
-        funds = connection.execute("""
-            SELECT assertion_id,payer,payee,currency,amount,booked_on
-            FROM api.documented_transfer_scope
-            WHERE predicate='funds' AND amount>0 AND booked_on IS NOT NULL AND payer<>payee
-        """).fetchall()
-        locators = {str(i):loc for i,loc in connection.execute("SELECT id,locator FROM api.relationship")}
+def expected_chains(funds):
     by_currency = defaultdict(list)
     for last in funds:
         receipts = [row for row in funds if row[2] == last[1] and row[1] != last[2]
@@ -36,6 +26,26 @@ def check_public_home(base, db):
         latest = max(last[5] for _, last in pairs)
         recent = [(a,b) for a,b in pairs if b[5] > latest-timedelta(days=365)]
         expected.extend(sorted(recent, key=lambda pair: (-pair[1][4],-pair[1][5].toordinal(),pair[1][0]))[:2])
+    return expected
+
+
+def check_public_home(base, db):
+    with writer(db) as connection:
+        connection.execute("SET LOCAL ROLE em_demo_reader")
+        assert connection.execute("SELECT count(*) FROM api.campaign_declaration").fetchone() == (0,)
+        assert connection.execute("SELECT DISTINCT dataset FROM api.source").fetchall() == [("synthetic",)]
+        funds = connection.execute("""
+            SELECT assertion_id,payer,payee,currency,amount,booked_on
+            FROM api.documented_transfer_scope
+            WHERE predicate='funds' AND amount>0 AND booked_on IS NOT NULL AND payer<>payee
+        """).fetchall()
+        locators = {str(i):loc for i,loc in connection.execute("SELECT id,locator FROM api.relationship")}
+        connection.execute("SET LOCAL ROLE em_reader")
+        assert connection.execute("SELECT * FROM api.public_entry_live_chain()").fetchall() == []
+        assert connection.execute("SELECT * FROM api.public_entry_chain_details(%s::uuid[])",
+                                  ([row[0] for row in funds],)).fetchall() == []
+        assert connection.execute("SELECT api.public_mechanisms_possible()").fetchone() == (False,)
+    expected = expected_chains(funds)
     assert expected
     root = directory(db)
     receipt = json.loads((root / "current.json").read_text())
@@ -109,6 +119,12 @@ def check_public_home(base, db):
     psql(decision("assertion",withdrawn),db)
     try:
         refreshed = Page(base + "/",True)
+        current = expected_chains([row for row in funds if str(row[0]) != withdrawn])
+        assert current and current != expected
+        assert [urlsplit(link).path.rsplit("/",1)[1]
+                for link in refreshed.controls["inspect-public-chain-payment"]] == [
+                    str(step[0]) for pair in current for step in pair]
+        assert len(refreshed.controls["open-public-pattern-records"]) == 5
         assert all(withdrawn not in href for href in refreshed.controls.get("inspect-chain-token",[]))
         assert withdrawn not in TreePage(withdrawal_path).lines
     finally:
