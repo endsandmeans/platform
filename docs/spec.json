@@ -4,6 +4,15 @@
   "noteLabel": "Supplement",
   "revisions": [
     {
+      "date": "2026-12-06",
+      "summary": "Keep the synthetic homepage current between publication editions by selecting cited payment pairs in the registered order and proving empty pattern populations before skipping the full calculation.",
+      "nodes": [
+        "s13",
+        "s16.evidence-inspection",
+        "s18"
+      ]
+    },
+    {
       "date": "2026-12-05",
       "summary": "The specification is maintained as docs/spec.json with a generated Markdown companion. Supplementary notes are flagged at their rules.",
       "nodes": [

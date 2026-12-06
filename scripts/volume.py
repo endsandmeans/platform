@@ -256,28 +256,117 @@ def server_ready(base, server):
     raise RuntimeError("Volume server did not start")
 
 
+def homepage_fixture_chains(db, excluded=None):
+    """Reconcile the authored one-currency fixture directly to its original transfers."""
+    with writer(db) as connection:
+        return connection.execute("""
+            WITH funds AS MATERIALIZED (
+                SELECT a.id,a.subject,a.object AS payee,t.amount,t.booked_on
+                FROM core.assertion a JOIN core.transfer t
+                  ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+                WHERE a.dataset='synthetic' AND t.namespace='volume-fixture'
+                  AND a.subject<>a.object AND a.id IS DISTINCT FROM %s::uuid
+            ), first_receipt AS (
+                SELECT DISTINCT ON (payee,subject) id,subject,payee,booked_on FROM funds
+                ORDER BY payee,subject,booked_on,id
+            ), earliest AS (
+                SELECT *,row_number() OVER (PARTITION BY payee ORDER BY booked_on,id) AS rank
+                FROM first_receipt
+            ), pairs AS MATERIALIZED (
+                SELECT DISTINCT ON (p.id) r.id AS incoming,p.id AS outgoing,p.amount,p.booked_on
+                FROM funds p JOIN earliest r ON r.payee=p.subject AND r.subject<>p.payee
+                  AND r.booked_on<=p.booked_on AND r.rank<=2
+                ORDER BY p.id,r.rank
+            )
+            SELECT incoming::text,outgoing::text FROM pairs
+            WHERE booked_on>(SELECT max(booked_on)-365 FROM pairs)
+            ORDER BY amount DESC,booked_on DESC,outgoing LIMIT 2
+        """, (excluded,)).fetchall()
+
+
 def verify_homepage_withdrawal(base, db):
     from tests.test_suppression import decision
 
+    def check(page, expected):
+        payments = page.controls["inspect-public-chain-payment"]
+        assert [urlsplit(link).path.rsplit("/", 1)[1] for link in payments] == expected
+        patterns = page.controls["open-public-pattern-records"]
+        assert len(patterns) == len(set(patterns)) == 5
+        wording = json.loads((ROOT / "governance/explorer-wording.json").read_text())
+        suffix = wording["organizationsInScope"]
+        counts = re.findall(r"[0-9,]+" + re.escape(suffix), page.text)
+        assert counts == ["0" + suffix] * 5
+        assert "Calculation unavailable" not in page.text
+        assert "open-contest" in page.controls and "open-public-research-records" in page.controls
+        with writer(db) as connection:
+            citations = connection.execute("""
+                SELECT id::text,source_id::text,locator FROM core.assertion
+                WHERE dataset='synthetic' AND id=ANY(%s::uuid[])
+            """, (expected,)).fetchall()
+        assert len(citations) == len(set(expected))
+        for claim, source, locator in citations:
+            url = next(link for link in page.controls["inspect-chain-token"]
+                       if urlsplit(link).path == "/source/" + source
+                       and parse_qs(urlsplit(link).query).get("assertion") == [claim])
+            assert locator in Page(base + url, True).parts
+        ledger = Page(base + patterns[0], True)
+        assert "PatternLedger" in ledger.components and "open-pattern-organization" not in ledger.controls
+
+    def expected_ids(excluded=None):
+        pairs = homepage_fixture_chains(db, excluded)
+        assert len(pairs) == 2
+        return [claim for pair in pairs for claim in pair]
+
     page = Page(base + "/", True)
-    filing = urlsplit(page.controls["inspect-public-chain-payment"][-1]).path.rsplit("/", 1)[1]
-    ledger = Page(base + page.controls["open-public-pattern-records"][0], True)
-    assert "PatternLedger" in ledger.components
-    psql(decision("assertion", filing), db)
+    expected = expected_ids()
+    check(page, expected)
+    withdrawn = expected[-1]
+    expected = expected_ids(withdrawn)
+    assert withdrawn not in expected
+    psql(decision("assertion", withdrawn), db)
     try:
-        start = time.monotonic()
-        current = Page(base + "/", True)
-        elapsed = time.monotonic() - start
-        for control in ("inspect-public-chain-payment", "inspect-chain-token"):
-            assert all(filing not in href for href in current.controls.get(control, []))
-        assert current.data_versions != page.data_versions
-        assert "open-contest" in current.controls and "open-public-research-records" in current.controls
-        print("Homepage after withdrawal:", round(elapsed, 3), "seconds;",
-              len(current.controls.get("inspect-public-chain-payment", [])), "payment links;",
-              len(current.controls.get("open-public-pattern-records", [])), "pattern links;",
-              "unavailable notice:", "Calculation unavailable" in current.text, flush=True)
+        stale = Page(page.url, True)
+        assert "inspect-public-chain-payment" not in stale.controls and withdrawn not in str(stale.controls)
+
+        def read_current(phase, edition=None):
+            started = time.monotonic()
+            current = Page(base + "/", True)
+            elapsed = round(time.monotonic() - started, 3)
+            assert current.data_versions and current.data_versions != page.data_versions
+            if edition is not None:
+                assert edition in current.data_versions
+            check(current, expected)
+            print("Current homepage", phase, elapsed, "seconds; 4 payments and 5 zero counts", flush=True)
+            return elapsed
+
+        live = read_current("before rebuild")
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            rebuild, started = start_volume_rebuild(worker, db)
+            concurrent = read_current("during rebuild")
+            assert not rebuild.done(), "Rebuild finished before the live homepage check"
+            edition, generated = rebuild.result()
+        assert generated
+        return {"before_rebuild": live, "during_rebuild": concurrent,
+                "rebuild_seconds": round(time.monotonic() - started, 3),
+                "replacement_page_seconds": read_current("after republication", edition),
+                "expected_payments": len(expected), "stale_edition_refused": True,
+                "pattern_counts": [0] * 5, "filing_locators_verified": True}
     finally:
-        psql(decision("assertion", filing, "release"), db)
+        psql(decision("assertion", withdrawn, "release"), db)
+
+
+def start_volume_rebuild(worker, db):
+    from scripts.build_watch import build, directory
+
+    root = directory(db)
+    staging = set(root.glob(".building-*"))
+    started = time.monotonic()
+    rebuild = worker.submit(build, db)
+    while not set(root.glob(".building-*")) - staging:
+        if rebuild.done() or time.monotonic() - started > 60:
+            raise RuntimeError("Could not observe an active volume rebuild")
+        time.sleep(0.2)
+    return rebuild, started
 
 
 def check_funding_tree_page(page, expected):
@@ -307,7 +396,6 @@ def funding_tree_filings(db, *, excluded=None):
 
 
 def verify_funding_tree_withdrawal(base, db):
-    from scripts.build_watch import build, directory
     from tests.test_suppression import decision
 
     path = "/funding-tree/" + FOCUS
@@ -337,15 +425,8 @@ def verify_funding_tree_withdrawal(base, db):
             return results
 
         live = read_current("before rebuild")
-        root = directory(db)
-        staging = set(root.glob(".building-*"))
-        started = time.monotonic()
         with ThreadPoolExecutor(max_workers=1) as worker:
-            rebuild = worker.submit(build, db)
-            while not set(root.glob(".building-*")) - staging:
-                if rebuild.done() or time.monotonic() - started > 60:
-                    raise RuntimeError("Could not observe an active funding-tree rebuild")
-                time.sleep(0.2)
+            rebuild, started = start_volume_rebuild(worker, db)
             concurrent = read_current("during rebuild")
             assert not rebuild.done(), "Rebuild finished before the live read check"
             edition, generated = rebuild.result()
@@ -464,7 +545,9 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
                 report["routes"][title] = timed_feed(base, path, budget, db)
                 report_path.write_text(json.dumps(report, indent=2))
             if homepage_only:
-                verify_homepage_withdrawal(base,db)
+                report["withdrawal"] = verify_homepage_withdrawal(base, db)
+                report_path.write_text(json.dumps(report, indent=2))
+                print("Homepage after withdrawal", report["withdrawal"], flush=True)
             if funding_tree_only and report["routes"]["funding-tree"]["pass"]:
                 report["withdrawal"] = verify_funding_tree_withdrawal(base, db)
                 report_path.write_text(json.dumps(report, indent=2))

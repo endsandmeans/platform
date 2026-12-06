@@ -37,7 +37,10 @@
     "funding_tree_rows(parents uuid[], category text, date_from date, date_to date, place_key text, role_key text, outgoing boolean, row_limit integer, small_share numeric, after_id uuid, whole_edition boolean)": "TABLE(assertion_id uuid, source_id uuid, payer uuid, payee uuid, payee_name text, name_source_id uuid, name_attribute_id uuid, amount text, currency text, first_period text, last_period text, out_share text, in_share text, small boolean, undisclosed boolean, unreconciled boolean, purpose text, purpose_code text, independent_expenditure boolean, indicator text, candidate text)",
     "funding_tree_live_level(parents uuid[], category text, date_from date, date_to date, place_key text, role_key text, outgoing boolean, row_limit integer, small_share numeric, after_id uuid, include_shares boolean)": "TABLE(assertion_id uuid, source_id uuid, payer uuid, payee uuid, payee_name text, name_source_id uuid, name_attribute_id uuid, amount text, currency text, first_period text, last_period text, out_share text, in_share text, small boolean, undisclosed boolean, unreconciled boolean, purpose text, purpose_code text, independent_expenditure boolean, indicator text, candidate text, shares_complete boolean)",
     "contest_live_receipt_trace(roots uuid[])": "TABLE(root uuid, step integer, payee uuid, recipient_name text, payer uuid, payer_name text, currency text, share numeric, terminal text, visited uuid[], evidence jsonb)",
-    "contest_mechanisms_possible(spenders uuid[])": "boolean"
+    "contest_mechanisms_possible(spenders uuid[])": "boolean",
+    "public_entry_chain_details(ids uuid[])": "TABLE(id uuid, assertion_id uuid, subject uuid, object uuid, src text, dst text, src_source_id uuid, src_attribute_id uuid, dst_source_id uuid, dst_attribute_id uuid, source_id uuid, filter_start_period text, amount text, currency text, classification text, challenged boolean)",
+    "public_entry_live_chain()": "TABLE(incoming uuid, outgoing uuid, currency text, chain_rank bigint)",
+    "public_mechanisms_possible()": "boolean"
   },
   "major": 1,
   "schema": "api",

@@ -282,6 +282,18 @@ On one million transfers, the three published homepage requests took 1.822, 1.91
 
 **Raised in advance.** A high-volume edition with many currencies or qualifying organizations can make a complete selection expensive. Before expanding a real edition, reproduce the largest expected currency and committee populations, including withdrawals, against the existing route budgets. The public route uses the published snapshot only when it can reproduce the full visible result. The research register reads its original ledger independently.
 
+#### Homepage availability after withdrawal
+
+The live chain query materialized every documented transfer before ranking the two displayed pairs. The live pattern query built the full population before discovering that it contained no qualifying organizations. Both reached the five-second statement deadline on the million-transfer fixture.
+
+The reader now walks indexed dates to find the latest qualifying outgoing payment, then walks indexed amounts to find the first two qualifying payments in its 365-day window, separately for each currency. The current funding reader admits both steps and supplies the citations. When the unfiltered synthetic edition has neither a committee nor an admitted coded expenditure filing, the pattern ledger can return zero counts without calculating the entire population. Readers with possible matches retain the registered calculation and its edition-wide counts.
+
+The campaign-free paired production run matched the published and live homepage and independently reconciled the new payment links after withdrawal. Database tests matched the published ranking in CAD and GBP and retained noncommittee labels when a coded filing qualified. The million-transfer fixture retained all four expected payment links with their original filing locators and all five zero counts in 6.117 seconds before rebuild and 5.145 seconds during it. The old shared URL refused the stale edition. The replacement edition returned the same verified result in 0.928 seconds. The three warmed published requests took 0.646–0.735 seconds against the three-second budget. [Benchmark and load limits](operations/volume-test.md#live-ranking-and-pattern-eligibility).
+
+One desktop-dark filing navigation reached the assertion deadline while the compiler and the full production suite ran together. The link received the click and the destination returned HTTP 200 headers. The response was still open when the assertion expired. The same desktop-dark case passed by itself and in the full browser run after the compiler finished. The standard hosted suite remains the merge gate.
+
+**Raised in advance.** The latest qualifying chain date determines the ranking window. An indexed candidate can be held, withdrawn, superseded or lack an earlier receipt. Continue past those candidates before selecting the date or a ranked payment. Keep the full registered pattern calculation when any organization can qualify.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

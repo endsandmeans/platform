@@ -121,13 +121,23 @@ Both final live requests returned USD 21.25 and VOL-01. The replacement trace ex
 
 ## Synthetic public homepage
 
-With the disposable million-transfer database prepared, run `.local/python/bin/python -m scripts.volume homepage`. The test warms the production homepage, makes three timed requests under its existing three-second budget, checks the payment evidence links and all five pattern links, then withdraws and releases a displayed synthetic assertion. The research register retains its own three-second case at `/?view=research`.
+With the disposable million-transfer database prepared, run `.local/python/bin/python -m scripts.volume homepage`. The test warms the production homepage, makes three timed requests under its existing three-second budget, checks the payment evidence links and all five pattern links, then withdraws and releases a displayed synthetic assertion. It checks the old shared URL and compares the current ranking with the input transfers before, during and after the replacement build. It opens the cited filings and a zero-count pattern ledger in each phase. The research register retains its own three-second case at `/?view=research`.
 
 The first published run returned the cold page in 3.957 seconds and the three timed pages in 1.822, 1.912 and 1.817 seconds. All four responses contained payment evidence links and all five pattern counts. A withdrawal changed the edition and removed the assertion. The next homepage took 12.893 seconds. Race selection and the research link remained available. Both optional calculations reached the reader deadline, so the page showed an unavailable notice and returned neither stale payment links nor pattern counts.
 
 The compiler originally re-read the full graph and documentation views for each selected payment. A single lookup was still running after 152 seconds. The final compiler reads the selected IDs once, then takes their filed amounts, periods and cited names from the same transfer and identity scans used for publication. The campaign-free paired fixture checks the indexed result against a fresh live response. The volume measurements apply to the synthetic population described above. Larger real imports remain gated on F2.
 
 The combined benchmark and withdrawal command passed on a second publication. The cold request took 2.999 seconds. Timed requests took 1.346, 1.353 and 1.316 seconds. The withdrawal response took 12.067 seconds and showed zero payment links, zero pattern links and the unavailable notice. Both runs exercised the same synthetic population.
+
+### Live ranking and pattern eligibility
+
+The original chain and pattern queries reached PostgreSQL state `57014` after 5.520 and 5.439 seconds. The replacement queries selected the two dated USD payment pairs in 2.796 seconds and proved the unfiltered pattern population empty in 0.503 seconds. The chain lookup uses the same current funding admission as the tree. It continues past excluded candidates and ranks the qualifying final payments in each currency. The pattern check still runs the complete registered calculation when a committee or coded expenditure filing could qualify.
+
+The two ranking indexes occupied 108,642,304 bytes (103.6 MiB) together on the million-transfer fixture. The fixture has one currency and no qualifying pattern inputs. Sparse eligible chains and large committee or coded-expenditure populations still need a separate volume control.
+
+A cold smoke request returned all five pattern counts but timed out on the chain calculation while the volume compiler and full local browser suite ran together. With the compiler running alone, two requests returned all four payment links and five counts in 9.370 and 5.734 seconds. The live calculation can still reach the reader deadline under combined load.
+
+The full withdrawal check opened the cold published page in 2.746 seconds and the three timed pages in 0.735, 0.655 and 0.646 seconds. After withdrawal, the live homepage opened in 6.117 seconds before rebuild and 5.145 seconds during rebuild. The replacement build took 341.653 seconds and served the new page in 0.928 seconds. Every phase matched the four payment links ranked independently from the fixture transfers, opened all original filing locators and returned five zero pattern counts. The old shared URL refused the stale edition.
 
 ## Synthetic funding tree
 

@@ -1,4 +1,5 @@
 import { editionValue, fundingEdition } from "../fundingEdition";
+import { demo } from "../dataset";
 import { getFundingEditionTransfers } from "./getFundingEditionTransfers";
 import methods from "../../ui/metric-registry.json";
 import type { MechanismId } from "../mechanismMethods";
@@ -30,6 +31,10 @@ export async function getMechanismLabels(
   if (ids?.length === 0) return [];
   const scope = filterArgs(params);
   const load = async (targets: string[] | null, identifierScope: "page" | "edition" = "page") => {
+    if (demo && targets === null && !scope.some(Boolean)) {
+      const [eligibility] = await rows<{possible:boolean}>("SELECT api.public_mechanisms_possible() AS possible");
+      if (eligibility?.possible === false) return [];
+    }
     const records = await rows<DatabaseLabel>(
       "SELECT * FROM api.organization_mechanisms($1::uuid[],$2,$3::date,$4::date,$5,$6,$7,$8,$9,$10,$11,$12,$13)",
       [

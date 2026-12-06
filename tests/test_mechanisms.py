@@ -60,6 +60,27 @@ class Mechanisms(unittest.TestCase):
             self.assertEqual(connection.execute('SELECT * FROM api.watch_expenditure_source').fetchall(), [])
             connection.rollback()
 
+    def test_public_pattern_eligibility_preserves_noncommittee_expenditures(self):
+        with writer(self.db) as connection:
+            connection.execute("SET LOCAL ROLE em_demo_reader")
+            committees = connection.execute("SELECT id FROM api.organization_class WHERE org_class='committee'").fetchall()
+            self.assertTrue(committees)
+            connection.execute("RESET ROLE")
+            for (committee,) in committees:
+                connection.execute(decision("entity", committee))
+            for withdrawn in (False, True):
+                if withdrawn:
+                    connection.execute(decision("source", uid(18200)))
+                connection.execute("SET LOCAL ROLE em_demo_reader")
+                self.assertEqual(connection.execute(
+                    "SELECT id FROM api.organization_class WHERE org_class='committee'"
+                ).fetchall(), [])
+                self.assertEqual(connection.execute(
+                    "SELECT api.public_mechanisms_possible()"
+                ).fetchone(), (not withdrawn,))
+                connection.execute("RESET ROLE")
+            connection.rollback()
+
     def test_exact_funding_threshold_currency_and_missing_amount(self):
         with writer(self.db) as c:
             for key,payer,currency,cents in [(710,1,'GBP',8000),(711,2,'GBP',2000),
@@ -158,6 +179,19 @@ class Mechanisms(unittest.TestCase):
                 return rows
             self.assertEqual(scoped('funds'), [('CAD','100.0000',2), ('GBP','100.0000',2)])
             self.assertEqual(scoped('contract'), [])
+
+            def ranked_chains():
+                c.execute('SET LOCAL ROLE em_demo_reader')
+                live = c.execute("""SELECT * FROM api.public_entry_live_chain()
+                    ORDER BY currency,chain_rank""").fetchall()
+                self.assertEqual(live, c.execute("""SELECT * FROM api.public_entry_chain
+                    ORDER BY currency,position""").fetchall())
+                c.execute('RESET ROLE')
+                return live
+
+            before = ranked_chains()
+            self.assertTrue({'CAD', 'GBP'} <= {currency for _, _, currency, _ in before})
             c.execute(decision('source',uid(20000+756*10+1)))
             self.assertEqual(scoped('funds'), [('CAD','100.0000',1), ('GBP','100.0000',1)])
+            self.assertNotEqual(ranked_chains(), before)
             c.rollback()
