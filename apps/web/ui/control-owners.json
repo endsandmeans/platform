@@ -97,5 +97,15 @@
   "next-funding-tree-page": "ui/patterns/FundingTree.tsx",
   "first-funding-tree-page": "ui/patterns/FundingTree.tsx",
   "open-editorial-explainer": "ui/patterns/MechanismExplainers.tsx",
-  "open-explainer-reference": "ui/patterns/MechanismExplainers.tsx"
+  "open-explainer-reference": "ui/patterns/MechanismExplainers.tsx",
+  "find-state-contests": "ui/patterns/RacePage.tsx",
+  "find-district-contests": "ui/patterns/RacePage.tsx",
+  "submit-contest-selection": "ui/patterns/RacePage.tsx",
+  "open-contest": "ui/patterns/RacePage.tsx",
+  "next-contest-filing-page": "ui/patterns/RacePage.tsx",
+  "open-contest-funding-tree": "ui/patterns/RacePage.tsx",
+  "show-contest-records": "ui/patterns/RacePage.tsx",
+  "return-to-race-selector": "ui/patterns/RacePage.tsx",
+  "first-contest-filing-page": "ui/patterns/RacePage.tsx",
+  "open-race-selector": "ui/templates/AtlasShell.tsx"
 }

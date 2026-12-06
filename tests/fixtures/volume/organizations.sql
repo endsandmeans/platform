@@ -10,6 +10,10 @@ SELECT 'synthetic',source_id,'Volume fixture register','organization-'||n,1,'htt
     '2025-01-01 UTC','2025-01-01','synthetic',true,'primary',jsonb_build_object('name',name,'type','organization') ||
     CASE WHEN n=42 THEN jsonb_build_object('race_entries',jsonb_build_array(jsonb_build_object(
       'id',md5('volume-contest')::uuid,'race','Volume fixture contest','source',md5('volume-filing-5')::uuid)))
+      WHEN n=43 THEN jsonb_build_object('record_type','contest_candidate','contest_id',md5('volume-contest')::uuid,
+        'candidate_id','SYN-VOLUME','candidate_name','Fictional Volume Candidate','state','VT','district','00','office','House','cycle','2024')
+      WHEN n=44 THEN jsonb_build_object('record_type','schedule_e','contest_id',md5('volume-contest')::uuid,
+        'candidate_id','SYN-VOLUME','spender',md5('volume-organization-42')::uuid,'support_oppose','S','amount','21.25','currency','USD','line_id','VOL-01')
       ELSE '{}'::jsonb END,
     'Generated organization register','Exact cited fields' FROM organizations;
 INSERT INTO core.entity_source SELECT 'synthetic',id,source_id FROM organizations;

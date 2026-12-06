@@ -72,6 +72,8 @@ def run(mode, db=None, *, verify=None):
                 env={**os.environ,"ATLAS_TEST_URL":base,"ATLAS_TEST_MODE":mode})
             if mode=="demo" and db:
                 from tests.funding_tree_flow import check_tree, check_tree_limit
+                from tests.contest_flow import check_contest
+                check_contest(base,db)
                 check_tree(base,db)
                 check_focus(base,db)
                 check_reconciliation(base,db)

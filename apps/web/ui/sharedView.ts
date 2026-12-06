@@ -12,6 +12,7 @@ const ledgerFields = ["metric", "metric_version", "members", "anchor", "campaign
 // Each destination declares the inputs it reads. A profile always shows direct
 // relationships, including when reached from a filtered network.
 function viewScope(path: string, params: Params) {
+  if (path === routes.races) return {name:"contests", fields:["state","district","contest","after"],depth:"none"};
   if (path.startsWith(routes.fundingTree("")))
     return { name: "funding-tree", fields: [...filterFields,"after"], depth: String(metrics.funding_tree["1"].parameters.defaultDepth) };
   if (path === routes.network || path === routes.networkExport)

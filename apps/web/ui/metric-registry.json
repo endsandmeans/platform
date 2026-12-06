@@ -1106,5 +1106,20 @@
         "pageSize": 20
       }
     }
+  },
+  "contest_spending": {
+    "1": {
+      "name": "Documented contest spending",
+      "definition": "Sum filed independent expenditure amounts in US dollars for each spender and for each candidate and filed position.",
+      "formula": "Count each uniquely identified line once. Rank complete spender totals by descending amount, then by identifier.",
+      "inclusion": "Use the current admitted filing, its exact candidate identifier in the contest roster and a visible spender. A missing position stays unreported.",
+      "limitations": "Missing amounts make a total partial. The publisher control applies to the complete contest. Incoming funding traces do not allocate a donor’s funds to a payment.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getContest",
+        "getContestChoices"
+      ]
+    }
   }
 }

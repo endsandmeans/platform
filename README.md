@@ -15,7 +15,7 @@ Setup installs the pinned database driver into `.local/python`. Make targets use
 
 Open **Methods & coverage → Mechanisms in the filings** to read the versioned explainers and follow their source references.
 
-The planned public walkthrough begins on a synthetic race page and follows a spender’s funding tree to its filings. Race pages are pending at [checkpoint 4.6](docs/implementation-plan.md#addendum-3-public-layer).
+In the synthetic reader, choose **Find your race**, select Vermont (VT) and district 00, then open the House contest. Follow a spender’s receipts, compare the filed positions or open a spending line to see its source. [Race-page verification](docs/implementation-plan.md#46-race-page-verification).
 
 Open the [synthetic funding tree](http://127.0.0.1:3000/funding-tree/00000000-0000-0000-0000-000000004651) to expand smaller transfers, follow cited payment purposes, and inspect the receipt and outgoing ledgers for each percentage.
 

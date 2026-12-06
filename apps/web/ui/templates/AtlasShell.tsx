@@ -53,6 +53,7 @@ export function AtlasNavigation() {
               <ResearchLink control="open-discovery-atlas" href={routes.atlas}>
                 {copy.atlasNavigationLink}
               </ResearchLink>
+              <ResearchLink control="open-race-selector" href={routes.races}>{copy.racePage.find}</ResearchLink>
               <ResearchLink
                 control="open-atlas-methodology"
                 href={routes.methodology}

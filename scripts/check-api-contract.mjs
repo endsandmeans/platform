@@ -31,7 +31,7 @@ export function references(source, contract) {
     }
     for (const ref of sql.matchAll(/\b(?:FROM|JOIN)\s+(?:LATERAL\s+)?(?!LATERAL\b)(["$\w.]+)/gi)) {
       const name = ref[1];
-      if (ctes.has(name) || name === "unnest") continue;
+      if (ctes.has(name) || ["unnest","pg_snapshot_xip"].includes(name)) continue;
       const [schema, object, extra] = name.split(".");
       if (schema !== contract.schema || extra || (!views.has(object) && !functions.has(object)))
         errors.add(name);
