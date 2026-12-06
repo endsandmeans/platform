@@ -1,10 +1,13 @@
 CREATE TEMP TABLE volume_lines ON COMMIT DROP AS
 SELECT n,md5('volume-claim-'||n)::uuid AS id,(n-1)/10+1 AS filing,(n-1)%10 AS line,
     md5('volume-filing-'||((n-1)/10+1))::uuid AS source_id,
-    md5('volume-organization-'||(1+(n-1)%20000))::uuid AS payer,
-    md5('volume-organization-'||(1+(n+(n-1)/20000)%20000))::uuid AS payee,
+    md5('volume-organization-'||CASE WHEN stress AND n IN (500000,1000000) THEN 10001
+        WHEN stress THEN 1+(n-1)%9999 ELSE 1+(n-1)%20000 END)::uuid AS payer,
+    md5('volume-organization-'||CASE WHEN stress AND n IN (500000,1000000) THEN 20000
+        WHEN stress THEN 10001+(n-1)%9999 ELSE 1+(n+(n-1)/20000)%20000 END)::uuid AS payee,
     (1+(n%81919))/100.0 AS amount,'2024-01-01'::date+(n%366) AS booking
 FROM import_stage s CROSS JOIN LATERAL generate_series((s.data->>'first')::int,(s.data->>'last')::int) n
+CROSS JOIN (SELECT current_setting('endsandmeans.volume_profile',true)='homepage-stress' AS stress) settings
 WHERE section='range';
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,
     terms_key,record_cleared,source_kind,original,extraction,transformation)

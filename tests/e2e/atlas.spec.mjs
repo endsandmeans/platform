@@ -1050,10 +1050,14 @@ if (demo) test("diagram widths and publisher purposes stay on their cited filing
   const table = page.locator('[data-ui="RelationshipTable"]');
   await expect(table.locator("tr").filter({hasText:"Print the synthetic guide."})).toHaveCount(1);
   const transfer = line(18102);
+  const selectedUrl = new URL(await transfer.getAttribute("href"), page.url()).href;
   const amount = transfer.locator('[data-slot="graphAmountLabel"] text');
   const panel = page.locator('[data-ui="NetworkInspector"]');
   await checkNetworkNavigation(page, transfer,
-    () => expect(panel).toContainText("Print the synthetic guide."),
+    async () => {
+      await expect(page).toHaveURL(selectedUrl);
+      await expect(panel).toContainText("Print the synthetic guide.");
+    },
     () => testInfo.project.use.hasTouch ? amount.tap() : amount.click());
   await expect(panel).not.toContainText("Translate the fictional guide.");
   const source = panel.locator('[data-ui="RecordFields"] [data-control="inspect-value-source"]');

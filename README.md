@@ -95,6 +95,8 @@ Run the [million-transfer benchmark](docs/operations/volume-test.md) with `make 
 
 On a prepared synthetic million-transfer database, run `.local/python/bin/python -m scripts.volume homepage` to verify the homepage's chain ranking, filing citations and pattern counts before, during and after a publication rebuild. [Homepage benchmark](docs/operations/volume-test.md#synthetic-public-homepage).
 
+The [homepage stress fixture](docs/operations/volume-test.md#sparse-chains-and-qualifying-pattern-populations) checks the live reader with sparse chains and 9,999 qualifying committees.
+
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 
 The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.
