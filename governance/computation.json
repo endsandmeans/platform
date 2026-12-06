@@ -232,9 +232,15 @@
     },
     {
       "id": "public-pattern-population-eligibility",
-      "version": 1,
-      "owner": "migrations/090_live_public_entry.sql",
+      "version": 2,
+      "owner": "migrations/092_live_public_pattern_counts.sql",
       "rule": "Use the full registered label calculation whenever a committee or an admitted coded expenditure filing could qualify. Return empty counts only when there are no such inputs."
+    },
+    {
+      "id": "public-single-source-population",
+      "version": 1,
+      "owner": "migrations/092_live_public_pattern_counts.sql",
+      "rule": "Prove when the concentration label is the only possible method. A committee and currency with one possible organization payer and complete nonnegative receipts qualifies when a current positive filing survives admission. Count distinct committees and load citations for the selected page. Use the complete registered calculation when the proof cannot decide the population."
     }
   ],
   "reviewed_runtime_packages": [

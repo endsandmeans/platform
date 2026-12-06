@@ -306,7 +306,6 @@ def check_homepage_payment_citations(base, db, page, expected):
 def verify_homepage_stress(base, db):
     from psycopg.errors import QueryCanceled
     from scripts.build_watch import directory
-    from scripts.contest_index import mechanism_rows
 
     assert not (directory(db) / "current.json").exists(), "Stress checks require a live-only fixture"
     expected = homepage_fixture_chains(db)
@@ -318,17 +317,16 @@ def verify_homepage_stress(base, db):
     catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
     results = {}
     with writer(db) as connection:
-        expected_count, = connection.execute("""
-            SELECT count(*) FROM (
-                SELECT a.object
-                FROM core.entity_attribute c JOIN core.assertion a
-                  ON (a.dataset,a.object)=(c.dataset,c.entity_id)
-                JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
-                WHERE c.dataset='synthetic' AND c.series='organization_class' AND c.value='committee'
-                  AND t.namespace='volume-fixture'
-                GROUP BY a.object HAVING count(DISTINCT a.subject)=1 AND min(t.amount)>0
-            ) r
-        """).fetchone()
+        expected_organizations = [row[0] for row in connection.execute("""
+            SELECT a.object::text FROM core.entity_attribute c JOIN core.assertion a
+              ON (a.dataset,a.object)=(c.dataset,c.entity_id)
+            JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+            WHERE c.dataset='synthetic' AND c.series='organization_class' AND c.value='committee'
+              AND t.namespace='volume-fixture'
+            GROUP BY a.object HAVING count(DISTINCT a.subject)=1 AND min(t.amount)>0
+            ORDER BY a.object
+        """).fetchall()]
+        expected_count = len(expected_organizations)
         assert expected_count == 9999
         candidates_ahead, = connection.execute("""
             WITH first_qualifying AS (
@@ -346,18 +344,12 @@ def verify_homepage_stress(base, db):
         connection.execute("SET LOCAL statement_timeout='5s'")
         connection.execute("SET LOCAL jit=off")
 
-        def read_patterns():
-            connection.execute("SET LOCAL plan_cache_mode=force_generic_plan; SET LOCAL join_collapse_limit=1;"
-                               "SET LOCAL from_collapse_limit=1; SET LOCAL enable_nestloop=off")
-            return mechanism_rows(connection, None, catalog).fetchall()
-
         for name, read in (
-            ("committee_count", lambda: connection.execute(
-                "SELECT count(*) FROM api.organization_class WHERE org_class='committee'").fetchall()),
-            ("pattern_eligibility", lambda: connection.execute("SELECT api.public_mechanisms_possible()").fetchall()),
             ("chains", lambda: connection.execute("""SELECT incoming::text,outgoing::text
                 FROM api.public_entry_live_chain() ORDER BY currency,chain_rank""").fetchall()),
-            ("patterns", read_patterns),
+            ("pattern_eligibility", lambda: connection.execute("SELECT api.public_mechanisms_possible()").fetchall()),
+            ("patterns", lambda: connection.execute("""SELECT api.public_single_source_population(%s)""",
+                (catalog["single_source_committee"]["1"]["parameters"]["minimumPercent"],)).fetchall()),
         ):
             started = time.monotonic()
             try:
@@ -366,17 +358,15 @@ def verify_homepage_stress(base, db):
             except QueryCanceled as error:
                 results[name] = {"seconds": round(time.monotonic() - started, 3), "sqlstate": error.sqlstate}
             else:
-                if name == "committee_count":
-                    assert rows == [(expected_count,)]
-                elif name == "pattern_eligibility":
+                if name == "pattern_eligibility":
                     assert rows == [(True,)]
                 elif name == "chains":
                     assert rows == expected
                 else:
-                    assert len(rows) == expected_count
-                    assert {(row[1], row[2], Decimal(row[3]), row[5]) for row in rows} == {
-                        ("single_source_committee", "USD", Decimal(100), expected_count)}
-                results[name] = {"seconds": round(time.monotonic() - started, 3), "rows": len(rows)}
+                    measured = [str(org) for org in rows[0][0]]
+                    assert measured == expected_organizations
+                amount = expected_count if name == "patterns" else len(rows)
+                results[name] = {"seconds": round(time.monotonic() - started, 3), "rows": amount}
             print("Stress", name, results[name], flush=True)
     started = time.monotonic()
     page = Page(base + "/", True)
@@ -387,12 +377,33 @@ def verify_homepage_stress(base, db):
     suffix = json.loads((ROOT / "governance/explorer-wording.json").read_text())["organizationsInScope"]
     counts = [int(count.replace(",", "")) for count in re.findall(r"([0-9,]+)" + re.escape(suffix), page.text)]
     assert not links or links == expected_links
-    assert not patterns or (len(patterns) == 5 and sorted(counts) == [0, 0, 0, 0, expected_count])
+    assert not patterns or (len(patterns) == 5 and counts == [expected_count, 0, 0, 0, 0])
     unavailable = page.parts.count("Calculation unavailable")
     assert unavailable == int(not links) + int(not patterns)
     assert "open-contest" in page.controls and "open-public-research-records" in page.controls
     if links:
         check_homepage_payment_citations(base, db, page, expected_links)
+    if patterns:
+        ledger_link = patterns[0]
+        assert parse_qs(urlsplit(ledger_link).query)["metric"] == ["single_source_committee"]
+        started = time.monotonic()
+        ledger = Page(base + ledger_link, True)
+        ledger_seconds = round(time.monotonic() - started, 3)
+        assert "PatternLedger" in ledger.components
+        organizations = [urlsplit(link).path.rsplit("/", 1)[1]
+                         for link in ledger.controls["open-pattern-organization"]]
+        assert organizations == expected_organizations[:25]
+        assert ledger.controls["next-pattern-organizations"]
+        cite = next(link for link in ledger.controls["inspect-value-source"]
+                    if parse_qs(urlsplit(link).query).get("assertion"))
+        source = urlsplit(cite).path.rsplit("/", 1)[1]
+        claim = parse_qs(urlsplit(cite).query)["assertion"][0]
+        with writer(db) as connection:
+            locator, = connection.execute("""SELECT locator FROM core.assertion
+                WHERE dataset='synthetic' AND source_id=%s AND id=%s""", (source, claim)).fetchone()
+        assert locator in Page(base + cite, True).parts
+        results["pattern_ledger"] = {"seconds": ledger_seconds, "organizations": len(organizations),
+                                     "filing_locator_verified": True}
     results["homepage"] = {"seconds": seconds, "payments": len(links), "pattern_counts": counts,
                            "unavailable_sections": unavailable}
     results["pass"] = unavailable == 0 and all(

@@ -5,6 +5,15 @@
   "revisions": [
     {
       "date": "2026-12-06",
+      "summary": "Return exact unfiltered synthetic homepage concentration counts without building every citation when the current records prove a single organization payer and no other method can qualify.",
+      "nodes": [
+        "s13",
+        "s16.evidence-inspection",
+        "s34"
+      ]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Preserve the cited synthetic homepage chain ranking when few payers can form an eligible pair.",
       "nodes": [
         "s13",
