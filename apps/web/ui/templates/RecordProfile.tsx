@@ -1,3 +1,4 @@
+import { demo } from "../../lib/dataset";
 import type { Subscription } from "../../lib/queries/getWatchSubscriptions";
 import { WatchSubscriptions } from "../patterns/WatchSubscriptions";
 import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
@@ -120,6 +121,7 @@ export function RecordProfile({
           <div {...slot("headlineFigures")}>{entityFigures(["entity_total"], true)}</div>
         ) : undefined}
       >
+        {demo && e.kind === "organization" && <ResearchLink control="open-funding-tree" href={routes.fundingTree(id)}>{copy.fundingTree.open}</ResearchLink>}
         <AttributeSuppressionNotice kind="entity" id={e.id} />
         {subscriptions.length > 0 && <WatchSubscriptions items={subscriptions} />}
         {disclosure && e.kind==="organization" && <DisclosureHistory id={id} day={disclosure.day} version={disclosure.version} facts={disclosure.facts} links={disclosure.links} />}

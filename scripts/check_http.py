@@ -61,11 +61,18 @@ def run(mode, db=None, *, verify=None):
                 return
             if mode == "public":
                 assert watch_request(base,"")[0] == 404
+                try:
+                    with urlopen(base + "/funding-tree/00000000-0000-0000-0000-000000000001",timeout=10):
+                        raise AssertionError("Synthetic funding tree opened on the public reader")
+                except HTTPError as error:
+                    assert error.code == 404, error.code
             if not unavailable:
                 check(base,mode=="demo",False)
             subprocess.run(["npm","run","test:browser"],cwd=ROOT,check=True,
                 env={**os.environ,"ATLAS_TEST_URL":base,"ATLAS_TEST_MODE":mode})
             if mode=="demo" and db:
+                from tests.funding_tree_flow import check_tree, check_tree_limit
+                check_tree(base,db)
                 check_focus(base,db)
                 check_reconciliation(base,db)
                 check_suppression(base,db)
@@ -74,6 +81,7 @@ def run(mode, db=None, *, verify=None):
                 check_participants(base,db,log.name)
                 check_watch(base,db,log.name)
                 check_large_funding_scope(base,db)
+                check_tree_limit(base,db)
                 print("Synthetic watch publication, conditional requests, withdrawal and peer limits passed")
         finally:
             if server.poll() is None:

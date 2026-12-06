@@ -161,7 +161,7 @@ Addenda 1 and 2 were present. The working tree was clean and incremental F2 was 
 | 4.1 Plain-language summaries | Verified on the synthetic reader | Two connected transfers render in payment order with cited names, periods, exact amounts and a method per sentence. |
 | 4.2 Focus comparison | Verified on the synthetic reader | NTEE crosswalk v1, cited assignments and a dated, edition-wide transfer ledger under the current filters. Five documented transfers are required to show a rate. |
 | 4.3 Pattern labels | Verified on the synthetic reader | The two subjects spent 80% and their two nested committees spent 100% in qualifying receipt windows. Both controls received no labels. The public pattern method reported four organizations. |
-| 4.4 Funding tree | Pending | Ledger reconciliation, repeats and cycles, equivalent accessible list and receipts-only treatment of pooled funds. |
+| 4.4 Funding tree | Verified on synthetic fixtures | Three-step traversal, both original-currency ledgers, focus against the origin, native keyboard navigation, withdrawal and pagination passed. All 101 payments above the 100-line limit remained reachable on six pages. |
 | 4.5 Mechanism explainers | Pending | Reviewed, sourced and versioned explanations for all six mechanisms. |
 | 4.6 Race pages | Pending | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
 | 4.7 Public entry point | Pending | Race selection, cited chains, counts, explainers and direct access to the research view. |
@@ -194,7 +194,17 @@ On the paired fixture, open either fictional subject, read its spending percenta
 
 The exact 80% receipt and 50% spending boundaries and days 0 and 60 qualified. Spending of 49.99% and day 61 did not. Two receipts covering the same payment produced one spending citation. A support indicator without the expenditure code and spending in a different currency added nothing to the numerator. Unknown eligible spending withheld the label. Withdrawal removed the affected case. In a separate two-currency fixture, a targeted organization saw two qualifying organizations before withdrawal and one afterward in both currency rows. The public reader returned zero synthetic cases.
 
-Local verification covered the production build, all 188 browser cases, the database and UI suites, and the paired HTTP flow. The initial HTTP assertion matched the common label-version metadata on a different method link. Selecting the exact metric parameter exercised the intended explainer and passed. The next synthetic checkpoint is 4.4, the funding tree. The existing review of labels and thresholds remains due before public deployment.
+Local verification covered the production build, all 188 browser cases, the database and UI suites, and the paired HTTP flow. The initial HTTP assertion matched the common label-version metadata on a different method link. Selecting the exact metric parameter exercised the intended explainer and passed. Funding-tree acceptance follows below. The existing review of labels and thresholds remains due before public deployment.
+
+### 4.4 funding-tree verification
+
+Open a synthetic organization profile, choose “Follow outgoing transfers”, expand a small payment, then open the underlying records for either percentage. Focus comparisons use the origin’s code even at later steps. An expenditure’s candidate, direction and purpose come from that filing line.
+
+The fixture reconciled all three levels against independent sums of the transfer and itemized receipt records. A 1.99% payment collapsed and a 2% payment stayed visible. A signed outgoing amount withheld the sender percentage while preserving the recipient percentage. Withdrawal removed the branch and invalidated the old edition URL. All 101 payments above the 100-line limit appeared once across six pages, each with its full-scope 0.9901% share. The outgoing ledger also returned 101 filings.
+
+The first browser check expected a shortened percentage. The reader rendered its registered precision of 0.1000%. The keyboard check then identified a same-page link that scrolled without focusing the repeated node. The shared link now uses a native anchor for fragments. All four browser projects opened the collapsed target and focused it. JavaScript-disabled and enhanced lists returned identical filing IDs and text. The public reader returned HTTP 404. The complete local suite passed 77 Python tests, 25 UI tests, 196 browser cases and both fictional causes through the production reader.
+
+**Raised in advance.** Verification of §§4.1–4.4 triggers a proposal for the optional selection-context panel. A selected filing could show its dated interval to an official event, participants shared on cited filings, a quoted objective, and which coverage fields are missing. Each statement would use a fixed template and link to its filing. Timing and matches would carry the existing interpretation limits. Implementation requires a separate scope decision. Section 4.5 remains the next sequential checkpoint.
 
 ### Audit of existing surfaces
 
@@ -210,7 +220,7 @@ The documentation checkpoint passed `source .local/native-review/environment.sh 
 | Volume checks | The current harness covers home, profile, search and graph. | Add each new public route and its budget as it is implemented. |
 | Publication governance | Earlier product documents deferred the first user and did not define the focus comparison. | Decisions, roadmap, founder actions, spec, methodology and standing instructions updated. |
 
-**Raised in advance.** At 4.3, receipt windows can overlap. The method counts each cited payment once and compares it with all eligible receipts in its currency. The pre-deployment review covers the dominant-source clock and the use of explicit expenditure codes. At 4.4, keep different currencies separate when calculating a share. At 4.6, distinguish an undisclosed funder from a contest with no filing in the edition.
+**Raised in advance.** At 4.3, receipt windows can overlap. The method counts each cited payment once and compares it with all eligible receipts in its currency. The pre-deployment review covers the dominant-source clock and the use of explicit expenditure codes. At 4.4, keep different currencies separate when calculating a share. For high fan-out, preserve every filing through cursor pages with full-scope denominators and a link to continue from the recipient. At 4.6, distinguish an undisclosed funder from a contest with no filing in the edition.
 
 ## F2 incremental publication experiment
 

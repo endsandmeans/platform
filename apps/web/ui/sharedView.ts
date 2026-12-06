@@ -1,6 +1,7 @@
+import metrics from "./metric-registry.json";
 import { focusMethod } from "../lib/focusMethod";
 import {mechanismVersionTag} from "../lib/mechanismMethods";
-import { date, type Params } from "../lib/research";
+import { date, uuid, type Params } from "../lib/research";
 import { metricVersion } from "../lib/metrics";
 import { networkDepth, anchorMetric } from "../lib/discovery";
 import { queryFields, filterFields, routes } from "./navigation";
@@ -11,6 +12,8 @@ const ledgerFields = ["metric", "metric_version", "members", "anchor", "campaign
 // Each destination declares the inputs it reads. A profile always shows direct
 // relationships, including when reached from a filtered network.
 function viewScope(path: string, params: Params) {
+  if (path.startsWith(routes.fundingTree("")))
+    return { name: "funding-tree", fields: [...filterFields,"after"], depth: String(metrics.funding_tree["1"].parameters.defaultDepth) };
   if (path === routes.network || path === routes.networkExport)
     return { name: "anchor-network", fields: [...queryFields, "inspect"], depth: String(networkDepth(params)) };
   if (path === routes.atlas)
@@ -29,6 +32,7 @@ export function sharedViewHref(path: string, params: Params, edition: Edition) {
   const state = { ...params };
   if (path === routes.atlas) state.order = anchorMetric(params);
   state.depth = scope.depth;
+  if (scope.name === "funding-tree" && (typeof state.after !== "string" || !uuid(state.after))) delete state.after;
   for (const field of ["from", "to"]) {
     const value = state[field];
     state[field] = typeof value === "string" ? date(value.trim()) ?? "" : "";
@@ -44,6 +48,10 @@ export function sharedViewHref(path: string, params: Params, edition: Edition) {
   }
   query.set("period", query.get("from") || query.get("to") ? "selected" : "all-recorded");
   query.set("scope", scope.name);
+  if (scope.name === "funding-tree") {
+    query.set("tree_version",metricVersion("funding_tree"));
+    query.set("tree_page_version",metricVersion("funding_tree_page"));
+  }
   if (scope.name === "anchor-network") {
     query.set("diagram_version", metricVersion("transfer_diagram"));
     query.set("distribution_scope", "reader-edition-per-original-currency");

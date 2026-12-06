@@ -13,6 +13,9 @@
     "entity_transfer_basis(entity_id uuid)": "TABLE(assertion_id uuid, direction text, currency text, amount numeric)",
     "entry_statement(entry_key text, fields jsonb)": "text",
     "fact_on_file(day date, filed timestamp with time zone, filing_period text, released timestamp with time zone)": "boolean",
+    "funding_tree_basis(category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(id uuid, assertion_id uuid, source_id uuid, source_anchor text, payer uuid, payee uuid, amount numeric, currency text, undisclosed boolean, unreconciled boolean)",
+    "funding_tree_level(parents uuid[], category text, date_from date, date_to date, place_key text, role_key text, outgoing boolean, row_limit integer, small_share numeric)": "TABLE(assertion_id uuid, source_id uuid, payer uuid, payee uuid, payee_name text, name_source_id uuid, name_attribute_id uuid, amount text, currency text, first_period text, last_period text, out_share text, in_share text, small boolean, undisclosed boolean, unreconciled boolean, purpose text, purpose_code text, independent_expenditure boolean, indicator text, candidate text)",
+    "funding_tree_level(parents uuid[], category text, date_from date, date_to date, place_key text, role_key text, outgoing boolean, row_limit integer, small_share numeric, after_id uuid)": "TABLE(assertion_id uuid, source_id uuid, payer uuid, payee uuid, payee_name text, name_source_id uuid, name_attribute_id uuid, amount text, currency text, first_period text, last_period text, out_share text, in_share text, small boolean, undisclosed boolean, unreconciled boolean, purpose text, purpose_code text, independent_expenditure boolean, indicator text, candidate text)",
     "infrastructure_in_period(date_from date, date_to date)": "TABLE(role text, participant uuid, participant_name text, overall_count bigint, committee_count bigint, committee_ids uuid[], evidence jsonb)",
     "list_relationships(category text DEFAULT NULL::text, since date DEFAULT NULL::date, until_date date DEFAULT NULL::date, place_name text DEFAULT NULL::text, place_role text DEFAULT NULL::text, after_id uuid DEFAULT NULL::uuid, page_size integer DEFAULT 50)": "SETOF api.relationship",
     "matches_period(first_period text, last_period text, since date, until_date date)": "boolean",
@@ -512,7 +515,9 @@
       "quoted_purpose text",
       "indicator text",
       "undisclosed_payer boolean",
-      "independent_expenditure boolean"
+      "independent_expenditure boolean",
+      "candidate text",
+      "purpose_code text"
     ],
     "typed_disclosure_clock": [
       "dataset text",

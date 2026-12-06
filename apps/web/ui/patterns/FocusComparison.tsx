@@ -9,7 +9,7 @@ import { copy } from "../copy";
 import { CitedValue } from "../primitives/Citations";
 import { usePublishedEdition } from "../primitives/PublishedDataVersion";
 
-export function FocusComparison({ result, params = {} }: { result?: FocusResult; params?: Params }) {
+export function FocusComparison({ result, params = {}, againstOrigin = false }: { result?: FocusResult; params?: Params; againstOrigin?: boolean }) {
   const edition = usePublishedEdition();
   if (!result || !edition) return null;
   const wording = copy.focusComparison;
@@ -20,8 +20,8 @@ export function FocusComparison({ result, params = {} }: { result?: FocusResult;
   const rate = result.percent === null ? wording.insufficient : wording.rate
     .replace("{different}", result.different_count).replace("{total}", result.total_count).replace("{percent}", result.percent);
   const endpoints = [
-    { label: wording.payer, codes: result.payer_codes },
-    { label: wording.payee, codes: result.payee_codes },
+    { label: againstOrigin ? copy.fundingTree.origin : wording.payer, codes: result.payer_codes },
+    { label: againstOrigin ? copy.fundingTree.node : wording.payee, codes: result.payee_codes },
   ];
   return (
     <small data-ui="FocusComparison" data-crosswalk-version={focusMethod.crosswalkVersion} {...slot("focusComparison")}>

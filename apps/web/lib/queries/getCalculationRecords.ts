@@ -45,6 +45,16 @@ export async function getCalculationRecords(
     args: unknown[] = [];
   if (Object.hasOwn(coverage, metric)) {
     sql = `SELECT v.*,NULL::text amount,NULL::text currency FROM (${coverage[metric as keyof typeof coverage]}) v`;
+  } else if (demo && metric === "funding_tree" && typeof params.entity === "string" && uuid(params.entity)
+    && (params.direction === "incoming" || params.direction === "outgoing")
+    && (!currency || (typeof currency === "string" && /^[A-Z]{3}$/.test(currency)))) {
+    sql = `SELECT b.id,coalesce(r.statement,s.source_key||' · '||b.source_anchor) title,r.statement_parts title_parts,
+      CASE WHEN b.assertion_id IS NULL THEN 'source' ELSE 'evidence' END destination,
+      b.source_id,b.assertion_id,b.source_anchor,'documented' classification,'transfer' basis,b.amount::text,b.currency
+      FROM api.funding_tree_basis($1,$2,$3,$4,$5) b JOIN api.source s ON s.id=b.source_id
+      LEFT JOIN api.relationship r ON r.id=b.assertion_id
+      WHERE (CASE WHEN $7='incoming' THEN b.payee ELSE b.payer END)=$6::uuid AND ($8::text IS NULL OR b.currency=$8)`;
+    args = [...filterArgs(params),params.entity,params.direction,currency || null];
   } else if (demo && metric === "stated_focus_rate") {
     sql = `SELECT r.id,r.statement title,r.statement_parts AS title_parts,'evidence' destination,
       r.source_id,r.id assertion_id,r.classification,'transfer' basis,b.amount::text,b.currency
@@ -123,5 +133,5 @@ export async function getCalculationRecords(
        EXISTS(SELECT FROM api.unreconciled_assertion u WHERE u.id=contributions.assertion_id) unreconciled FROM (${sql}) contributions WHERE ($${args.length}::uuid IS NULL OR id > $${args.length}) /* metric:ledger_order */ ORDER BY id LIMIT 51`,
     args,
   );
-  return result.map((r) => ({ ...r, href: routes[r.destination](r.id) }));
+  return result.map((r) => ({ ...r, href: r.source_anchor && r.destination === "source" ? routes.source(r.source_id!) + "#" + r.source_anchor : routes[r.destination](r.id) }));
 }

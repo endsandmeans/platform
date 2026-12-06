@@ -183,6 +183,14 @@ Each new official import records the logical release time in the transaction tha
 
 In the synthetic reader, open a committee or select a transfer between two committees. Shared filing details list the other committees with the same filed item during the selected period and the number the item serves across the edition. The number includes both endpoints. A shared item describes a filing match. Each individual contribution points to its filing line. Amounts are summed within the original currency. Both committees' overlap excludes contributors unique to either one, while each percentage uses all itemized individual contributions to its own committee. A zero denominator or a negative item produces an unknown share. The [privacy policy](privacy.md#explorer-disclosure-records) describes matching and its limits.
 
+## Funding tree
+
+Open a synthetic organization profile and select “Follow outgoing transfers”. Each branch is a documented payment. The recipient percentage divides that payment by all eligible receipts in the same original currency and filter scope, including itemized contributor filings. The sender percentage uses all eligible outgoing transfers. Both denominators use current, reviewed lines. Missing or signed amounts, unreconciled lines and zero denominators withhold the affected percentage. Open its ledger to inspect the inputs.
+
+The tree compares each organization’s published focus codes with the origin using the existing crosswalk. The base rate still counts documented transfers between their actual endpoints. A quoted objective can describe an organization even when it has no comparable code. Activities use fields from the payment’s own filing. The timing and amount of an onward payment do not allocate pooled receipts.
+
+Three steps are shown. Each organization has one entry at its shortest distance from the origin. Another edge points back to that entry and identifies a cycle when a return path exists. Unidentified payers appear on the recipient’s cited receipt lines. Payments below 2% of complete outgoing transfers collapse together and expand by keyboard. The branching lines and nested list share the same records and links on desktop and mobile. Above 100 filing lines the reader shows one step at a time in pages of 20. Continue from a recipient, narrow the period or open the complete outgoing ledger. Pagination preserves the original denominators.
+
 ## Documented mechanisms
 
 Each badge opens the versioned method. The attribute table supplies the measured value, source locators and number of qualifying organizations in the same scope. Several currencies can qualify separately. One organization counts once per method. Shared links and network exports identify the label versions.

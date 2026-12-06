@@ -15,6 +15,8 @@ Setup installs the pinned database driver into `.local/python`. Make targets use
 
 The planned public walkthrough begins on a synthetic race page and follows a spender’s funding tree to its filings. Race pages are pending at [checkpoint 4.6](docs/implementation-plan.md#addendum-3-public-layer).
 
+Open the [synthetic funding tree](http://127.0.0.1:3000/funding-tree/00000000-0000-0000-0000-000000004651) to expand smaller transfers, follow cited payment purposes, and inspect the receipt and outgoing ledgers for each percentage.
+
 To read a synthetic chain now, open the [two-transfer demonstration](http://127.0.0.1:3000/network?focus=00000000-0000-0000-0000-000000000001&depth=2&category=funds&traceTo=00000000-0000-0000-0000-000000000003&traceMode=outgoing-transfers#network-path) in demonstration mode. Open a name to reach its filed attribute, or a payment amount or period to reach the corresponding transfer locator. Each sentence links to its versioned method.
 
 In the synthetic reader, [open the April 1 transfer view](http://127.0.0.1:3000/network?focus=00000000-0000-0000-0000-000000000002&from=2025-04-01&to=2025-04-01). Read the focus marker in the relationship table, follow a code to its filing field, or open the count to inspect all five transfers. See the [focus method](docs/methodology.md) for eligibility and missing codes.

@@ -160,5 +160,35 @@
     "payer": "Payer code",
     "payee": "Recipient code",
     "heading": "Published focus of the payer and recipient"
+  },
+  "fundingTree": {
+    "1": {
+      "title": "Funding tree",
+      "open": "Follow outgoing transfers",
+      "intro": "Follow each organization’s own receipts and payments. A later payment may draw on pooled receipts.",
+      "empty": "No documented outgoing transfers in this scope.",
+      "depth": "The {depth}-step limit is reached. Continue from this organization to follow later transfers.",
+      "limit": "One-step view. Each page shows up to {pageSize} filing lines. The full tree shows up to {maximumLines}.",
+      "out": "Share of the sender’s outgoing transfers",
+      "incoming": "Share of the recipient’s receipts",
+      "unknown": "Share unavailable",
+      "ledger": "Outgoing ledger",
+      "repeat": "See entry for",
+      "cycle": "Cycle returns to",
+      "missing": "No stated focus",
+      "origin": "Origin",
+      "node": "Organization",
+      "notDisclosed": "Not disclosed",
+      "received": "Receipt from an undisclosed source",
+      "activity": "Filed activity",
+      "independent": "Independent expenditure",
+      "support": "supporting {candidate}",
+      "oppose": "opposing {candidate}",
+      "purposeCode": "Filed purpose code",
+      "continueFrom": "Follow outgoing transfers from {name}",
+      "next": "Next filing lines",
+      "first": "First filing lines",
+      "endPage": "No further filing lines on this page."
+    }
   }
 }

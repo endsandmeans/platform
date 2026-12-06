@@ -1,0 +1,99 @@
+import metrics from "../../ui/metric-registry.json";
+import { demo } from "../dataset";
+import { filterArgs, uuid, type Params } from "../research";
+import { rows } from "./client";
+import { getFocusComparisons, type FocusResult } from "./getFocusComparisons";
+import { getStatedObjectives, type StatedObjective } from "./getStatedObjectives";
+
+export type TreeLine = {
+  assertion_id: string; source_id: string; payer: string | null; payee: string; payee_name: string;
+  name_source_id: string; name_attribute_id: string; amount: string | null; currency: string;
+  first_period: string | null; last_period: string | null; out_share: string | null; in_share: string | null;
+  small: boolean; undisclosed: boolean; unreconciled: boolean; purpose: string | null; purpose_code: string | null;
+  independent_expenditure: boolean; indicator: "support" | "oppose" | null; candidate: string | null;
+};
+export type FundingNode = {
+  entry?: string; depth: number; outgoing: TreeLine[]; undisclosed: TreeLine[];
+};
+export type FundingTreeData = {
+  limited: boolean; next?: string; nodes: Map<string, FundingNode>; cycles: Set<string>;
+  comparisons: Map<string, FocusResult>; objectives: StatedObjective[];
+};
+
+export async function getFundingTree(origin: string, params: Params): Promise<FundingTreeData> {
+  const policy = metrics.funding_tree["1"].parameters;
+  const nodes = new Map<string, FundingNode>();
+  const tree: FundingTreeData = { limited:false, nodes, cycles:new Set(), comparisons:new Map(), objectives:[] };
+  if (!demo) return tree;
+  function start() {
+    nodes.clear();
+    nodes.set(origin, {depth:0, outgoing:[], undisclosed:[]});
+  }
+  function attach(records: TreeLine[], depth: number) {
+    const discovered: string[] = [];
+    for (const record of records) {
+      if (record.undisclosed) {
+        nodes.get(record.payee)!.undisclosed.push(record);
+        continue;
+      }
+      nodes.get(record.payer!)!.outgoing.push(record);
+      if (!nodes.has(record.payee)) {
+        nodes.set(record.payee, {entry:record.assertion_id, depth:depth+1, outgoing:[], undisclosed:[]});
+        discovered.push(record.payee);
+      }
+    }
+    return discovered;
+  }
+  const level = (parents: string[], outgoing: boolean, limit: number, after?: string) => rows<TreeLine>(
+    "SELECT * FROM api.funding_tree_level($1::uuid[],$2,$3,$4,$5,$6,$7,$8,$9,$10)",
+    [parents,...filterArgs(params),outgoing,limit,metrics.transfer_diagram["1"].parameters.collapseShare,after ?? null],
+    "funding_tree_cursor_v1",
+  );
+  function page(records: TreeLine[]) {
+    start();
+    tree.limited = true;
+    const lines = records.slice(0,metrics.funding_tree_page["1"].parameters.pageSize);
+    if (records.length > lines.length) tree.next = lines[lines.length-1].assertion_id;
+    attach(lines,0);
+  }
+  start();
+  if (typeof params.after === "string" && uuid(params.after)) {
+    page(await level([origin],true,metrics.funding_tree_page["1"].parameters.pageSize+1,params.after));
+  } else {
+    let frontier = [origin];
+    let remaining = policy.maximumLines;
+    for (let depth=0; frontier.length && depth<=policy.defaultDepth; depth++) {
+      const records = await level(frontier,depth<policy.defaultDepth,remaining+1);
+      if (records.length > remaining) {
+        page(depth === 0 ? records : await level([origin],true,metrics.funding_tree_page["1"].parameters.pageSize+1));
+        break;
+      }
+      remaining -= records.length;
+      frontier = attach(records,depth);
+    }
+  }
+  // A repeated destination may also close a cycle across two branches.
+  function reaches(start: string, end: string) {
+    const seen = new Set<string>();
+    const stack = [start];
+    while (stack.length) {
+      const next = stack.pop()!;
+      if (next === end) return true;
+      if (seen.has(next)) continue;
+      seen.add(next);
+      for (const edge of nodes.get(next)!.outgoing) stack.push(edge.payee);
+    }
+    return false;
+  }
+  for (const [payer,node] of nodes) {
+    for (const edge of node.outgoing) {
+      if (nodes.get(edge.payee)!.entry !== edge.assertion_id && reaches(edge.payee,payer))
+        tree.cycles.add(edge.assertion_id);
+    }
+  }
+  const ids = [...nodes.keys()];
+  [tree.comparisons,tree.objectives] = await Promise.all([
+    getFocusComparisons(ids,params,origin), getStatedObjectives("entity",ids),
+  ]);
+  return tree;
+}

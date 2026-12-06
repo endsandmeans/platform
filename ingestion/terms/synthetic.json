@@ -45,6 +45,8 @@
     "indicator": "indicator",
     "payer_status": "payer_status",
     "expenditure_type": "expenditure_type",
-    "independent_expenditure_code": "IE"
+    "independent_expenditure_code": "IE",
+    "candidate": "candidate",
+    "purpose_code": "purpose_code"
   }
 }
