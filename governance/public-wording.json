@@ -29,7 +29,8 @@
       "watch_publication",
       "stated_focus_rate",
       "funding_tree",
-      "funding_tree_page"
+      "funding_tree_page",
+      "contest_spending"
     ],
     "governance/explorer-wording.json": [
       "explorerQuestionHeading",
@@ -116,7 +117,8 @@
       "shortMechanism",
       "watch",
       "focusComparison",
-      "fundingTree"
+      "fundingTree",
+      "racePage"
     ],
     "governance/ntee-focus-v1.json": [
       "majorGroups"

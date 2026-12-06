@@ -1,6 +1,7 @@
 export type { Params } from "../lib/research";
 import type { Params } from "../lib/research";
 export const routes = {
+  races: "/races",
   atlas: "/",
   search: "/search",
   methodology: "/methodology",

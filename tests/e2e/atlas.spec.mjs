@@ -43,17 +43,43 @@ async function checkNetworkNavigation(page, link, verifyDestination) {
 
 const paths = unavailable
   ? []
-  : ["/", "/search?q=Relay", "/methodology", "/entity/unavailable"];
+  : ["/", "/races", "/search?q=Relay", "/methodology", "/entity/unavailable"];
 if (demo)
   paths.push(
     "/entity/" + id(2),
     "/funding-tree/" + id(18001),
+    "/races?contest=" + id(18301),
     "/campaign/" + id(5),
     "/network?focus=" + id(2),
     "/evidence/" + id(202),
     "/source/" + id(102) + "?assertion=" + id(202),
     "/methodology?metric=gross_known&campaign=" + id(5) + "&currency=USD",
   );
+
+if (demo) test("find a contest and verify the filed position and spending source", async ({page}) => {
+  await page.goto("/races");
+  await page.getByLabel("State",{exact:true}).selectOption("VT");
+  await page.getByLabel("District",{exact:true}).selectOption("00");
+  await page.getByRole("button",{name:"Find your race"}).click();
+  await expect(page.locator('[data-control="open-contest"]')).toHaveCount(1);
+  await page.locator('[data-control="open-contest"]').click();
+  const race=page.locator('[data-ui="RacePage"]');
+  await expect(race).toContainText("66.55 USD");
+  await expect(race).toContainText("Matches the publisher control");
+  await expect(race).toContainText("51.35 USD");
+  await expect(race.locator('[data-ui="CommitteeReceiptTrace"]').first()).toBeVisible();
+  await expect(race).toContainText("Dates show timing only");
+  const rendered=await race.innerText();
+  for (const day of ["2026-11-02","2026-11-04"]) {
+    await page.goto("/races?contest="+id(18301)+"&as_of="+day);
+    expect(await race.innerText()).toBe(rendered);
+  }
+  const ledger=page.locator("#contest-spending-filings");
+  await expect(ledger).toContainText("Oppose");
+  await ledger.locator('[data-control="inspect-value-source"]').first().click();
+  await expect(page.locator("#contest-filing")).toContainText("EX-01");
+  await expect(page.locator("#contest-filing")).toContainText("SYN-A");
+});
 
 if (!unavailable) test("open a cited explainer from the methods catalog", async ({page}) => {
   await page.goto("/methodology");
@@ -1011,7 +1037,7 @@ if (demo) test("chosen day and current disclosures have separate filing and site
   await expect(funding.locator("td").last()).toContainText("1,000 USD");
   await expect(history).toContainText("2025-05-12");
   await expect(history).toContainText("2025-05-13T08:00:00Z");
-  await expect(page.locator("footer")).toContainText("Data current through 2025-05-13");
+  await expect(page.locator("footer")).toContainText("Data current through 2026-11-18");
   await history.locator('[data-control="choose-disclosure-day"]').fill("2025-05-15");
   await history.locator('[data-control="compare-disclosure-day"]').click();
   await expect(page).toHaveURL(/as_of=2025-05-15/);

@@ -54,5 +54,10 @@
   "getWatchSubscriptions": "lib/queries/getWatchSubscriptions.ts",
   "getFocusComparisons": "lib/queries/getFocusComparisons.ts",
   "getFundingEditionTransfers": "lib/queries/getFundingEditionTransfers.ts",
-  "getFundingTree": "lib/queries/getFundingTree.ts"
+  "getFundingTree": "lib/queries/getFundingTree.ts",
+  "getContest": "lib/queries/getContest.ts",
+  "getContestChoices": "lib/queries/getContestChoices.ts",
+  "getContestSource": "lib/queries/getContestSource.ts",
+  "getContestReceiptTrace": "lib/queries/getContestReceiptTrace.ts",
+  "getCompiledContest": "lib/queries/getCompiledContest.ts"
 }

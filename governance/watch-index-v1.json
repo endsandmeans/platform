@@ -15,6 +15,7 @@
     "assertionEligible": "SELECT 1 FROM entry WHERE record=? AND kind LIKE 'assertion/%' LIMIT 1",
     "organizations": "SELECT id FROM org ORDER BY id",
     "races": "SELECT id FROM race ORDER BY id",
-    "scopedCash": "SELECT c.payer,c.payee,c.currency,c.amount,c.known_payer,e.record AS assertion_id,e.source AS source_id\nFROM member m JOIN cash c ON c.entry=m.entry JOIN entry e ON e.id=c.entry\nWHERE m.org=:org AND (:category IS NULL OR e.category=:category) AND (:first IS NULL OR e.last>=:first)\nAND (:last IS NULL OR e.first<=:last) AND ((:place IS NULL AND :role IS NULL) OR EXISTS\n(SELECT 1 FROM geography g WHERE g.record=e.record AND (:place IS NULL OR g.place=:place) AND (:role IS NULL OR g.role=:role)))\nORDER BY e.record LIMIT :size"
+    "scopedCash": "SELECT c.payer,c.payee,c.currency,c.amount,c.known_payer,e.record AS assertion_id,e.source AS source_id\nFROM member m JOIN cash c ON c.entry=m.entry JOIN entry e ON e.id=c.entry\nWHERE m.org=:org AND (:category IS NULL OR e.category=:category) AND (:first IS NULL OR e.last>=:first)\nAND (:last IS NULL OR e.first<=:last) AND ((:place IS NULL AND :role IS NULL) OR EXISTS\n(SELECT 1 FROM geography g WHERE g.record=e.record AND (:place IS NULL OR g.place=:place) AND (:role IS NULL OR g.role=:role)))\nORDER BY e.record LIMIT :size",
+    "contestFirstPage": "SELECT page FROM contest_page WHERE id=?"
   }
 }

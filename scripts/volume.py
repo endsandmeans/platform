@@ -8,6 +8,7 @@ import os
 import re
 import signal
 import socket
+import socket
 import subprocess
 import sys
 import time
@@ -36,6 +37,10 @@ CASES = (
 )
 
 RACE = str(UUID(hashlib.md5(b"volume-contest", usedforsecurity=False).hexdigest()))
+CONTEST_CASES = (
+    ("contest-selector", "/races?state=VT&district=00", 2, "/races?contest="),
+    ("contest-spending", "/races?contest=" + RACE, 3, "/funding-tree/"),
+)
 FEED_CASES = (
     ("organization-feed", "/api/v1/watch?organization=" + FOCUS, 2),
     ("race-feed", "/api/v1/watch?race=" + RACE, 2),
@@ -96,6 +101,18 @@ def verify_filter_filing(db, path, tree, namespaces):
                     raise ValueError(f"Scoped {measure} differs from the original ledger")
         if compared != {line["payer"],line["payee"]}:
             raise ValueError("Feed attributes differ from the two filed organizations")
+
+
+def verify_contest_invalidation(base, db):
+    """Invalidate compiled data without changing the authoritative ledger."""
+    psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false", db)
+    start = time.monotonic()
+    page = Page(base + "/races?contest=" + RACE, True)
+    assert "21.25 USD" in page.text and "VOL-01" in page.text
+    assert any(urlsplit(href).fragment == "contest-filing" for href in page.controls["inspect-value-source"])
+    context = "deadline reached" if "Calculation unavailable" in page.text else "live context"
+    print("Invalidated contest index: current filing and USD 21.25 verified;",
+          context, round(time.monotonic()-start,3), "seconds",flush=True)
 
 
 def timed_feed(base, path, budget, db=None):
@@ -198,12 +215,10 @@ def server_ready(base, server):
         if server.poll() is not None:
             raise RuntimeError("Volume server exited")
         try:
-            urlopen(base + "/volume-readiness-probe", timeout=2).close()
-        except HTTPError as error:
-            if error.code == 404:
+            endpoint = urlsplit(base)
+            with socket.create_connection((endpoint.hostname, endpoint.port), timeout=2):
                 return
-            raise
-        except URLError:
+        except OSError:
             time.sleep(0.2)
     raise RuntimeError("Volume server did not start")
 
@@ -233,10 +248,13 @@ def timed_case(base, title, path, budget, target):
     }
 
 
-def measure(*, verify_reader=None, feeds_only=False):
+def measure(*, verify_reader=None, feeds_only=False, contests_only=False):
     db = owned_database()
     from scripts.build_watch import build, directory
     compiler = None
+    if contests_only:
+        verify_volume_counts(db)
+        build(db)
     if feeds_only:
         verify_volume_counts(db)
         start = time.monotonic()
@@ -280,12 +298,15 @@ def measure(*, verify_reader=None, feeds_only=False):
         )
         try:
             server_ready(base, server)
-            for title, path, budget, target in (() if feeds_only else CASES):
+            route_cases = CONTEST_CASES if contests_only else CASES + CONTEST_CASES
+            for title, path, budget, target in (() if feeds_only else route_cases):
                 report["routes"][title] = timed_case(base, title, path, budget, target)
                 report_path.write_text(json.dumps(report, indent=2))
             for title, path, budget in (FEED_CASES if feeds_only else ()):
                 report["routes"][title] = timed_feed(base, path, budget, db)
                 report_path.write_text(json.dumps(report, indent=2))
+            if contests_only:
+                verify_contest_invalidation(base,db)
             if verify_reader is not None:
                 verify_reader(base)
         finally:
@@ -297,12 +318,14 @@ def measure(*, verify_reader=None, feeds_only=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds"])
+    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds", "contests"])
     action = parser.parse_args().action
     if action == "cleanup":
         cleanup()
     elif action == "prepare":
         prepare()
+    elif action == "contests":
+        sys.exit(0 if measure(contests_only=True) else 1)
     elif action == "feeds":
         sys.exit(0 if measure(feeds_only=True) else 1)
     elif action == "measure":

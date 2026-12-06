@@ -117,3 +117,6 @@ The watch feed uses the registered `WatchSubscriptions` pattern and the existing
 
 The methodology catalog, pattern definitions, chain summaries, focus comparisons and funding-tree links share the MechanismExplainers pattern. The versioned text, citation pointers and review date live in apps/web/ui/mechanism-explainers.json.
 Use the pointer `explainer.editions.1.articles.earmarked_funds` to locate the article and `explainer.editions.1.sources.earmarks` to locate its publisher citation.
+
+The race selector, contest sections and filed values use the RaceSelector, RacePage and ContestFilingFields patterns. Their wording pointer is `copy.racePage`. The published expenditure order and calculation use `metric.contest_spending`.
+The race detail retains the filing ledger and its totals if an optional funding calculation reaches the reader deadline. The unavailable state uses the shared calculation, receipt trace and mechanism wording.

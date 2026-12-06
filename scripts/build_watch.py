@@ -1,4 +1,5 @@
 """Compile export-eligible synthetic filings in one publication snapshot."""
+from scripts.contest_index import compile_contests, mechanism_rows
 import contextlib
 from datetime import datetime, timezone
 import fcntl
@@ -17,7 +18,7 @@ def compiler_revision():
     # The static serializer and the database compiler share this format.
     # A wording or method change must invalidate previously rendered bytes.
     files = [
-        ROOT / 'scripts/build_watch.py', ROOT / 'scripts/render_watch.mjs',
+        ROOT / 'scripts/build_watch.py', ROOT / 'scripts/contest_index.py', ROOT / 'scripts/render_watch.mjs',
         ROOT / 'governance/watch-index-v1.json', ROOT / 'governance/explorer-wording.json',
         ROOT / 'governance/public-wording.json', POLICY, ROOT / 'package-lock.json',
         *(ROOT / 'apps/web/lib').glob('watch*.ts'),
@@ -191,6 +192,7 @@ def write_index(pg, dest, edition):
                (not p.get('assertion_id') or str(p['assertion_id']) in safe_assertions) for p in cites)
         # Reuse the profile computation. Preserve field-level withholding when
         # the evidence needed for a calculated value is ineligible for export.
+        incomplete_receipts = set()
         if names:
             # Some organizations have neither a peer jurisdiction nor a
             # committee-specific measure. Their scoped strip depends only on
@@ -204,6 +206,7 @@ def write_index(pg, dest, edition):
                   FROM api.scoped_org_transfers(NULL,NULL,NULL,NULL,NULL) ORDER BY assertion_id""")
                 for assertion, payer, payee, amount, currency in postings:
                     if str(assertion) not in safe_assertions:
+                        incomplete_receipts.add(str(payee))
                         local_cash.difference_update((str(payer),str(payee)))
                         continue
                     db.execute("""INSERT INTO cash
@@ -241,22 +244,7 @@ def write_index(pg, dest, edition):
                 local_cash.difference_update(row[0] for row in db.execute(
                     'SELECT m.org FROM member m JOIN entry e ON e.id=m.entry WHERE e.source=?', (str(source_id),)))
             if 'committee' in kinds.values() or expenditure_sources:
-                thresholds = [
-                    catalog[method]['1']['parameters'][parameter]
-                    for method, parameter in (
-                        ('recent_formation', 'maximumDays'),
-                        ('single_source_committee', 'minimumPercent'),
-                        ('multi_step_chain', 'minimumSteps'),
-                        ('post_election_disclosure', 'minimumDaysAfter'),
-                        ('pass_through_spending', 'minimumReceiptPercent'),
-                        ('pass_through_spending', 'minimumSpendingPercent'),
-                        ('pass_through_spending', 'maximumDays'),
-                    )
-                ]
-                for entity, method, unit, value, evidence, _ in pg.execute("""
-                    SELECT * FROM api.organization_mechanisms(
-                        NULL,NULL,NULL,NULL,NULL,NULL,%s,%s,%s,%s,%s,%s,%s)
-                """, thresholds):
+                for entity, method, unit, value, evidence, _ in mechanism_rows(pg, None, catalog):
                     entity = str(entity)
                     local_cash.discard(entity)
                     if entity in names and safe(evidence):
@@ -270,6 +258,7 @@ def write_index(pg, dest, edition):
                     case['scopeCount'] = label_counts[case['method']]
             db.executemany('UPDATE org SET local_cash=1 WHERE id=?', ((id,) for id in sorted(local_cash)))
             db.executemany('UPDATE org SET kind=?,attributes=?,labels=? WHERE id=?',[(kinds.get(id,'organization'),json.dumps(attrs.get(id,[])),json.dumps(labels.get(id,[])),id) for id in names])
+        compile_contests(pg, db, catalog, permitted, safe_assertions, names, incomplete_receipts)
         db.executescript("""
           CREATE INDEX IF NOT EXISTS entry_record ON entry(record);
           CREATE INDEX entry_order ON entry(updated DESC,source,kind);

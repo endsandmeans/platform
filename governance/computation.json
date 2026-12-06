@@ -181,6 +181,24 @@
       "version": 1,
       "owner": "migrations/076_funding_tree_pagination.sql",
       "rule": "Page eligible lines by immutable assertion identifier before loading their filing details. Compute receipt and spending denominators across the full selected scope on every page."
+    },
+    {
+      "id": "contest-spending",
+      "version": 1,
+      "owner": "migrations/077_contest_filings.sql",
+      "rule": "Join independent expenditure lines to a unique candidate code in the filed contest, retain the filed position and sum current lines in original US dollars."
+    },
+    {
+      "id": "contest-receipts",
+      "version": 1,
+      "owner": "migrations/078_contest_funding_context.sql",
+      "rule": "Trace the filed receipts of each spender and upstream committees. Bound each recipient and currency to eight payers and three steps, use all eligible receipts for its share and identify repeated nodes."
+    },
+    {
+      "id": "contest-edition-publication",
+      "version": 1,
+      "owner": "scripts/contest_index.py",
+      "rule": "Build synthetic first pages from the reader snapshot, retaining only pages with eligible filing references, receipt denominators and peer counts. Use the live reader when the edition changes or the page is ineligible."
     }
   ],
   "reviewed_runtime_packages": [

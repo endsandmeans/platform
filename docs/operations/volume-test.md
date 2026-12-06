@@ -91,3 +91,16 @@ On December 5 the canonical reader generated edition `em1-def6f64ae8ab5d62c533b0
 | Single-day funding filter | 0.017 s | 0.001 s each | Passed |
 
 Every request returned a populated Atom page and its matched ETag returned 304. For both filtered results, the first filing locator, date, currency, original amount and both organizations' scoped spending and receipts reconciled to the independent ledger. The fixture contains ordinary organizations. Timing for a million-transfer population with committees, peer jurisdictions, contested filings or concentrated vendors remains unmeasured. The migration replay and premeasurement counts both returned 20,000 entities, 120,000 sources, one million assertions, one million transfers and one million accepted assertion reviews.
+
+## Synthetic contest pages
+
+With a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume contests`. The two race filings reuse existing synthetic source records. The fixture retains 20,000 organizations, 120,000 filings and one million accepted transfers. The compiler publishes the first page under the existing synthetic edition. Its database-local snapshot check invalidates the page after a core write.
+
+| Route | Budget | Warmup | Three timed requests |
+| --- | --- | --- | --- |
+| State and district selector | 2 s | 2.606 s | 0.953, 0.802, 0.768 s |
+| Documented contest spending | 3 s | 2.588 s | 2.362, 2.740, 2.549 s |
+
+The original live reader returned the selector in 3.173–3.355 seconds after warmup. The detail route returned HTTP 500 or timed out. The receipts trace and pattern calculations separately reached the five-second statement limit. An initial compiler mismatch sent the reader down the live path. With a matching index, checking the entire cluster snapshot still missed both route budgets during other database writes. The final reader checks whether inputs changed in its own database and rejects snapshots newer than the reading transaction.
+
+A committed no-op core write invalidated the index. The live route returned its current USD 21.25 total, filing VOL-01 and source link in 10.489 seconds. The optional funding trace and pattern calculation reached the reader deadline and displayed an unavailable notice. This path exceeds the published-page budget. The [incremental reader experiment](../implementation-plan.md#f2-incremental-publication-experiment) remains paused and precedes larger real imports.

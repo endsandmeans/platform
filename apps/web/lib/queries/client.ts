@@ -42,6 +42,10 @@ function collectEntityIds(items: unknown, ids:Set<string>) {
     else if (typeof value==="object") collectEntityIds(value,ids);
   }
 }
+export function collectPageEntityIds(records:unknown) {
+  const context=snapshots.getStore();
+  if (context) collectEntityIds(records,context.entityIds);
+}
 export const pageEntityIds=()=>Array.from(snapshots.getStore()?.entityIds ?? []);
 type Snapshot = { entityIds:Set<string>; connection: PoolClient; pending: Promise<unknown> };
 const snapshots = new AsyncLocalStorage<Snapshot>();
@@ -63,6 +67,27 @@ export async function inSnapshot<T>(work: () => Promise<T>, day?: string): Promi
     } catch {
       connection.release(true);
     }
+  }
+}
+
+// An optional calculation may reach the reader deadline. Roll back only that
+// calculation so the published filings already read in this snapshot survive.
+export async function optionalCalculation<T>(calculate:()=>Promise<T>):Promise<T|undefined> {
+  const scope=snapshots.getStore();
+  if (!scope) return inSnapshot(()=>optionalCalculation(calculate));
+  await scope.pending;
+  await scope.connection.query("SAVEPOINT optional_calculation");
+  try {
+    const result=await calculate();
+    await scope.connection.query("RELEASE SAVEPOINT optional_calculation");
+    return result;
+  } catch (error) {
+    if ((error as {code?:string}).code !== "57014") throw error;
+    await scope.pending.catch(()=>undefined);
+    await scope.connection.query("ROLLBACK TO SAVEPOINT optional_calculation");
+    await scope.connection.query("RELEASE SAVEPOINT optional_calculation");
+    scope.pending=Promise.resolve();
+    return undefined;
   }
 }
 

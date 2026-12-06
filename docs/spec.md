@@ -258,7 +258,7 @@ Build an evidence-based public research instrument.
 
 The first reader is a member of the public with no research background. The homepage opens with a state and district race selector, recent large documented chains, pattern counts and mechanism explainers. Universal search and the research view remain available. Every public statement has a “Show the records” path to its evidence.
 
-A race page groups reported independent expenditures by spender and candidate, using the publisher’s candidate ID and support or oppose field. A reader can follow a spender’s funding tree, inspect its sources and reopen the research view. Use the same methods and ordering throughout the year.
+A race page groups reported independent expenditures by spender and candidate, using the publisher’s candidate ID and support or oppose field. A reader can follow a spender’s funding tree, inspect its sources and reopen the research view. Use the same methods and ordering throughout the year. Match the candidate identifier within the filed contest. Show the reported position, amounts in the original currency and the publisher control when available. The state and district selector requires no address.
 
 The funding tree follows documented transfers, shows receipt concentration and handles repeated nodes, cycles, undisclosed sources and small edges. Provide the equivalent accessible list. Compare focus using publisher-assigned codes and show the edition- and scope-specific base rate beside every different-focus marker. Pattern labels describe registered financial mechanics and link to versioned, cited explainers. Addendum 3 §§4–5 defines the accounting, wording and accessibility requirements.
 

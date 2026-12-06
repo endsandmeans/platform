@@ -66,5 +66,8 @@
   "FocusComparison": "ui/patterns/FocusComparison.tsx",
   "FundingTree": "ui/patterns/FundingTree.tsx",
   "MechanismExplainers": "ui/patterns/MechanismExplainers.tsx",
-  "ExplainerLink": "ui/patterns/MechanismExplainers.tsx"
+  "ExplainerLink": "ui/patterns/MechanismExplainers.tsx",
+  "RaceSelector": "ui/patterns/RacePage.tsx",
+  "RacePage": "ui/patterns/RacePage.tsx",
+  "ContestFilingFields": "ui/patterns/RacePage.tsx"
 }

@@ -163,7 +163,7 @@ Addenda 1 and 2 were present. The working tree was clean and incremental F2 was 
 | 4.3 Pattern labels | Verified on the synthetic reader | The two subjects spent 80% and their two nested committees spent 100% in qualifying receipt windows. Both controls received no labels. The public pattern method reported four organizations. |
 | 4.4 Funding tree | Verified on synthetic fixtures | Three-step traversal, both original-currency ledgers, focus against the origin, native keyboard navigation, withdrawal and pagination passed. All 101 payments above the 100-line limit remained reachable on six pages. |
 | 4.5 Mechanism explainers | Verified locally | Ten versioned entries cover the six initial subjects and five pattern labels. Follow each reference from the methodology catalog. |
-| 4.6 Race pages | Pending | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
+| 4.6 Race pages | Verified on the synthetic reader | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
 | 4.7 Public entry point | Pending | Race selection, cited chains, counts, explainers and direct access to the research view. |
 
 ### Checkpoint 4.1 verification
@@ -212,9 +212,21 @@ Open **Methods & coverage → Mechanisms in the filings**, select a subject and 
 
 The native suite passed 77 database tests, 26 UI tests and 204 production browser cases. Both readers opened all ten edition-one articles and exercised the unavailable-edition path. The official reader also verified the precise reference destinations. Negative tests rejected missing and unregistered citations, including an inherited object key. The accessibility checks covered both viewport sizes and both themes. The staged artifact check passed.
 
+### 4.6 Race page verification
+
+The contest register and spending line are distinct records. The existing watch index assigns whole filings to a contest and cannot identify which candidate a payment concerns. The race page requires a unique candidate identifier in that contest and a distinct filed transaction for the spender. Unknown positions remain unreported. Filed results appear with the timing notice. The state and district selector works without an address.
+
+The sample House contest has three USD payments. Its independent publisher control is USD 66.55. The two spenders account for USD 51.35 and USD 15.20. Each line links to its filed candidate identifier and position. Another contest has a roster but no spending filings. The latest exact source day in the demonstration advances to November 18, 2026 with the new fictional filings.
+
+**Raised in advance.** The live edition query, receipt trace and pattern counts can exceed the HTTP budget at one million transfers. The first trial measures the live path. The second verifies a compiled first page against the same reader in the publication transaction. A changed database snapshot must invalidate it before a withdrawal can affect the next response. Before real candidate intake, address the [people-policy gate](founder-actions.md). The [FEC terms record](data-sources.md) describes the prepared fields.
+
+The timed selector requests peaked at 0.953 s and the published contest page peaked at 2.740 s on the million-transfer fixture. A committed invalidation returned the correct USD 21.25 line and citation in 10.489 s with a notice that the optional context was unavailable. On the smaller fixture, withdrawing EX-01 reduced USD 66.55 to USD 25.30 and changed the control status to unreconciled. The indexed and live HTML text and control destinations matched before the withdrawal. [Volume measurements](operations/volume-test.md#synthetic-contest-pages).
+
+The native suite passed 77 database tests, 26 UI tests and 220 production browser cases. Both reader roles exercised the selector and the indexed and live paths. The synthetic coverage assertion now accounts separately for the eight contest records, and the coverage footer uses the latest fictional filing date. The publication check rejects a mismatched compiler revision.
+
 **Raised in advance.** Section 4.5 uses federal filing guidance to explain general uses. Qualified legal review of the public wording remains due at deployment. Before §4.6 imports any Schedule E lines or candidate records, extend the prepared FEC terms record and verify the permitted fields. Synthetic contest fixtures can exercise candidate identity, support or oppose, and reconciled totals.
 
-**Raised in advance.** Verification of §§4.1–4.4 triggers a proposal for the optional selection-context panel. A selected filing could show its dated interval to an official event, participants shared on cited filings, a quoted objective, and which coverage fields are missing. Each statement would use a fixed template and link to its filing. Timing and matches would carry the existing interpretation limits. Implementation requires a separate scope decision. The next sequential checkpoint is §4.6, synthetic race pages.
+**Raised in advance.** Verification of §§4.1–4.4 triggers a proposal for the optional selection-context panel. A selected filing could show its dated interval to an official event, participants shared on cited filings, a quoted objective, and which coverage fields are missing. Each statement would use a fixed template and link to its filing. Timing and matches would carry the existing interpretation limits. Implementation requires a separate scope decision. The next sequential checkpoint after synthetic race pages is §4.7, the public entry point.
 
 ### Audit of existing surfaces
 

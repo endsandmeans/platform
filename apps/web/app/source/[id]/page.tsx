@@ -1,5 +1,7 @@
 import { getWatchSubscriptions } from "../../../lib/queries/getWatchSubscriptions";
 import { WatchSubscriptions } from "../../../ui/patterns/WatchSubscriptions";
+import { ContestFilingFields } from "../../../ui/patterns/RacePage";
+import { getContestSource } from "../../../lib/queries/getContestSource";
 import { ParticipantLocators } from "../../../ui/patterns/FilingParticipants";
 import { getParticipantLocators } from "../../../lib/queries/getParticipantLocators";
 import { SourceFactClocks } from "../../../ui/patterns/DisclosureHistory";
@@ -61,6 +63,7 @@ async function Page({
       getDirectoryEntities(id),
     ]);
   const objectives = await getStatedObjectives("source", id, entities.map(e => e.id));
+  const contestFilings = await getContestSource(id);
   const participantLines = await getParticipantLocators(id);
   const subscriptions = await getWatchSubscriptions("source",id);
   const clocks = await getSourceFactClocks(id);
@@ -122,6 +125,7 @@ async function Page({
           ...details.map((d) => [d.field, d.value] as const),
         ]}
       />
+      <ContestFilingFields filings={contestFilings} />
       <ParticipantLocators lines={participantLines}/>
       <SourceFactClocks facts={clocks}/>
       {details.length > 1 && <MetricMethodLink metric="field_order" />}
