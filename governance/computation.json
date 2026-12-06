@@ -157,6 +157,12 @@
       "version": 1,
       "owner": "apps/web/lib/queries/getFocusComparisons.ts",
       "rule": "Map current reviewed publisher codes through governance/ntee-focus-v1.json. Count transfers once in the scoped reader population, including pairs with missing codes."
+    },
+    {
+      "id": "pass-through-spending",
+      "version": 1,
+      "owner": "migrations/074_public_pattern_labels.sql",
+      "rule": "Count publisher-coded independent expenditure payments once in the inclusive windows of the dominant funding source. Compare exact original-currency receipts and spending before rounding."
     }
   ],
   "reviewed_runtime_packages": [

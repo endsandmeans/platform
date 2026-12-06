@@ -160,7 +160,7 @@ Addenda 1 and 2 were present. The working tree was clean and incremental F2 was 
 | --- | --- | --- |
 | 4.1 Plain-language summaries | Verified on the synthetic reader | Two connected transfers render in payment order with cited names, periods, exact amounts and a method per sentence. |
 | 4.2 Focus comparison | Verified on the synthetic reader | NTEE crosswalk v1, cited assignments and a dated, edition-wide transfer ledger under the current filters. Five documented transfers are required to show a rate. |
-| 4.3 Pattern labels | Pending | Registered thresholds, edition counts and boundary tests. |
+| 4.3 Pattern labels | Verified on the synthetic reader | The two subjects spent 80% and their two nested committees spent 100% in qualifying receipt windows. Both controls received no labels. The public pattern method reported four organizations. |
 | 4.4 Funding tree | Pending | Ledger reconciliation, repeats and cycles, equivalent accessible list and receipts-only treatment of pooled funds. |
 | 4.5 Mechanism explainers | Pending | Reviewed, sourced and versioned explanations for all six mechanisms. |
 | 4.6 Race pages | Pending | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
@@ -186,7 +186,15 @@ The [initial hosted run](https://github.com/endsandmeans/platform/actions/runs/4
 
 Only the fixed, all-dates funding view with at most 64 published transfers shares these results. Date, place and role filters use their scoped queries. The 65th transfer switches the edition to the full calculation. Every request checks its edition and keeps its own selected identifiers.
 
-The provisional minimum is five transfers. Review it with the crosswalk before public deployment. The next synthetic checkpoint is 4.3, pattern labels. Incremental F2 is still required before larger real imports.
+The provisional minimum is five transfers. Review it with the crosswalk before public deployment. Pattern-label verification follows below. Incremental F2 is still required before larger real imports.
+
+### 4.3 pattern-label verification
+
+On the paired fixture, open either fictional subject, read its spending percentage and the four-organization scope count, and follow the label to method version 1. The evidence links identify the receipts and expenditure. Both causes have the same results in profiles, graph selections, search and filing feeds. Both controls have zero labels.
+
+The exact 80% receipt and 50% spending boundaries and days 0 and 60 qualified. Spending of 49.99% and day 61 did not. Two receipts covering the same payment produced one spending citation. A support indicator without the expenditure code and spending in a different currency added nothing to the numerator. Unknown eligible spending withheld the label. Withdrawal removed the affected case. In a separate two-currency fixture, a targeted organization saw two qualifying organizations before withdrawal and one afterward in both currency rows. The public reader returned zero synthetic cases.
+
+Local verification covered the production build, all 188 browser cases, the database and UI suites, and the paired HTTP flow. The initial HTTP assertion matched the common label-version metadata on a different method link. Selecting the exact metric parameter exercised the intended explainer and passed. The next synthetic checkpoint is 4.4, the funding tree. The existing review of labels and thresholds remains due before public deployment.
 
 ### Audit of existing surfaces
 
@@ -202,7 +210,7 @@ The documentation checkpoint passed `source .local/native-review/environment.sh 
 | Volume checks | The current harness covers home, profile, search and graph. | Add each new public route and its budget as it is implemented. |
 | Publication governance | Earlier product documents deferred the first user and did not define the focus comparison. | Decisions, roadmap, founder actions, spec, methodology and standing instructions updated. |
 
-**Raised in advance.** When implementing 4.3, an expenditure might fall inside the windows of several receipts. Define the eligible denominator and count each expenditure once before testing the threshold. At 4.4, keep different currencies separate when calculating a share. At 4.6, distinguish an undisclosed funder from a contest with no filing in the edition.
+**Raised in advance.** At 4.3, receipt windows can overlap. The method counts each cited payment once and compares it with all eligible receipts in its currency. The pre-deployment review covers the dominant-source clock and the use of explicit expenditure codes. At 4.4, keep different currencies separate when calculating a share. At 4.6, distinguish an undisclosed funder from a contest with no filing in the edition.
 
 ## F2 incremental publication experiment
 

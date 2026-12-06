@@ -235,12 +235,12 @@ def write_index(pg, dest, edition):
                     if row['placement'] is not None and eligible_peers[peer_key(org,row)] != row['population']:
                         row.update(placement=None,quartiles=None,population=0)
             labels = {}
-            # Three labels require a committee. The remaining chain label
-            # requires an expenditure with a filed support/oppose indicator.
-            # The absence of both inputs proves there are no eligible labels.
-            if 'committee' in kinds.values() or pg.execute("""
-                SELECT EXISTS (SELECT FROM api.watch_expenditure_source)
-            """).fetchone()[0]:
+            # Date filters can make an expenditure qualify even when the full edition does not.
+            expenditure_sources = list(pg.execute('SELECT source_id FROM api.watch_expenditure_source'))
+            for source_id, in expenditure_sources:
+                local_cash.difference_update(row[0] for row in db.execute(
+                    'SELECT m.org FROM member m JOIN entry e ON e.id=m.entry WHERE e.source=?', (str(source_id),)))
+            if 'committee' in kinds.values() or expenditure_sources:
                 thresholds = [
                     catalog[method]['1']['parameters'][parameter]
                     for method, parameter in (
@@ -248,19 +248,26 @@ def write_index(pg, dest, edition):
                         ('single_source_committee', 'minimumPercent'),
                         ('multi_step_chain', 'minimumSteps'),
                         ('post_election_disclosure', 'minimumDaysAfter'),
+                        ('pass_through_spending', 'minimumReceiptPercent'),
+                        ('pass_through_spending', 'minimumSpendingPercent'),
+                        ('pass_through_spending', 'maximumDays'),
                     )
                 ]
                 for entity, method, unit, value, evidence, _ in pg.execute("""
                     SELECT * FROM api.organization_mechanisms(
-                        NULL,NULL,NULL,NULL,NULL,NULL,%s,%s,%s,%s)
+                        NULL,NULL,NULL,NULL,NULL,NULL,%s,%s,%s,%s,%s,%s,%s)
                 """, thresholds):
                     entity = str(entity)
                     local_cash.discard(entity)
-                    if safe(evidence):
+                    if entity in names and safe(evidence):
                         labels.setdefault(entity, []).append({
                             'method': method, 'unit': unit, 'value': value,
-                            'sources': [citation(next(pointers(evidence)))],
+                            'sources': list(dict.fromkeys(citation(pointer) for pointer in pointers(evidence))),
                         })
+            label_counts = Counter(method for cases in labels.values() for method in {case['method'] for case in cases})
+            for cases in labels.values():
+                for case in cases:
+                    case['scopeCount'] = label_counts[case['method']]
             db.executemany('UPDATE org SET local_cash=1 WHERE id=?', ((id,) for id in sorted(local_cash)))
             db.executemany('UPDATE org SET kind=?,attributes=?,labels=? WHERE id=?',[(kinds.get(id,'organization'),json.dumps(attrs.get(id,[])),json.dumps(labels.get(id,[])),id) for id in names])
         db.executescript("""

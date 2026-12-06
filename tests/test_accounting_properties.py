@@ -37,11 +37,13 @@ ledgers = st.lists(st.lists(lines, min_size=1, max_size=3), max_size=6)
 boundaries = st.lists(entities, max_size=7)
 
 
-def write_filing(db, key, revision, line):
+def write_filing(db, key, revision, line, *, filed_fields=None):
     assertion = uid(10000 + 10 * key + revision)
     source = uid(20000 + 10 * key + revision)
     original = {"payer": uid(line.payer), "payee": uid(line.payee), "currency": line.currency,
                 "amount": None if line.amount is None else str(line.amount), "booked": BOOKED}
+    if filed_fields is not None:
+        original["transfer_lines"] = {str(key): filed_fields}
     db.execute("""
         INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,
           published_on,terms_key,record_cleared,source_kind,original,extraction,transformation)

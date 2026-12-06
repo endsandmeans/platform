@@ -1,5 +1,5 @@
 "use client";
-import type {MechanismId} from "../../lib/queries/getMechanismLabels";
+import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
 import {MechanismGraphLabels} from "./MechanismLabels";
 import { useOfficialIdentifiers,identifierText } from "../primitives/OfficialName";
 import { useId, useState } from "react";
@@ -18,7 +18,7 @@ type Destination = { href: string; accessibleName: string };
 export type DrawingNode = Destination &
   Point & {
     id: string;
-    objective?: string; mechanisms?:MechanismId[];
+    objective?: string; mechanisms?:Pick<MechanismLabel,"method"|"scope_count">[];
     label: string;
     anchor: boolean;
     control: "inspect-network-node" | "open-graph-node";
@@ -59,7 +59,7 @@ function RenderNode({ node }: { node: DrawingNode & { muted: boolean } }) {
         <Text {...componentOptions.graphNodeLabel} y={node.objective ? -14 : 0}>{node.label}</Text>
       </ResearchLink>
       {official && <Text {...componentOptions.graphNodeLabel} y={node.objective ? -28 : 15} {...slot("graphOfficialIdentifier")}>{official}</Text>}
-      {node.mechanisms?.length ? <MechanismGraphLabels methods={node.mechanisms}/> : null}
+      {node.mechanisms?.length ? <MechanismGraphLabels labels={node.mechanisms}/> : null}
       {node.objective && <g aria-hidden="true" {...slot("diagramObjective")}>{objectiveLines(node.objective).map((line, index) =>
           <Text key={index} textAnchor="middle" y={4 + index * 13}>{line}</Text>
         )}</g>}

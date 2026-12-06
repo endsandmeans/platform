@@ -6,7 +6,7 @@ import { editionLink, type Edition } from "../ui/sharedView";
 import { networkInspectionLink, routes, sourceEntryId } from "../ui/navigation";
 import { attributeKeys, attributePolicy, attributeText, type AttributeKey } from "./organizationAttributes";
 import { metricHref, metricName, metricVersion } from "./metrics";
-import { mechanismVersionTag } from "./mechanismMethods";
+import { mechanismVersionTag, patternThreshold } from "./mechanismMethods";
 import { feedHref, type WatchScope } from "./watchScope";
 import type { FeedOrg, FeedPage, FeedRecord } from "./queries/getWatchRecords";
 
@@ -39,7 +39,9 @@ function strip(org: FeedOrg, edition: Edition, scope: WatchScope) {
       (formatted.join(" · ") || xml(applicable.includes(field) ? copy.notCollectedAttribute : copy.notApplicableAttribute)) + "</dd>";
   });
   const labels = org.labels.map(l => link(editionLink(metricHref(l.method),edition),metricName(l.method)) +
-    " " + xml(l.value + " " + l.unit) + " " + (l.sources[0] ? link(editionLink(l.sources[0],edition),copy.watch.source) : ""));
+    " " + xml(l.value + (l.method === "pass_through_spending" || l.method === "single_source_committee" ? "% " : " ") + l.unit) +
+    " " + xml(copy.qualifyingOrganizations(display.number(l.scopeCount))) + " " + xml(patternThreshold(l.method)) +
+    " " + l.sources.map(source => link(editionLink(source,edition),copy.watch.source)).join(" "));
   return "<h3>" + link(profile,org.name) + "</h3><p>" + link(records,copy.calculationRecordsLabel) + "</p><dl>" + rows.join("") +
     "<dt>" + xml(copy.mechanismHeading) + "</dt><dd>" + (labels.join(" · ") || xml(copy.noDocumentedMechanism)) + "</dd></dl>";
 }

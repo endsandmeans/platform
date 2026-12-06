@@ -84,7 +84,7 @@ export async function getScopedWatchPage(
   finally { index.close(); }
   const [attributes,labels] = await Promise.all([
     getOrganizationComparison(ids,scope.filters),
-    getMechanismLabels([...orgs.keys()],scope.filters,edition),
+    getMechanismLabels(ids,scope.filters,edition),
   ]);
   const db = readWatchIndex(directory);
   try {
@@ -113,14 +113,19 @@ export async function getScopedWatchPage(
         byOrg.set(row.entity_id,group);
       }
     }
+    const labelCounts = new Map<FeedLabel["method"],Set<string>>();
     for (const row of labels) {
       const sources = citations(row.evidence);
       if (sources.length) {
         const group = badges.get(row.entity_id) ?? [];
-        group.push({method:row.method,unit:row.unit,value:row.observed,sources});
+        const members = labelCounts.get(row.method) ?? new Set<string>();
+        members.add(row.entity_id);
+        labelCounts.set(row.method,members);
+        group.push({method:row.method,unit:row.unit,value:row.observed,sources,scopeCount:0});
         badges.set(row.entity_id,group);
       }
     }
+    for (const group of badges.values()) for (const label of group) label.scopeCount = labelCounts.get(label.method)!.size;
     for (const entry of page.records) {
       for (const org of entry.orgs) {
         org.attributes = byOrg.get(org.id) ?? [];

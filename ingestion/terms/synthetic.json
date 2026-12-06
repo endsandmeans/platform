@@ -43,6 +43,8 @@
     "label": "label",
     "purpose": "purpose",
     "indicator": "indicator",
-    "payer_status": "payer_status"
+    "payer_status": "payer_status",
+    "expenditure_type": "expenditure_type",
+    "independent_expenditure_code": "IE"
   }
 }

@@ -6,7 +6,7 @@ import type { MechanismId } from "../mechanismMethods";
 import type { AttributeValue } from "./getOrganizationComparison";
 
 export type FeedAttribute = Pick<AttributeValue, "fact" | "unit" | "value" | "population" | "placement" | "quartiles" | "jurisdiction"> & {sources: string[]};
-export type FeedLabel = {method: MechanismId; value: string; unit: string; sources: string[]};
+export type FeedLabel = {method: MechanismId; value: string; unit: string; scopeCount: number; sources: string[]};
 export type FeedOrg = {id: string; name: string; kind: string; localCash: boolean; attributes: FeedAttribute[]; labels: FeedLabel[]};
 export type FeedRecord = {id: number; record: string; source: string; kind: string; title: string; locator: string; updated: string; filing_clock: string | null; release_clock: string | null; attribution: string; terms: string; orgs: FeedOrg[]};
 export type FeedPage = {title: string; records: FeedRecord[]; more: boolean};

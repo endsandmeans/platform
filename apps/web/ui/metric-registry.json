@@ -1050,5 +1050,24 @@
       },
       "scope": "edition-documented-transfers-by-category-period-place-role"
     }
+  },
+  "pass_through_spending": {
+    "1": {
+      "name": "Pass-through spending",
+      "definition": "At least 80% of receipts came from one source. Filed independent expenditures within 60 days of receiving money from that source totaled at least 50% of all receipts.",
+      "formula": "Compare exact amounts in one currency. Divide qualifying spending by all eligible receipts in the same scope. Count each payment once, including on the receipt day and day 60.",
+      "inclusion": "Use reviewed organizational receipts and itemized contributor groups. Require a filed independent expenditure code and a dated, positive receipt from the qualifying source.",
+      "limitations": "Timing does not establish which receipt paid for an expenditure. Incomplete receipt amounts, unidentified funders, signed amounts and incomplete qualifying spending can prevent a result.",
+      "methodologyVersion": "1",
+      "kind": "count",
+      "owners": [
+        "getMechanismLabels"
+      ],
+      "parameters": {
+        "minimumReceiptPercent": 80,
+        "minimumSpendingPercent": 50,
+        "maximumDays": 60
+      }
+    }
   }
 }

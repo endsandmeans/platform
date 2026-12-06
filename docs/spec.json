@@ -188,6 +188,15 @@
         "s13",
         "s34"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "The synthetic reader computes pass-through spending from coded independent expenditures, exact receipt shares and inclusive receipt windows. Public pattern labels show scoped case counts, thresholds and versioned methods.",
+      "nodes": [
+        "s8",
+        "s13",
+        "s34"
+      ]
     }
   ],
   "nodes": [
@@ -899,7 +908,7 @@
           "text": "Print the amount on each funding line. Thickness uses three registered steps per currency and edition. Undisclosed amounts use a hollow dashed line. Smaller transfers expand individually. Display only the recorded purpose of the specific transfer. Under focus and neighbor nodes, show at most two lines of a recorded objective with its full text in the panel."
         },
         {
-          "text": "Version neutral, evidence-linked rules for recent formation before first spending, first donor disclosure after a scheduled election, single-source committees and multi-step chains. Publish thresholds, use the same rules for every qualifying record and provide a text equivalent. The provisional methods use 0–30 days from formation through first spending, a positive day difference after an official election, at least 80% of eligible receipts from one source in one currency, and at least three dated payment steps ending at an expenditure with a filed indicator. Cite the evidence and count distinct qualifying organizations in scope.",
+          "text": "Version neutral, evidence-linked rules for recent formation before first spending, first donor disclosure after a scheduled election, single-source committees, multi-step chains and pass-through spending. For the spending rule, require a filed independent expenditure code, at least 80% of receipts from one source and at least 50% of receipts spent within 60 days of a receipt from that source. Count each same-currency payment once in the selected scope. Publish thresholds, use the same rules for every qualifying record and provide a text equivalent. The provisional methods use 0–30 days from formation through first spending, a positive day difference after an official election, at least 80% of eligible receipts from one source in one currency, and at least three dated payment steps ending at an expenditure with a filed indicator. Cite the evidence and count distinct qualifying organizations in scope.",
           "notes": [
             {
               "ref": "16"

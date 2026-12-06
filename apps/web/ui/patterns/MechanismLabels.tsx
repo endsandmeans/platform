@@ -1,4 +1,5 @@
-import type { MechanismId, MechanismLabel } from "../../lib/queries/getMechanismLabels";
+import type { MechanismLabel } from "../../lib/queries/getMechanismLabels";
+import { patternThreshold } from "../../lib/mechanismMethods";
 import { metricHref, metricName } from "../../lib/metrics";
 import { slot } from "../appearance";
 import { sourceCitation } from "../citations";
@@ -10,7 +11,7 @@ import { graphLayout } from "./graphSettings";
 
 function observedValue(row: MechanismLabel) {
   const value = display.number(row.observed);
-  if (row.method === "single_source_committee") return value + "% " + row.unit;
+  if (row.method === "single_source_committee" || row.method === "pass_through_spending") return value + "% " + row.unit;
   if (row.method === "multi_step_chain") return copy.documentedSteps(value);
   return copy.ageDays(value);
 }
@@ -25,6 +26,7 @@ export function MechanismLabels({ labels }: { labels: MechanismLabel[] }) {
           </ResearchLink>
           {copy.separator}{observedValue(row)}
           {copy.separator}{copy.qualifyingOrganizations(display.number(row.scope_count))}
+          {patternThreshold(row.method) && <span>{copy.separator}{patternThreshold(row.method)}</span>}
           {row.evidence.map((source, index) => <SourceMarker key={index} citation={sourceCitation(source)} />)}
         </div>
       )) : copy.noDocumentedMechanism}
@@ -32,14 +34,14 @@ export function MechanismLabels({ labels }: { labels: MechanismLabel[] }) {
   );
 }
 
-export function MechanismGraphLabels({ methods }: { methods: MechanismId[] }) {
+export function MechanismGraphLabels({ labels }: { labels: Pick<MechanismLabel,"method"|"scope_count">[] }) {
   return (
     <g data-ui="MechanismGraphLabels" {...slot("graphMechanismLabels")}>
-      {methods.map((method, index) => (
+      {labels.map(({method,scope_count}, index) => (
         <ResearchLink key={method} control="open-graph-mechanism-explainer"
-          href={metricHref(method)} accessibleName={metricName(method)}>
+          href={metricHref(method)} accessibleName={patternThreshold(method) ? metricName(method) + copy.separator + copy.qualifyingOrganizations(display.number(scope_count)) : metricName(method)}>
           <text x={0} y={graphLayout.nodeHeight / 2 + (index + 1) * graphLayout.mechanismLineHeight} textAnchor="middle">
-            {copy.shortMechanism[method]}
+            {copy.shortMechanism[method]}{patternThreshold(method) && copy.separator + display.number(scope_count)}
           </text>
         </ResearchLink>
       ))}
