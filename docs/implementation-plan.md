@@ -292,6 +292,8 @@ The campaign-free paired production run matched the published and live homepage 
 
 One desktop-dark filing navigation reached the assertion deadline while the compiler and the full production suite ran together. The link received the click and the destination returned HTTP 200 headers. The response was still open when the assertion expired. The same desktop-dark case passed by itself and in the full browser run after the compiler finished. The standard hosted suite remains the merge gate.
 
+The [post-merge check](https://github.com/endsandmeans/platform/actions/runs/47708946363) reached the same assertion deadline. The destination committed and its HTTP 200 response finished 4.985 seconds after the request started. The check now waits for the selected URL before checking the panel wording and following the source citation. Navigation and the rendered content each retain the standard assertion deadline. The corrected case passed twice in each desktop and mobile theme.
+
 **Raised in advance.** The latest qualifying chain date determines the ranking window. An indexed candidate can be held, withdrawn, superseded or lack an earlier receipt. Continue past those candidates before selecting the date or a ranked payment. Keep the full registered pattern calculation when any organization can qualify.
 
 #### Sparse chains and qualifying pattern populations
