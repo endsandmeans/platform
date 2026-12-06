@@ -262,6 +262,8 @@ A race page groups reported independent expenditures by spender and candidate, u
 
 The funding tree follows documented transfers, shows receipt concentration and handles repeated nodes, cycles, undisclosed sources and small edges. Provide the equivalent accessible list. Compare focus using publisher-assigned codes and show the edition- and scope-specific base rate beside every different-focus marker. Pattern labels describe registered financial mechanics and link to versioned, cited explainers. Addendum 3 §§4–5 defines the accounting, wording and accessibility requirements.
 
+The methodology catalog keeps each explainer edition with its review date, text and cited sources. Readers can follow a reference beside each paragraph. An unavailable edition or an unresolved paragraph reference suppresses the article.
+
 ## Research view requirements
 
 The research view should prominently display:

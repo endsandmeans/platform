@@ -1,3 +1,4 @@
+import { MechanismExplainers } from "../../ui/patterns/MechanismExplainers";
 import { getFocusComparisons } from "../../lib/queries/getFocusComparisons";
 import { FocusComparison } from "../../ui/patterns/FocusComparison";
 import {mechanismMethods} from "../../lib/mechanismMethods";
@@ -62,6 +63,7 @@ async function Methodology({
       title={copy.methodologyTitle}
     >
       <ResearchSection id="calculation-method" title={copy.countingHeading}>
+        <MechanismExplainers topic={param(p,"explainer")} version={param(p,"explainer_version")} metric={metric} metricVersion={version} />
         {metric && (
           <>
             {definition ? (

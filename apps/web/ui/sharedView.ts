@@ -19,7 +19,7 @@ function viewScope(path: string, params: Params) {
   if (path === routes.atlas)
     return { name: "ranked-anchors", fields: queryFields, depth: String(networkDepth(params)) };
   if (path === routes.methodology)
-    return { name: params.metric ? "metric-records" : "coverage", fields: [...ledgerFields, ...filterFields, "after"], depth: "none" };
+    return { name: params.metric ? "metric-records" : "coverage", fields: [...ledgerFields, "explainer", "explainer_version", ...filterFields, "after"], depth: "none" };
   if (path === routes.search)
     return { name: "search", fields: ["q", ...filterFields, "after", "attribute", "org_class", "jurisdiction", "unit", "page"], depth: "none" };
   if (path.startsWith(routes.entity("")) || path.startsWith(routes.campaign("")))

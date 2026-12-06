@@ -162,7 +162,7 @@ Addenda 1 and 2 were present. The working tree was clean and incremental F2 was 
 | 4.2 Focus comparison | Verified on the synthetic reader | NTEE crosswalk v1, cited assignments and a dated, edition-wide transfer ledger under the current filters. Five documented transfers are required to show a rate. |
 | 4.3 Pattern labels | Verified on the synthetic reader | The two subjects spent 80% and their two nested committees spent 100% in qualifying receipt windows. Both controls received no labels. The public pattern method reported four organizations. |
 | 4.4 Funding tree | Verified on synthetic fixtures | Three-step traversal, both original-currency ledgers, focus against the origin, native keyboard navigation, withdrawal and pagination passed. All 101 payments above the 100-line limit remained reachable on six pages. |
-| 4.5 Mechanism explainers | Pending | Reviewed, sourced and versioned explanations for all six mechanisms. |
+| 4.5 Mechanism explainers | Verified locally | Ten versioned entries cover the six initial subjects and five pattern labels. Follow each reference from the methodology catalog. |
 | 4.6 Race pages | Pending | Synthetic contests, publisher-sourced support or oppose, scoped reconciliation and a route budget. |
 | 4.7 Public entry point | Pending | Race selection, cited chains, counts, explainers and direct access to the research view. |
 
@@ -206,7 +206,15 @@ The first browser check expected a shortened percentage. The reader rendered its
 
 The first hosted run returned HTTP 500 on page one of the 101-payment denominator ledger. The runner did not retain the database error code. On a local fixture with the preceding 65 payments and the 101 test payments, the original plan executed in 3,412 ms. The identical SQL took 193 ms with the population settings already used by the tree. Production HTTP page times for 50, 50 and one record fell from 2.154, 1.437 and 0.545 seconds to 0.645, 0.267 and 0.213 seconds. The five-second database deadline and all 101 links were preserved. A synthetic HTTP failure now reports available PostgreSQL error codes. [Initial hosted run](https://github.com/endsandmeans/platform/actions/runs/47596664625)
 
-**Raised in advance.** Verification of §§4.1–4.4 triggers a proposal for the optional selection-context panel. A selected filing could show its dated interval to an official event, participants shared on cited filings, a quoted objective, and which coverage fields are missing. Each statement would use a fixed template and link to its filing. Timing and matches would carry the existing interpretation limits. Implementation requires a separate scope decision. Section 4.5 remains the next sequential checkpoint.
+### 4.5 Mechanism explainer verification
+
+Open **Methods & coverage → Mechanisms in the filings**, select a subject and follow the reference beside a paragraph. A pattern badge opens its explanation and calculation on the same page. Chain summaries explain earmarking, while focus and spending markers link to the corresponding filing guidance. The publication check compared the article titles and text with 168 distinct official names and aliases in the retained local database.
+
+The native suite passed 77 database tests, 26 UI tests and 204 production browser cases. Both readers opened all ten edition-one articles and exercised the unavailable-edition path. The official reader also verified the precise reference destinations. Negative tests rejected missing and unregistered citations, including an inherited object key. The accessibility checks covered both viewport sizes and both themes. The staged artifact check passed.
+
+**Raised in advance.** Section 4.5 uses federal filing guidance to explain general uses. Qualified legal review of the public wording remains due at deployment. Before §4.6 imports any Schedule E lines or candidate records, extend the prepared FEC terms record and verify the permitted fields. Synthetic contest fixtures can exercise candidate identity, support or oppose, and reconciled totals.
+
+**Raised in advance.** Verification of §§4.1–4.4 triggers a proposal for the optional selection-context panel. A selected filing could show its dated interval to an official event, participants shared on cited filings, a quoted objective, and which coverage fields are missing. Each statement would use a fixed template and link to its filing. Timing and matches would carry the existing interpretation limits. Implementation requires a separate scope decision. The next sequential checkpoint is §4.6, synthetic race pages.
 
 ### Audit of existing surfaces
 

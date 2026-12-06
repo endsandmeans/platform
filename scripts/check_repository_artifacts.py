@@ -19,7 +19,7 @@ CONFIG = {
       ("documentation", "relationship", "state", "volume_controls")),
     *(f"apps/web/ui/{name}.json" for name in (
         "citation-owners", "claim-templates", "component-owners", "control-owners",
-        "metric-registry", "query-owners", "route-owners")),
+        "mechanism-explainers", "metric-registry", "query-owners", "route-owners")),
     *(f"ingestion/terms/{name}" for name in (
         "fec.json", "fec.txt", "fec-privacy.txt", "irs.json", "irs.txt", "synthetic.json", "synthetic.txt")),
 }

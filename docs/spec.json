@@ -214,6 +214,14 @@
         "s8",
         "s13"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Add cited, versioned explanations of filing mechanisms and pattern labels to the methodology catalog, chain summaries and funding trees. Each paragraph requires a registered reference.",
+      "nodes": [
+        "s7",
+        "s13"
+      ]
     }
   ],
   "nodes": [
@@ -494,6 +502,9 @@
         },
         {
           "text": "The funding tree follows documented transfers, shows receipt concentration and handles repeated nodes, cycles, undisclosed sources and small edges. Provide the equivalent accessible list. Compare focus using publisher-assigned codes and show the edition- and scope-specific base rate beside every different-focus marker. Pattern labels describe registered financial mechanics and link to versioned, cited explainers. Addendum 3 §§4–5 defines the accounting, wording and accessibility requirements."
+        },
+        {
+          "text": "The methodology catalog keeps each explainer edition with its review date, text and cited sources. Readers can follow a reference beside each paragraph. An unavailable edition or an unresolved paragraph reference suppresses the article."
         }
       ]
     },

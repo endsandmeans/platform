@@ -55,6 +55,15 @@ if (demo)
     "/methodology?metric=gross_known&campaign=" + id(5) + "&currency=USD",
   );
 
+if (!unavailable) test("open a cited explainer from the methods catalog", async ({page}) => {
+  await page.goto("/methodology");
+  await page.getByRole("link", {name:"Earmarked contributions and pooled funds",exact:true}).click();
+  const article=page.locator("#mechanism-explainers");
+  await expect(article.getByRole("heading")).toHaveText("Earmarked contributions and pooled funds");
+  await expect(article.locator('[data-control="open-explainer-reference"]').first()).toHaveAttribute("href",/fec.gov/);
+  expect((await new AxeBuilder({page}).include("#mechanism-explainers").analyze()).violations).toEqual([]);
+});
+
 if (demo) test("compare published focus codes and follow the scoped transfer count", async ({ page }) => {
   const scope = "/network?focus=" + id(2) + "&from=2025-04-01&to=2025-04-01&depth=2";
   await page.goto(scope);

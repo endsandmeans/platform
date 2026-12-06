@@ -13,6 +13,8 @@ make demo
 
 Setup installs the pinned database driver into `.local/python`. Make targets use that environment. For direct Python commands, activate it with `source .local/python/bin/activate`. See the [database tooling decision](docs/decisions/2026-12-04-database-tooling.md).
 
+Open **Methods & coverage → Mechanisms in the filings** to read the versioned explainers and follow their source references.
+
 The planned public walkthrough begins on a synthetic race page and follows a spender’s funding tree to its filings. Race pages are pending at [checkpoint 4.6](docs/implementation-plan.md#addendum-3-public-layer).
 
 Open the [synthetic funding tree](http://127.0.0.1:3000/funding-tree/00000000-0000-0000-0000-000000004651) to expand smaller transfers, follow cited payment purposes, and inspect the receipt and outgoing ledgers for each percentage.

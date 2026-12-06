@@ -41,6 +41,10 @@ def check_tree(base, db):
 
     funding = TreePage(base + '/funding-tree/' + uid(18001))
     assert 'Receipt from an undisclosed source' in funding.text
+    topics = {parse_qs(urlsplit(url).query)["explainer"][0] for url in funding.controls["open-editorial-explainer"]}
+    assert "nonprofit_disclosure" in topics
+    assert any(parse_qs(urlsplit(url).query).get("explainer")==["focus_codes"]
+               for url in page.controls["open-editorial-explainer"])
     assert '1 smaller transfer' in funding.text and 'Prepare the fictional index.' in funding.text
     ledger = next(h for h in funding.controls['inspect-calculation-records']
                   if (q := parse_qs(urlsplit(h).query)).get('metric') == ['funding_tree']

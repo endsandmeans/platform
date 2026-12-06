@@ -64,5 +64,7 @@
   "MechanismGraphLabels": "ui/patterns/MechanismLabels.tsx",
   "WatchSubscriptions": "ui/patterns/WatchSubscriptions.tsx",
   "FocusComparison": "ui/patterns/FocusComparison.tsx",
-  "FundingTree": "ui/patterns/FundingTree.tsx"
+  "FundingTree": "ui/patterns/FundingTree.tsx",
+  "MechanismExplainers": "ui/patterns/MechanismExplainers.tsx",
+  "ExplainerLink": "ui/patterns/MechanismExplainers.tsx"
 }

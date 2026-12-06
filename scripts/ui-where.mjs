@@ -91,6 +91,9 @@ for (const group of templates.statements[0].expression.properties) {
     });
   }
 }
+const explainers = ts.parseJsonText(g.mechanismExplainers, readFileSync(join(root,g.mechanismExplainers),"utf8"));
+for (const group of explainers.statements[0].expression.properties)
+  recordFields("explainer", explainers, group.name.text, group.initializer);
 const metrics = ts.parseJsonText(g.metricRegistry, readFileSync(join(root,g.metricRegistry),"utf8"));
 for (const item of metrics.statements[0].expression.properties) {
   entries.push({kind:"metric",name:item.name.text,file:g.metricRegistry,

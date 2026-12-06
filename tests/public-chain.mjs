@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { explainerArticle, explainerEdition, explainerTopics, hasExplainerSources } from "../apps/web/lib/mechanismExplainers.ts";
 import test from "node:test";
 import { publicChain, renderCitedTokens } from "../apps/web/lib/publicChain.ts";
 import { wordingViolations } from "../scripts/check-public-wording.mjs";
@@ -34,4 +35,18 @@ test("a literal number or a dynamic amount without a citation cannot render", ()
 test("registered wording check catches case, punctuation and phrase boundaries", () => {
   assert.deepEqual(wordingViolations(["It was BOUGHT.", "the front-group"]),["bought","front group"]);
   assert.deepEqual(wordingViolations("The secretary reported a payment."),[]);
+});
+
+test("every explainer requires resolved citations on every paragraph", () => {
+  for (const topic of explainerTopics) {
+    const article = explainerArticle(topic, "1");
+    assert.ok(article);
+    for (const citations of [[], ["unregistered-source"], ["toString"]]) {
+      const broken = structuredClone(article);
+      broken.paragraphs.at(-1).citations = citations;
+      assert.equal(hasExplainerSources(broken, explainerEdition("1")), false);
+    }
+    assert.equal(explainerArticle(topic, "2"), undefined);
+  }
+  assert.equal(explainerArticle("constructor", "1"), undefined);
 });

@@ -126,6 +126,7 @@ def check_pages(base, db):
                 link = next(href for href in page.controls["open-mechanism-explainer"] if parse_qs(urlsplit(href).query)["metric"] == ["pass_through_spending"])
                 assert parse_qs(urlsplit(link).query)["metric_version"] == ["1"]
                 method_page = Page(base + link,True)
+                assert method_page.controls["open-explainer-reference"]
                 assert "50%" in method_page.text, (link, method_page.url)
                 assert "Committees served overall: 204" in page.text and "Committees served overall: 2" in page.text
             feed = page.controls["subscribe-filing-scope"][0]

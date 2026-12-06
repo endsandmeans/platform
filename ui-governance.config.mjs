@@ -24,6 +24,7 @@ export const governance = {
     coverageMetricLabels: { field: "name", ids: ["entities", "records", "claims"] },
     calculationDescriptions: { field: "definition", ids: ["import", "entities", "records", "claims", "rank", "gross_known", "external_known", "internal_known", "outgoing_known", "unknown_amounts"] },
   },
+  mechanismExplainers: "ui/mechanism-explainers.json",
   claimTemplates: "ui/claim-templates.json",
   queryDirectory: "lib/queries/",
   theme: "ui/theme.scss",
