@@ -1,3 +1,5 @@
+import { getFocusComparisons } from "../../../lib/queries/getFocusComparisons";
+import { FocusComparison } from "../../../ui/patterns/FocusComparison";
 import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
 import { EntityPurposes } from "../../../ui/patterns/StatedObjectives";
 import { LastDocumented } from "../../../ui/patterns/LastDocumented";
@@ -30,6 +32,7 @@ async function Page({
   if (!uuid(id)) notFound();
   const [claim] = await getClaim(id);
   if (!claim) return <MissingResearchRecord kind="assertion" id={id} />;
+  const comparisons = await getFocusComparisons(claim.currency ? [id] : []);
   const { participants } = claim;
   const [citations, objectives] = await Promise.all([getClaimCitations(id), getStatedObjectives("entity", participants.map(e => e.id))]);
   return (
@@ -116,6 +119,11 @@ async function Page({
                 : []),
             ]}
           />
+        </ResearchSection>
+      )}
+      {comparisons.has(id) && (
+        <ResearchSection title={copy.focusComparison.heading}>
+          <FocusComparison result={comparisons.get(id)} />
         </ResearchSection>
       )}
       <ResearchSection title={copy.relatedCitationsHeading}>

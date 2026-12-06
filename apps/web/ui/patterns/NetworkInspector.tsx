@@ -1,4 +1,5 @@
 "use client";
+import { FocusComparison } from "./FocusComparison";
 import type {MechanismLabel} from "../../lib/queries/getMechanismLabels";
 import { OfficialName, useFiledName } from "../primitives/OfficialName";
 import { FilingParticipants } from "./FilingParticipants";
@@ -171,6 +172,7 @@ export function NetworkInspector({
         )}
         {claim && (
           <>
+            <FocusComparison result={edges.find(edge => edge.id === claim.id)?.focusComparison} params={params} />
             <EntityPurposes entities={claim.participants} records={objectives} />
             <BodyText><LastDocumented date={claim.documentation} citedSourceId={claim.source_id} assertionId={claim.id} /></BodyText>
             <RecordFields

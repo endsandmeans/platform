@@ -151,6 +151,12 @@
       "version": 1,
       "owner": "apps/web/lib/queries/getScopedWatchPage.ts",
       "rule": "Use admitted receipt and spending lines in the selected period, category and geographic role. Sum exact decimals per currency. Require all amounts for a sum and nonnegative amounts from identified payers for a donor share. Return to the full organization comparison when a peer, participant, committee method or ineligible filing could affect the result."
+    },
+    {
+      "id": "published-focus-comparison",
+      "version": 1,
+      "owner": "apps/web/lib/queries/getFocusComparisons.ts",
+      "rule": "Map current reviewed publisher codes through governance/ntee-focus-v1.json. Count transfers once in the scoped reader population, including pairs with missing codes."
     }
   ],
   "reviewed_runtime_packages": [

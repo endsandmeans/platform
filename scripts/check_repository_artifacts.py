@@ -12,7 +12,7 @@ DATA_LIMIT = 64 * 1024
 CONFIG = {
     "package.json", "apps/web/tsconfig.json", "compose.yaml", ".github/dependabot.yml",
     "requirements.txt", "requirements-checks.txt",
-    "governance/watch-index-v1.json",
+    "governance/watch-index-v1.json", "governance/ntee-focus-v1.json",
     "governance/explorer-wording.json", "governance/api-v1.json", "governance/computation.json", "governance/public-wording.json", "governance/dependency-licenses.json",
     "ingestion/fec_transfers_manifest.json", "ingestion/manifests.json",
     *(f"scripts/publication_projection/{name}.sql" for name in

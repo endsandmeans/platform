@@ -159,7 +159,7 @@ Addenda 1 and 2 were present. The working tree was clean and incremental F2 was 
 | Checkpoint | State | Acceptance |
 | --- | --- | --- |
 | 4.1 Plain-language summaries | Verified on the synthetic reader | Two connected transfers render in payment order with cited names, periods, exact amounts and a method per sentence. |
-| 4.2 Focus comparison | Pending | Versioned publisher-code crosswalk and scoped base rate with a minimum-count rule. |
+| 4.2 Focus comparison | Verified on the synthetic reader | NTEE crosswalk v1, cited assignments and a dated, edition-wide transfer ledger under the current filters. Five documented transfers are required to show a rate. |
 | 4.3 Pattern labels | Pending | Registered thresholds, edition counts and boundary tests. |
 | 4.4 Funding tree | Pending | Ledger reconciliation, repeats and cycles, equivalent accessible list and receipts-only treatment of pooled funds. |
 | 4.5 Mechanism explainers | Pending | Reviewed, sourced and versioned explanations for all six mechanisms. |
@@ -175,6 +175,14 @@ The template group `public_chain_v1` and migration 062 give chain summaries thei
 The desktop and mobile trace tests opened the two-transfer path and verified eight cited values and both method links. The retained demo was also checked over HTTP by following each link to its source locator, attribute anchor or method definition. The retained official HTTP research path passed. An intermediate check exercised a six-link build against the later eight-link period assertion. Rebuilding from the final source produced eight links on both viewports.
 
 The native gate (`source .local/native-review/environment.sh && make DB=native test`) exited 0 with 22 UI tests, 56 database tests, the production build, 76 headless cases and six HTTP workflows. The additional registry persistence test passed separately with `.local/python/bin/python -m unittest tests.test_data.DataLayer.test_public_chain_registry_preserves_its_own_version`. The first public slice is ready for reader feedback before extending the feature set.
+
+### Checkpoint 4.2 verification
+
+The synthetic reader compares reviewed NTEE assignments in transfer tables, traced steps, evidence and the calculation ledger. In the baseline fixture one of ten documented transfers linked different groups. For April 1, 2025 the rate was one of five (20.0%). Restricting that day to funding left four transfers and displayed the minimum-count notice. The five ledger links resolved to the five expected assertions, including a transfer with an unknown amount. Withdrawing one same-group transfer changed the unfiltered rate to one of nine (11.1%). The old edition link stopped showing the comparison. Withdrawing the code register removed both codes and yielded “no stated focus”.
+
+Across desktop and mobile, in both themes, the focus test opened the payer’s code at its source-field anchor and the five contributing records from the rate. Shared links and synthetic export metadata identify the same crosswalk and population. An unsupported crosswalk version displayed the unavailable-view page. The local checks passed 75 Python tests, 25 UI tests and 188 production browser cases (36 official, 148 synthetic and four unavailable-reader).
+
+The provisional minimum is five transfers. Review it with the crosswalk before public deployment. The next synthetic checkpoint is 4.3, pattern labels. Incremental F2 is still required before larger real imports.
 
 ### Audit of existing surfaces
 

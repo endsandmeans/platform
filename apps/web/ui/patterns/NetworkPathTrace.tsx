@@ -1,6 +1,7 @@
 import { OfficialName } from "../primitives/OfficialName";
 import { StatedPurpose } from "./StatedObjectives";
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
+import { FocusComparison } from "./FocusComparison";
 import { PublicChainSummary } from "./PublicChainSummary";
 import { demo } from "../../lib/dataset";
 import { LastDocumented } from "./LastDocumented";
@@ -159,6 +160,7 @@ export function NetworkPathTrace({
                           markerOnly
                         />
                       </span>
+                      <FocusComparison result={e.focusComparison} params={params} />
                       {e.challenged && (
                         <span {...slot("pathEdgeMeta")}>
                           {copy.publishedChallenge}

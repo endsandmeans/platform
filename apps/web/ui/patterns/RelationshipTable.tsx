@@ -1,3 +1,4 @@
+import { FocusComparison } from "./FocusComparison";
 import { StatedPurpose } from "./StatedObjectives";
 import type { StatedObjective } from "../../lib/queries/getStatedObjectives";
 import { LastDocumented } from "./LastDocumented";
@@ -63,6 +64,7 @@ export function RelationshipTable({ edges, params = {}, objectives = [] }: { obj
             </td>
             <td>
               {e.predicate.replaceAll("_", " ")}
+              <FocusComparison result={e.focusComparison} params={params} />
               {e.diagram && <small {...slot("relationshipAmount")}>{[e.diagram.category_label ?? e.diagram.category,e.diagram.quoted_purpose,e.diagram.indicator].filter(Boolean).join(copy.separator)}</small>}
               {e.currency && (
                 <small {...slot("relationshipAmount")}>

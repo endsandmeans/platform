@@ -1,3 +1,4 @@
+import { focusMethod, focusMethodAvailable } from "../../../../lib/focusMethod";
 import {mechanismMethods} from "../../../../lib/mechanismMethods";
 import {
   metricHref,
@@ -72,7 +73,7 @@ export async function GET(request: Request) {
       { error: copy.recordUnavailableHeading },
       { status: 404, headers },
     );
-  if (result.status === "edition_changed" ||
+  if (result.status === "edition_changed" || !focusMethodAvailable(params) ||
       (params.data_version !== undefined && params.data_version !== version))
     return Response.json({ error: copy.editionUnavailableHeading }, { status: 409, headers });
   const { records } = result;
@@ -102,6 +103,12 @@ export async function GET(request: Request) {
         href: editionLink(routes.methodology, edition),
         scope: copy.networkExplorerLimits,
         path_selection: copy.networkPathMethod,
+        stated_focus_rate: {
+          crosswalk_version: focusMethod.crosswalkVersion,
+          scope: focusMethod.scope,
+          minimum_count: focusMethod.minimumCount,
+          method: editionLink(metricHref("stated_focus_rate", metricVersion("stated_focus_rate"), new URLSearchParams(filters)), edition),
+        },
         mechanism_labels: mechanismMethods.map(metric=>({metric,version:metricVersion(metric),href:editionLink(metricHref(metric),edition)})),
         organization_attributes: {
           version: metricVersion("organization_attributes"),

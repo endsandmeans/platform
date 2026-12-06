@@ -51,5 +51,6 @@
   "getWatchEdition": "lib/queries/getWatchEdition.ts",
   "getWatchRecords": "lib/queries/getWatchRecords.ts",
   "getScopedWatchPage": "lib/queries/getScopedWatchPage.ts",
-  "getWatchSubscriptions": "lib/queries/getWatchSubscriptions.ts"
+  "getWatchSubscriptions": "lib/queries/getWatchSubscriptions.ts",
+  "getFocusComparisons": "lib/queries/getFocusComparisons.ts"
 }

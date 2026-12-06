@@ -1,3 +1,4 @@
+import { focusMethod } from "../lib/focusMethod";
 import {mechanismVersionTag} from "../lib/mechanismMethods";
 import { date, type Params } from "../lib/research";
 import { metricVersion } from "../lib/metrics";
@@ -52,6 +53,8 @@ export function sharedViewHref(path: string, params: Params, edition: Edition) {
     query.set("receipt_trace_version", metricVersion("committee_receipt_trace"));
     query.set("attribute_scope", "edition-type-jurisdiction-period-filter-unit");
   }
+  query.set("focus_crosswalk_version",focusMethod.crosswalkVersion);
+  query.set("focus_rate_scope",focusMethod.scope);
   query.set("label_versions",mechanismVersionTag());
   query.set("data_version", edition.version);
   query.set("as_of", edition.day);

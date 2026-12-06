@@ -1,3 +1,4 @@
+import { demo } from "../dataset";
 import { rows } from "./client";
 import { recordEntities, filtered } from "./fragments";
 import { filterArgs, type Params, uuid } from "../research";
@@ -44,6 +45,11 @@ export async function getCalculationRecords(
     args: unknown[] = [];
   if (Object.hasOwn(coverage, metric)) {
     sql = `SELECT v.*,NULL::text amount,NULL::text currency FROM (${coverage[metric as keyof typeof coverage]}) v`;
+  } else if (demo && metric === "stated_focus_rate") {
+    sql = `SELECT r.id,r.statement title,r.statement_parts AS title_parts,'evidence' destination,
+      r.source_id,r.id assertion_id,r.classification,'transfer' basis,b.amount::text,b.currency
+      FROM api.scoped_org_transfers($1,$2,$3,$4,$5) b JOIN api.relationship r ON r.id=b.assertion_id`;
+    args = filterArgs(params);
   } else if (
     metric === "import" &&
     typeof params.archive === "string" &&

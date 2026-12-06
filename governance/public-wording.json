@@ -25,7 +25,8 @@
       "post_election_disclosure",
       "single_source_committee",
       "multi_step_chain",
-      "watch_publication"
+      "watch_publication",
+      "stated_focus_rate"
     ],
     "governance/explorer-wording.json": [
       "explorerQuestionHeading",
@@ -110,7 +111,11 @@
       "organizationsInScope",
       "stepUnit",
       "shortMechanism",
-      "watch"
+      "watch",
+      "focusComparison"
+    ],
+    "governance/ntee-focus-v1.json": [
+      "majorGroups"
     ]
   }
 }

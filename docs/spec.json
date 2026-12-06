@@ -170,6 +170,15 @@
         "s13",
         "s34"
       ]
+    },
+    {
+      "date": "2026-12-05",
+      "summary": "Implement synthetic published-focus comparison v1 with cited NTEE assignments, three neutral outcomes and an edition-wide filtered transfer count. Show a rate from five documented transfers and link to its complete scoped ledger.",
+      "nodes": [
+        "s8",
+        "s13",
+        "s34"
+      ]
     }
   ],
   "nodes": [

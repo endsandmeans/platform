@@ -54,6 +54,26 @@ if (demo)
     "/methodology?metric=gross_known&campaign=" + id(5) + "&currency=USD",
   );
 
+if (demo) test("compare published focus codes and follow the scoped transfer count", async ({ page }) => {
+  const scope = "/network?focus=" + id(2) + "&from=2025-04-01&to=2025-04-01&depth=2";
+  await page.goto(scope);
+  const table = page.locator('[data-ui="RelationshipTable"]');
+  const marker = n => table.locator("tr").filter({ has: page.locator('a[href^="/evidence/' + id(n) + '?"]') })
+    .locator('[data-ui="FocusComparison"]');
+  await expect(marker(202)).toHaveAttribute("data-crosswalk-version","1");
+  await expect(marker(202)).toContainText("1 of 5 documented transfers");
+  await expect(marker(203)).toContainText("same stated focus");
+  await expect(marker(205)).toContainText("no stated focus");
+  const codeSource = await marker(202).locator('[data-control="inspect-value-source"]').first().getAttribute("href");
+  await marker(202).locator('[data-control="inspect-calculation-records"]').click();
+  await expect(page.locator('[data-control="open-calculation-record"]')).toHaveCount(5);
+  await expect(page).toHaveURL(/from=2025-04-01/);
+  await page.goto(codeSource);
+  await expect(page.locator(new URL(page.url()).hash)).toContainText("B29");
+  await page.goto(scope + "&category=funds");
+  await expect(marker(202)).toContainText("not enough records to compare");
+});
+
 if (demo) test("source and calculation citations carry the footer release across navigation", async ({ page }) => {
   await page.goto("/");
   const footer = page.locator("footer [data-version]").last();
@@ -498,6 +518,10 @@ if (!unavailable)
     const data = await response.json();
     expect(data.dataset).toBe(demo ? "synthetic" : "public_record");
     expect(data.schema_version).toBe(1);
+    const shared = new URL(data.view.href,"http://example.invalid");
+    expect(data.methodology.stated_focus_rate.crosswalk_version).toBe("1");
+    expect(shared.searchParams.get("focus_crosswalk_version")).toBe(data.methodology.stated_focus_rate.crosswalk_version);
+    expect(shared.searchParams.get("focus_rate_scope")).toBe(data.methodology.stated_focus_rate.scope);
     expect(data.methodology.mechanism_labels.map(label=>label.metric+"."+label.version).join(",")).toBe(new URL(data.view.href,"http://example.invalid").searchParams.get("label_versions"));
     expect(data.methodology.transfer_diagram.version).toBe("1");
     expect(new URL(data.view.href,"http://example.invalid").searchParams.get("attribute_scope")).toBe(data.methodology.organization_attributes.distribution_scope);

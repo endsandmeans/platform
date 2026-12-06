@@ -1,0 +1,31 @@
+{
+  "version": "1",
+  "source": "https://www.irs.gov/pub/irs-soi/eo-info.pdf",
+  "majorGroups": {
+    "A": "Arts, culture and humanities",
+    "B": "Education",
+    "C": "Environment",
+    "D": "Animal-related",
+    "E": "Health care",
+    "F": "Mental health and crisis intervention",
+    "G": "Diseases, disorders and medical disciplines",
+    "H": "Medical research",
+    "I": "Crime and legal-related",
+    "J": "Employment",
+    "K": "Food, agriculture and nutrition",
+    "L": "Housing and shelter",
+    "M": "Public safety, disaster preparedness and relief",
+    "N": "Recreation and sports",
+    "O": "Youth development",
+    "P": "Human services",
+    "Q": "International and foreign affairs",
+    "R": "Civil rights, social action and advocacy",
+    "S": "Community improvement and capacity building",
+    "T": "Philanthropy, voluntarism and grantmaking foundations",
+    "U": "Science and technology",
+    "V": "Social science",
+    "W": "Public and societal benefit",
+    "X": "Religion-related",
+    "Y": "Mutual and membership benefit"
+  }
+}
