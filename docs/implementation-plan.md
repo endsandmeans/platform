@@ -214,6 +214,12 @@ The first hosted run returned HTTP 500 on page one of the 101-payment denominato
 
 The benchmark now opens the tree for volume organization 42 and verifies the first page against the fixture. The 1,010-transfer control met the three-second budget and followed its filing citation. On the published million-transfer fixture the tree returned HTTP 500 on all four requests. The tree-level query exceeded the five-second database deadline. The independent filing request timed out reading disclosure clocks. Scale acceptance remains open for both paths. [Measurements and bounded-query trials](operations/volume-test.md#synthetic-funding-tree)
 
+The repair checkpoints are to verify the tree and filing-clock rows against the authoritative reader on a small fixture, measure the production tree and its linked filing on the million-transfer edition, then test withdrawal and restricted coverage. Reuse the existing edition validity check and preserve live reads wherever the compiled evidence is incomplete.
+
+The paired synthetic fixture reproduced the same visible transfers, percentages, filing dates and links before and after invalidating an otherwise identical edition. The first million-row compilation exceeded an eight-minute diagnostic deadline. Its plan joined on dataset and applied the assertion ID afterward. Planning that cursor with hash joins returned the first row in 45.747 seconds. The independent filter-options and citation queries also reached their five-second deadlines. The remaining checkpoints exercise those controls through production HTTP and repeat the linked-filing check after a withdrawal and republication.
+
+The source reader also evaluated the same private-document exclusions for each of 120,000 source records. Computing the excluded keys once applied the existing export rule to that population in 0.596 seconds. The regression fixture compares each visible source with the original rule, including an institutional-capacity filing and reviewed shared synthetic documents.
+
 ### 4.5 Mechanism explainer verification
 
 Open **Methods & coverage → Mechanisms in the filings**, select a subject and follow the reference beside a paragraph. A pattern badge opens its explanation and calculation on the same page. Chain summaries explain earmarking, while focus and spending markers link to the corresponding filing guidance. The publication check compared the article titles and text with 168 distinct official names and aliases in the retained local database.

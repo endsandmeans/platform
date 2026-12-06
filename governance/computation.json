@@ -179,8 +179,8 @@
     {
       "id": "funding-tree-pagination",
       "version": 1,
-      "owner": "migrations/076_funding_tree_pagination.sql",
-      "rule": "Page eligible lines by immutable assertion identifier before loading their filing details. Compute receipt and spending denominators across the full selected scope on every page."
+      "owner": "migrations/080_funding_tree_edition_rows.sql",
+      "rule": "Page eligible lines by immutable assertion identifier. The published edition and live reader use the same filing details and complete currency denominators, including receipts outside the displayed page."
     },
     {
       "id": "contest-spending",

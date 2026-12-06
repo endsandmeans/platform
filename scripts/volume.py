@@ -263,15 +263,62 @@ def check_funding_tree_page(page, expected):
     return citations[(claim, "/source/" + source)], locator
 
 
-def funding_tree_filings(db):
+def funding_tree_filings(db, *, excluded=None):
     policy = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
     limit = policy["funding_tree_page"]["1"]["parameters"]["pageSize"]
     with writer(db) as connection:
         return connection.execute("""
             SELECT a.id::text,a.source_id::text,a.locator FROM core.assertion a
             JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
-            WHERE a.dataset='synthetic' AND a.subject=%s
-            ORDER BY a.id LIMIT %s""", (FOCUS, limit)).fetchall()
+            WHERE a.dataset='synthetic' AND a.subject=%s AND a.id IS DISTINCT FROM %s::uuid
+            ORDER BY a.id LIMIT %s""", (FOCUS, excluded, limit)).fetchall()
+
+
+def verify_funding_tree_withdrawal(base, db):
+    from scripts.build_watch import build
+    from tests.test_suppression import decision
+
+    path = "/funding-tree/" + FOCUS
+    page = Page(base + path, True)
+    expected = funding_tree_filings(db)
+    check_funding_tree_page(page, expected)
+    withdrawn = expected[0][0]
+    psql(decision("assertion", withdrawn), db)
+    try:
+        stale = Page(page.url, True)
+        assert "FundingTree" not in stale.components and withdrawn not in str(stale.controls)
+        expected = funding_tree_filings(db, excluded=withdrawn)
+        claim, source, locator = expected[0]
+        live = {}
+        for name, url in (("tree", path), ("filing", "/source/" + source + "?assertion=" + claim)):
+            started = time.monotonic()
+            try:
+                response = Page(base + url, True)
+                if name == "tree":
+                    check_funding_tree_page(response, expected)
+                else:
+                    assert locator in response.parts
+                result = "verified"
+            except HTTPError as error:
+                result = f"HTTP {error.code}"
+            except TimeoutError:
+                result = "request timed out"
+            live[name] = {"result": result, "seconds": round(time.monotonic() - started, 3)}
+        print("Funding tree and filing before republication", live, flush=True)
+        started = time.monotonic()
+        edition, generated = build(db)
+        assert generated
+        build_seconds = round(time.monotonic() - started, 3)
+        started = time.monotonic()
+        current = Page(base + path, True)
+        elapsed = round(time.monotonic() - started, 3)
+        assert current.data_versions != page.data_versions and edition in current.data_versions
+        citation, locator = check_funding_tree_page(current, expected)
+        assert withdrawn not in str(current.controls) and locator in Page(base + citation, True).parts
+        return {"before_republication": live, "replacement_page_seconds": elapsed, "rebuild_seconds": build_seconds,
+                "expected_links": len(expected), "stale_edition_refused": True, "filing_locator_verified": True}
+    finally:
+        psql(decision("assertion", withdrawn, "release"), db)
 
 
 def timed_case(base, title, path, budget, target, tree_filings=None):
@@ -315,10 +362,10 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
     db = owned_database()
     from scripts.build_watch import build, directory
     compiler = None
-    if contests_only or homepage_only or funding_tree_only:
+    if contests_only or homepage_only:
         verify_volume_counts(db)
         build(db)
-    if feeds_only:
+    if feeds_only or funding_tree_only:
         verify_volume_counts(db)
         start = time.monotonic()
         edition, generated = build(db)
@@ -375,6 +422,10 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
                 report_path.write_text(json.dumps(report, indent=2))
             if homepage_only:
                 verify_homepage_withdrawal(base,db)
+            if funding_tree_only and report["routes"]["funding-tree"]["pass"]:
+                report["withdrawal"] = verify_funding_tree_withdrawal(base, db)
+                report_path.write_text(json.dumps(report, indent=2))
+                print("Funding tree after withdrawal", report["withdrawal"], flush=True)
             if contests_only:
                 verify_contest_invalidation(base,db)
             if verify_reader is not None:
