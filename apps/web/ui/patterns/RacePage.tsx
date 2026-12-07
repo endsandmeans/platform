@@ -90,14 +90,14 @@ export function RacePage({data,after}: {data:ContestData;after:boolean}) {
     <ResearchSection title={words.spenders}>
       {totals.filter(t=>t.dimension==="spender" && t.spender).map(t=>{
         const id=t.spender!;
-        const incoming=steps.filter(step=>step.root===id);
+        const incoming=steps?.filter(step=>step.root===id) ?? [];
         return <div key={id}>
           <BodyText><CitedValue value={t.spender_name} citation={sourceCitation({source_id:t.name_source_id,attribute_id:t.name_attribute_id})} />
             {copy.separator}{amount(t)}</BodyText>
-          {data.contextUnavailable && <SupportingText>{copy.receiptTraceHeading}{copy.separator}{copy.mechanismHeading}{copy.separator}{copy.calculationUnavailable}</SupportingText>}
-          <CommitteeReceiptTrace steps={incoming}/>
-          {!data.contextUnavailable && !incoming.length && <SupportingText>{words.traceMissing}</SupportingText>}
-          {!data.contextUnavailable && <MechanismLabels labels={labels.filter(label=>label.entity_id===id)}/>}
+          {steps === null ? <SupportingText>{copy.receiptTraceHeading}{copy.separator}{copy.calculationUnavailable}</SupportingText>
+            : incoming.length ? <CommitteeReceiptTrace steps={incoming}/> : <SupportingText>{words.traceMissing}</SupportingText>}
+          {labels === null ? <SupportingText>{copy.mechanismHeading}{copy.separator}{copy.calculationUnavailable}</SupportingText>
+            : <MechanismLabels labels={labels.filter(label=>label.entity_id===id)}/>}
           <ResearchLink control="open-contest-funding-tree" href={routes.fundingTree(id)}>{words.tree}</ResearchLink>
         </div>;
       })}

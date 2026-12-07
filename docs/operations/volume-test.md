@@ -127,6 +127,28 @@ The scoped prototype returned the original three-step receipt trace in 2.432–2
 
 The same-snapshot comparison showed that one evidence read and three method counts could produce the expected released labels and populations. Their database statements took 12.244 seconds before the receipt trace and other race queries. The next checkpoint separates the availability of the total and receipt trace from the label calculation, then retests cold label counts through withdrawal and release.
 
+The independent reader recovered from injected cancellations of the receipt and label queries separately over production HTTP. The retained section used the same edition as the filed amounts and sources. The scoped receipt traversal permits ordinary spenders at race roots. The eligibility check only opens the outgoing funding projection for claims in filings that can supply a publisher code. A database control kept an ordinary spender eligible through release of its coded claim.
+
+| Cold live state | Race page | Evidence and labels |
+| --- | ---: | --- |
+| Original | 10.173 s | Both spending lines, USD 121.25, original receipt locators and counts `10001`, `1`, `1` |
+| Funding assertion withdrawn | 7.448 s | Both spending lines, USD 121.25, original receipt locators and committee count `10001` |
+| Released, two repeats | 16.131 and 14.561 s | Both spending lines, USD 121.25 and original receipt locators. Labels unavailable at the five-second statement limit |
+
+The label statement ran once per cold race request. The earlier repeated calculation pushed HTTP requests past their timeout and could discard the trace. The independent reader preserves the trace when the label deadline is reached. A hash-plan trial on the disposable fixture still reached the label deadline in two of three states. Live label timing remains open.
+
+#### Published committee-spender race
+
+The compiler originally calculated the race spender labels with a second full source query after assembling the edition's organization labels. The repeated query was cancelled after 340 seconds. The original build produced no edition. The compiler now reads the reconciled organization labels from the complete index. An edition with incomplete label coverage still queries the source. The race compiler checks the distribution rights for each filing and assertion that supports the totals, receipt steps and labels.
+
+The released mixed million-transfer fixture published in 1125.825 seconds. Its first cold race request took 1.432 seconds. The response showed both spending lines, USD 121.25, three cited receipt steps and the exact populations of 10,001 single-source committees, one multi-step chain organization and one pass-through spending organization. Each receipt assertion linked to its original filing locator. Both contest citations opened their original filing fields and amounts. A separate cold budget run warmed up in 1.200 seconds, then took 0.068, 0.057 and 0.054 seconds against the three-second budget. The compiler emitted Node's experimental SQLite warning. The small production HTTP fixture exercised both coverage paths and matched the compiled and live race text and controls.
+
+#### Isolated live release recheck
+
+With the compiled receipt temporarily set aside on the disposable database, three fresh production processes served the released race in 12.336, 12.019 and 13.411 seconds with no rebuild running. All returned USD 121.25, both spending lines, the three expected counts and the original receipt locators. The combined label statements took 4.558, 4.149 and 4.631 seconds. The earlier two release cancellations remain unexplained.
+
+A diagnostic plan for the extracted label SQL sorted 999,997 candidate receipts and spilled 67,512 KiB to disk with its normal 32 MiB working-memory limit. Direct statements on a warmed database returned all five exact counts at 2.429–2.489 seconds with the normal limit and 2.350–2.717 seconds across 64 and 96 MiB trials. Each trial rolled back its setting. Keep the current limit and reproduce the deadline misses with controlled reader or rebuild load before changing the calculation.
+
 ## Synthetic public homepage
 
 With the disposable million-transfer database prepared, run `.local/python/bin/python -m scripts.volume homepage`. The test warms the production homepage, makes three timed requests under its existing three-second budget, checks the payment evidence links and all five pattern links, then withdraws and releases a displayed synthetic assertion. It checks the old shared URL and compares the current ranking with the input transfers before, during and after the replacement build. It opens the cited filings and a zero-count pattern ledger in each phase. The research register retains its own three-second case at `/?view=research`.

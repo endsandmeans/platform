@@ -16,5 +16,5 @@ export type ContestChoice = Pick<ContestFiling,"contest_id"|"source_id"|"state"|
 
 export type ContestData = {
   roster: ContestFiling[]; filings: ContestFiling[]; totals: Spending[]; lines: ContestLine[];
-  contextUnavailable?:boolean; next: string | null; steps: ReceiptStep[]; labels: MechanismLabel[];
+  next: string | null; steps: ReceiptStep[] | null; labels: MechanismLabel[] | null;
 };

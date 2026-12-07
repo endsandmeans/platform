@@ -103,6 +103,8 @@ The [mixed-method fixture](docs/operations/volume-test.md#live-mixed-pattern-cou
 
 Run `.local/python/bin/python -m scripts.volume_homepage_overlap` on the prepared mixed-method fixture and a production build to verify cold homepage and formation ledger reads at the same time during publication. See the [overlap check](docs/operations/volume-test.md#cold-homepage-and-formation-ledger-during-publication).
 
+The [committee-spender race check](docs/operations/volume-test.md#committee-spender-race-check) covers independent receipt and label deadlines, exact spending totals and cited receipts on a mixed million-transfer fixture. The [released publication](docs/operations/volume-test.md#published-committee-spender-race) restored the exact label counts and passed the three-second race budget. The [isolated live recheck](docs/operations/volume-test.md#isolated-live-release-recheck) restored all three counts in three cold requests.
+
 The [shared registration check](docs/operations/volume-test.md#shared-pattern-registration-scope) repeats those controls when the pattern reader reuses its admitted organizations.
 
 The [mixed edition compiler](docs/operations/volume-test.md#compiler-pattern-evidence-batches) reads the qualifying population once and verifies each evidence batch before publishing it.

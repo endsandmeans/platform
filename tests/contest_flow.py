@@ -1,6 +1,7 @@
 """Verify the synthetic register, exact positions, control and withdrawal path."""
 import json
 import sqlite3
+from unittest.mock import patch
 from scripts.build_watch import build, directory
 from scripts.db import psql, writer
 from tests.http_flow import Page
@@ -11,6 +12,7 @@ from tests.test_suppression import decision
 def check_contest(base, db):
     contest = uid(18301)
     url = base + "/races?contest=" + contest
+    psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false",db)
     build(db)
     folder=directory(db)
     receipt=json.loads((folder/"current.json").read_text())
@@ -45,6 +47,27 @@ def check_contest(base, db):
         c.execute("SET LOCAL ROLE em_reader")
         assert not c.execute("SELECT 1 FROM api.contest_filing LIMIT 1").fetchall()
         assert not c.execute("SELECT * FROM api.contest_live_receipt_trace(%s)", (spenders,)).fetchall()
+    # Inject the reader's cancellation into one live query at a time.
+    for procedure, heading, trace_available in (
+        ("api.contest_live_receipt_trace(uuid[])", "Sources of committee receipts", False),
+        ("api.public_mixed_pattern_summary(uuid[],text,text,integer,numeric,integer,integer,numeric,numeric,integer,boolean)",
+         "Documented mechanisms", True),
+    ):
+        with writer(db) as c:
+            original, = c.execute("SELECT pg_get_functiondef(%s::regprocedure)", (procedure,)).fetchone()
+        header, delimiter, _ = original.partition("AS $function$")
+        assert delimiter
+        psql(header.replace("LANGUAGE sql", "LANGUAGE plpgsql") + delimiter +
+             "\nBEGIN RAISE SQLSTATE '57014'; END;\n$function$;", db)
+        try:
+            partial = Page(url, True)
+            assert partial.data_versions == live.data_versions
+            assert "66.55 USD" in partial.text and "EX-01" in partial.text and filing_link in partial.links
+            assert heading + " · Calculation unavailable" in partial.text
+            assert ("CommitteeReceiptTrace" in partial.components) == trace_available
+            assert bool(partial.controls.get("open-mechanism-explainer")) != trace_available
+        finally:
+            psql(original, db)
     # A matching display name in a different contest cannot supply a candidate
     # key. An unrecognized position never turns into support or opposition.
     with writer(db) as c:
@@ -77,3 +100,24 @@ def check_contest(base, db):
         assert "Matches the publisher control" not in changed.text
     finally:
         psql(decision("source",uid(19004),"release"),db)
+
+    # The fictional appointment is the demo's sole locally visible filing
+    # without distribution rights. Withdraw it to exercise a complete edition.
+    appointment = uid(0x72)
+    psql(decision("source", appointment), db)
+    try:
+        with patch("scripts.contest_index.mechanism_rows",
+                   side_effect=AssertionError("Complete edition must reuse indexed race labels")):
+            build(db)
+        receipt = json.loads((folder / "current.json").read_text())
+        index = folder / "-".join(receipt[key] for key in ("instance", "edition", "revision")) / "records.sqlite"
+        with sqlite3.connect(index) as compiled:
+            assert compiled.execute("SELECT 1 FROM public_entry").fetchone() == (1,)
+            contents, = compiled.execute("SELECT page FROM contest_page WHERE id=?", (contest,)).fetchone()
+            assert json.loads(contents)["labels"]
+        indexed = Page(url, True)
+        psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false", db)
+        current = Page(url, True)
+        assert current.text == indexed.text and current.controls == indexed.controls
+    finally:
+        psql(decision("source", appointment, "release"), db)

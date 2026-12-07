@@ -169,6 +169,21 @@ class Mechanisms(unittest.TestCase):
                 connection.execute("RESET ROLE")
             connection.rollback()
 
+    def test_race_eligibility_reads_coded_evidence_for_an_ordinary_spender(self):
+        with writer(self.db) as connection:
+            assertion = write_filing(connection, 759, 1, Line(1, 2, 'USD', 100, 'accepted'),
+                                     filed_fields={'indicator': 'support'})
+            for action, expected in ((None, True), ('suppress', False), ('release', True)):
+                if action:
+                    connection.execute(decision('assertion', assertion, action))
+                connection.execute('SET LOCAL ROLE em_demo_reader')
+                self.assertEqual(connection.execute('SELECT org_class FROM api.organization_class WHERE id=%s',
+                                                    (uid(1),)).fetchone(), ('organization',))
+                self.assertEqual(connection.execute('SELECT api.contest_mechanisms_possible(%s::uuid[])',
+                                                    ([uid(1)],)).fetchone(), (expected,))
+                connection.execute('RESET ROLE')
+            connection.rollback()
+
     def test_single_source_certification_requires_admitted_positive_receipts(self):
         db = 'em_test_' + uuid4().hex
         psql('CREATE DATABASE ' + db, 'postgres')

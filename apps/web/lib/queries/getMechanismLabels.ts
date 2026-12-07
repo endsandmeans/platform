@@ -28,24 +28,43 @@ type DatabaseLabel = Omit<MechanismLabel, "evidence"> & {
 let unfiltered: { edition: string; labels: Promise<MechanismLabel[]> } | undefined;
 
 const fundedLabels = editionValue<MechanismLabel[]>();
+const patternBatchSize = 25;
+
+async function readPatternEvidence(
+  targets: string[], counts: Awaited<ReturnType<typeof getPublicMixedPatterns>>["counts"],
+  firstBatch?: MechanismLabel[],
+): Promise<MechanismLabel[]> {
+  const labels = firstBatch ?? [];
+  for (let start = firstBatch ? patternBatchSize : 0; start < targets.length; start += patternBatchSize) {
+    const {ledger} = await getPublicMixedPatterns({targets:targets.slice(start,start + patternBatchSize),populationCounts:counts});
+    labels.push(...ledger);
+  }
+  collectPageEntityIds(labels);
+  return labels;
+}
 
 export async function getMechanismLabels(
-  ids: string[] | null, params: Params, edition: string, syntheticProfile = false,
+  ids: string[] | null, params: Params, edition: string, syntheticScope?: "profile" | "race",
 ): Promise<MechanismLabel[]> {
   if (ids?.length === 0) return [];
   const scope = filterArgs(params);
   if (demo && ids && !scope.some(Boolean)) {
     const compiled = await getCompiledMechanismLabels(ids);
     if (compiled) return compiled;
-    if (syntheticProfile) {
+    if (syntheticScope) {
       const targets = [...new Set(ids)] /* metric:pattern_organization_order */.sort();
-      const batchSize = 25;
+      if (syntheticScope === "race") {
+        // The race has its own savepoint for labels. Let the deadline end
+        // that calculation before a retry can delay the rest of the page.
+        const {counts, ledger} = await getPublicMixedPatterns({targets:targets.slice(0,patternBatchSize)});
+        return readPatternEvidence(targets, counts, ledger);
+      }
       const edition = await getPublishedDataVersion();
       let firstBatch: MechanismLabel[] | undefined;
       let attemptedCombinedRead = false;
       let population = await getPublicPatternCounts(edition, undefined, async () => {
         attemptedCombinedRead = true;
-        const {counts, ledger} = await getPublicMixedPatterns({targets:targets.slice(0,batchSize)});
+        const {counts, ledger} = await getPublicMixedPatterns({targets:targets.slice(0,patternBatchSize)});
         firstBatch = ledger;
         return counts;
       });
@@ -55,14 +74,7 @@ export async function getMechanismLabels(
       }
       if (population) {
         const counts = Object.fromEntries(population.map(({method,count}) => [method,count]));
-        const labels: MechanismLabel[] = firstBatch ?? [];
-        // Use the existing bounded pattern ledger for the visible organizations.
-        for (let start = firstBatch ? batchSize : 0; start < targets.length; start += batchSize) {
-          const {ledger} = await getPublicMixedPatterns({targets:targets.slice(start,start + batchSize),populationCounts:counts});
-          labels.push(...ledger);
-        }
-        collectPageEntityIds(labels);
-        return labels;
+        return readPatternEvidence(targets, counts, firstBatch);
       }
     }
   }
