@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Populate live organization pattern counts and the first evidence batch in one reader statement when the current edition has no cached counts. Keep the existing bounded evidence and filing locators.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Select cited organization and campaign filing IDs before expanding their source metadata. Keep the same visible source set and ordering.",
       "nodes": ["s20", "s31"]
     },

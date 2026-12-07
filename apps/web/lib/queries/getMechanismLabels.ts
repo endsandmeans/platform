@@ -38,14 +38,27 @@ export async function getMechanismLabels(
     const compiled = await getCompiledMechanismLabels(ids);
     if (compiled) return compiled;
     if (syntheticProfile) {
-      const population = await getPublicPatternCounts(await getPublishedDataVersion());
+      const targets = [...new Set(ids)] /* metric:pattern_organization_order */.sort();
+      const batchSize = 25;
+      const edition = await getPublishedDataVersion();
+      let firstBatch: MechanismLabel[] | undefined;
+      let attemptedCombinedRead = false;
+      let population = await getPublicPatternCounts(edition, undefined, async () => {
+        attemptedCombinedRead = true;
+        const {counts, ledger} = await getPublicMixedPatterns({targets:targets.slice(0,batchSize)});
+        firstBatch = ledger;
+        return counts;
+      });
+      if (!population && attemptedCombinedRead) {
+        firstBatch = undefined;
+        population = await getPublicPatternCounts(edition);
+      }
       if (population) {
         const counts = Object.fromEntries(population.map(({method,count}) => [method,count]));
-        const targets = [...new Set(ids)] /* metric:pattern_organization_order */.sort();
-        const labels: MechanismLabel[] = [];
+        const labels: MechanismLabel[] = firstBatch ?? [];
         // Use the existing bounded pattern ledger for the visible organizations.
-        for (let start = 0; start < targets.length; start += 25) {
-          const {ledger} = await getPublicMixedPatterns({targets:targets.slice(start,start + 25),populationCounts:counts});
+        for (let start = firstBatch ? batchSize : 0; start < targets.length; start += batchSize) {
+          const {ledger} = await getPublicMixedPatterns({targets:targets.slice(start,start + batchSize),populationCounts:counts});
           labels.push(...ledger);
         }
         collectPageEntityIds(labels);

@@ -351,6 +351,12 @@ Selecting admitted filing IDs enabled an indexed source lookup. The paired sourc
 
 The committee, formation and chain profiles returned HTTP 200 in 6.095, 6.008 and 7.319 seconds. All 105 profile filing pointers and both 25-organization ledger pages matched. The homepage returned in 0.424 seconds with all five counts and four ranked filing pointers. The timed HTTP source statements took 0.406–0.419 seconds with selected filing IDs and 1.126–1.181 seconds with the original lookup.
 
+#### Live profile withdrawals and pattern batches
+
+With the compiler active, the committee profile showed 99 exact transfer facts after withdrawal and 100 after release. Those pages took 24.071 and 21.712 seconds. The formation and chain profiles took 18.360 and 20.150 seconds after release. The reader refused the compiler's withdrawn receipt and returned 100 current transfer facts in 16.900 seconds. The withdrawn build ran for 649.198 seconds. Each writer operation took 2.8 milliseconds from the statement through commit, which bounds its lock wait. Peak sampled local-volume consumption above the starting point was 10,035,200,000 bytes while the rebuild and diagnostics ran.
+
+The next reader fetched the first live label batch and its population counts in one 2.707-second statement. Two warm requests reused those counts and fetched their evidence in 1.152 and 1.190 seconds. The full profiles opened their cited filings in 23.928, 18.198 and 22.152 seconds during the corrective rebuild. Those observations used a 35-second diagnostic client. The normal 15-second live verification deadline remains open.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
