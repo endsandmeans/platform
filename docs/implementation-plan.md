@@ -373,6 +373,8 @@ The next scale checkpoint measures these live reads while the synthetic edition 
 
 **Raised in advance.** The compiler still calculates the full population and can compete with interactive queries for I/O. Test concurrent availability on the disposable fixture before changing the compiler or the publication path.
 
+The live homepage and coded filing passed while the compiler streamed records. During the full pattern calculation, a concurrent formation ledger reached the five-second database deadline. The ledger now selects its method before projecting and the homepage shares successful counts by edition. Both overlapping pairs passed with that edition populated. The cold homepage and ranked-chain timeouts observed during the compiler's full calculation remain open. [Concurrent evidence](operations/volume-test.md#concurrent-reads-during-mixed-edition-compilation).
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

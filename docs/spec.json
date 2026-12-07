@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-06",
+      "summary": "Restrict live synthetic pattern ledgers to their selected method and share successful homepage counts for the same edition.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31"]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Read live unfiltered synthetic pattern counts and paged filing evidence from current assertion candidates.",
       "nodes": ["s13", "s16.evidence-inspection", "s31", "s34"]
     },

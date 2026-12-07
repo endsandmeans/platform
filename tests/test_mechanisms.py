@@ -56,6 +56,15 @@ class Mechanisms(unittest.TestCase):
                           set(evidence_keys(row["evidence"])) for row in ledger}
                 canonical = {(str(row[0]), row[1], row[2], row[3]): set(evidence_keys(row[4])) for row in expected}
                 self.assertEqual(actual, canonical)
+                for method in catalog.keys() & {
+                    "recent_formation", "post_election_disclosure", "single_source_committee",
+                    "multi_step_chain", "pass_through_spending",
+                }:
+                    page = candidate_summary(connection, catalog, targets, method)
+                    self.assertEqual(page["counts"], {method: str(counts[method])} if method in counts else {})
+                    self.assertEqual(page["page"],
+                                     sorted({str(row[0]) for row in expected if row[1] == method})[:26])
+                    self.assertEqual(page["ledger"], [row for row in ledger if row["method"] == method])
                 population = sorted({str(row[0]) for row in expected if row[1] == "single_source_committee"})
                 self.assertEqual(candidate_summary(connection, catalog, [], "single_source_committee")["page"],
                                  population[:26])
@@ -66,7 +75,8 @@ class Mechanisms(unittest.TestCase):
                     connection, catalog, targets, "single_source_committee", evidence_only=True)
                 self.assertEqual(source_page["counts"], {})
                 self.assertEqual(source_page["page"], [])
-                self.assertEqual(source_page["ledger"], ledger)
+                self.assertEqual(source_page["ledger"], [row for row in ledger
+                                                         if row["method"] == "single_source_committee"])
                 connection.execute("RESET ROLE")
             connection.execute("SET LOCAL ROLE em_reader")
             self.assertIsNone(candidate_summary(connection, catalog, [], "single_source_committee"))

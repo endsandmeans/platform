@@ -4,14 +4,18 @@ import type { PublicEntryIndex } from "./getCompiledPublicEntry";
 import { mechanismMethods, type MechanismId } from "../mechanismMethods";
 import { getPublicMixedPatterns } from "./getPublicMixedPatterns";
 import { getPublicSingleSourcePopulation } from "./getPublicSingleSourcePopulation";
+import { editionValue } from "../fundingEdition";
 
-export async function getPublicPatternCounts(index?:PublicEntryIndex): Promise<{method:MechanismId;count:string}[] | undefined> {
+const mixedCounts = editionValue<Awaited<ReturnType<typeof getPublicMixedPatterns>>["counts"]>();
+const loadMixedCounts = async () => (await getPublicMixedPatterns()).counts;
+
+export async function getPublicPatternCounts(edition:string,index?:PublicEntryIndex): Promise<{method:MechanismId;count:string}[] | undefined> {
   if (!demo) return [];
   return optionalCalculation(async () => {
     const certified = index ? null : await getPublicSingleSourcePopulation();
     const counts = index ? new Map(Object.entries(index.counts)) :
       certified ? new Map<MechanismId,string>([["single_source_committee",String(certified.length)]]) :
-      new Map(Object.entries((await getPublicMixedPatterns()).counts));
+      new Map(Object.entries(edition ? await mixedCounts(edition,loadMixedCounts) : await loadMixedCounts()));
     return mechanismMethods.map(method => ({method,count:counts.get(method) ?? "0"}))
       /* metric:public_pattern_frequency */.sort((a,b) => {
         const difference = BigInt(b.count) - BigInt(a.count);

@@ -58,7 +58,9 @@ registration_attributes AS MATERIALIZED (
 ), registration AS MATERIALIZED (
     SELECT entity_id,series,CASE WHEN pg_input_is_valid(value,'date') THEN value::date END AS day,source_id,id
     FROM registration_attributes
-    WHERE series IN ('formation','scheduled_election') AND value ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+    WHERE ((series='formation' AND (selected_method IS NULL OR selected_method='recent_formation'))
+        OR (series='scheduled_election' AND (selected_method IS NULL OR selected_method='post_election_disclosure')))
+      AND value ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
 ), org AS MATERIALIZED (
     SELECT e.id,coalesce(a.value,CASE WHEN i.entity_id IS NOT NULL THEN 'committee' ELSE 'organization' END) org_class
     FROM entities e LEFT JOIN registration_attributes a ON a.entity_id=e.id AND a.series='organization_class'
@@ -77,15 +79,19 @@ registration_attributes AS MATERIALIZED (
     LEFT JOIN aliases r ON r.origin=a.subject
     CROSS JOIN LATERAL (SELECT terms.policy->'diagram_fields' AS fields) f
     CROSS JOIN LATERAL (SELECT s.original->(f.fields->>'lines')->t.transaction_key AS line) l
-    WHERE l.line->>(f.fields->>'indicator') IN ('support','oppose')
-       OR l.line->>(f.fields->>'expenditure_type')=f.fields->>'independent_expenditure_code'
+    WHERE (selected_method IS NULL OR selected_method IN ('multi_step_chain','pass_through_spending'))
+      AND (l.line->>(f.fields->>'indicator') IN ('support','oppose')
+           OR l.line->>(f.fields->>'expenditure_type')=f.fields->>'independent_expenditure_code')
 ), spending_payers AS MATERIALIZED (SELECT DISTINCT payer FROM coded),
 intermediaries AS MATERIALIZED (
     SELECT DISTINCT coalesce(r.survivor,a.subject) AS id
     FROM unnest(core.funding_claims(NULL,ARRAY(SELECT payer FROM spending_payers))) k(id)
     JOIN core.assertion a ON (a.dataset,a.id)=('synthetic',k.id)
     LEFT JOIN aliases r ON r.origin=a.subject
-), contributors AS MATERIALIZED (SELECT records FROM core.pattern_contributor_receipts()),
+), contributors AS MATERIALIZED (
+    SELECT records FROM core.pattern_contributor_receipts()
+    WHERE selected_method IS NULL OR selected_method IN ('single_source_committee','pass_through_spending')
+),
 persons AS MATERIALIZED (
     SELECT l.committee AS payee,l.currency,sum(l.amount) AS amount,
         bool_and(l.amount IS NOT NULL AND l.amount>=0) AS complete,
@@ -100,7 +106,8 @@ persons AS MATERIALIZED (
     LEFT JOIN aliases rq ON rq.origin=a.object
     JOIN org o ON o.id=coalesce(rq.survivor,a.object) AND o.org_class='committee'
     LEFT JOIN aliases rp ON rp.origin=a.subject
-    WHERE NOT evidence_only AND t.dataset='synthetic' AND a.classification='documented'
+    WHERE NOT evidence_only AND (selected_method IS NULL OR selected_method='single_source_committee')
+      AND t.dataset='synthetic' AND a.classification='documented'
 ), buckets AS MATERIALIZED (
     SELECT r.payee,r.currency,min(r.payer::text)::uuid AS payer,
         bool_and(r.amount IS NOT NULL AND r.amount>=0) AND min(r.payer::text)=max(r.payer::text)
@@ -237,7 +244,8 @@ persons AS MATERIALIZED (
     UNION ALL SELECT payer,'multi_step_chain',currency,chain_steps::text,cites FROM chains
 ), qualified AS MATERIALIZED (
     SELECT c.* FROM cases c JOIN org o ON o.id=c.entity_id
-    WHERE o.org_class='committee' OR c.method IN ('multi_step_chain','pass_through_spending')
+    WHERE (selected_method IS NULL OR c.method=selected_method)
+      AND (o.org_class='committee' OR c.method IN ('multi_step_chain','pass_through_spending'))
 ), population AS (
     SELECT method,entity_id FROM qualified
     UNION SELECT 'single_source_committee',payee FROM witnesses WHERE donor_share<=100

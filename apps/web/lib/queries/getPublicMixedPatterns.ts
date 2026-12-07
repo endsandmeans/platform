@@ -12,14 +12,20 @@ type Summary = {
   })[];
 };
 
+type PatternRequest = {
+  method?: MechanismId;
+  after?: string;
+  targets?: string[];
+  populationCounts?: Summary["counts"];
+};
+
 export async function getPublicMixedPatterns(
-  method: MechanismId | null = null, after: string | null = null, targets: string[] = [],
-  populationCounts?: Summary["counts"],
+  {method, after, targets = [], populationCounts}: PatternRequest = {},
 ): Promise<{counts: Summary["counts"]; page:string[]; ledger:MechanismLabel[]}> {
   const [record] = await rows<{summary: Summary}>(
     "SELECT api.public_mixed_pattern_summary($1::uuid[],$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) AS summary",
     [
-      targets, method, after,
+      targets, method ?? null, after ?? null,
       methods.recent_formation["1"].parameters.maximumDays,
       methods.single_source_committee["1"].parameters.minimumPercent,
       methods.multi_step_chain["1"].parameters.minimumSteps,
@@ -34,7 +40,6 @@ export async function getPublicMixedPatterns(
   return {
     counts, page,
     ledger: ledger
-      .filter(label => method === null || label.method === method)
       .map(label => ({ ...label, evidence: label.evidence.flat(),
         scope_count: (populationCounts ?? counts)[label.method] ?? "0" })),
   };

@@ -243,6 +243,14 @@ The reader uses current publication admission and stable organization cursors. I
 
 The counts were 10,001 single-source committees and one match for each remaining method. The withdrawal reduced the multi-step and pass-through counts to zero. All four ranked payment citations resolved in each state. The two committee ledger pages took 4.711 and 4.765 seconds. The live HTTP times exceed the three-second published homepage target. This run used the live reader without an active edition build.
 
+#### Concurrent reads during mixed edition compilation
+
+With the coded expenditure withdrawn, the homepage returned the exact changed counts in 7.579 seconds and its filing returned without the coded locator in 6.539 seconds while the compiler streamed records.
+
+At the compiler's full pattern calculation, a concurrent formation ledger request reached the database deadline and returned HTTP 500. The homepage counts still matched in that pair. Restricting the ledger to its selected method removed the ledger failure in subsequent pairs. Cold homepage counts still timed out in two of those pairs. Splitting concentration and the remaining methods into separate homepage statements passed one of two pairs and introduced a separate ranked-chain timeout.
+
+The live reader uses the selected method for ledger reads and shares a successful mixed count by edition. After one homepage populated that edition, two overlapping homepage and formation ledger pairs returned the exact withdrawn counts, all four ranked payment links and the expected formation evidence. The homepages took 5.174 and 5.123 seconds and the ledgers took 5.847 and 5.896 seconds. The compiler's full pattern calculation remained active throughout. Cold count availability under that combined load still needs verification.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

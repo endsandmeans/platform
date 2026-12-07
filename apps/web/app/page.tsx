@@ -49,7 +49,7 @@ async function Home({
     const publicIndex = await getCompiledPublicEntry();
     const choices = await getContestChoices();
     const chains = await getPublicEntryChains(publicIndex);
-    const counts = await getPublicPatternCounts(publicIndex);
+    const counts = await getPublicPatternCounts(param(p,"data_version"),publicIndex);
     return (
       <ResearchPage
         section={copy.discoverySection}
