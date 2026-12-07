@@ -111,6 +111,7 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
         assert pinned["data_version"] == [version] and pinned["period"] == ["all-recorded"]
         assert all(field in pinned for field in ("as_of","scope","depth","category","role","place","from","to"))
     if demo:
+        assert "Donor A" in entry.text and "Organization 1" in entry.text
         campaign=get(home.first("/campaign/"))
         assert "205.25" in campaign.text and "100.00" in campaign.text
         profile=get(home.first("/entity/"))
@@ -139,16 +140,16 @@ def check(base,demo,expect_imports,expect_transfers=False,expect_withheld=False)
         claim_url="/evidence/"+exported["id"]
         assert exported["statement_version"]==1 and exported["statement"] in get(claim_url).text
         assert get("/search?"+urlencode({"q":exported["statement"]})).links_to(claim_url)
-        assert "Trelluvo Loom" in get("/search?q=trelluvo").text
+        assert "Research Campaign A" in get("/search?q=Research%20Campaign%20A").text
         for q,text in [("Fictional research grant","relationship"),("Fixture register","source")]:
             assert text in get("/search?"+urlencode({"q":q})).text
         filtered=get("/?"+urlencode({"category":"funds","role":"activity","place":"Fictional North"}))
         assert len(set(x for x in filtered.links if x.startswith("/evidence/")))==1
-        assert "No published records match" in get("/search?q=Orvindle&from=2026-01-01").text
+        assert "No published records match" in get("/search?q=Organization%201&from=2026-01-01").text
         get("/entity/00000000-0000-0000-0000-000000000005")  # canonical campaign redirect
     else:
-        assert "Orvindle" not in home.text
-        assert "No published records match" in get("/search?q=Orvindle").text
+        assert "Organization 1" not in home.text
+        assert "No published records match" in get("/search?q=Organization%201").text
         if expect_imports:
             claim=get(home.first("/evidence/"))
             source=get(claim.first("/source/"))

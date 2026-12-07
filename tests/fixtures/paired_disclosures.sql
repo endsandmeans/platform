@@ -5,26 +5,27 @@ CREATE FUNCTION pg_temp.case_id(key text) RETURNS uuid LANGUAGE sql IMMUTABLE
 AS $$ SELECT md5('paired-disclosure/' || key)::uuid $$;
 
 CREATE TEMP TABLE causes ON COMMIT DROP AS SELECT * FROM (VALUES
- ('marsh','Veylorn','We support the fictional marsh survey.'),
- ('tram','Tenvora','We support the fictional tram timetable project.')
-) v(side,prefix,objective);
-CREATE TEMP TABLE actors(key text PRIMARY KEY,name text,class text,formation date,objective text) ON COMMIT DROP;
+ ('marsh','A','We support the fictional marsh survey.'),
+ ('tram','B','We support the fictional tram timetable project.')
+) v(side,series,objective);
+CREATE TEMP TABLE actors(key text PRIMARY KEY,name text,class text,formation date,
+    objective text,label_id text) ON COMMIT DROP;
 INSERT INTO actors
-SELECT side||'/'||role,prefix||' '||title,class,formation::date,
-       CASE WHEN role IN ('subject','child','control') THEN objective END
+SELECT side||'/'||role,initcap(class)||' '||series||n,class,formation::date,
+       CASE WHEN role IN ('subject','child','control') THEN objective END,series||n
 FROM causes CROSS JOIN (VALUES
- ('origin','Register','foundation','2002-01-01'),
- ('second','Archive','foundation','2003-01-01'),
- ('parent','Ledger','committee','2025-04-20'),
- ('subject','Index','committee','2025-04-20'),
- ('child','Folio','committee','2025-04-22'),
- ('control','Assembly','committee','2001-01-01')
-) v(role,title,class,formation);
+ ('origin',1,'foundation','2002-01-01'),
+ ('second',2,'foundation','2003-01-01'),
+ ('parent',3,'committee','2025-04-20'),
+ ('subject',4,'committee','2025-04-20'),
+ ('child',5,'committee','2025-04-22'),
+ ('control',6,'committee','2001-01-01')
+) v(role,n,class,formation);
 INSERT INTO actors VALUES
- ('printing','Fictional Quendril Printing','organization',NULL,NULL),
- ('delivery','Fictional Lorveth Delivery','organization',NULL,NULL);
+ ('printing','Vendor 1','organization',NULL,NULL,'V1'),
+ ('delivery','Vendor 2','organization',NULL,NULL,'V2');
 INSERT INTO actors
-SELECT 'unrelated/'||n,'Fictional independent register '||n,'committee',NULL,NULL
+SELECT 'unrelated/'||n,'Committee U'||n,'committee',NULL,NULL,'U'||n
 FROM generate_series(1,200) n;
 INSERT INTO core.entity(dataset,id,name,kind,publishable)
 SELECT 'synthetic',pg_temp.case_id(key),name,'organization',true FROM actors;
@@ -49,7 +50,7 @@ SELECT key,field,value FROM actors CROSS JOIN LATERAL (VALUES
 ) v(field,value) WHERE value IS NOT NULL;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,
     published_on,filed_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
-SELECT 'synthetic',pg_temp.case_id(a.key||'/register'),'Fictional paired register',a.key||'/register',1,
+SELECT 'synthetic',pg_temp.case_id(a.key||'/register'),'Fictional paired register','Registration Filing '||a.label_id,1,
  'https://example.invalid/register/'||a.key,'2025-04-23T12:00Z','2025-04-23','2025-04-23','synthetic',true,'primary',
  jsonb_build_object('name',a.name,'type','organization','registration',
    (SELECT jsonb_object_agg(field,value) FROM registrations r WHERE r.key=a.key),
@@ -76,27 +77,29 @@ SELECT side||'/'||ref AS key,
  side||'/'||payer AS payer,
  CASE WHEN payee IN ('printing','delivery') THEN payee ELSE side||'/'||payee END AS payee,
  amount::numeric(12,2),booked::date,filed::date,indicator,
- CASE WHEN ref='main' THEN 'transfer_lines.spend' END AS earlier,ref
+ CASE WHEN ref='main' THEN 'transfer_lines.spend' END AS earlier,ref,series||n AS label_id
 FROM causes CROSS JOIN (VALUES
- ('capital','origin','parent',90,'2025-04-24','2025-04-25',NULL),
- ('main','parent','subject',90,'2025-04-26','2025-05-09',NULL),
- ('other','second','subject',10,'2025-04-26','2025-05-09',NULL),
- ('nested','subject','child',20,'2025-04-29','2025-05-10',NULL),
- ('spend','subject','printing',80,'2025-04-30','2025-05-01','support'),
- ('child-spend','child','delivery',20,'2025-05-01','2025-05-02','oppose'),
- ('control-a','origin','control',50,'2025-04-24','2025-04-25',NULL),
- ('control-b','second','control',50,'2025-04-24','2025-04-25',NULL),
- ('control-spend','control','delivery',100,'2025-04-30','2025-05-01',NULL)
-) v(ref,payer,payee,amount,booked,filed,indicator);
+ ('capital',1,'origin','parent',90,'2025-04-24','2025-04-25',NULL),
+ ('main',2,'parent','subject',90,'2025-04-26','2025-05-09',NULL),
+ ('other',3,'second','subject',10,'2025-04-26','2025-05-09',NULL),
+ ('nested',4,'subject','child',20,'2025-04-29','2025-05-10',NULL),
+ ('spend',5,'subject','printing',80,'2025-04-30','2025-05-01','support'),
+ ('child-spend',6,'child','delivery',20,'2025-05-01','2025-05-02','oppose'),
+ ('control-a',7,'origin','control',50,'2025-04-24','2025-04-25',NULL),
+ ('control-b',8,'second','control',50,'2025-04-24','2025-04-25',NULL),
+ ('control-spend',9,'control','delivery',100,'2025-04-30','2025-05-01',NULL)
+) v(ref,n,payer,payee,amount,booked,filed,indicator);
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,
  published_on,filed_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
-SELECT 'synthetic',pg_temp.case_id(key||'/filing'),'Fictional paired register',key,1,'https://example.invalid/filing/'||key,
+SELECT 'synthetic',pg_temp.case_id(key||'/filing'),'Fictional paired register',
+ CASE WHEN indicator IS NULL THEN 'Transfer Filing ' ELSE 'Expenditure Filing ' END||label_id,1,
+ 'https://example.invalid/filing/'||key,
  filed::timestamp AT TIME ZONE 'UTC',filed,filed,'synthetic',true,'primary',
  jsonb_build_object('transfer_lines',jsonb_build_object(ref,jsonb_strip_nulls(jsonb_build_object(
  'payer',pg_temp.case_id(payer),'payee',pg_temp.case_id(payee),'amount',amount,'currency','USD',
  'date',booked,'expenditure_type',CASE WHEN ref IN ('spend','child-spend') THEN 'IE' END,
  'purpose_code',CASE WHEN ref='capital' THEN 'SYN-GRANT-01' END,
- 'indicator',indicator,'candidate',CASE WHEN indicator IS NOT NULL THEN 'Fictional Estuary Candidate' END,
+ 'indicator',indicator,'candidate',CASE WHEN indicator IS NOT NULL THEN 'Candidate D' END,
  'earlier_report_line',earlier)))),
  'Authored filing','One reviewed payment with its original amount, date and locator.' FROM payments;
 WITH claims AS (
@@ -127,7 +130,7 @@ SELECT 'synthetic',pg_temp.case_id(side||'/spend'),pg_temp.case_id(side||'/main'
  'transfer_lines.main.earlier_report_line' FROM causes;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,
  terms_key,record_cleared,source_kind,original,extraction,transformation)
-VALUES ('synthetic',pg_temp.case_id('unrelated/1/event'),'Fictional civic register','paired-overview-event',1,
+VALUES ('synthetic',pg_temp.case_id('unrelated/1/event'),'Fictional civic register','Event Filing U1',1,
  'https://example.invalid/filing/paired-overview-event','2025-05-02T12:00Z','2025-05-01','synthetic',true,'primary',
  jsonb_build_object('official_events',jsonb_build_array(jsonb_build_object(
    'subject_ids',jsonb_build_array(pg_temp.case_id('unrelated/1')),'event_type','vote','occurred_on','2025-04-30',

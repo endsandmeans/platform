@@ -4,7 +4,7 @@
 
 ## Trace one figure
 
-Run `make setup` and `make demo` using the [local setup instructions](../../README.md). Open the fictional Trelluvo Loom campaign. Find gross transfers of USD 205.25, open **Underlying records**, and follow a transaction to its filing and locator. Repeat for EUR. Change the network boundary and inspect its new ledger. The published data edition in the footer and citations must agree.
+Run `make setup` and `make demo` using the [local setup instructions](../../README.md). Open the fictional Research Campaign A campaign. Find gross transfers of USD 205.25, open **Underlying records**, and follow a transaction to its filing and locator. Repeat for EUR. Change the network boundary and inspect its new ledger. The published data edition in the footer and citations must agree.
 
 The accounting unit is one current, eligible transaction in its original currency. A network boundary is the anchor and the distinct endpoints of the selected network table, which may contain more records than the drawing. A source-declared campaign uses its documented, unchallenged membership. A profile uses its own entity identifier. The source classification, latest review, challenges and publication rules govern visibility. An unavailable newer revision cannot silently restore an older one. In each currency, gross is the signed sum of eligible known amounts touching the boundary. Unknown amounts contribute a transaction and an unknown-amount count. A bucket with no known amounts has a null monetary value.
 

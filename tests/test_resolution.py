@@ -52,7 +52,7 @@ class EntityResolution(unittest.TestCase):
           SELECT origin,survivor FROM api.entity_redirect;
           SELECT count(*) FROM api.entity WHERE id='{uid(3)}';
           SELECT subject=object,amount FROM api.relationship JOIN api.transfer ON assertion_id=id WHERE id='{uid(203)}';
-          SELECT count(*) FROM api.entity_attribute WHERE entity_id='{uid(2)}' AND value='Orvindle Relays' AND NOT is_current;
+          SELECT count(*) FROM api.entity_attribute WHERE entity_id='{uid(2)}' AND value='Organization 10' AND NOT is_current;
           SELECT attributes IS NULL,dated_attributes IS NULL
           FROM api.synthetic_profile_attribute_inputs('{uid(2)}');
           SELECT count(*) FROM api.stated_objective WHERE entity_id='{uid(2)}';
@@ -80,7 +80,7 @@ class EntityResolution(unittest.TestCase):
         self.assertEqual(result.stdout.strip().splitlines()[-1],"0")
         with self.assertRaisesRegex(RuntimeError,"two independently cited"):
             psql("""BEGIN; INSERT INTO core.entity_match_candidate(dataset,left_attribute,right_attribute,left_entity,right_entity,namespace,identifier)
-                SELECT a.dataset,a.id,b.id,a.entity_id,b.entity_id,'Name','Orvindle' FROM core.entity_attribute a,core.entity_attribute b
+                SELECT a.dataset,a.id,b.id,a.entity_id,b.entity_id,'Name','Organization' FROM core.entity_attribute a,core.entity_attribute b
                 WHERE a.attribute='name' AND b.attribute='name' AND a.entity_id<b.entity_id LIMIT 1; ROLLBACK""",self.db)
 
     def test_sparse_chain_continues_through_a_current_redirect(self):

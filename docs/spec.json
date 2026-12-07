@@ -149,6 +149,11 @@
       "nodes": ["s13", "s16.evidence-inspection", "s31"]
     },
     {
+      "date": "2026-12-07",
+      "summary": "Use descriptive names and stable alphanumeric identifiers in authored demonstration records. Preserve filing versions, record IDs and dataset separation.",
+      "nodes": ["s34"]
+    },
+    {
       "date": "2026-12-06",
       "summary": "Measure organization profile links from a published synthetic pattern ledger and record the related reader deadlines.",
       "nodes": ["s16.evidence-inspection", "s31", "s34"]
@@ -2470,7 +2475,7 @@
           "text": "Synthetic data must:"
         },
         {
-          "text": "- Be explicitly labeled\n- Use clearly fictional names\n- Remain separate from verified records\n- Be identifiable by environment or dataset classification\n- Never appear as factual public findings"
+          "text": "- Be explicitly labeled\n- Use clearly fictional names. Give demonstration records descriptive types and stable alphanumeric identifiers, such as Donor A, Committee B, Candidate A and Expenditure Filing 1. Keep relationship roles on the corresponding connections.\n- Remain separate from verified records\n- Be identifiable by environment or dataset classification\n- Never appear as factual public findings"
         },
         {
           "text": "Create synthetic fixtures that demonstrate:"

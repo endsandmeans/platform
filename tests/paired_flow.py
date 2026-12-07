@@ -254,7 +254,7 @@ def check_pages(base, db):
     xhtml = "{http://www.w3.org/1999/xhtml}"
     def methods_in(links):
         return tuple(parse_qs(urlsplit(link).query)["metric"][0] for link in links)
-    for side, prefix, objective in (("marsh","Veylorn","fictional marsh survey"),("tram","Tenvora","fictional tram timetable project")):
+    for side, label, objective in (("marsh","Committee A4","fictional marsh survey"),("tram","Committee B4","fictional tram timetable project")):
         origin_tree = TreePage(base + "/funding-tree/" + case_id(side + "/origin"))
         assert "SYN-GRANT-01" in origin_tree.text
         assert case_id(side + "/child-spend") not in origin_tree.lines
@@ -300,13 +300,13 @@ def check_pages(base, db):
                 raise AssertionError("Organization feed has no corresponding attribute strip")
             if role == "subject":
                 funding = TreePage(base + page.controls["open-funding-tree"][0])
-                assert "Independent expenditure" in funding.text and "supporting Fictional Estuary Candidate" in funding.text
-                assert "opposing Fictional Estuary Candidate" in funding.text and "paid for" not in funding.text
+                assert "Independent expenditure" in funding.text and "supporting Candidate D" in funding.text
+                assert "opposing Candidate D" in funding.text and "paid for" not in funding.text
                 graph = Page(base+"/network?"+urlencode({"focus":org,"depth":1,"inspect":"entity."+org}),True)
                 assert methods_in(graph.controls["open-mechanism-explainer"]) == methods
                 assert set(methods) <= set(methods_in(graph.controls["open-graph-mechanism-explainer"]))
                 for scope in ({}, {"category": "funds"}):
-                    query = urlencode({"q": prefix + " Index", **scope})
+                    query = urlencode({"q": label, **scope})
                     search = Page(base + "/search?" + query, True)
                     assert search.links_to("/entity/" + org)
                     assert methods_in(search.controls["open-mechanism-explainer"]) == methods

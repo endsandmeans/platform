@@ -6,7 +6,7 @@ SELECT e.id, f.code FROM (VALUES (1,'B29'),(2,'A25'),(3,'A26'),(4,'Z99')) f(n,co
 JOIN core.entity e ON e.dataset='synthetic' AND e.id=lpad(to_hex(f.n),32,'0')::uuid;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,
   published_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
-SELECT 'synthetic',lpad(to_hex(18500),32,'0')::uuid,'Fictional taxonomy register','Synthetic NTEE assignments',1,
+SELECT 'synthetic',lpad(to_hex(18500),32,'0')::uuid,'Fictional taxonomy register','NTEE Classification Filing 1',1,
   'https://example.invalid/ntee-assignments','2025-04-01T12:00:00Z','2025-04-01','synthetic',true,'primary',
   jsonb_build_object('assignments',jsonb_object_agg(id::text,code)),
   'Authored fixture','Preserve each publisher-assigned code and its field locator.'

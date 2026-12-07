@@ -1855,7 +1855,7 @@ Synthetic data may be used for development and automated testing.
 Synthetic data must:
 
 - Be explicitly labeled
-- Use clearly fictional names
+- Use clearly fictional names. Give demonstration records descriptive types and stable alphanumeric identifiers, such as Donor A, Committee B, Candidate A and Expenditure Filing 1. Keep relationship roles on the corresponding connections.
 - Remain separate from verified records
 - Be identifiable by environment or dataset classification
 - Never appear as factual public findings

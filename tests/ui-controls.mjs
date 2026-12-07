@@ -50,7 +50,7 @@ test("both search placements submit the same query and preserve their scope", ()
     const w = html(
       createElement(AtlasSearchForm, {
         placement,
-        params: { q: "Orvindle", category: "funds" },
+        params: { q: "Organization 1", category: "funds" },
       }),
     );
     const form = w.document.querySelector("form");

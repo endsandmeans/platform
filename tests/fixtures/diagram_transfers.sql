@@ -3,7 +3,7 @@ BEGIN;
 SELECT pg_advisory_xact_lock(21873003);
 CREATE TEMP TABLE diagram_entities(n int, name text, kind text) ON COMMIT DROP;
 INSERT INTO diagram_entities VALUES
-  (18001,'Mavreno Index','organization'),(18002,'Velmora Register','organization'),(18003,'Talvero Index','organization'),(18004,'Not disclosed','undisclosed_source');
+  (18001,'Committee A','organization'),(18002,'Committee B','organization'),(18003,'Foundation A','organization'),(18004,'Not disclosed','undisclosed_source');
 CREATE TEMP TABLE diagram_lines(n int, payer int, recipient int, amount numeric, currency text,
     category text,label text,purpose text,indicator text,payer_status text) ON COMMIT DROP;
 INSERT INTO diagram_lines VALUES
@@ -18,7 +18,7 @@ SELECT 'synthetic',pg_temp.diagram_id(n),kind,name,true FROM diagram_entities
 WHERE EXISTS(SELECT FROM core.entity WHERE dataset='synthetic' AND id=pg_temp.diagram_id(1)) ON CONFLICT DO NOTHING;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,
   terms_key,record_cleared,source_kind,original,extraction,transformation)
-SELECT 'synthetic',pg_temp.diagram_id(18200),'Fixture register','Fictional diagram register',1,
+SELECT 'synthetic',pg_temp.diagram_id(18200),'Fixture register','Transfer Filing 1',1,
   'https://example.invalid/diagram-register','2025-05-01T00:00:00Z','2025-04-30','synthetic',true,'primary',
   jsonb_build_object(
     'entities',(SELECT jsonb_object_agg(pg_temp.diagram_id(n),jsonb_build_object('name',name,'type',kind)) FROM diagram_entities),

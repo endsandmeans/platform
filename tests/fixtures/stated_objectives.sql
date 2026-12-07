@@ -10,7 +10,7 @@ FROM (VALUES
 ) v(id,entry) JOIN core.entity e ON e.dataset='synthetic' AND e.id=v.id;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,
     terms_key,record_cleared,source_kind,original,extraction,transformation)
-SELECT 'synthetic','00000000-0000-0000-0000-00000000006a','Fixture register','Objective declarations',1,
+SELECT 'synthetic','00000000-0000-0000-0000-00000000006a','Fixture register','Objective Declaration 1',1,
  'https://example.invalid/objectives','2025-05-01T00:00:00Z','2025-04-30','synthetic',true,'primary',
  jsonb_build_object('objective_entries',jsonb_agg(entry ORDER BY id)),'Authored fictional register',
  'Verbatim text and publisher codes from the subject entry.'

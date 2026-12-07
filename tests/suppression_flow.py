@@ -69,5 +69,5 @@ def check_suppression(base, db):
         else:
             raise AssertionError("A privately withheld entity was exposed")
     psql(decision("entity",uid(2),"release"),db)
-    assert "Orvindle Relay" in page("/entity/"+uid(2)).text
+    assert "Organization 1" in page("/entity/"+uid(2)).text
     print("Suppression, public notice and release HTTP paths passed")

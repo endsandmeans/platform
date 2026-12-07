@@ -148,7 +148,7 @@ def migrate(db=None):
     if (
         psql(
             """SELECT EXISTS (SELECT FROM core.source_record WHERE dataset='synthetic'
-               AND publisher='Fixture register' AND source_key='ledger' AND version=1
+               AND publisher='Fixture register' AND version=1
                AND id='00000000-0000-0000-0000-000000000065')""", db
         ).stdout.strip()
         == "t"
