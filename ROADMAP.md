@@ -18,6 +18,8 @@ The [shared registration projection](docs/operations/volume-test.md#shared-patte
 
 The [compiled source check](docs/operations/volume-test.md#compiler-temporary-storage-and-source-metadata) opened the three linked organization profiles in 2.588–3.537 seconds and verified 105 filing pointers on the current million-transfer edition. The [dated transfer history](docs/operations/volume-test.md#compiled-transfer-history-for-organization-profiles) matched the live amounts and locators before withdrawal, during withdrawal and after release. Dated registration details and typed events passed paired, amendment, withdrawal and rights checks. The live reader refused a stale receipt after release and served the current facts. The latest full live profiles took 18.198–23.928 seconds with a diagnostic client during the rebuild. Continue working toward the 15-second live verification deadline and the two-second published target in the [profile checkpoint](docs/implementation-plan.md#organization-profiles-from-published-pattern-ledgers).
 
+The [cold edition check](docs/operations/volume-test.md#concurrent-cold-edition-checks) reduced two concurrent initial profile requests to one canonical edition calculation. Both profiles returned in 4.133–4.207 seconds. A source withdrawal produced separate edition results for the requests that crossed the write.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.

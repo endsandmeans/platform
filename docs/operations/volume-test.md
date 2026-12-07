@@ -383,6 +383,12 @@ The published committee, formation and chain profiles took 2.588, 2.590 and 3.53
 
 A separate traced production run confirmed that the three profiles used the compiled coverage, attribution and attachment IDs. The source statements took 4–8 milliseconds. The cold committee request took 4.066 seconds and the two warm profiles took 2.813 and 3.193 seconds in that run. The remaining receipt trace took approximately 1.1 seconds on the sampled committee and 1.8 seconds on the chain profile.
 
+#### Concurrent cold edition checks
+
+On the same million-transfer receipt, two concurrent cold profile requests returned in 5.035 and 5.467 seconds across two runs. Next issued four canonical version queries per run. With the in-flight read shared only across identical database snapshots and days, both profiles returned in 4.133 and 4.207 seconds with one version query per run. Both profiles verified the current edition and filing links. The official production path passed. A controlled timeout let a second snapshot reader compute its own version. The paired withdrawal control checked that a request opened on the prior snapshot still received its edition while later requests used the withdrawal's edition.
+
+The complete million-transfer HTTP check passed on the same receipt. The committee, formation and chain profiles took 2.636, 2.554 and 3.483 seconds. The reader matched all five homepage counts, four ranked filings, 5,000 committee ledger pointers and 105 profile filing pointers. The homepage opened in 0.116 seconds.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Share an in-flight synthetic publication version calculation only between readers on the same database instance, snapshot and day. Keep each reader's version tied to its transaction.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Use admitted profile filing IDs, filing coverage and attribution pointers from the current eligible synthetic edition. Preserve typed source links, display order and the live reader.",
       "nodes": ["s20", "s31"]
     },

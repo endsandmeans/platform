@@ -106,6 +106,8 @@ The [mixed edition compiler](docs/operations/volume-test.md#compiler-pattern-evi
 The [published ledger check](docs/operations/volume-test.md#published-pattern-ledgers) follows all five homepage pattern links and reconciles their filing evidence against the current edition.
 Run `.local/python/bin/python -m scripts.volume homepage-mixed-published --verify-profiles` to follow three ledger entries into their organization profiles. The [profile volume check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers) records exact filing links, compiled relationship and disclosure inputs, and live requests during a rebuild. The [organization overview check](docs/operations/volume-test.md#compiled-organization-overviews) covers redirects, filed events and source rights. The [source check](docs/operations/volume-test.md#compiler-temporary-storage-and-source-metadata) covers coverage dates, attribution pointers and peak disk use.
 
+The [concurrent cold request check](docs/operations/volume-test.md#concurrent-cold-edition-checks) records publication-version calculation counts and checks edition isolation during withdrawal.
+
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 
 The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.
