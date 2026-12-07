@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Apply the registered disclosure order when combining dated transfers and typed filing details in an organization profile.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Select synthetic disclosure transfer families by endpoint before expanding their filing history. Keep dated transfers and typed details under separate statement deadlines in the same reader snapshot.",
       "nodes": ["s20", "s31"]
     },

@@ -11,7 +11,8 @@ export async function getOrganizationDisclosure(id:string, day:string): Promise<
   return inSnapshot(async () => {
     const transfers = await readFacts("SELECT * FROM api.synthetic_organization_disclosure_transfers($1,$2::date)", "synthetic_disclosure_transfers");
     const details = await readFacts("SELECT * FROM api.organization_disclosure_details($1,$2::date)", "organization_disclosure_details");
-    return [...transfers,...details].sort((a,b) => a.fact.localeCompare(b.fact) || a.unit.localeCompare(b.unit));
+    return [...transfers,...details]
+      /* metric:disclosure_timing */.sort((a,b) => a.fact.localeCompare(b.fact) || a.unit.localeCompare(b.unit));
   });
 
   function readFacts(query:string, name:string) {
