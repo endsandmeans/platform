@@ -319,6 +319,18 @@ A cold dense-fixture page omitted the chains. An isolated reader returned the co
 
 The final sparse run took 2.013 seconds for chain ranking and 2.656 seconds for the complete 9,999-committee count. The production homepage returned both results in 8.047 seconds. The first cited ledger page opened in 5.760 seconds. The final withdrawal and release run repeated the same changes in chain and pattern availability.
 
+#### Mixed-method volume checkpoint
+
+1. Add an opt-in, authored million-transfer profile. Keep the sparse funding population and add disjoint calendar and coded expenditure cases for all five methods. Independently verify the dates, payer amounts and original filing locators.
+2. Measure the live homepage and registered calculation with the ordinary reader deadline. Compare visible counts with the fixture expectations. Check a positive pattern ledger and its original filing when the reader returns the counts.
+3. Withdraw the coded expenditure and confirm that the expected multi-step and pass-through cases disappear. Record measured availability, citation coverage and any failed checks before changing the reader.
+
+**Raised in advance.** A coded expenditure or a qualifying calendar filing moves the homepage onto the full registered calculation. An unavailable count must stay unavailable instead of reading as zero or retaining a value from an earlier edition.
+
+The 19-transfer control matched all five methods and verified the loss and return of the two expenditure-based matches. The full live computation reached the five-second deadline on one million transfers before and after withdrawing the coded filing. Both pages reported unavailable counts. The final run opened their ranked payment citations and verified removal and restoration of the coded locator. Earlier filing requests intermittently reached the directory query deadline, including the first request after release on an isolated run. [Mixed-method evidence and repeat command](operations/volume-test.md#mixed-method-homepage).
+
+The next reader checkpoint is to measure exact counts separately from filing evidence assembly for mixed methods. Verify the five counts, the expenditure withdrawal and the selected ledger citations against the same control before replacing the full live calculation. Exercise the source-specific directory query immediately after changing an edition to reproduce the separate filing timeout.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.
