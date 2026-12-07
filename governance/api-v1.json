@@ -11,6 +11,7 @@
     "synthetic_organization_profile_records(target uuid)": "TABLE(edges jsonb, totals jsonb, transfer_fields jsonb)",
     "synthetic_focus_code_assignments()": "TABLE(entity_id uuid, code text, attribute_id uuid, source_id uuid)",
     "synthetic_profile_analysis(target uuid, payers uuid[], currencies text[], lower_cut double precision, upper_cut double precision)": "TABLE(comparison jsonb, diagram jsonb)",
+    "synthetic_profile_attribute_inputs(target uuid)": "TABLE(attributes jsonb, dated_attributes jsonb)",
     "synthetic_profile_diagram_basis(payers uuid[], currencies text[], lower_cut double precision, upper_cut double precision)": "TABLE(payer uuid, currency text, small numeric, medium numeric, gross numeric, complete boolean)",
     "contest_receipt_trace(roots uuid[])": "TABLE(root uuid, step integer, payee uuid, recipient_name text, payer uuid, payer_name text, currency text, share numeric, terminal text, visited uuid[], evidence jsonb)",
     "contributor_comparison(targets uuid[], date_from date, date_to date)": "TABLE(contributor bigint, overlap_count bigint, committee_id uuid, currency text, amount numeric, share numeric, evidence jsonb)",

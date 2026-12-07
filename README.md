@@ -114,6 +114,7 @@ The [live filing check](docs/operations/volume-test.md#bounded-live-filing-reads
 The [live peer comparison check](docs/operations/volume-test.md#live-peer-comparisons-and-event-reads) verifies comparison values, event citations and the timing of individual and simultaneous profile requests.
 The [shared transfer population check](docs/operations/volume-test.md#shared-live-profile-transfer-population) verifies the profile comparison and diagram against the existing filing evidence and withdrawal controls.
 The [focus-code lookup check](docs/operations/volume-test.md#focus-code-lookup-on-synthetic-profiles) verifies the faster uncoded path and follows the original filing links on a coded fixture.
+The [shared profile attribute check](docs/operations/volume-test.md#shared-profile-attributes-and-filing-clocks) verifies dated filing inputs, withdrawal and release, and concurrent profile times.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 

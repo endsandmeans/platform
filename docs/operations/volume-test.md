@@ -513,6 +513,26 @@ The simultaneous entry links took 14.636 and 14.834 seconds. The first canonical
 
 Withdrawal and release took 5.7 and 2.5 milliseconds from statement through commit. PostgreSQL logged no waits at the one-millisecond threshold. The compiler finished in 711.515 seconds. The shared volume used 10,117,120,000 additional bytes at the one-second peak sample and had 12,124,160,000 bytes free at its lowest sample. The reader rejected the withdrawal-era receipt and returned all 100 released facts and filing pointers in 11.716 seconds.
 
+The restore removed a superseded synthetic edition to meet its starting disk requirement. The released build finished in 662.984 seconds with a 3,345,149,952-byte SQLite index. At peak it used 10,076,160,000 additional bytes, with a sampled minimum of 12,124,160,000 bytes free. The homepage matched five counts and four filing locators in 0.123 seconds. The 5,000 ledger pointers and all 105 profile pointers matched. Warmed profiles took 0.525–0.754 seconds. The cold committee request used the compiled overview and receipt records and opened in 1.767 seconds.
+
+#### Shared profile attributes and filing clocks
+
+The live profile selects the organization's admitted identities and their filing IDs before reading attributes. It uses the same published attribute projection for display rows and documented dated inputs. Tied rows continue through the existing reader. Chosen-day and current facts retain the source's original locator and filing and site clocks.
+
+| Million-transfer profile | Entry link | Canonical link | Exact transfer facts |
+| --- | ---: | ---: | ---: |
+| Committee before rebuild | 12.149 s | | 100 |
+| Committee during withdrawal | 14.455 s | | 99 |
+| Committee after release | 13.147 s | 10.971 s | 100 |
+| Formation profile after release | 10.573 s | 10.884 s | 2 |
+| Chain profile after release | 11.273 s | 11.220 s | 3 |
+
+The concurrent entry links took 13.431 and 13.595 seconds. Two trials with simultaneous canonical requests took 12.849 and 13.533 seconds, then 13.227 and 13.978 seconds. Every pair matched all 102 facts and filing pointers. The live homepage took 3.465 seconds during the rebuild and retained all five counts and four ranked filing locators.
+
+An independent comparison with the existing dated reader verified all 11 rendered attribute values, source pointers, original filing locators and the available filing timestamps while the compiler was active. Withdrawal and release took 2.5 and 2.6 milliseconds from statement through commit. PostgreSQL logged no waits at the one-millisecond threshold. The overlapping build finished in 701.919 seconds. The volume used 10,199,040,000 additional bytes at its one-second peak sample and had 11,878,400,000 bytes free at its lowest sample. The reader rejected the old receipt and returned all 100 released facts and their filing pointers in 10.573 seconds.
+
+After removing a superseded synthetic edition for disk headroom, the released build finished in 650.860 seconds and retained a 3,345,149,952-byte SQLite index. The restore used 9,994,240,000 additional bytes at peak, with 11,960,320,000 bytes free at its minimum. The homepage returned all five counts and four ranked filing locators in 0.122 seconds. Both ledger pages retained their 2,500 pointers, and all three profiles retained their 105 pointers in 0.521–0.762 seconds after warmup. The cold committee request opened in 1.759 seconds with the compiled overview and receipt records.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

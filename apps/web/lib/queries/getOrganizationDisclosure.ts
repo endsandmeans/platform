@@ -1,13 +1,16 @@
 import { inSnapshot, rows } from "./client";
 import { demo } from "../dataset";
 import { getCompiledProfileDisclosureHistory } from "./getCompiledProfileDisclosureHistory";
+import type { DatedProfileAttribute } from "./getSyntheticProfileAttributeInputs";
 
 export type TimingEvidence = {source_id:string; locator:string; filing_time:string|null; site_time:string|null};
 export type DisclosureFact = {
   snapshot:"chosen"|"current"; fact:string; unit:string; value:string|null;
   evidence:TimingEvidence[];
 };
-export async function getOrganizationDisclosure(id:string, day:string): Promise<DisclosureFact[]> {
+export async function getOrganizationDisclosure(
+  id:string, day:string, liveAttributes?: readonly DatedProfileAttribute[],
+): Promise<DisclosureFact[]> {
   if (!demo) return readFacts("SELECT * FROM api.organization_disclosure($1,$2::date)", "organization_disclosure");
   return inSnapshot(async () => {
     const compiled = await getCompiledProfileDisclosureHistory(id);
@@ -15,10 +18,20 @@ export async function getOrganizationDisclosure(id:string, day:string): Promise<
       "SELECT * FROM api.profile_disclosure_transfer_facts($1,$2::date,$3::jsonb)",
       "compiled_disclosure_transfers", [id,day,JSON.stringify(compiled.transfers)],
     ) : await readFacts("SELECT * FROM api.synthetic_organization_disclosure_transfers($1,$2::date)", "synthetic_disclosure_transfers");
-    const details = compiled?.details ? await readFacts(
-      "SELECT * FROM api.profile_disclosure_detail_facts($1::date,$2::jsonb,$3::jsonb)",
-      "compiled_disclosure_details", [day,JSON.stringify(compiled.details.attributes),JSON.stringify(compiled.details.typed)],
-    ) : await readFacts("SELECT * FROM api.organization_disclosure_details($1,$2::date)", "organization_disclosure_details");
+    let details: DisclosureFact[];
+    if (compiled?.details) {
+      details = await readFacts("SELECT * FROM api.profile_disclosure_detail_facts($1::date,$2::jsonb,$3::jsonb)",
+        "compiled_disclosure_details", [day,JSON.stringify(compiled.details.attributes),JSON.stringify(compiled.details.typed)]);
+    } else if (liveAttributes) {
+      details = await readFacts(
+        `SELECT * FROM api.profile_disclosure_detail_facts($2::date,$3::jsonb,(
+            SELECT jsonb_agg(to_jsonb(t)) FROM api.typed_disclosure_clock t WHERE t.entity_id=$1
+        ))`,
+        "live_profile_disclosure_details", [id,day,JSON.stringify(liveAttributes)],
+      );
+    } else {
+      details = await readFacts("SELECT * FROM api.organization_disclosure_details($1,$2::date)", "organization_disclosure_details");
+    }
     return [...transfers,...details]
       /* metric:disclosure_timing */.sort((a,b) => a.fact.localeCompare(b.fact) || a.unit.localeCompare(b.unit));
   });

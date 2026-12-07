@@ -24,6 +24,8 @@ The [shared transfer population](docs/operations/volume-test.md#shared-live-prof
 
 The [focus-code lookup](docs/operations/volume-test.md#focus-code-lookup-on-synthetic-profiles) retained the exact cited base rates and accelerated uncoded profiles. The simultaneous entry links and one simultaneous canonical pair met 15 seconds. The second concurrent committee request took 15.415 seconds, and its withdrawal entry took 15.914 seconds.
 
+The [shared attribute and clock reads](docs/operations/volume-test.md#shared-profile-attributes-and-filing-clocks) brought the withdrawal entry to 14.455 seconds and the slowest concurrent canonical profile to 13.978 seconds. The restored edition's cold committee request took 1.759 seconds. The million-transfer run met both profile budgets with exact amounts and filing pointers.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.

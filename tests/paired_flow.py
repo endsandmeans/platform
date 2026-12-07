@@ -212,6 +212,18 @@ def check_pages(base, db):
         current = connection.execute("SELECT * FROM api.organization_disclosure_details(%s,'2025-05-06')",
                                      (subject,)).fetchall()
         assert len(details) == 14 and Counter(details) == Counter(current)
+        live_attributes, live_dated = connection.execute(
+            "SELECT * FROM api.synthetic_profile_attribute_inputs(%s)", (subject,)
+        ).fetchone()
+        assert live_attributes == overview["attributes"]
+        for selected_date in ("2025-05-06", "2025-05-16"):
+            from_shared_attributes = connection.execute("""
+                SELECT * FROM api.profile_disclosure_detail_facts(%s::date,%s::jsonb,%s::jsonb)
+            """, (selected_date, json.dumps(live_dated), typed)).fetchall()
+            from_reader = connection.execute("""
+                SELECT * FROM api.organization_disclosure_details(%s,%s::date)
+            """, (subject, selected_date)).fetchall()
+            assert Counter(from_shared_attributes) == Counter(from_reader)
         with closing(sqlite3.connect(":memory:")) as tied:
             compiled.backup(tied)
             for series in ("report_due", "report_due/other"):

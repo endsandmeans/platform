@@ -21,6 +21,7 @@ import { getEntityTransferTotals } from "../../../lib/queries/getEntityTransferT
 import { getEntitySources } from "../../../lib/queries/getEntitySources";
 import { getEntityRelationships } from "../../../lib/queries/getEntityRelationships";
 import { getSyntheticOrganizationProfileRecords } from "../../../lib/queries/getSyntheticOrganizationProfileRecords";
+import { getSyntheticProfileAttributeInputs } from "../../../lib/queries/getSyntheticProfileAttributeInputs";
 import { demo } from "../../../lib/dataset";
 
 import { editionLink } from "../../../ui/sharedView";
@@ -45,6 +46,8 @@ async function Page({
     redirect(editionLink(destination, { version: queryValue(shared, "data_version"), day: queryValue(shared, "as_of") }));
   }
   const records = demo && e.kind === "organization" ? await getSyntheticOrganizationProfileRecords(id) : undefined;
+  const liveAttributes = demo && e.kind === "organization" && !overview
+    ? await getSyntheticProfileAttributeInputs(id) : undefined;
   const [
     attributes,
     events,
@@ -53,7 +56,7 @@ async function Page({
     identifiers,
     transferTotals,
   ] = await Promise.all([
-    overview?.attributes ?? getEntityAttributes("entity", id),
+    overview?.attributes ?? liveAttributes?.attributes ?? getEntityAttributes("entity", id),
     overview?.events ?? getRecordedOutcomes("entity", id),
     getBeneficiaryStatements("entity", id),
     getEntityRelationships(id, records?.edges, records?.transfer_fields, records?.analysis?.diagram),
@@ -67,7 +70,8 @@ async function Page({
   const labels=await getMechanismLabels(
     [id,...edges.flatMap(e=>[e.subject,e.object])],{},queryValue(shared,"data_version"),records !== undefined,
   );
-  const history = e.kind === "organization" ? await getOrganizationDisclosure(id,day) : [];
+  const history = e.kind === "organization"
+    ? await getOrganizationDisclosure(id,day,liveAttributes?.dated_attributes ?? undefined) : [];
   const disclosureLinks = history.length ? await getDisclosureLinks(id) : [];
   const comparison = e.kind === "organization"
     ? await getOrganizationComparison([id],{},records !== undefined,records?.analysis?.comparison)
