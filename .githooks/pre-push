@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+case "${2-}" in
+    https://github.com/endsandmeans/platform|https://github.com/endsandmeans/platform.git|\
+    git@github.com:endsandmeans/platform|git@github.com:endsandmeans/platform.git|\
+    ssh://git@github.com/endsandmeans/platform|ssh://git@github.com/endsandmeans/platform.git)
+        exit 0 ;;
+    *)
+        printf '%s\n' "Push blocked. Use the canonical public platform remote." >&2
+        exit 1 ;;
+esac

@@ -23,8 +23,10 @@ jobs:
           echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  .scratch/ci/scan.tgz' | sha256sum -c -
           tar -xzf .scratch/ci/scan.tgz -C .scratch/ci gitleaks
           .scratch/ci/gitleaks git --redact --no-banner .
-      - name: Check repository history for research data
-        run: python3 -m scripts.check_repository_artifacts --history
+      - name: Check the current tree and history for repository artifacts
+        run: |
+          python3 -m scripts.check_repository_artifacts --current-tree
+          python3 -m scripts.check_repository_artifacts --history
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
