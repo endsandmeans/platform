@@ -1,0 +1,26 @@
+{
+  "private_paths": [
+    "strategy/",
+    "runs/",
+    "supplement/",
+    "decisions/",
+    "docs/operations/cost-estimate.md",
+    "docs/landscape.md",
+    "docs/addendum-3-report.md",
+    "docs/addendum-4-report.md",
+    "docs/addenda-review-2026-12-04.md",
+    "docs/review/2026-12-04-civic-ledger.md",
+    "docs/review/2026-12-04-stated-objective-design.md"
+  ],
+  "identifier_allowlist": [
+    "000000001",
+    "000009876",
+    "990018003",
+    "C00000000",
+    "C00000001",
+    "C00000002",
+    "C00000003",
+    "C99018001",
+    "C99999999"
+  ]
+}
