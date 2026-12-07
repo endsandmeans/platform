@@ -1,7 +1,9 @@
 // Each mathematical operation in a reader query names the registry item it implements.
+import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { resolve, relative, join } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { governance } from "../ui-governance.config.mjs";
 
 const root = resolve(governance.root);
@@ -39,6 +41,16 @@ export function checkOperations(source, owner, registry, isQuery) {
   }
   return issues;
 }
+export function checkPublishedVersions(registry, published) {
+  return Object.entries(published).flatMap(([metric, versions]) =>
+    Object.entries(versions).flatMap(([version, definition]) =>
+      isDeepStrictEqual(registry[metric]?.[version], definition)
+        ? []
+        : [`Published metric version changed or removed: ${metric} v${version}`],
+    ),
+  );
+}
+
 function files(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
@@ -56,7 +68,14 @@ function main() {
     files(join(root, dir)),
   );
   const sources = new Set(sourceFiles.map((path) => relative(root, path)));
-  const issues = [];
+  const publishedRef = "origin/main";
+  const hasPublishedRegistry = spawnSync("git", ["rev-parse", "--verify", publishedRef], {
+    cwd: root,
+    stdio: "ignore",
+  }).status === 0;
+  const issues = hasPublishedRegistry ? checkPublishedVersions(registry, JSON.parse(execFileSync(
+    "git", ["show", `${publishedRef}:./${governance.metricRegistry}`], { cwd: root, encoding: "utf8" },
+  ))) : [];
   for (const [id, versions] of Object.entries(registry)) {
     if (!/^[a-z][a-z0-9_]*$/.test(id) || !Object.keys(versions).length)
       issues.push("Invalid metric " + id);

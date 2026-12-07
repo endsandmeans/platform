@@ -686,6 +686,8 @@ The initial HTTP run reached the persistent preview a second before migration 05
 
 The [metric and ordering registry](../apps/web/ui/metric-registry.json) defines 39 methods. Both ranking choices derive from their registered owner. Each ordered record list names its method. Amount and count citations retain their contributing rows and link to a versioned definition. The synthetic export identifies its order and path methods. New unregistered aggregations and sorts failed the static gate. PostgreSQL rejected a changed definition under its original version, retained both editions of a test successor and advanced the release identifier. The local gate passed 39 Python and database tests, 13 UI and metric tests and 70 headless cases.
 
+The existing million-transfer database retained qualifying organization order version 1 and installed version 2 for profile evidence batches. The static metric check now compares retained definitions with `origin/main` and rejects changes or removal before database setup.
+
 ### Published data version verification
 
 Both loopback readers displayed the governed identifier on the homepage, individual figures and coverage. The synthetic download matched the HTML. An unchanged replay retained the identifier. A review, suppression, new import or active methodology change advanced it. The generic reader did not disclose synthetic changes. A held application read transaction kept its original citation and figure while a second connection withdrew the claim. The next read saw the new stamp and the withdrawal. Immutable source content receipts live outside the source row type, preserving existing whole-row amendment imports. The full local gate passed 38 Python and database tests, 12 UI tests and 68 headless cases.
