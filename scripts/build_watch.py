@@ -167,6 +167,35 @@ def write_profile_transfer_history(pg, db, permitted):
     db.execute("RELEASE profile_transfer_history")
 
 
+def write_profile_filing_details(pg, db, permitted, organizations):
+    statements = (
+        ("""SELECT entity_id,source_id,attribute,series,revision,value,locator,is_current,
+                publisher_filed_at,filing_period,first_published_at FROM api.disclosure_attribute
+            WHERE dataset='synthetic' ORDER BY entity_id,attribute,series,revision,source_id,locator,attribute_id""",
+         "INSERT INTO profile_attribute_history VALUES (?,?,?,?,?,?,?,?,?,?,?)"),
+        ("""SELECT entity_id,source_id,fact,value,locator,is_current,publisher_filed_at,filing_period,first_published_at
+            FROM api.typed_disclosure_clock WHERE dataset='synthetic' AND is_current
+            ORDER BY entity_id,fact,source_id,locator,fact_key""",
+         "INSERT INTO profile_typed_disclosure_history VALUES (?,?,?,?,?,?,?,?,?)"),
+    )
+    db.execute("SAVEPOINT profile_filing_details")
+    with pg.cursor(name="profile_filing_details") as cursor:
+        cursor.itersize = 4096
+        for select, insert in statements:
+            cursor.execute(select)
+            for subject, source, *fields in cursor:
+                if str(subject) not in organizations:
+                    continue
+                if str(source) not in permitted:
+                    db.execute("ROLLBACK TO profile_filing_details")
+                    db.execute("RELEASE profile_filing_details")
+                    return
+                values = tuple(value.isoformat() if isinstance(value, datetime) else value for value in fields)
+                db.execute(insert, (str(subject), str(source), *values))
+    db.execute("INSERT INTO profile_filing_details_coverage VALUES (1)")
+    db.execute("RELEASE profile_filing_details")
+
+
 def write_index(pg, dest, edition):
     catalog = json.loads(POLICY.read_text())
     with contextlib.closing(sqlite3.connect(dest/'records.sqlite')) as db:
@@ -183,6 +212,13 @@ def write_index(pg, dest, edition):
           CREATE TABLE profile_transfer_history(payer TEXT,payee TEXT,claim_key TEXT NOT NULL,revision INTEGER NOT NULL,
             source_id TEXT NOT NULL,locator TEXT NOT NULL,amount TEXT,currency TEXT NOT NULL,publisher_filed_at TEXT,
             filing_period TEXT,first_published_at TEXT);
+          CREATE TABLE profile_filing_details_coverage(complete INTEGER NOT NULL);
+          CREATE TABLE profile_attribute_history(entity_id TEXT NOT NULL,source_id TEXT NOT NULL,attribute TEXT NOT NULL,
+            series TEXT NOT NULL,revision INTEGER NOT NULL,value TEXT,locator TEXT NOT NULL,is_current INTEGER NOT NULL,
+            publisher_filed_at TEXT,filing_period TEXT,first_published_at TEXT);
+          CREATE TABLE profile_typed_disclosure_history(entity_id TEXT NOT NULL,source_id TEXT NOT NULL,fact TEXT NOT NULL,
+            value TEXT,locator TEXT NOT NULL,is_current INTEGER NOT NULL,publisher_filed_at TEXT,filing_period TEXT,
+            first_published_at TEXT);
           CREATE TABLE race(id TEXT PRIMARY KEY,name TEXT NOT NULL);
           CREATE TABLE race_source(race TEXT,source TEXT,declaration TEXT,locator TEXT,PRIMARY KEY(race,source,declaration));
           CREATE TABLE entry(id INTEGER PRIMARY KEY,record TEXT,source TEXT,kind TEXT,title TEXT,locator TEXT,category TEXT,first TEXT,last TEXT,updated TEXT,attribution TEXT,terms TEXT,filing_clock TEXT,release_clock TEXT);
@@ -454,8 +490,11 @@ def write_index(pg, dest, edition):
         if complete_home and names and selected == steps.keys():
             write_profile_diagram(pg, db, safe_assertions, catalog['transfer_diagram']['1']['parameters']['divisions'])
             write_profile_transfer_history(pg, db, permitted)
+            write_profile_filing_details(pg, db, permitted, names)
         db.execute("CREATE INDEX profile_transfer_history_payer ON profile_transfer_history(payer)")
         db.execute("CREATE INDEX profile_transfer_history_payee ON profile_transfer_history(payee)")
+        db.execute("CREATE INDEX profile_attribute_history_entity ON profile_attribute_history(entity_id)")
+        db.execute("CREATE INDEX profile_typed_disclosure_history_entity ON profile_typed_disclosure_history(entity_id)")
         pg.execute("SELECT set_config('enable_mergejoin',%s,true)", (previous_mergejoin,))
         db.execute("CREATE TABLE public_entry(page TEXT NOT NULL)")
         if complete_home and names and selected == steps.keys():

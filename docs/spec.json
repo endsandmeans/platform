@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Read dated organization attributes and typed filings from the current synthetic edition when their evidence is eligible. Preserve the live filing reader for unavailable editions and equally ranked attribute versions.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Index eligible organization transfer history in the current synthetic edition. Apply the same filing and first-publication clocks to both profile dates and retain all visible source locators.",
       "nodes": ["s20", "s31"]
     },

@@ -339,6 +339,12 @@ The published committee, formation and chain profiles returned HTTP 200 in 8.477
 
 A separate check requested May 6, 2025 as the comparison day on the same edition. The profiles returned in 9.075, 8.568 and 9.932 seconds. Their dated disclosure tables matched the live amounts and all 105 current filing locators. The chosen-day columns contained no transfers because this fixture lacks the per-transfer site release clock used to admit earlier facts.
 
+#### Compiled registration details and typed filings
+
+The next current receipt published in 605.603 seconds. The index retained 50,007 organization attributes and grew by 8,744,960 bytes. The million-transfer fixture has no typed entries. The paired edition retained six typed entries, and the additional event control checked both displayed filing links and clocks through withdrawal and release. The selected profile retained the prior formation date until its amendment's first publication day. The restricted-source and equal-rank redirect controls kept the live selection when a compiled result could not preserve it.
+
+The committee, formation and chain profiles returned HTTP 200 in 6.794, 6.749 and 7.977 seconds. The check matched all 105 profile filing pointers, five homepage counts, four ranked filings and 5,000 committee ledger pointers. A separate dated check matched the live values and source locators for three, five and three registration attributes. The compiled details statements in those requests each took less than one millisecond at the logged precision.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

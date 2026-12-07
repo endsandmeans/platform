@@ -62,6 +62,35 @@ class DisclosureTiming(unittest.TestCase):
             self.assertFalse(c.execute("""SELECT * FROM api.organization_disclosure(%s,'2025-04-30')
                 WHERE snapshot='chosen'""",(uid(1),)).fetchall())
 
+    def test_compiled_formation_amendment_uses_its_release_date(self):
+        entity, amendment = uid(18001), uid(18299)
+        locator = "registration.formation"
+        with writer(self.db) as c:
+            c.execute("""INSERT INTO core.source_record
+                SELECT (jsonb_populate_record(NULL::core.source_record,to_jsonb(s)||jsonb_build_object(
+                    'id',%s::uuid,'source_key','Amended fictional formation','retrieved_at','2025-06-10T08:00:00Z',
+                    'filed_on','2025-06-10','published_on','2025-06-10',
+                    'original',jsonb_build_object('registration',jsonb_build_object('formation','2025-03-20'))))).*
+                FROM core.source_record s WHERE s.dataset='synthetic' AND s.id=%s""", (amendment,uid(18201)))
+            c.execute("""SELECT core.record_entity_attribute('synthetic',%s,'registration_detail','formation',
+                '2025-03-20',%s,%s,202506,'documented','accept')""",(entity,amendment,locator))
+            c.execute("INSERT INTO core.filing_clock VALUES ('synthetic',%s,'2025-06-10 08:00+00','header')",(amendment,))
+            c.execute("""INSERT INTO core.fact_release SELECT 'synthetic',%s,
+                'attribute/'||core.attribute_reference(%s,'registration_detail','formation',%s,%s),
+                '2025-06-12 09:00+00'""",(amendment,entity,amendment,locator))
+            c.execute('SET LOCAL ROLE em_demo_reader')
+            history, = c.execute("""SELECT jsonb_agg(to_jsonb(a))::text FROM api.disclosure_attribute a
+                WHERE entity_id=%s AND attribute='registration_detail' AND series='formation'""",(entity,)).fetchone()
+            for day, value, source in (('2025-06-11','2025-04-01',uid(18201)),('2025-06-12','2025-03-20',amendment)):
+                compiled = c.execute("""SELECT * FROM api.profile_disclosure_detail_facts(%s,%s::jsonb,'[]')
+                    ORDER BY snapshot""",(day,history)).fetchall()
+                live = c.execute("""SELECT * FROM api.organization_disclosure_details(%s,%s)
+                    WHERE fact='formation' ORDER BY snapshot""",(entity,day)).fetchall()
+                self.assertEqual(compiled,live)
+                self.assertEqual([(row[0],row[3],str(row[4])) for row in compiled],
+                                 [('chosen',value,source),('current','2025-03-20',amendment)])
+            c.rollback()
+
     def test_filing_clock_lookup_matches_published_facts(self):
         with writer(self.db) as c:
             c.execute("SET LOCAL ROLE em_demo_reader")

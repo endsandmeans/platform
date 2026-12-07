@@ -1,6 +1,6 @@
 import { inSnapshot, rows } from "./client";
 import { demo } from "../dataset";
-import { getCompiledProfileTransferHistory } from "./getCompiledProfileTransferHistory";
+import { getCompiledProfileDisclosureHistory } from "./getCompiledProfileDisclosureHistory";
 
 export type TimingEvidence = {source_id:string; locator:string; filing_time:string|null; site_time:string|null};
 export type DisclosureFact = {
@@ -10,12 +10,15 @@ export type DisclosureFact = {
 export async function getOrganizationDisclosure(id:string, day:string): Promise<DisclosureFact[]> {
   if (!demo) return readFacts("SELECT * FROM api.organization_disclosure($1,$2::date)", "organization_disclosure");
   return inSnapshot(async () => {
-    const history = await getCompiledProfileTransferHistory(id);
-    const transfers = history ? await readFacts(
+    const compiled = await getCompiledProfileDisclosureHistory(id);
+    const transfers = compiled?.transfers ? await readFacts(
       "SELECT * FROM api.profile_disclosure_transfer_facts($1,$2::date,$3::jsonb)",
-      "compiled_disclosure_transfers", [id,day,JSON.stringify(history)],
+      "compiled_disclosure_transfers", [id,day,JSON.stringify(compiled.transfers)],
     ) : await readFacts("SELECT * FROM api.synthetic_organization_disclosure_transfers($1,$2::date)", "synthetic_disclosure_transfers");
-    const details = await readFacts("SELECT * FROM api.organization_disclosure_details($1,$2::date)", "organization_disclosure_details");
+    const details = compiled?.details ? await readFacts(
+      "SELECT * FROM api.profile_disclosure_detail_facts($1::date,$2::jsonb,$3::jsonb)",
+      "compiled_disclosure_details", [day,JSON.stringify(compiled.details.attributes),JSON.stringify(compiled.details.typed)],
+    ) : await readFacts("SELECT * FROM api.organization_disclosure_details($1,$2::date)", "organization_disclosure_details");
     return [...transfers,...details]
       /* metric:disclosure_timing */.sort((a,b) => a.fact.localeCompare(b.fact) || a.unit.localeCompare(b.unit));
   });

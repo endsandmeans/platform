@@ -114,6 +114,12 @@ def check_pages(base, db):
     receipt = json.loads((root / "current.json").read_text())
     index = root / "-".join(receipt[k] for k in ("instance", "edition", "revision")) / "records.sqlite"
     subject = case_id("marsh/subject")
+    queries = json.loads((ROOT / "governance/watch-index-v1.json").read_text())["queries"]
+
+    def stored_rows(cursor):
+        columns = [column[0] for column in cursor.description]
+        return json.dumps([dict(zip(columns,line,strict=True)) for line in cursor])
+
     with writer(db) as connection, closing(sqlite3.connect(index.as_uri() + "?mode=ro", uri=True)) as compiled:
         connection.execute("SET LOCAL ROLE em_demo_reader")
         expected = [row for row, in connection.execute("""
@@ -132,14 +138,31 @@ def check_pages(base, db):
         assert compiled.execute("SELECT complete FROM profile_diagram_coverage").fetchone() == (1,)
         assert compiled.execute("SELECT complete FROM profile_transfer_history_coverage").fetchone() == (1,)
         assert compiled.execute("SELECT count(*) FROM profile_transfer_history").fetchone() == (18,)
-        history = compiled.execute("SELECT * FROM profile_transfer_history WHERE payer=? OR payee=?", (subject,subject))
-        columns = [column[0] for column in history.description]
-        inputs = json.dumps([dict(zip(columns,line,strict=True)) for line in history])
+        inputs = stored_rows(compiled.execute(queries["profileTransferHistory"], {"organization":subject}))
         dated = connection.execute("SELECT * FROM api.profile_disclosure_transfer_facts(%s,'2025-05-06',%s::jsonb)",
                                    (subject,inputs)).fetchall()
         live = connection.execute("SELECT * FROM api.synthetic_organization_disclosure_transfers(%s,'2025-05-06')",
                                   (subject,)).fetchall()
         assert Counter(dated) == Counter(live) and {row[0] for row in dated} == {"chosen","current"}
+        coverage = queries["profileFilingDetailsCoverage"]
+        profile = {"organization":subject}
+        assert compiled.execute(coverage, profile).fetchone() == (1,)
+        attributes = stored_rows(compiled.execute(queries["profileAttributeHistory"], (subject,)))
+        typed = stored_rows(compiled.execute(queries["profileTypedDisclosureHistory"], (subject,)))
+        details = connection.execute("SELECT * FROM api.profile_disclosure_detail_facts('2025-05-06',%s::jsonb,%s::jsonb)",
+                                     (attributes,typed)).fetchall()
+        current = connection.execute("SELECT * FROM api.organization_disclosure_details(%s,'2025-05-06')",
+                                     (subject,)).fetchall()
+        assert len(details) == 14 and Counter(details) == Counter(current)
+        with closing(sqlite3.connect(":memory:")) as tied:
+            compiled.backup(tied)
+            for series in ("report_due", "report_due/other"):
+                tied.execute("""INSERT INTO profile_attribute_history
+                    SELECT entity_id,source_id,attribute,?,revision,value,locator||'.other',is_current,
+                        publisher_filed_at,filing_period,first_published_at FROM profile_attribute_history
+                    WHERE entity_id=? AND attribute='registration_detail' AND series='report_due'""", (series,subject))
+                assert tied.execute(coverage, profile).fetchone() is None
+                tied.rollback()
         cutoffs = connection.execute("""
             SELECT t.currency,cut[1]::text,cut[2]::text FROM (
                 SELECT currency,percentile_disc(ARRAY[1.0/3,2.0/3]::double precision[])
