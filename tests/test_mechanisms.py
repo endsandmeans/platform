@@ -83,6 +83,12 @@ class Mechanisms(unittest.TestCase):
                     self.assertEqual(page["page"],
                                      sorted({str(row[0]) for row in expected if row[1] == method})[:26])
                     self.assertEqual(page["ledger"], [row for row in ledger if row["method"] == method])
+                formation_page = candidate_summary(connection, catalog, [], "recent_formation")
+                self.assertEqual(formation_page["ledger"], [row for row in ledger
+                                 if row["method"] == "recent_formation" and row["entity_id"] in formation_page["page"][:25]])
+                if formation_page["page"]:
+                    after = candidate_summary(connection, catalog, [], "recent_formation", formation_page["page"][-1])
+                    self.assertEqual((after["page"], after["ledger"], after["counts"]), ([], [], formation_page["counts"]))
                 population = sorted({str(row[0]) for row in expected if row[1] == "single_source_committee"})
                 self.assertEqual(candidate_summary(connection, catalog, [], "single_source_committee")["page"],
                                  population[:26])
@@ -343,4 +349,9 @@ class Mechanisms(unittest.TestCase):
             c.execute(decision('source',uid(20000+756*10+1)))
             self.assertEqual(scoped('funds'), [('CAD','100.0000',1), ('GBP','100.0000',1)])
             self.assertNotEqual(ranked_chains(), before)
+            challenged = uid(10000+752*10+1)
+            self.assertIn(challenged, {str(row[1]) for row in ranked_chains()})
+            c.execute("INSERT INTO core.citation VALUES ('synthetic',%s,%s,'challenges','Fictional dispute')",
+                      (challenged, uid(103)))
+            self.assertNotIn(challenged, {str(row[1]) for row in ranked_chains()})
             c.rollback()
