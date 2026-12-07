@@ -38,7 +38,7 @@ def check_people(base, database):
     serialized = json.dumps(packet)
     assert packet["relationships"] and PERSON not in serialized and CAPACITY not in serialized
     assert all(n["kind"] != "person" for n in packet["nodes"])
-    assert "Quelluvo Fenwickle" not in serialized and packet["view"]["trace"]["target"] is None
+    assert "Person 1" not in serialized and packet["view"]["trace"]["target"] is None
 
     with writer(database) as db:
         db.execute("INSERT INTO core.claim_review(dataset,attribute_id,decision,human_reviewer,basis) SELECT dataset,id,'hold','Fixture editor','Capacity evidence withheld' FROM core.entity_attribute WHERE entity_id=%s AND source_id=%s",(PERSON,CAPACITY))
@@ -47,6 +47,6 @@ def check_people(base, database):
     unavailable("/source/" + CAPACITY)
     assert not page("/?view=research").links_to(evidence)
     assert not page(graph).links_to(evidence)
-    assert "No published records match" in page("/search?" + urlencode({"q":"Quelluvo Fenwickle"})).text
-    assert "Orvindle Relay" in page("/entity/" + INSTITUTION).text
+    assert "No published records match" in page("/search?" + urlencode({"q":"Person 1"})).text
+    assert "Organization 1" in page("/entity/" + INSTITUTION).text
     print("Person capacity, mixed-network download and withdrawal HTTP paths passed")

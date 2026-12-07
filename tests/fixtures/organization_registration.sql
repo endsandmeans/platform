@@ -5,16 +5,16 @@ SELECT pg_advisory_xact_lock(21873003);
 CREATE TEMP TABLE comparison_facts ON COMMIT DROP AS
 SELECT e.id, input.field,input.value FROM (VALUES
   (18001,'organization_class','committee'),(18002,'organization_class','committee'),
-  (18003,'organization_class','foundation'),(18001,'jurisdiction','Fictional Estuary'),
-  (18002,'jurisdiction','Fictional Estuary'),(18003,'jurisdiction','Fictional Estuary'),
+  (18003,'organization_class','foundation'),(18001,'jurisdiction','Jurisdiction A'),
+  (18002,'jurisdiction','Jurisdiction A'),(18003,'jurisdiction','Jurisdiction A'),
   (18001,'formation','2025-04-01'),(18002,'formation','2010-04-01'),
   (18001,'scheduled_election','2025-05-06'),(18002,'scheduled_election','2025-05-06'),
   (18001,'report_due','2025-05-12'),(18002,'report_due','2025-05-12'),
-  (18001,'candidate_supported','Mavren Vale'),(18002,'candidate_opposed','Mavren Vale')
+  (18001,'candidate_supported','Candidate A'),(18002,'candidate_opposed','Candidate A')
 ) input(n,field,value) JOIN core.entity e ON e.dataset='synthetic' AND e.id=lpad(to_hex(input.n),32,'0')::uuid;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,
   filed_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
-SELECT 'synthetic',lpad(to_hex(18201),32,'0')::uuid,'Fictional registration and calendar office','Synthetic registration and calendar',1,
+SELECT 'synthetic',lpad(to_hex(18201),32,'0')::uuid,'Fictional registration and calendar office','Registration and Calendar Filing 1',1,
   'https://example.invalid/registration-calendar','2025-04-01T12:00:00Z','2025-04-01','2025-04-01','synthetic',true,'primary',
   jsonb_build_object('registration',jsonb_object_agg(id::text||'/'||field,value)),
   'Authored fictional filing','Exact source-defined registration and official calendar fields.'

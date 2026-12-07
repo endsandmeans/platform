@@ -47,8 +47,8 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(psql("SELECT flagged,policy->>'review_level' FROM core.source_terms WHERE terms_key='fec'",self.db).stdout.strip(),"t|prepared")
         self.assertEqual(self.query("SELECT count(*) FILTER(WHERE export_allowed),count(*) FILTER(WHERE NOT export_allowed) FROM api.source WHERE publisher<>'Fictional contest register'"),"15|1")
         self.assertEqual(self.query("SELECT count(*),bool_and(export_allowed) FROM api.source WHERE publisher='Fictional contest register'"),"8|t")
-        self.assertEqual(self.query("SELECT source_key FROM api.source WHERE NOT export_allowed"),"Fictional appointment register")
-        self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
+        self.assertEqual(self.query("SELECT source_key FROM api.source WHERE NOT export_allowed"),"Appointment Filing 1")
+        self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='Restricted Filing 1'"),"0")
 
     def test_compose_writer_uses_published_loopback_port(self):
         port = {"target":5432, "published":"54327", "host_ip":"127.0.0.1"}
@@ -124,7 +124,7 @@ class DataLayer(unittest.TestCase):
         load_demo(self.db)
         self.assertEqual(self.query(f"SELECT id FROM api.entity_attribute WHERE entity_id='{entity}' AND attribute='name' ORDER BY revision"),before)
         self.assertEqual(self.query(f"SELECT value,is_current FROM api.entity_attribute WHERE entity_id='{entity}' AND attribute='name' ORDER BY revision"),
-                         "Orvindle Reading Room|f\nOrvindle Relay|t")
+                         "Organization 11|f\nOrganization 1|t")
         self.assertEqual(self.query("SELECT count(*) FROM api.entity e WHERE NOT EXISTS(SELECT FROM api.entity_attribute a WHERE a.id=e.name_attribute_id AND a.source_id=e.name_source_id AND a.value=e.name AND a.is_current)"),"0")
         with self.assertRaisesRegex(RuntimeError,"Append a new version"):
             psql(f"UPDATE core.entity SET name='Replacement' WHERE id='{entity}'",self.db)
@@ -173,7 +173,7 @@ class DataLayer(unittest.TestCase):
 
     def test_no_inferred_control_or_automatic_merges(self):
         self.assertEqual(self.query("SELECT count(*) FROM api.relationship WHERE predicate IN ('coordinates_with','controls')"),"0")
-        self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name LIKE 'Orvindle Relay%'"),"2")
+        self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE name IN ('Organization 1','Organization 10')"),"2")
         self.assertEqual(self.query(f"SELECT kind FROM api.entity WHERE id='{uid(8)}'"),"cluster")
         self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship WHERE predicate='member_of' AND object='{uid(8)}'"),"0")
 
@@ -206,7 +206,7 @@ class DataLayer(unittest.TestCase):
         self.assertEqual(self.query("SELECT count(*) FROM api.list_relationships('funds','2026-01-01')"),"0")
 
     def test_current_amendment_and_inspectable_history(self):
-        self.assertEqual(self.query("SELECT version FROM api.source WHERE source_key='ledger' ORDER BY version"),"1\n2")
+        self.assertEqual(self.query("SELECT version FROM api.source WHERE source_key='Transfer Ledger 1' ORDER BY version"),"1\n2")
         self.assertEqual(self.query("SELECT amount FROM api.transfer WHERE transaction_key='G1'"),"100.00")
         with self.assertRaisesRegex(RuntimeError,"Append a new version"):
             psql(f"UPDATE core.source_record SET filed_on=current_date WHERE id='{uid(101)}'",self.db)
@@ -222,7 +222,7 @@ class DataLayer(unittest.TestCase):
 
     def test_permissions_private_records_and_dataset_boundary(self):
         self.assertEqual(self.query("SELECT count(*) FROM api.entity WHERE dataset='synthetic'","em_reader"),"0")
-        self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='sealed'"),"0")
+        self.assertEqual(self.query("SELECT count(*) FROM api.source WHERE source_key='Restricted Filing 1'"),"0")
         self.assertEqual(self.query(f"SELECT count(*) FROM api.relationship WHERE id='{uid(214)}'"),"0")
         for role in ("em_reader","em_demo_reader"):
             for stmt in ("SELECT original FROM core.source_record","DELETE FROM api.entity"):

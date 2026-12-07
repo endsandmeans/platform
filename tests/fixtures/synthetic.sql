@@ -10,8 +10,8 @@ SELECT 'synthetic',pg_temp.fixture_id(n),'Fixture register',key,ver,'https://exa
     '2025-05-01T00:00:00Z','2025-04-30','synthetic',allowed,'primary',
     jsonb_build_object('fictional',true,'entry',n,'version',ver),
     'Authored fixture','Mapped illustrative lines to directed claims'
-FROM (VALUES (101,'ledger',1,true),(102,'ledger',2,true),(103,'challenge',1,true),
-    (104,'sealed',1,false)) AS v(n,key,ver,allowed) ON CONFLICT DO NOTHING;
+FROM (VALUES (101,'Transfer Ledger 1',1,true),(102,'Transfer Ledger 1',2,true),(103,'Challenge Filing 1',1,true),
+    (104,'Restricted Filing 1',1,false)) AS v(n,key,ver,allowed) ON CONFLICT DO NOTHING;
 
 WITH added AS (INSERT INTO core.assertion(dataset,id,claim_key,revision,subject,predicate,object,classification,
     attribution,limitations,effective_from,methodology,source_id,locator)

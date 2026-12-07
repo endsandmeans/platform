@@ -3,7 +3,7 @@ BEGIN;
 CREATE OR REPLACE FUNCTION pg_temp.disclosure_id(n int) RETURNS uuid LANGUAGE sql IMMUTABLE AS
 $$ SELECT lpad(to_hex(n),32,'0')::uuid $$;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,filed_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
-SELECT 'synthetic',pg_temp.disclosure_id(18202),'Fictional registration and calendar office','Fictional later receipt',1,
+SELECT 'synthetic',pg_temp.disclosure_id(18202),'Fictional registration and calendar office','Receipt Filing 1',1,
   'https://example.invalid/later-receipt','2025-05-13T09:00:00Z','2025-05-13','2025-05-13','synthetic',true,'primary',
   '{"receipt":{"amount":"1000","currency":"USD","earlier_report_line":"transfer_lines.18101"}}',
   'Authored fictional receipt','Retain the filed reference to the earlier spending line.'

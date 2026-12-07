@@ -3,11 +3,11 @@ BEGIN;
 SELECT pg_advisory_xact_lock(21873003);
 CREATE TEMP TABLE fixture_entities ON COMMIT DROP AS
 SELECT lpad(to_hex(n),32,'0')::uuid AS id,kind,name FROM (VALUES
-    (1,'organization','Vellquoin Seedworks'),(2,'organization','Orvindle Relay'),
-    (3,'organization','Orvindle Relays'),(4,'organization','Kelmivane Forum'),
-    (5,'campaign','Trelluvo Loom'),(6,'campaign','Fenvoro Coil'),
-    (7,'person','Quelluvo Fenwickle'),(8,'cluster','Orvindle Pattern'),
-    (9,'organization','Trevvilo Bureau')
+    (1,'organization','Donor A'),(2,'organization','Organization 1'),
+    (3,'organization','Organization 10'),(4,'organization','Organization 2'),
+    (5,'campaign','Research Campaign A'),(6,'campaign','Advocacy Campaign A'),
+    (7,'person','Person 1'),(8,'cluster','Network A'),
+    (9,'organization','Company 1')
 ) AS v(n,kind,name);
 INSERT INTO core.entity(dataset,id,kind,name,publishable)
 SELECT 'synthetic',id,kind,name,true FROM fixture_entities ON CONFLICT DO NOTHING;
@@ -17,7 +17,7 @@ SELECT 'synthetic',lpad(to_hex(111+v.version),32,'0')::uuid,'Fixture register','
     'https://example.invalid/entity-register','2025-01-01T00:00:00Z'::timestamptz + (v.version-1) * interval '1 month',
     '2025-01-01'::date+(v.version-1)*31,'synthetic',true,'primary',
     jsonb_build_object('entities',jsonb_object_agg(f.id::text,jsonb_build_object('name',
-      CASE WHEN v.version=1 THEN 'Orvindle Reading Room' ELSE f.name END,'type',f.kind))),
+      CASE WHEN v.version=1 THEN 'Organization 11' ELSE f.name END,'type',f.kind))),
     'Authored fictional register','Exact name and type from the source entry.'
 FROM fixture_entities f CROSS JOIN (VALUES(1),(2)) v(version)
 WHERE v.version=2 OR f.id='00000000-0000-0000-0000-000000000002'

@@ -27,7 +27,7 @@ INSERT INTO identifier_lines VALUES
  (18,18001,'FEC committee ID','C99018001'),(19,18002,'State registration:ZZ','EM-18002'),
  (20,18003,'SEC CIK','0000018003'),(21,18003,'IRS EIN','990018003');
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,filed_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
-SELECT 'synthetic',pg_temp.party_id(18203),'Fictional registration and calendar office','Synthetic participant filing',1,'https://example.invalid/participant-filing',
+SELECT 'synthetic',pg_temp.party_id(18203),'Fictional registration and calendar office','Participant Filing 1',1,'https://example.invalid/participant-filing',
  '2025-05-10T12:00:00Z','2025-05-10','2025-05-10','synthetic',true,'primary',
  jsonb_build_object('lines',(SELECT jsonb_agg(to_jsonb(l)-'code'-'key_version' ORDER BY n) FROM party_lines l),
   'identifiers',(SELECT jsonb_agg(to_jsonb(i) ORDER BY n) FROM identifier_lines i)),

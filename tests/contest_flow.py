@@ -18,9 +18,14 @@ def check_contest(base, db):
     with sqlite3.connect(index) as compiled:
         assert compiled.execute("SELECT 1 FROM contest_page WHERE id=?",(contest,)).fetchone()==(1,)
     page = Page(url, True)
-    for text in ("66.55 USD", "51.35 USD", "Matches the publisher control", "Certified elected"):
+    for text in ("Candidate A", "Party A", "Candidate B", "Party B", "Committee A",
+                 "66.55 USD", "51.35 USD", "Matches the publisher control", "Certified elected"):
         assert text in page.text, text
-    assert "No documented spending lines" in Page(base+"/races?contest="+uid(18302), True).text
+    other = Page(base+"/races?contest="+uid(18302), True)
+    assert "Candidate C" in other.text and "No documented spending lines" in other.text
+    filing_link = next(href for href in page.links if "/source/" + uid(19004) in href)
+    filing = Page(base + filing_link, True)
+    assert "Expenditure Filing 1" in filing.text and "EX-01" in filing.text
     # A no-op core write invalidates the compiler snapshot without changing
     # the edition. Check the actual live and indexed presentations for parity.
     psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false",db)
@@ -44,6 +49,14 @@ def check_contest(base, db):
     # key. An unrecognized position never turns into support or opposition.
     with writer(db) as c:
         c.execute("""
+            INSERT INTO core.source_record(dataset,publisher,source_key,version,original_url,retrieved_at,
+                published_on,filed_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
+            SELECT dataset,publisher,source_key,version+1,original_url,retrieved_at,published_on,filed_on,
+                terms_key,record_cleared,source_kind,original||jsonb_build_object('candidate_name','Candidate B'),
+                extraction,transformation
+            FROM core.source_record WHERE id=%s
+        """, (uid(19003),))
+        c.execute("""
             INSERT INTO core.source_record(dataset,publisher,source_key,version,original_url,retrieved_at,published_on,filed_on,
                 terms_key,record_cleared,source_kind,original,extraction,transformation)
             SELECT dataset,publisher,'test-contest-'||test.line_id,1,original_url,retrieved_at,published_on,filed_on,
@@ -53,6 +66,8 @@ def check_contest(base, db):
             WHERE id=%s
         """,(uid(19004),))
         c.execute("SET LOCAL ROLE em_demo_reader")
+        assert c.execute("""SELECT candidate_id FROM api.contest_filing
+            WHERE candidate_name='Candidate B' ORDER BY candidate_id""").fetchall() == [("SYN-B",),("SYN-C",)]
         assert c.execute("SELECT line_id,indicator FROM api.contest_expenditure WHERE line_id LIKE 'TEST-%%' ORDER BY line_id").fetchall()==[("TEST-U",None)]
         c.rollback()
     psql(decision("source",uid(19004)),db)

@@ -489,7 +489,7 @@ if (demo)
     await expect(table.locator('a[href^="' + extra + '?"]')).toBeVisible();
     await page.emulateMedia({ media: "print" });
     await expect(caption).toBeVisible();
-    await expect(caption).toContainText("Expanded at Vellquoin Seedworks");
+    await expect(caption).toContainText("Expanded at Donor A");
     await expect(caption).toContainText("up to 2 degrees from the anchor");
     await page.emulateMedia({ media: "screen" });
     await expect(table.getByText("member of", { exact: true })).toHaveCount(0);
@@ -894,12 +894,12 @@ if (demo)
   test("a historical name opens the current profile and retains its original source field", async ({
     page,
   }) => {
-    await page.goto("/search?q=Orvindle%20Reading%20Room");
+    await page.goto("/search?q=Organization%2011");
     const result = page.locator('[data-control="open-search-result"]');
     await expect(result).toHaveCount(1);
-    await expect(result).toHaveText("Orvindle Relay");
+    await expect(result).toHaveText("Organization 1");
     await expect(
-      page.getByText("Historical name · Orvindle Reading Room"),
+      page.getByText("Historical name · Organization 11"),
     ).toBeVisible();
     const row = page.getByRole("listitem").filter({ has: result });
     const currentName = row.locator('[data-control="open-search-result"] + [data-ui="CitedValue"] a');
@@ -907,7 +907,7 @@ if (demo)
     const entityType = row.locator('[data-slot="recordLabel"] [data-control="inspect-value-source"]');
     const currentHref = await currentName.getAttribute("href");
     expect(currentHref).not.toBe(await oldName.getAttribute("href"));
-    for (const [marker, expected] of [[currentName, "Orvindle Relay"], [oldName, "Orvindle Reading Room"], [entityType, "organization"]]) {
+    for (const [marker, expected] of [[currentName, "Organization 1"], [oldName, "Organization 11"], [entityType, "organization"]]) {
       await marker.click();
       await expect(page).toHaveURL(/#attribute-entry-/);
       const field = page.locator(new URL(page.url()).hash);
@@ -917,14 +917,14 @@ if (demo)
     await result.click();
     const historical = page
       .locator('[data-ui="EntityAttributes"] li')
-      .filter({ hasText: "Orvindle Reading Room" });
+      .filter({ hasText: "Organization 11" });
     await expect(historical).toContainText("Historical name");
     await historical.locator('[data-control="inspect-value-source"]').click();
     await expect(page).toHaveURL(/source\/.*#attribute-entry-/);
     const target = await page.evaluate(
       () => document.querySelector(location.hash)?.textContent,
     );
-    expect(target).toContain("Orvindle Reading Room");
+    expect(target).toContain("Organization 11");
     expect(target).toContain(".name");
   });
 
@@ -962,13 +962,13 @@ if (demo) test("explorer directions, selection and table totals work without Jav
     await page.goto("/network?focus=" + id(2) + "&depth=2");
     await page.getByRole("link", {name:"Who funded this?"}).click();
     expect(new URL(page.url()).searchParams.get("traceMode")).toBe("incoming-transfers");
-    await expect(page.locator('[data-slot="explorerOrientation"]')).toContainText("Trace money received by Orvindle Relay");
+    await expect(page.locator('[data-slot="explorerOrientation"]')).toContainText("Trace money received by Organization 1");
     const toggle = page.locator('[data-control="toggle-network-diagram"]');
     if (await toggle.isVisible()) {
       await expect(page.locator("#explorer-diagram")).toBeHidden();
       await toggle.check();
     }
-    await page.getByRole("link", {name:"Orvindle Relay",exact:true}).and(page.locator('[data-control="inspect-network-node"]')).click();
+    await page.getByRole("link", {name:"Organization 1",exact:true}).and(page.locator('[data-control="inspect-network-node"]')).click();
     await page.reload();
     const panel = page.locator('[data-slot="explorerDetails"]');
     await expect(panel.getByText("Transfers in this view · USD")).toBeVisible();
@@ -976,7 +976,7 @@ if (demo) test("explorer directions, selection and table totals work without Jav
     await expect(panel.locator("dt").filter({hasText:/^Sent$/}).locator("..")).toContainText("100.00 USD");
     const table = page.locator('[data-ui="RelationshipTable"]');
     const rows = await table.locator("tbody tr").allTextContents();
-    expect(rows.some(row => row.includes("100.00 USD") && row.includes("Orvindle Relay"))).toBe(true);
+    expect(rows.some(row => row.includes("100.00 USD") && row.includes("Organization 1"))).toBe(true);
     await expect(panel.getByRole("link",{name:"Open full profile"})).toHaveAttribute("href",new RegExp(id(2)));
     await page.emulateMedia({media:"print"});
     await expect(page.locator('[data-slot="graphCaption"]')).toBeVisible();
@@ -992,7 +992,7 @@ if (demo) test("a saved trail reopens its steps and focus isolates links without
   await page.goto(base);
   const toggle = page.locator('[data-control="toggle-network-diagram"]');
   if(await toggle.isVisible()) await toggle.check();
-  const chosen=page.locator('[data-control="inspect-network-node"][aria-label="Orvindle Relay"]');
+  const chosen=page.locator('[data-control="inspect-network-node"][aria-label="Organization 1"]');
   const current=page.url();
   await chosen.focus();
   await expect(chosen).toBeFocused();
@@ -1002,10 +1002,10 @@ if (demo) test("a saved trail reopens its steps and focus isolates links without
   const crumb = page.locator('[data-ui="NetworkTrail"] a');
   await expect(crumb).toHaveCount(2);
   expect(new URL(page.url()).searchParams.get("trail")).toBe([id(1),id(2)].join("."));
-  await page.reload(); await expect(crumb.last()).toHaveText("Orvindle Relay");
+  await page.reload(); await expect(crumb.last()).toHaveText("Organization 1");
   await crumb.first().click(); await expect(crumb).toHaveCount(1);
   const search=page.locator('[data-control="search-visible-nodes"]');
-  await search.fill("Orvindle Relays");
+  await search.fill("Organization 10");
   const select=page.locator('[data-control="select-network-record"]');
   await expect(select).toHaveValue("entity."+id(3));
   await page.locator('[data-control="inspect-selected-network-record"]').click();
@@ -1073,26 +1073,26 @@ if (demo) test("compare filed organization attributes in the same rows on profil
   const profile = "/entity/" + id(18001);
   await page.goto(profile);
   const strip = page.locator('[data-ui="OrganizationAttributes"]');
-  await expect(strip).toContainText("Mavreno Index");
+  await expect(strip).toContainText("Committee A");
   await expect(strip).toContainText("Not enough records to compare");
   await expect(strip).toContainText("1,000 USD");
   const labels = await strip.locator("tbody th").allTextContents();
   const formation = strip.locator("tr").filter({hasText:"Formation date"});
   await expect(formation).toContainText("2025-04-01");
   await formation.locator('[data-control="order-organizations-by-attribute"]').click();
-  await expect(page.locator('[data-ui="OrderedOrganizationAttribute"] li')).toHaveText([/Velmora Register.*2010-04-01/,/Mavreno Index.*2025-04-01/]);
+  await expect(page.locator('[data-ui="OrderedOrganizationAttribute"] li')).toHaveText([/Committee B.*2010-04-01/,/Committee A.*2025-04-01/]);
   await page.goto(profile);
   const citation=formation.locator('[data-control="inspect-value-source"]');
   await expect(citation).toHaveAttribute("href",/source\/.+#attribute-entry-/);
-  await page.goto("/search?q=Mavreno%20Index");
+  await page.goto("/search?q=Committee%20A");
   const hit=page.locator('[data-ui="OrganizationAttributes"]').first();
   expect(await hit.locator("tbody th").allTextContents()).toEqual(labels);
   await page.goto("/network?focus="+id(18001)+"&depth=2&inspect=claim."+id(18101));
-  await expect(strip.locator("thead th")).toHaveText(["Attribute",/Mavreno Index.*C99018001/,/Velmora Register.*EM-18002/]);
+  await expect(strip.locator("thead th")).toHaveText(["Attribute",/Committee A.*C99018001/,/Committee B.*EM-18002/]);
   expect(await strip.locator("tbody th").allTextContents()).toEqual(labels);
   await expect(strip.locator("tr").filter({hasText:"Formation date"}).locator("td")).toHaveText([/2025-04-01/,/2010-04-01/]);
   const trace = page.locator('[data-ui="CommitteeReceiptTrace"]');
-  await expect(trace).toContainText("Velmora Register");
+  await expect(trace).toContainText("Committee B");
   await expect(trace).toContainText("100");
   await expect(trace).not.toContainText("paid for");
 });
@@ -1117,9 +1117,9 @@ if (demo) test("chosen day and current disclosures have separate filing and site
 if (demo) test("shared filing participants reconcile to the two committees and their cited lines", async ({page}) => {
   await page.goto("/network?focus="+id(18001)+"&depth=2&inspect=claim."+id(18101));
   const panel=page.locator('[data-ui="FilingParticipants"]');
-  await expect(panel).toContainText(/2 individual contributors gave to Mavreno Index.*C99018001 and Velmora Register.*EM-18002/);
+  await expect(panel).toContainText(/2 individual contributors gave to Committee A.*C99018001 and Committee B.*EM-18002/);
   await expect(panel).toContainText(/Treasurer as filed.*Shared with 1 committee.*Committees served overall: 2/);
-  await expect(panel).toContainText(/Talvero Index.*IRS EIN 990018003.*SEC CIK 0000018003/);
+  await expect(panel).toContainText(/Foundation A.*IRS EIN 990018003.*SEC CIK 0000018003/);
   const rows=panel.locator("tbody tr");
   await expect(rows).toHaveCount(4);
   await expect(rows.first()).toContainText("50 USD");
@@ -1150,7 +1150,7 @@ if (demo) test("subscribe to filing updates from an organization, a contest and 
   await expect(organization).toHaveAttribute("href","/api/v1/watch?organization="+id(18001));
   const response = await request.get(await organization.getAttribute("href"));
   expect(response.headers()["content-type"]).toContain("application/atom+xml");
-  expect(await response.text()).toContain("Mavreno Index");
+  expect(await response.text()).toContain("Committee A");
   await organization.click();
   await expect(page).toHaveURL(/api\/v1\/watch\?organization=/);
   await page.goto("/source/"+id(18204));

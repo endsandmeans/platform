@@ -25,7 +25,7 @@ class Suppression(unittest.TestCase):
         result = psql(f"""BEGIN;
           {decision('source',uid(101),notice=True)}
           SET LOCAL ROLE em_demo_reader;
-          SELECT count(*) FROM api.source WHERE source_key='ledger';
+          SELECT count(*) FROM api.source WHERE source_key='Transfer Ledger 1';
           SELECT count(*) FROM api.suppression_notice WHERE target_kind='source';
           SELECT count(*) FROM api.transfer WHERE namespace='fixture';
           SELECT count(*) FROM api.transfer_diagram_entry WHERE source_id='{uid(18200)}';
@@ -33,7 +33,7 @@ class Suppression(unittest.TestCase):
           {decision('source',uid(102),'release')}
           {decision('source',uid(103))}
           SET LOCAL ROLE em_demo_reader;
-          SELECT count(*) FROM api.source WHERE source_key='ledger';
+          SELECT count(*) FROM api.source WHERE source_key='Transfer Ledger 1';
           SELECT count(*) FROM api.relationship WHERE id='{uid(213)}';
           SELECT count(*) FROM api.suppression_notice;
           SET LOCAL ROLE em_reader;
