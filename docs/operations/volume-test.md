@@ -183,6 +183,24 @@ On the final million-transfer run the full registered pattern query reached Post
 
 Earlier attempts recorded HTTP 500 twice. One ranked payment citation failed while a separate local fixture query was running. The first HTTP request for the coded filing after release also failed on a later isolated run. The production logs recorded statement timeouts while resolving filing directory entities. The final run opened every citation it checked. The source-only directory query after an edition change needs an independent timing control.
 
+#### Count-only and directory probe
+
+On the prepared mixed fixture, run `.local/python/bin/python -m scripts.mixed_pattern_count_probe`. The prototype counts distinct qualifying organizations before and after withdrawing the coded expenditure. It uses the registered thresholds and current reader projections. The normal probe uses the five-second deadline. A separate diagnostic retry allows up to 90 seconds to verify the counts, without changing the web reader deadline. The command also times the filing directory immediately after withdrawal and release.
+
+The count-only and registered queries matched on the 19-transfer control before withdrawal, after withdrawal and after release. The million-transfer query timed out at both the five-second and 90-second limits in both states. Exact million-transfer counts and the corresponding ledger remain unverified for this prototype.
+
+| Independent million-transfer check | Result |
+| --- | --- |
+| Complete admitted-transfer projection | `57014` in 5.011 seconds |
+| Complete expenditure diagram projection | `57014` in 5.023 seconds |
+| Admitted transfer keyed by the coded assertion | One row in 1.577 seconds |
+| Expenditure diagram keyed by the coded filing source | `57014` in 5.013 seconds |
+| Expenditure diagram keyed by the coded assertion | The filed support indicator and independent-expenditure flag in 2.898 seconds |
+| Filing directory immediately after withdrawal and release | 2.358 and 4.047 seconds, with no directory entities for that filing |
+| Production filing before withdrawal, after withdrawal and after release | HTTP 200 in 7.578, 7.070 and 7.274 seconds. The locator appeared, disappeared and returned in that order. |
+
+The follow-up is to select the calendar, coded filing and recipient candidates before expanding admitted transfers. The diagram can read the known assertion under the deadline. The next test should check the complete set of candidate assertions obtained from filed inputs. The earlier filing-directory timeout did not recur in this run and remains a separate latency risk.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

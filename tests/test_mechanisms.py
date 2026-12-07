@@ -1,8 +1,11 @@
+import json
 import unittest
 from datetime import date, timedelta
 from unittest.mock import patch
 from uuid import uuid4
-from scripts.db import load_demo, migrate, psql, start, writer
+from scripts.db import ROOT, load_demo, migrate, psql, start, writer
+from scripts.contest_index import mechanism_rows
+from scripts.mixed_pattern_count_probe import count_methods
 from tests.test_data import uid
 from tests.test_suppression import decision
 from tests.test_accounting_properties import BOOKED, Line, write_filing
@@ -24,6 +27,18 @@ class Mechanisms(unittest.TestCase):
             %s::uuid[],NULL,%s,%s,NULL,NULL,30,80,3,1)""",([uid(id)],start,end)).fetchall()
         c.execute('RESET ROLE')
         return {(m,u):(v,ev,n) for m,u,v,ev,n in results}
+
+    def test_count_only_control_matches_registered_methods_after_withdrawal(self):
+        catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
+        with writer(self.db) as connection:
+            for withdrawn in (False, True):
+                if withdrawn:
+                    connection.execute(decision("source", uid(18200)))
+                connection.execute("SET LOCAL ROLE em_demo_reader")
+                expected = {row[1]: row[5] for row in mechanism_rows(connection, None, catalog).fetchall()}
+                self.assertEqual(count_methods(connection, catalog), expected)
+                connection.execute("RESET ROLE")
+            connection.rollback()
 
     def test_formation_threshold_and_first_donor_day(self):
         # Keep the first spending and donor filings fixed. Amend the two calendar
