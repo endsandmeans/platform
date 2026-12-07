@@ -269,6 +269,16 @@ During that comparison phase on the release rebuild, both formation ledgers and 
 
 The release rebuild completed in 873.787 seconds. Its compiled counts were 10,001 single-source committees and one match for each of the other four methods. The previous withdrawn receipt was invalid after release. The replacement homepage opened in 2.601 seconds with all four ranked payment links. The coded filing opened with its original locator. The watch-feed HTTP checks on the paired fixture also passed redistribution, freshness and reader-limit controls. Node emitted its experimental SQLite warning during compilation.
 
+#### Published pattern ledgers
+
+With a production build and a current compiled edition of the million-transfer mixed fixture, run `.local/python/bin/python -m scripts.volume homepage-mixed-published`. The check validates the receipt and its compiler revision, follows all five homepage pattern links and reconciles the first two committee pages with the authored receipts. It checks the other ledgers against the compiled evidence and opens their cited filings at the original payment or attribute locators.
+
+Before the fix, all five published pattern links returned HTTP 500 in 6.233–6.857 seconds. A positive compiled count sent the ledger to the full population query, which reached the five-second database deadline. Published and live unfiltered ledgers now share the method-specific reader and its 25-organization pages.
+
+Across two runs the restored edition returned the exact five counts in 0.497–0.558 seconds and all four ranked payment links opened at their reported locators. Both committee pages opened in 5.023–5.841 seconds and matched all 5,000 assertion-to-filing pointers per run. The other four ledgers opened in 3.122–3.947 seconds. Their ten citations matched the compiled source pointers and opened the original payment and registration locators.
+
+The first ledger retest exposed a separate filing timeout. The registered filing objective query exceeded five seconds when the source had one directory entity. Materializing the current and archived objective rows before joining the directory returned in 1.674 seconds for that filing. The final HTTP check opened the same filing and verified its registration anchor.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

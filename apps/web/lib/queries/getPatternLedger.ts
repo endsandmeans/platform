@@ -14,10 +14,8 @@ export async function getPatternLedger(method:MechanismId, params:Params, editio
   if (!filterArgs(params).some(Boolean)) {
     const index = await getCompiledPublicEntry();
     if (index && !index.counts[method]) return {organizations:[],next:null};
-    if (!index) {
-      certified = await getPublicSingleSourcePopulation();
-      if (!certified) mixed = await getPublicMixedPatterns({method, after});
-    }
+    if (!index) certified = await getPublicSingleSourcePopulation();
+    if (!certified) mixed = await getPublicMixedPatterns({method, after});
   }
   if (certified && method !== "single_source_committee") return {organizations:[],next:null};
   const fullLabels = certified || mixed ? [] :

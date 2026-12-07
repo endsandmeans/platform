@@ -12,6 +12,8 @@
 
 The [implementation plan](docs/implementation-plan.md) records checks for the current slice. The complete MVP is evaluated against specification §38. Production deployment requires an explicit decision.
 
+The [published pattern ledger check](docs/operations/volume-test.md#published-pattern-ledgers) opened all five pattern links after the million-transfer edition published and reconciled both committee pages and the linked filing locators.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.

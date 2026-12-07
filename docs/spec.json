@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-06",
+      "summary": "Keep published pattern ledgers on the bounded reader query and resolve filing objectives before joining the entity directory.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31"]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Reuse admitted comparison receipts for committee layers and keep evidence outside the numeric peer-ranking sort.",
       "nodes": ["s16.evidence-inspection", "s20", "s31"]
     },

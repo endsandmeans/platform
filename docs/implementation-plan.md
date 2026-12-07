@@ -389,6 +389,12 @@ The candidate probe found the complete population in 3.114 seconds. The 21 evide
 
 The first release rebuild reached the temporary-file ceiling inside organization comparisons. The revised comparison shares donor groups with the committee trace and separates numeric ranking from evidence. It matched the older comparison in four scopes under both reader roles. The million-transfer read completed at the previous disk cap using 128 MiB of work memory only for that cursor. The retry published the restored edition in 873.787 seconds. Its homepage opened in 2.601 seconds with the exact restored counts and ranked payment links, and the coded filing showed its original locator. Two concurrent cold homepage count reads still timed out inside receipt admission during the comparison.
 
+Follow each of the five pattern links from the published homepage. Check the linked filing locators and reconcile the first two committee ledger pages with authored receipts. Before the reader fix, all five links returned HTTP 500. A positive compiled count sent the ledger to the original full-population query, which reached the five-second statement limit. Keep the method-specific query for a published edition as well as for a live-only edition.
+
+The ledger check exposed a separate filing timeout when the cited registration source had one directory subject. The filing objective query joined the directory before it had resolved the current and archived objectives for that filing. The original query reached the five-second limit on that source. Materializing the two scoped objective inputs before the directory join returned in 1.674 seconds.
+
+The restored edition passed all five linked ledger checks. Both committee pages matched all 5,000 original assertion-to-filing pointers. The other four ledgers matched their compiled evidence and opened the original payment and registration locators. [Published ledger results](operations/volume-test.md#published-pattern-ledgers).
+
 The current receipt join alone admitted all 10,001 sampled committee witnesses in 0.540–0.844 seconds during compilation. Forcing per-assertion transfer lookups reached the five-second limit in all three attempts. Keep the existing join. The full count's cold cost includes current organization and registration projections, receipt bucket grouping, and admission. Measure those stages together before replacing the live query.
 
 ### Audit of existing surfaces
