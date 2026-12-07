@@ -192,6 +192,28 @@ class OrganizationComparison(unittest.TestCase):
             self.assertEqual(c.execute(query,(payers,currencies,*cutoffs)).fetchall(),[])
             c.rollback()
 
+    def test_live_profile_comparison_matches_the_current_reader_through_withdrawal(self):
+        from scripts.build_watch import pointers
+        from tests.test_suppression import decision
+
+        targets = [uid(18001),uid(18002)]
+        arguments = (targets,None,None,None,None,None)
+        with writer(self.db) as c:
+            for action in (None,'suppress','release'):
+                if action:
+                    c.execute(decision('source',uid(18202),action))
+                c.execute('SET LOCAL ROLE em_demo_reader')
+                previous = c.execute("SELECT * FROM api.organization_comparison(%s,%s,%s,%s,%s,%s)",arguments).fetchall()
+                current = c.execute("SELECT * FROM api.synthetic_profile_comparison(%s,%s,%s,%s,%s,%s)",arguments).fetchall()
+                self.assertCountEqual(current,previous)
+                self.assertTrue(current)
+                cited_sources = {pointer['source_id'] for row in current for pointer in pointers(row[-1])}
+                self.assertEqual(uid(18202) in cited_sources,action!='suppress')
+                c.execute('RESET ROLE')
+            c.execute('SET LOCAL ROLE em_reader')
+            self.assertFalse(c.execute("SELECT * FROM api.synthetic_profile_comparison(%s,%s,%s,%s,%s,%s)",arguments).fetchall())
+            c.rollback()
+
     def test_scoped_cash_matches_the_reviewed_relationship_and_filing(self):
         """The shorter join must preserve amounts, date precision and locators."""
         from tests.test_suppression import decision

@@ -317,6 +317,14 @@ The next build reused the current pattern counts and bounded evidence pages. Und
 
 While the compiler was rebuilding the million-transfer edition, the live diagram reads matched all 55 marks in 2.293–2.315 seconds per profile. The live label reads matched all 126 filing pointers in 3.512–3.637 seconds per profile. The checks ran sequentially alongside the compiler.
 
+The rebuilt edition published in 561.561 seconds. The three profile requests returned HTTP 200 in 11.660–14.064 seconds and matched all 105 profile filing pointers. The homepage counts, ranked citations and both 25-organization committee pages passed. This run includes concurrent local verification activity.
+
+During that rebuild, the specialized comparison prototype matched all 22 canonical rows and their filing evidence before withdrawal, during withdrawal and after release. Its statements took 4.127, 4.045 and 3.800 seconds. The canonical reference used a diagnostic deadline, returning in 15.513, 15.059 and 14.421 seconds.
+
+With the comparison path wired and the previous receipt invalidated, the committee, formation and chain profiles returned HTTP 200 in 21.568, 17.943 and 18.657 seconds respectively. Each opened a cited filing. Those requests used a 45-second diagnostic HTTP deadline and the unchanged five-second database statement deadline. The full profiles still exceed the normal 15-second verification deadline.
+
+The comparison edition published in 625.076 seconds. Its committee, formation and chain profiles returned in 12.039, 10.961 and 12.413 seconds. The verification matched all 105 profile filing pointers, opened one filing from each profile and passed the homepage and ledger checks.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

@@ -25,6 +25,7 @@
     "matches_period(first_period text, last_period text, since date, until_date date)": "boolean",
     "matches_place(selector text, place_id uuid, label text)": "boolean",
     "organization_comparison(targets uuid[], category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(entity_id uuid, entity_name text, org_class text, jurisdiction text, fact text, unit text, value text, population bigint, placement numeric, quartiles numeric[], evidence jsonb)",
+    "synthetic_profile_comparison(targets uuid[], category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(entity_id uuid, entity_name text, org_class text, jurisdiction text, fact text, unit text, value text, population bigint, placement numeric, quartiles numeric[], evidence jsonb)",
     "organization_disclosure(target uuid, chosen date)": "TABLE(snapshot text, fact text, unit text, value text, source_id uuid, locator text, filing_time text, site_time timestamp with time zone)",
     "organization_disclosure_details(target uuid, chosen date)": "TABLE(snapshot text, fact text, unit text, value text, source_id uuid, locator text, filing_time text, site_time timestamp with time zone)",
     "synthetic_organization_disclosure_transfers(target uuid, chosen date)": "TABLE(snapshot text, fact text, unit text, value text, source_id uuid, locator text, filing_time text, site_time timestamp with time zone)",

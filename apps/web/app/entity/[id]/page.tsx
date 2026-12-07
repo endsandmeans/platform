@@ -69,7 +69,7 @@ async function Page({
   );
   const history = e.kind === "organization" ? await getOrganizationDisclosure(id,day) : [];
   const disclosureLinks = history.length ? await getDisclosureLinks(id) : [];
-  const comparison = e.kind === "organization" ? await getOrganizationComparison([id]) : [];
+  const comparison = e.kind === "organization" ? await getOrganizationComparison([id],{},records !== undefined) : [];
   const participants = comparison.some(row=>row.org_class==="committee") ? await getParticipantDetails([id]) : undefined;
   const receiptTrace = comparison.some(row=>row.org_class==="committee") ? await getCommitteeReceiptTrace([id]) : [];
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
