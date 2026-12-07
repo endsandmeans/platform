@@ -23,4 +23,4 @@ An omitted activity might fall outside a publisher's remit, have fewer disclosur
 
 Official descriptions and terms checked December 4, 2026. [FEC committee master](https://www.fec.gov/campaign-finance-data/committee-master-file-description/) · [FEC inter-committee file](https://www.fec.gov/campaign-finance-data/any-transaction-one-committee-another-file-description/) · [IRS Form 990 downloads](https://www.irs.gov/charities-non-profits/form-990-series-downloads) · [IRS Form 990-N](https://www.irs.gov/charities-non-profits/annual-electronic-notice-form-990-n-e-postcard-for-small-exempt-organizations) · [IRS contributor disclosure and exceptions](https://www.irs.gov/charities-non-profits/public-disclosure-and-availability-of-exempt-organizations-returns-and-applications-contributors-identities-not-subject-to-disclosure) · [Local rights records](data-sources.md).
 
-The [existing-project comparison](landscape.md) records overlap, programmatic access, licensing evidence and unresolved terms before any third-source decision.
+Consult the private landscape review before deciding on a third source.

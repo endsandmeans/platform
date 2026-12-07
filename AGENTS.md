@@ -22,6 +22,8 @@ Register each deterministic product method, version and owner in `governance/com
 
 Before committing changes, run `make test-repository-artifacts` on the staged index. Keep original downloads and database dumps in private local storage. Only authored synthetic examples belong in `tests/fixtures/`. CI checks all commits reachable from the checkout, including files removed in a later commit.
 
+Keep code, synthetic tests, and public rules here. Keep real-data run records and decisions, internal reviews, and strategy in the private companion. Public files may name private material. Follow the [repository split runbook](docs/operations/repository-split.md) before creating or moving material or accepting outside contributions.
+
 Give chosen-day and current disclosures equal weight. Compare like attributes in pairs and prohibit composite scores. Publish private individuals only as counts and amounts linked to filings.
 
 The first user is a member of the general public with no research background. Public-layer copy uses versioned, cited templates and the Addendum 3 §5 wording rules. Never state or score a specific entity’s motive or cause. Compare focus only from publisher-assigned codes through a versioned crosswalk. Keep each mechanism explainer edition with its sources and review record in [the explainer catalog](apps/web/ui/mechanism-explainers.json). Run the production HTTP check against the retained official names when changing its copy. Preserve shared research scopes when changing the public entry point. Verify new public rankings on a campaign-free synthetic fixture and follow their evidence links.
