@@ -187,6 +187,14 @@ All eight responses returned USD 121.25, both original spending lines and locato
 
 The first request on a fresh copy of the released database opened in 8.597 seconds with the normal client timeout. Its label statement ran in 2.558 seconds. Both spending filings, the released labels, and the original receipt locators matched.
 
+#### Race reads during publication
+
+With migration 114 applied on the disposable fixture, the race label statement overlapped the compiler's filing-attribute scan in both states. The withdrawn page took 8.763 seconds, with 2.797 seconds in the label statement. The released page took 8.533 seconds, with 2.877 seconds in the label statement. Both showed USD 121.25, the two filed spending lines and the cited receipt trace. The page removed the withdrawn citation and restored it on release with the exact three released counts.
+
+The first withdrawn trial returned the expected race result, but the process matcher included the monitoring query. The verified trials excluded monitoring statements and observed the live label query overlapping the compiler cursor. The withdrawn build ended after the overlap check. The released build finished in 722.939 seconds.
+
+The released receipt matched the current database snapshot and compiler revision. The compiled race returned all three labels, the two original spending lines and locators, and the cited receipt steps in 1.169 seconds on its first request. In a separate budget run, the warmup took 1.057 seconds and the three timed requests took 0.060, 0.047 and 0.044 seconds against the three-second budget.
+
 ## Synthetic public homepage
 
 With the disposable million-transfer database prepared, run `.local/python/bin/python -m scripts.volume homepage`. The test warms the production homepage, makes three timed requests under its existing three-second budget, checks the payment evidence links and all five pattern links, then withdraws and releases a displayed synthetic assertion. It checks the old shared URL and compares the current ranking with the input transfers before, during and after the replacement build. It opens the cited filings and a zero-count pattern ledger in each phase. The research register retains its own three-second case at `/?view=research`.
