@@ -113,7 +113,9 @@ def fixture_citations(db):
             ORDER BY t.transaction_key
         """).fetchall()
         formed, = connection.execute("""
-            SELECT entity_id::text,id::text,source_id::text,locator FROM core.entity_attribute
+            SELECT entity_id::text,
+                core.attribute_reference(entity_id,attribute,series,source_id,locator)::text,
+                source_id::text,locator FROM core.entity_attribute
             WHERE dataset='synthetic' AND attribute='registration_detail' AND series='formation'
         """).fetchall()
     first_outgoing, coded = payments

@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Compare formation filing links against their published attribute identifiers and original locators in the concurrent homepage benchmark.",
+      "nodes": ["s20", "s33"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Select candidate endpoint and filing IDs before opening the live funding projections. Reuse formation evidence from its qualifying page and verify the cold homepage and ledger during synthetic edition compilation.",
       "nodes": ["s20", "s31", "s33"]
     },

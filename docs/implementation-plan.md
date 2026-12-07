@@ -264,6 +264,16 @@ The published contest passed all three timing checks at 0.961–1.082 seconds. A
 
 The native suite passed 77 database tests, 26 UI tests and 220 production browser cases. Both reader roles exercised the selector and the indexed and live paths. The synthetic coverage assertion now accounts separately for the eight contest records, and the coverage footer uses the latest fictional filing date. The publication check rejects a mismatched compiler revision.
 
+The next race scale check adds one authored spending line for a qualifying committee to a separate mixed million-transfer fixture. Verify both filed amounts and the committee's qualifying labels through a transfer-evidence withdrawal and release. A withdrawal from the funding chain can change its labels while the separately filed race spending remains visible. Use cold production HTTP reads and keep the withdrawal fixture separate from the retained published edition.
+
+1. Compare the race receipt trace and label statements with their existing five-second deadlines on the same synthetic snapshot. Keep the publisher lines and race total independent of the optional funding context.
+2. Reuse the bounded synthetic receipt traversal for race spenders. Allow noncommittee spenders at the race root, then follow only qualifying committee payers. Use the existing candidate pattern query and edition-wide counts for evidenced labels.
+3. Compare full trace rows with the existing paired reader before and after withdrawal. On the committee-spender fixture, verify the exact contest total, restored pattern counts and original filing locators through withdrawal and release.
+
+**Raised in advance.** Race roots can be ordinary organizations while profile trace roots must be committees. Keep the distinction in the shared traversal and compare both callers. Withdraw a cited funding assertion separately from the race filing so the labels can change while the independently filed race amount remains visible.
+
+The first committee-spender check returned both lines and USD 121.25 in 8.875–9.978 seconds, while the qualifying context was absent before withdrawal and after release. On the retained mixed fixture, both the merged and revised funding query took five seconds and were cancelled inside the race receipt trace. The unfiltered label calculation also reached its deadline. The bounded label query returned both expected coded methods and the committee receipt label in 3.755 seconds.
+
 **Raised in advance.** Section 4.5 uses federal filing guidance to explain general uses. Qualified legal review of the public wording remains due at deployment. Before §4.6 imports any Schedule E lines or candidate records, extend the prepared FEC terms record and verify the permitted fields. Synthetic contest fixtures can exercise candidate identity, support or oppose, and reconciled totals.
 
 **Raised in advance.** Verification of §§4.1–4.4 triggers a proposal for the optional selection-context panel. A selected filing could show its dated interval to an official event, participants shared on cited filings, a quoted objective, and which coverage fields are missing. Each statement would use a fixed template and link to its filing. Timing and matches would carry the existing interpretation limits. Implementation requires a separate scope decision. The next sequential checkpoint after synthetic race pages is §4.7, the public entry point.
@@ -413,6 +423,8 @@ During the corrected build's organization comparison, the homepage and formation
 
 #### Cold homepage and ledger during publication
 
+The merged baseline `e6c67bf` passed 91 database checks, 27 UI checks and 236 production browser cases. [Hosted verification](https://github.com/endsandmeans/platform/actions/runs/47868507885).
+
 1. Start the production reader with an empty process cache and request the homepage and formation ledger together while the compiler runs its organization comparison. Verify all five counts, ranked payment links and the ledger's original filing locators.
 2. Repeat on new reader processes after withdrawing and releasing the coded expenditure. Verify both responses use the current edition and check the filing for the withdrawn or restored line. Measure request time with the five-second database statement limit in force.
 3. If the concurrent reader misses a result, isolate the failing query before changing it. Repeat the same workload and verify the restored published homepage and ledger.
@@ -422,6 +434,10 @@ During the corrected build's organization comparison, the homepage and formation
 The first cold pair reproduced the homepage failure after withdrawing the coded expenditure. The homepage returned in 13.933 seconds with neither the pattern counts nor the ranked payments. The formation ledger returned in 9.172 seconds and retained its registration citation link. The compiler comparison was active when the pair finished. The probe released the expenditure after the failure.
 
 The traced repeat completed in both states and showed that ranking, count calculation and the formation ledger's two population reads dominated the request time. The initial failure had no statement trace. The revised funding query scopes source and identity admission to the candidate IDs and keeps challenge citations in scope. The formation ledger returns its already resolved evidence in the same call as its count and page. A separate probe that narrowed registration receipt sources matched the count but took longer, so the count query keeps its existing admission plan. [Timed controls](operations/volume-test.md#cold-homepage-and-formation-ledger-during-publication).
+
+The revised million-transfer run retained all five exact counts, four ranked payments and both formation locators in the withdrawn and released reader snapshots. The production homepage and formation ledger took 12.662 and 6.657 seconds during withdrawal, then 8.113 and 4.164 seconds after release. The coded filing locator disappeared and returned as expected. After the released edition published, the corresponding cold requests took 1.749 and 3.447 seconds. The live tree and race consumer checks also retained their expected evidence and amounts. [Full verification](operations/volume-test.md#cold-homepage-and-formation-ledger-during-publication).
+
+[Hosted PR verification](https://github.com/endsandmeans/platform/actions/runs/47873438367) passed 91 database checks, 27 UI checks and 236 production browser cases on `4e430ff`.
 
 #### Organization profiles from published pattern ledgers
 
