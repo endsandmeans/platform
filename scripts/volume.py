@@ -312,6 +312,14 @@ def check_homepage_payment_citations(base, db, page, expected):
         assert locator in Page(base + url, True).parts
 
 
+def homepage_pattern_counts(page):
+    links = page.controls.get("open-public-pattern-records", [])
+    methods = [parse_qs(urlsplit(link).query)["metric"][0] for link in links]
+    suffix = json.loads((ROOT / "governance/explorer-wording.json").read_text())["organizationsInScope"]
+    counts = [int(value.replace(",", "")) for value in re.findall(r"([0-9,]+)" + re.escape(suffix), page.text)]
+    return dict(zip(methods, counts, strict=True))
+
+
 def verify_homepage_stress(base, db):
     from psycopg.errors import QueryCanceled
     from scripts.build_watch import directory
@@ -543,10 +551,8 @@ def verify_homepage_mixed(base, db, *, published=False, verify_profiles=False):
         links = [urlsplit(link).path.rsplit("/",1)[1]
                  for link in page.controls.get("inspect-public-chain-payment",[])]
         pattern_links = page.controls.get("open-public-pattern-records",[])
-        suffix = json.loads((ROOT / "governance/explorer-wording.json").read_text())["organizationsInScope"]
-        figures = [int(n.replace(",","")) for n in re.findall(r"([0-9,]+)"+re.escape(suffix),page.text)]
-        methods = [parse_qs(urlsplit(href).query)["metric"][0] for href in pattern_links]
-        observed = dict(zip(methods,figures,strict=True))
+        observed = homepage_pattern_counts(page)
+        methods = list(observed)
         assert not links or links == expected_chains
         assert not observed or observed == expected_counts
         assert "open-contest" in page.controls and "open-public-research-records" in page.controls

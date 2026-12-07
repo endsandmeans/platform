@@ -99,6 +99,8 @@ The [homepage stress fixture](docs/operations/volume-test.md#sparse-chains-and-q
 
 The [mixed-method fixture](docs/operations/volume-test.md#live-mixed-pattern-counts-and-ledger) verifies all five live pattern counts, the first two committee ledger pages and the coded filing locator through withdrawal and release on one million synthetic transfers.
 
+Run `.local/python/bin/python -m scripts.volume_homepage_overlap` on the prepared mixed-method fixture and a production build to verify cold homepage and formation ledger reads at the same time during publication. See the [overlap check](docs/operations/volume-test.md#cold-homepage-and-formation-ledger-during-publication).
+
 The [shared registration check](docs/operations/volume-test.md#shared-pattern-registration-scope) repeats those controls when the pattern reader reuses its admitted organizations.
 
 The [mixed edition compiler](docs/operations/volume-test.md#compiler-pattern-evidence-batches) reads the qualifying population once and verifies each evidence batch before publishing it.

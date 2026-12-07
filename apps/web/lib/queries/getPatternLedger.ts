@@ -26,7 +26,9 @@ export async function getPatternLedger(method:MechanismId, params:Params, editio
   const labels = certified && page.length ? (await rows<Omit<MechanismLabel,"method"|"scope_count">>(
     "SELECT * FROM api.public_single_source_evidence($1::uuid[])",[page],
   )).map(row => ({...row,method,scope_count:String(certified.length)})) :
-    mixed && page.length ? (await getPublicMixedPatterns({method, targets:page, populationCounts:mixed.counts})).ledger : fullLabels;
+    mixed && page.length && !mixed.ledger.length
+      ? (await getPublicMixedPatterns({method, targets:page, populationCounts:mixed.counts})).ledger
+      : mixed?.ledger ?? fullLabels;
   const names = page.length ? await rows<{id:string;name:string}>(
     "SELECT id,name FROM api.entity WHERE id=ANY($1::uuid[])",[page]) : [];
   const byId = new Map(names.map(row => [row.id,row.name]));

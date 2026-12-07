@@ -411,6 +411,18 @@ Both projections returned the exact live counts, all four ranked payment citatio
 
 During the corrected build's organization comparison, the homepage and formation ledger passed together in 8.663 and 5.284 seconds. The restored edition published in 525.785 seconds. The published homepage, all five linked ledgers and the restored filing locator passed. Both committee pages matched all 5,000 filing pointers.
 
+#### Cold homepage and ledger during publication
+
+1. Start the production reader with an empty process cache and request the homepage and formation ledger together while the compiler runs its organization comparison. Verify all five counts, ranked payment links and the ledger's original filing locators.
+2. Repeat on new reader processes after withdrawing and releasing the coded expenditure. Verify both responses use the current edition and check the filing for the withdrawn or restored line. Measure request time with the five-second database statement limit in force.
+3. If the concurrent reader misses a result, isolate the failing query before changing it. Repeat the same workload and verify the restored published homepage and ledger.
+
+**Raised in advance.** A warmed homepage can hide a cold count timeout. Start a separate reader for each timed pair. Use the disposable synthetic database, restore the coded expenditure on exit and measure available space before starting a full edition rebuild.
+
+The first cold pair reproduced the homepage failure after withdrawing the coded expenditure. The homepage returned in 13.933 seconds with neither the pattern counts nor the ranked payments. The formation ledger returned in 9.172 seconds and retained its registration citation link. The compiler comparison was active when the pair finished. The probe released the expenditure after the failure.
+
+The traced repeat completed in both states and showed that ranking, count calculation and the formation ledger's two population reads dominated the request time. The initial failure had no statement trace. The revised funding query scopes source and identity admission to the candidate IDs and keeps challenge citations in scope. The formation ledger returns its already resolved evidence in the same call as its count and page. A separate probe that narrowed registration receipt sources matched the count but took longer, so the count query keeps its existing admission plan. [Timed controls](operations/volume-test.md#cold-homepage-and-formation-ledger-during-publication).
+
 #### Organization profiles from published pattern ledgers
 
 1. Follow a committee, a recent formation and a multi-step chain ledger entry into its organization profile. Isolate the reader statement that reaches its deadline.
