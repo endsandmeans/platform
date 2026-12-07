@@ -3,7 +3,7 @@ import { filterArgs, type Params, type Edge } from "../research";
 import registry from "../../ui/metric-registry.json";
 import { usesDocumentedEvidence } from "../discovery";
 import { relationshipFilter } from "./fragments";
-import { getCompiledProfileDiagramInputs } from "./getCompiledProfileDiagramInputs";
+import { getSyntheticProfileDiagramInputs } from "./getSyntheticProfileDiagramInputs";
 
 export type TransferMark = {
   assertion_id: string;
@@ -29,7 +29,7 @@ export async function getDiagramTransfers(
   const ids = edges.filter(edge => edge.currency).map(edge => edge.id);
   if (!ids.length) return edges;
   const policy = registry.transfer_diagram["1"].parameters;
-  const inputs = profileFields ? await getCompiledProfileDiagramInputs(edges, profileFields) : undefined;
+  const inputs = profileFields ? await getSyntheticProfileDiagramInputs(edges, profileFields, policy.divisions) : undefined;
   const records = inputs ? await rows<TransferMark>(
     `WITH input AS (SELECT jsonb_array_elements($1::jsonb) AS value),
      details AS (

@@ -150,6 +150,48 @@ class OrganizationComparison(unittest.TestCase):
                 c.execute("RESET ROLE")
             c.rollback()
 
+    def test_live_profile_diagram_matches_complete_currency_populations(self):
+        from tests.test_accounting_properties import Line, write_filing
+        from tests.test_suppression import decision
+
+        payers = [uid(id) for id in (1,2,3,18001,18002)]
+        currencies = ['USD','EUR','GBP']
+        cutoffs = (1 / 3,2 / 3)
+        query = "SELECT * FROM api.synthetic_profile_diagram_basis(%s,%s,%s,%s) ORDER BY 1,2"
+        with writer(self.db) as c:
+            for key, revision, line in (
+                (110,1,Line(1,2,'USD',188000,'accepted')),
+                (110,2,Line(2,3,'EUR',-81210,'accepted')),
+                (111,1,Line(1,2,'GBP',None,'accepted')),
+                (112,1,Line(1,3,'EUR',15555,'accepted')),
+                (112,2,Line(1,2,'EUR',10000,'held')),
+                (113,1,Line(1,2,'GBP',100000,'challenged')),
+            ):
+                write_filing(c,key,revision,line)
+            for action in (None,'suppress','release'):
+                if action:
+                    c.execute(decision('source',uid(21102),action))
+                c.execute('SET LOCAL ROLE em_demo_reader')
+                actual = c.execute(query,(payers,currencies,*cutoffs)).fetchall()
+                expected = c.execute("""
+                    WITH eligible AS MATERIALIZED (SELECT payer,currency,amount FROM api.transfer WHERE currency=ANY(%s)),
+                    cutoffs AS (
+                        SELECT currency,percentile_disc(ARRAY[%s,%s]::double precision[])
+                            WITHIN GROUP (ORDER BY abs(amount)) cut
+                        FROM eligible WHERE amount IS NOT NULL GROUP BY currency
+                    ), totals AS (
+                        SELECT payer,currency,sum(abs(amount)) gross,bool_and(amount IS NOT NULL) complete
+                        FROM eligible WHERE payer=ANY(%s) GROUP BY payer,currency
+                    )
+                    SELECT t.payer,t.currency,c.cut[1],c.cut[2],t.gross,t.complete
+                    FROM totals t LEFT JOIN cutoffs c USING(currency) ORDER BY 1,2
+                """,(currencies,*cutoffs,payers)).fetchall()
+                self.assertEqual(actual,expected,action)
+                c.execute('RESET ROLE')
+            c.execute('SET LOCAL ROLE em_reader')
+            self.assertEqual(c.execute(query,(payers,currencies,*cutoffs)).fetchall(),[])
+            c.rollback()
+
     def test_scoped_cash_matches_the_reviewed_relationship_and_filing(self):
         """The shorter join must preserve amounts, date precision and locators."""
         from tests.test_suppression import decision

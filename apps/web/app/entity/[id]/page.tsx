@@ -64,7 +64,9 @@ async function Page({
   ]);
   const shared = await searchParams;
   const day = comparisonDay(shared);
-  const labels=await getMechanismLabels([id,...edges.flatMap(e=>[e.subject,e.object])],{},queryValue(shared,"data_version"));
+  const labels=await getMechanismLabels(
+    [id,...edges.flatMap(e=>[e.subject,e.object])],{},queryValue(shared,"data_version"),records !== undefined,
+  );
   const history = e.kind === "organization" ? await getOrganizationDisclosure(id,day) : [];
   const disclosureLinks = history.length ? await getDisclosureLinks(id) : [];
   const comparison = e.kind === "organization" ? await getOrganizationComparison([id]) : [];

@@ -5,6 +5,16 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Read live pattern evidence for the organizations shown in a synthetic profile while retaining the complete current population count for every label.",
+      "nodes": ["s20", "s31", "s34"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Recompute current synthetic profile diagram cutoffs and payer totals from admitted transfers whenever the compiled edition is invalidated.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Apply the registered disclosure order when combining dated transfers and typed filing details in an organization profile.",
       "nodes": ["s20", "s31"]
     },

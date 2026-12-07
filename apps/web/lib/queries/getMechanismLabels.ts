@@ -2,10 +2,13 @@ import { editionValue, fundingEdition } from "../fundingEdition";
 import { demo } from "../dataset";
 import { getCompiledMechanismLabels } from "./getCompiledMechanismLabels";
 import { getFundingEditionTransfers } from "./getFundingEditionTransfers";
+import { getPublicMixedPatterns } from "./getPublicMixedPatterns";
+import { getPublicPatternCounts } from "./getPublicPatternCounts";
+import { getPublishedDataVersion } from "./getPublishedDataVersion";
 import methods from "../../ui/metric-registry.json";
 import type { MechanismId } from "../mechanismMethods";
 import { filterArgs, type Params } from "../research";
-import { rows } from "./client";
+import { collectPageEntityIds, rows } from "./client";
 import type { SourcePointer } from "./types";
 
 export type { MechanismId } from "../mechanismMethods";
@@ -27,13 +30,28 @@ let unfiltered: { edition: string; labels: Promise<MechanismLabel[]> } | undefin
 const fundedLabels = editionValue<MechanismLabel[]>();
 
 export async function getMechanismLabels(
-  ids: string[] | null, params: Params, edition: string,
+  ids: string[] | null, params: Params, edition: string, syntheticProfile = false,
 ): Promise<MechanismLabel[]> {
   if (ids?.length === 0) return [];
   const scope = filterArgs(params);
   if (demo && ids && !scope.some(Boolean)) {
     const compiled = await getCompiledMechanismLabels(ids);
     if (compiled) return compiled;
+    if (syntheticProfile) {
+      const population = await getPublicPatternCounts(await getPublishedDataVersion());
+      if (population) {
+        const counts = Object.fromEntries(population.map(({method,count}) => [method,count]));
+        const targets = [...new Set(ids)] /* metric:pattern_organization_order */.sort();
+        const labels: MechanismLabel[] = [];
+        // Use the existing bounded pattern ledger for the visible organizations.
+        for (let start = 0; start < targets.length; start += 25) {
+          const {ledger} = await getPublicMixedPatterns({targets:targets.slice(start,start + 25),populationCounts:counts});
+          labels.push(...ledger);
+        }
+        collectPageEntityIds(labels);
+        return labels;
+      }
+    }
   }
   const load = async (targets: string[] | null, identifierScope: "page" | "edition" = "page") => {
     if (demo && targets === null && !scope.some(Boolean)) {

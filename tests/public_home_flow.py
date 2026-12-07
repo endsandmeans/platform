@@ -100,11 +100,16 @@ def check_public_home(base, db):
                    if parse_qs(urlsplit(link).query)["metric"] == ["pass_through_spending"])
     ledger = Page(base + pattern,True)
     assert len(set(ledger.controls["open-pattern-organization"])) == 4
+    profile_path = base + ledger.controls["open-pattern-organization"][0]
+    published_profile = Page(profile_path,True)
     for link in ledger.controls["inspect-value-source"]:
         target = urlsplit(link)
         if target.fragment:
             assert target.fragment in Page(base+link,True).anchors
     psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false",db)
+    live_profile = Page(profile_path,True)
+    assert live_profile.controls["open-mechanism-explainer"] == published_profile.controls["open-mechanism-explainer"]
+    assert set(live_profile.controls["inspect-value-source"]) == set(published_profile.controls["inspect-value-source"])
     live_tree = TreePage(tree_path)
     assert (live_tree.lines, live_tree.text, live_tree.controls) == (
         published_tree.lines, published_tree.text, published_tree.controls)
@@ -129,4 +134,4 @@ def check_public_home(base, db):
         assert withdrawn not in TreePage(withdrawal_path).lines
     finally:
         psql(decision("assertion",withdrawn,"release"),db)
-    print("Campaign-free homepage, published and live funding trees, exact filing clocks, citations and withdrawal passed.",flush=True)
+    print("Campaign-free homepage, published and live profiles and funding trees, filing clocks, citations and withdrawal passed.",flush=True)

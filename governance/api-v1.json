@@ -9,6 +9,7 @@
     "committee_receipt_trace(targets uuid[], category text, date_from date, date_to date, place_key text, role_key text)": "TABLE(root uuid, step integer, payee uuid, recipient_name text, payer uuid, payer_name text, currency text, share numeric, terminal text, visited uuid[], evidence jsonb)",
     "synthetic_committee_receipt_trace(target uuid)": "TABLE(root uuid, step integer, payee uuid, recipient_name text, payer uuid, payer_name text, currency text, share numeric, terminal text, visited uuid[], evidence jsonb)",
     "synthetic_organization_profile_records(target uuid)": "TABLE(edges jsonb, totals jsonb, transfer_fields jsonb)",
+    "synthetic_profile_diagram_basis(payers uuid[], currencies text[], lower_cut double precision, upper_cut double precision)": "TABLE(payer uuid, currency text, small numeric, medium numeric, gross numeric, complete boolean)",
     "contest_receipt_trace(roots uuid[])": "TABLE(root uuid, step integer, payee uuid, recipient_name text, payer uuid, payer_name text, currency text, share numeric, terminal text, visited uuid[], evidence jsonb)",
     "contributor_comparison(targets uuid[], date_from date, date_to date)": "TABLE(contributor bigint, overlap_count bigint, committee_id uuid, currency text, amount numeric, share numeric, evidence jsonb)",
     "documentation_age(candidates jsonb, compared_on date, threshold_days integer, method_version integer)": "jsonb",

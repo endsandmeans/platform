@@ -1146,7 +1146,8 @@
       "methodologyVersion": "1",
       "kind": "order",
       "owners": [
-        "getPatternLedger"
+        "getPatternLedger",
+        "getMechanismLabels"
       ]
     }
   },

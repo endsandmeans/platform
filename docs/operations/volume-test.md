@@ -311,6 +311,12 @@ The completed replacement edition published in 565.771 seconds. The homepage pas
 
 An isolated live diagram probe used separate sets for amended families and current reviews. The full currency count was 1,000,000, 999,990 and 1,000,000 before withdrawal, during withdrawal and after release. The selected payer's transfer count went from 100 to 99 and back to 100. The probe returned the same USD 263.64 and USD 541.42 cutoffs and the same selected payer totals as the canonical result in all three states. It took 2.698–2.933 seconds. The canonical query took 6.683–7.813 seconds with a diagnostic 20-second cap. The probe is outside the reader.
 
+The live reader now uses that basis for synthetic organization diagrams without a current compiled edition. The real reader login matched 50, two and three marks, including the original assertion IDs, currency bands and small-share flags. The marks took 2.420, 2.536 and 2.428 seconds. All three complete page requests still failed with the prior receipt invalidated. The reader log placed those failures in the pattern-label query.
+
+The next build reused the current pattern counts and bounded evidence pages. Under the reader role those queries matched 126 evidence pointers across the three profiles in 3.290–3.397 seconds per profile. All three full requests advanced to the peer-comparison statement and reached its five-second limit. The smaller paired profile passed after invalidation and kept its pattern and filing links.
+
+While the compiler was rebuilding the million-transfer edition, the live diagram reads matched all 55 marks in 2.293–2.315 seconds per profile. The live label reads matched all 126 filing pointers in 3.512–3.637 seconds per profile. The checks ran sequentially alongside the compiler.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
