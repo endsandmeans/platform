@@ -22,6 +22,8 @@ The [cold edition check](docs/operations/volume-test.md#concurrent-cold-edition-
 
 The [shared transfer population](docs/operations/volume-test.md#shared-live-profile-transfer-population) reduced individual released canonical profiles during rebuild to 12.398–12.709 seconds and retained all 105 amounts and filing pointers. One concurrent canonical trial met the 15-second target. The other took 15.076–15.537 seconds. The committee withdrawal entry took 16.092 seconds. Exact released, withdrawn and restored facts remained available.
 
+The [focus-code lookup](docs/operations/volume-test.md#focus-code-lookup-on-synthetic-profiles) retained the exact cited base rates and accelerated uncoded profiles. The simultaneous entry links and one simultaneous canonical pair met 15 seconds. The second concurrent committee request took 15.415 seconds, and its withdrawal entry took 15.914 seconds.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.

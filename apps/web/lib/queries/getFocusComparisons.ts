@@ -42,11 +42,9 @@ export async function getFocusComparisons(
   async function load(targets: string[]) {
     const records = await rows<FocusResult & { assertion_id: string }>(
       `WITH assigned AS MATERIALIZED (
-         SELECT a.entity_id, a.value AS code, a.id AS attribute_id, a.source_id,
-           CASE WHEN a.value ~ '^[A-Z][0-9][A-Z0-9]$' THEN $6::jsonb->>left(a.value,1) END AS focus
-         FROM api.entity_attribute a
-         WHERE a.dataset='synthetic' AND a.attribute='registration_detail' AND a.series='ntee_code'
-           AND a.is_current AND a.classification='documented'
+         SELECT a.entity_id, a.code, a.attribute_id, a.source_id,
+           CASE WHEN a.code ~ '^[A-Z][0-9][A-Z0-9]$' THEN $6::jsonb->>left(a.code,1) END AS focus
+         FROM api.synthetic_focus_code_assignments() a
        ), codes AS MATERIALIZED (
          SELECT entity_id, CASE WHEN /* metric:stated_focus_rate */ count(focus)= /* metric:stated_focus_rate */ count(*)
            AND /* metric:stated_focus_rate */ count(DISTINCT focus)=1 THEN /* metric:stated_focus_rate */ min(focus) END AS focus,

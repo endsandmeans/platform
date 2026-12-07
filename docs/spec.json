@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Skip expanding the synthetic focus-code view when no registration records could supply codes. Keep the published code locators, crosswalk and scoped transfer base rates.",
+      "nodes": ["s13", "s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Read live synthetic peer comparisons and diagram widths from a shared admitted transfer population. Keep the documented comparison scope, complete original-currency boundaries, filing pointers and the existing fallback.",
       "nodes": ["s13", "s20", "s29", "s31"]
     },

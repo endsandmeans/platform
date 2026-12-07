@@ -491,6 +491,28 @@ The live homepage returned five exact counts and four ranked filing locators in 
 
 PostgreSQL logged no waits at the one-millisecond threshold for either writer. The overlapping compiler finished in 709.369 seconds. The reader rejected the older receipt and returned all 100 released facts and filing pointers in 12.121 seconds. The shared volume used 11,182,080,000 additional bytes at the one-second peak sample and had 25,804,800,000 bytes free at its lowest sample.
 
+The released compiler completed in 682.916 seconds and retained a 3,345,149,952-byte SQLite index. The homepage returned the five exact counts and four ranked filings in 0.118 seconds. Both ledger pages matched their 2,500 filing pointers. The warmed profiles matched all 105 filing pointers in 0.862–1.149 seconds. The separate cold committee request used the compiled overview and trace and took 2.163 seconds. The restore used 9,543,680,000 additional bytes at peak, with a sampled minimum of 15,400,960,000 bytes free.
+
+#### Focus-code lookup on synthetic profiles
+
+The code lookup skips entry into the published attribute view when there are no candidate registration records in the synthetic dataset. A candidate still needs current documented status and reader admission to supply a code. Comparisons with missing codes retain their unknown state.
+
+The guarded routine matched all 55 comparison rows on the million-transfer fixture. It took 0.0375–0.0390 seconds, compared with 0.5348–0.5560 seconds for the original query in that run. The fixture has no filed focus codes. On the small coded fixture, the guarded routine took 0.1184–0.1336 seconds against 0.1119–0.1130 seconds while retaining the code pointers and rates through source withdrawal and release.
+
+The built app returned the 10.0 percent edition-wide rate and 20.0 percent one-day rate on the coded fixture. It kept the separate geographic threshold and verified the full published denominator above the 64-transfer reuse limit. The profile opened the original code locator, omitted the citation when withdrawn, and followed it again after release.
+
+| Million-transfer profile | Entry link | Canonical link | Exact transfer facts |
+| --- | ---: | ---: | ---: |
+| Committee before rebuild | 13.145 s | | 100 |
+| Committee during withdrawal | 15.914 s | | 99 |
+| Committee after release | 14.566 s | 12.468 s | 100 |
+| Formation profile after release | 11.610 s | 11.949 s | 2 |
+| Chain profile after release | 12.512 s | 12.416 s | 3 |
+
+The simultaneous entry links took 14.636 and 14.834 seconds. The first canonical trial took 14.215 and 14.730 seconds. The second took 14.733 and 15.415 seconds. All three pairs retained the exact amounts and 102 filing pointers. Parsing the second pair took 0.001–0.005 seconds after the responses completed. The focus-code statement took 0.079–0.084 seconds on the three committee requests through withdrawal and release. The live homepage returned five exact counts and four ranked filing locators in 3.487 seconds during the rebuild.
+
+Withdrawal and release took 5.7 and 2.5 milliseconds from statement through commit. PostgreSQL logged no waits at the one-millisecond threshold. The compiler finished in 711.515 seconds. The shared volume used 10,117,120,000 additional bytes at the one-second peak sample and had 12,124,160,000 bytes free at its lowest sample. The reader rejected the withdrawal-era receipt and returned all 100 released facts and filing pointers in 11.716 seconds.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

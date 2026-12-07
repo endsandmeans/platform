@@ -11,6 +11,9 @@ def check_focus(base, db):
     def evidence(n):
         return Page(base + "/evidence/" + uid(n), True)
 
+    def profile():
+        return Page(base + "/entity/" + uid(2), True)
+
     funding_view = base + "/network?focus=" + uid(1) + "&category=funds"
     funding = Page(funding_view, True)
     assert "1 of 9 documented transfers" in funding.text
@@ -40,6 +43,15 @@ def check_focus(base, db):
     source = next(link for link in first.controls["inspect-value-source"] if uid(18500) in link)
     assert urlsplit(source).fragment.startswith("attribute-")
     assert "B29" in Page(base + source, True).text
+    citation_target = (urlsplit(source).path, urlsplit(source).fragment)
+
+    def code_link(page):
+        return next((href for href in page.controls["inspect-value-source"]
+                     if (urlsplit(href).path, urlsplit(href).fragment) == citation_target), None)
+
+    on_profile = profile()
+    assert "1 of 10 documented transfers link different stated focuses (10.0%)" in on_profile.text
+    assert code_link(on_profile)
 
     # Remove a same-focus transfer. The remaining different pair's rate must change.
     psql(decision("assertion", uid(203)), db)
@@ -59,8 +71,15 @@ def check_focus(base, db):
         assert "no stated focus" in changed.text and "B29" not in changed.text
         funding = Page(funding_view, True)
         assert "different stated focus" not in funding.text and "B29" not in funding.text
+        changed_profile = profile()
+        assert "no stated focus" in changed_profile.text and "B29" not in changed_profile.text
+        assert code_link(changed_profile) is None
     finally:
         psql(decision("source", uid(18500), "release"), db)
+    restored = profile()
+    assert "1 of 10 documented transfers link different stated focuses (10.0%)" in restored.text
+    restored_link = code_link(restored)
+    assert restored_link and "B29" in Page(base + restored_link, True).text
     print("Focus comparisons, code locators, scoped denominators, minimum count and edition changes passed.")
 
 def check_large_funding_scope(base, db):
