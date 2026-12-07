@@ -1,6 +1,8 @@
 """Compile bounded first pages from the synthetic reader's repeatable-read edition."""
+from gzip import decompress
 import json
 from psycopg.rows import dict_row
+from scripts.db import ROOT
 
 
 def mechanism_parameters(catalog):
@@ -20,6 +22,8 @@ def mechanism_rows(reader, roots, catalog):
 
 def compile_contests(pg, index, catalog, permitted, safe_assertions, names, incomplete_receipts):
     index.execute("CREATE TABLE contest_page(id TEXT PRIMARY KEY, page TEXT NOT NULL)")
+    queries = json.loads((ROOT / "governance/watch-index-v1.json").read_text())["queries"]
+    complete_labels = index.execute(queries["publicEntry"]).fetchone() is not None
     with pg.cursor(row_factory=dict_row) as c:
         def read(sql, args=()):
             return c.execute(sql, args).fetchall()
@@ -36,9 +40,12 @@ def compile_contests(pg, index, catalog, permitted, safe_assertions, names, inco
             spenders = [r["spender"] for r in totals if r["spender"]]
             steps = read("SELECT * FROM api.contest_receipt_trace(%s::uuid[])", (spenders,)) if spenders else []
             labels = []
-            # The watch compiler marks ordinary organizations local only when
-            # their entire ledger is admitted and no mechanism label qualifies.
-            if any(index.execute("SELECT local_cash FROM org WHERE id=?", (str(org),)).fetchone() != (1,) for org in spenders):
+            if complete_labels:
+                # The full edition has already reconciled label membership and citation rights.
+                targets = json.dumps([str(spender) for spender in spenders])
+                labels = [json.loads(decompress(blob)) for (blob,) in index.execute(queries["organizationMechanisms"], (targets,))]
+            elif any(index.execute("SELECT local_cash FROM org WHERE id=?", (str(org),)).fetchone() != (1,) for org in spenders):
+                # Partial indexes still need the source calculation to prove coverage.
                 labels = mechanism_rows(c, spenders, catalog).fetchall()
                 for label in labels:
                     label["evidence"] = [p for item in label["evidence"] for p in (item if isinstance(item,list) else [item])]

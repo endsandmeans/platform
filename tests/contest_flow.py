@@ -1,6 +1,7 @@
 """Verify the synthetic register, exact positions, control and withdrawal path."""
 import json
 import sqlite3
+from unittest.mock import patch
 from scripts.build_watch import build, directory
 from scripts.db import psql, writer
 from tests.http_flow import Page
@@ -11,6 +12,7 @@ from tests.test_suppression import decision
 def check_contest(base, db):
     contest = uid(18301)
     url = base + "/races?contest=" + contest
+    psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false",db)
     build(db)
     folder=directory(db)
     receipt=json.loads((folder/"current.json").read_text())
@@ -98,3 +100,24 @@ def check_contest(base, db):
         assert "Matches the publisher control" not in changed.text
     finally:
         psql(decision("source",uid(19004),"release"),db)
+
+    # The fictional appointment is the demo's sole locally visible filing
+    # without distribution rights. Withdraw it to exercise a complete edition.
+    appointment = uid(0x72)
+    psql(decision("source", appointment), db)
+    try:
+        with patch("scripts.contest_index.mechanism_rows",
+                   side_effect=AssertionError("Complete edition must reuse indexed race labels")):
+            build(db)
+        receipt = json.loads((folder / "current.json").read_text())
+        index = folder / "-".join(receipt[key] for key in ("instance", "edition", "revision")) / "records.sqlite"
+        with sqlite3.connect(index) as compiled:
+            assert compiled.execute("SELECT 1 FROM public_entry").fetchone() == (1,)
+            contents, = compiled.execute("SELECT page FROM contest_page WHERE id=?", (contest,)).fetchone()
+            assert json.loads(contents)["labels"]
+        indexed = Page(url, True)
+        psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false", db)
+        current = Page(url, True)
+        assert current.text == indexed.text and current.controls == indexed.controls
+    finally:
+        psql(decision("source", appointment, "release"), db)
