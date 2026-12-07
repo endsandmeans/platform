@@ -399,6 +399,25 @@ The warmed committee, formation and chain profiles took 1.486, 1.431 and 1.709 s
 
 A separate production trace confirmed that each profile used the compiled receipt records and linked all their filing pointers. The cold committee profile took 2.747 seconds. The warm formation and chain profiles took 1.863 and 1.429 seconds. The two concurrent cold profile requests completed in 3.032 and 2.984 seconds across two trials, each with one canonical version calculation.
 
+#### Live committee receipt traces during republication
+
+The live receipt query prepares visible identities, redirects and organization classes once and reuses them across the three levels. Paired and million-transfer controls matched the receipt rows, original-currency shares and filing pointers. Production HTTP exercised the paired synthetic profile and explorer through withdrawal and release. The official reader kept its separate records and could not read synthetic receipts.
+
+The production profile requests used the five-second SQL statement limit and a 35-second HTTP client to measure the full response. A source withdrawal and release overlapped the offline rebuild. The reader reconciled the displayed figures and filing links against the current database within each publication state.
+
+| Million-transfer profile | Time | Exact transfer facts |
+| --- | ---: | ---: |
+| Committee before rebuild | 18.925 s | 100 |
+| Committee during withdrawal and rebuild | 21.860 s | 99 |
+| Committee after release during rebuild | 20.004 s | 100 |
+| Formation profile after release during rebuild | 18.123 s | 2 |
+| Chain profile after release during rebuild | 19.670 s | 3 |
+| Committee after the overlapping rebuild | 16.798 s | 100 |
+
+The restored filing opened at its original locator. The live receipt statements finished in 0.727–1.137 seconds. The full profiles exceeded the 15-second target. Writer statement and commit took 3.3 milliseconds for withdrawal and 3.6 milliseconds for release. These measurements bound lock wait within each transaction. Including the local connection, the transactions took 8.4 and 11.0 milliseconds.
+
+The overlapping compiler completed in 714.294 seconds. Its snapshot preceded the release. The reader rejected the resulting receipt and served the released facts. The shared local volume used 11,100,160,000 additional bytes at peak, with 14,909,440,000 bytes free at the lowest one-second sample.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

@@ -109,6 +109,7 @@ Run `.local/python/bin/python -m scripts.volume homepage-mixed-published --verif
 The [concurrent cold request check](docs/operations/volume-test.md#concurrent-cold-edition-checks) records publication-version calculation counts and checks edition isolation during withdrawal.
 
 The [committee receipt trace check](docs/operations/volume-test.md#compiled-committee-receipt-traces) reconciles each hop to its filings, including a filtered explorer and a withdrawn receipt.
+The [live trace check](docs/operations/volume-test.md#live-committee-receipt-traces-during-republication) verifies the current totals and filing locators while a withdrawal and release overlap a rebuild.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 

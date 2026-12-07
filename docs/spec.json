@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Prepare the live synthetic receipt trace's visible identities, redirects and organization classes once per trace. Reuse them at each depth while keeping the same amounts and filing pointers.",
+      "nodes": ["s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Read unfiltered committee receipt traces and their complete filing pointers from the current eligible synthetic edition. Keep the scoped reader for filtered, ambiguous or ineligible records.",
       "nodes": ["s20", "s29", "s31"]
     },
