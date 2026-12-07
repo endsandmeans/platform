@@ -463,6 +463,14 @@ Reusing source IDs from the already-read profile records matched the original li
 
 The paired production regression followed the unattached event filing from the profile's source list, observed its removal during withdrawal and opened it again after release. The bounded official profile and its source list also passed.
 
+The dated transfer checkpoint keeps every eligible filing version in the synthetic edition. The reader selects the date against the publisher and site clocks, then keeps the latest admitted version for that date. Compare every amount and locator against the live query, verify the amended-date and restricted-source controls, then open all three ledger-linked profiles on the rebuilt million-transfer edition. Check the rebuild and published page budgets separately.
+
+The scoped transfer-history probe returned 1,000,000 rows in 4.398 seconds. A local index prototype matched six chosen and current reads of three profiles. The indexed lookup and date calculation took 0.4–1.9 milliseconds. The live transfer statements took 1.757–2.058 seconds. The million-transfer fixture contains no per-transfer site release clocks or amended transfers. The paired and amended-filing controls verified dates, changed amounts and locators, including withdrawal and release on the paired fixture. Recompiling the exportable paired edition after an empty write reused all 18 history rows and preserved the edition file timestamp. The restricted-source edition omitted both the history and its coverage marker.
+
+The prepared transfer-history edition published in 627.692 seconds. Its index grew by 286,638,080 bytes and contained all one million filing inputs. A separate live comparison matched all fields for 100, 99 and 100 committee transfer facts through withdrawal and release. Only the affected filing locator and amount disappeared and returned.
+
+The production ledger check returned the committee, formation and chain profiles in 8.477, 8.386 and 9.756 seconds. All 105 profile filing pointers, five homepage counts, four ranked filing links and 5,000 committee ledger pointers matched. A separate HTTP check matched the chosen and current transfer values and original locators for all three profiles against the live reader. The published profile target remains two seconds. Verify the registration and typed filing inputs separately before adding them to the edition.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

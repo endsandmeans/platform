@@ -22,6 +22,8 @@
     "profileDiagramCoverage": "SELECT complete FROM profile_diagram_coverage",
     "profileDiagramBoundary": "SELECT small,medium FROM profile_diagram_boundary WHERE currency=?",
     "profileDiagramTotal": "SELECT gross,complete FROM profile_diagram_total WHERE payer=? AND currency=?",
+    "profileTransferHistoryCoverage": "SELECT complete FROM profile_transfer_history_coverage",
+    "profileTransferHistory": "SELECT * FROM profile_transfer_history WHERE payer=:organization OR payee=:organization",
     "publicEntry": "SELECT page FROM public_entry",
     "fundingTreeCoverage": "SELECT complete FROM tree_coverage",
     "fundingTreeLevel": "SELECT payload FROM (\n    SELECT claim,payload FROM tree_line WHERE :outgoing=1 AND payer IN (SELECT value FROM json_each(:parents)) AND claim>:after\n    UNION ALL SELECT claim,payload FROM tree_line WHERE hidden_payee IN (SELECT value FROM json_each(:parents)) AND claim>:after\n) ORDER BY claim LIMIT :size",

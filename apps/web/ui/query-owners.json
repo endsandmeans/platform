@@ -69,6 +69,7 @@
   "getCompiledMechanismLabels": "lib/queries/getCompiledMechanismLabels.ts",
   "getCompiledOrganizationComparison": "lib/queries/getCompiledOrganizationComparison.ts",
   "getSyntheticProfileDiagramInputs": "lib/queries/getSyntheticProfileDiagramInputs.ts",
+  "getCompiledProfileTransferHistory": "lib/queries/getCompiledProfileTransferHistory.ts",
   "getSyntheticOrganizationProfileRecords": "lib/queries/getSyntheticOrganizationProfileRecords.ts",
   "getCurrentWatchIndex": "lib/queries/getCurrentWatchIndex.ts"
 }

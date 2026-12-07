@@ -1,4 +1,5 @@
 """Compare two fictional causes through the same production readers."""
+from collections import Counter
 from contextlib import closing, contextmanager
 from decimal import Decimal
 import gzip
@@ -129,6 +130,16 @@ def check_pages(base, db):
                     for row in rows]
         assert comparison_fields(cached) == comparison_fields(expected)
         assert compiled.execute("SELECT complete FROM profile_diagram_coverage").fetchone() == (1,)
+        assert compiled.execute("SELECT complete FROM profile_transfer_history_coverage").fetchone() == (1,)
+        assert compiled.execute("SELECT count(*) FROM profile_transfer_history").fetchone() == (18,)
+        history = compiled.execute("SELECT * FROM profile_transfer_history WHERE payer=? OR payee=?", (subject,subject))
+        columns = [column[0] for column in history.description]
+        inputs = json.dumps([dict(zip(columns,line,strict=True)) for line in history])
+        dated = connection.execute("SELECT * FROM api.profile_disclosure_transfer_facts(%s,'2025-05-06',%s::jsonb)",
+                                   (subject,inputs)).fetchall()
+        live = connection.execute("SELECT * FROM api.synthetic_organization_disclosure_transfers(%s,'2025-05-06')",
+                                  (subject,)).fetchall()
+        assert Counter(dated) == Counter(live) and {row[0] for row in dated} == {"chosen","current"}
         cutoffs = connection.execute("""
             SELECT t.currency,cut[1]::text,cut[2]::text FROM (
                 SELECT currency,percentile_disc(ARRAY[1.0/3,2.0/3]::double precision[])

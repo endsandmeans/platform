@@ -90,10 +90,22 @@ class DisclosureTiming(unittest.TestCase):
                 stamp=f'2034-06-{day} 14:00+00'
                 c.execute("INSERT INTO core.filing_clock VALUES ('synthetic',%s,%s,'header')",(source,stamp))
                 c.execute("INSERT INTO core.fact_release VALUES ('synthetic',%s,%s,%s)",(source,'assertion/'+assertion,stamp))
+            c.execute('SET LOCAL ROLE em_funding_lookup')
+            history, = c.execute("""
+                SELECT jsonb_agg(to_jsonb(t))::text FROM core.synthetic_profile_transfer_history t
+                WHERE t.payer=%s OR t.payee=%s
+            """,(uid(18001),uid(18001))).fetchone()
+            self.assertEqual(c.execute("""SELECT
+                has_table_privilege('em_demo_reader','core.synthetic_profile_transfer_history','SELECT'),
+                has_table_privilege('em_reader','core.synthetic_profile_transfer_history','SELECT')""").fetchone(), (False,False))
             c.execute('SET LOCAL ROLE em_demo_reader')
             for day,expected in [('2034-06-11',[]),('2034-06-12',['15.00']),('2034-06-15',['18.00'])]:
                 original, bounded = disclosure_facts(c,uid(18001),day)
                 self.assertCountEqual(bounded, original)
+                cached = c.execute("""
+                    SELECT * FROM api.profile_disclosure_transfer_facts(%s,%s,%s::jsonb)
+                """,(uid(18001),day,history)).fetchall()
+                self.assertCountEqual(cached, [row for row in bounded if row[1] in ('spending','receipts')])
                 self.assertEqual([value for snapshot,fact,unit,value,*_ in bounded
                                   if (snapshot,fact,unit)==('chosen','spending','GBP')],expected)
             c.rollback()

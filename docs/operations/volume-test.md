@@ -327,6 +327,18 @@ The comparison edition published in 625.076 seconds. Its committee, formation an
 
 On the same compiled edition, reusing the profile's already-read source pointers reduced the three observed times to 11.170, 10.173 and 11.535 seconds. All 105 profile pointers and the homepage and ledger checks still matched.
 
+#### Compiled transfer history for organization profiles
+
+The compiler selects current reviewed transfer families before loading their eligible historical filing versions. On the million-transfer fixture that statement returned 1,000,000 transfer inputs in 4.398 seconds. The indexed prototype matched the live amounts, currencies and filing locators across three profiles and two dates. Its lookup and date calculation took 0.4–1.9 milliseconds. The live transfer statement took 1.757–2.058 seconds. These timings cover transfer facts alone.
+
+Withdrawing one filing changed the selected committee's current disclosure from 100 transfer facts to 99. Release restored 100. The compiler input and live reader agreed on every fact, and the removed record matched the authored amount and locator. The fixture does not contain transfer amendments or separate site release clocks. The paired fixture exercised both clocks and the amended-filing test verified that revised amounts become visible only on their release day.
+
+The final compiler published a current receipt in 627.692 seconds. The SQLite index grew from 2,612,191,232 to 2,898,829,312 bytes. Both builds ran alongside different local verification work.
+
+The published committee, formation and chain profiles returned HTTP 200 in 8.477, 8.386 and 9.756 seconds. The homepage returned in 0.437 seconds with exact counts and four ranked filing pointers. The two committee ledger pages matched all 5,000 filing pointers. The profile check matched all 105 pointers and opened one cited filing from each profile.
+
+A separate check requested May 6, 2025 as the comparison day on the same edition. The profiles returned in 9.075, 8.568 and 9.932 seconds. Their dated disclosure tables matched the live amounts and all 105 current filing locators. The chosen-day columns contained no transfers because this fixture lacks the per-transfer site release clock used to admit earlier facts.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

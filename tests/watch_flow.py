@@ -39,6 +39,8 @@ def check_restricted_publication(db):
         assert not index.execute("SELECT 1 FROM organization_comparison").fetchone()
         assert not index.execute("SELECT 1 FROM organization_mechanisms").fetchone()
         assert not index.execute("SELECT 1 FROM profile_diagram_coverage").fetchone()
+        assert not index.execute("SELECT 1 FROM profile_transfer_history_coverage").fetchone()
+        assert not index.execute("SELECT 1 FROM profile_transfer_history").fetchone()
         for source, in restricted:
             assert not index.execute("SELECT 1 FROM clock_source WHERE source=?", (str(source),)).fetchone()
             assert not index.execute("SELECT 1 FROM filing_fact WHERE source=?", (str(source),)).fetchone()

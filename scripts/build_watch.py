@@ -133,6 +133,40 @@ def write_profile_diagram(pg, db, safe_assertions, divisions):
     db.execute("RELEASE profile_diagram")
 
 
+def write_profile_transfer_history(pg, db, permitted):
+    (can_read,) = pg.execute("SELECT pg_has_role(session_user,'em_funding_lookup','SET')").fetchone()
+    if not can_read:
+        return
+    db.execute("SAVEPOINT profile_transfer_history")
+    complete = True
+    with pg.transaction():
+        previous_work_mem, = pg.execute("SHOW work_mem").fetchone()
+        pg.execute("SET LOCAL ROLE em_funding_lookup; SET LOCAL work_mem='128MB'")
+        with pg.cursor(name="profile_transfer_history") as cursor:
+            cursor.itersize = 4096
+            cursor.execute("""SELECT source_id,payer,payee,claim_key,revision,locator,amount,currency,
+                publisher_filed_at,filing_period,first_published_at FROM core.synthetic_profile_transfer_history
+                ORDER BY claim_key,revision""")
+            for source, *fields in cursor:
+                if str(source) not in permitted:
+                    complete = False
+                    break
+                line = tuple(
+                    value.isoformat() if isinstance(value, datetime) else str(value) if value is not None else None
+                    for value in fields
+                )
+                db.execute("""INSERT INTO profile_transfer_history(source_id,payer,payee,claim_key,revision,locator,
+                    amount,currency,publisher_filed_at,filing_period,first_published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                    (str(source), *line))
+        pg.execute("SET LOCAL ROLE em_demo_reader")
+        pg.execute("SELECT set_config('work_mem',%s,true)", (previous_work_mem,))
+    if complete:
+        db.execute("INSERT INTO profile_transfer_history_coverage VALUES (1)")
+    else:
+        db.execute("ROLLBACK TO profile_transfer_history")
+    db.execute("RELEASE profile_transfer_history")
+
+
 def write_index(pg, dest, edition):
     catalog = json.loads(POLICY.read_text())
     with contextlib.closing(sqlite3.connect(dest/'records.sqlite')) as db:
@@ -145,6 +179,10 @@ def write_index(pg, dest, edition):
           CREATE TABLE profile_diagram_boundary(currency TEXT PRIMARY KEY,small TEXT,medium TEXT);
           CREATE TABLE profile_diagram_total(payer TEXT NOT NULL,currency TEXT NOT NULL,gross TEXT,
             complete INTEGER NOT NULL,PRIMARY KEY(payer,currency)) WITHOUT ROWID;
+          CREATE TABLE profile_transfer_history_coverage(complete INTEGER NOT NULL);
+          CREATE TABLE profile_transfer_history(payer TEXT,payee TEXT,claim_key TEXT NOT NULL,revision INTEGER NOT NULL,
+            source_id TEXT NOT NULL,locator TEXT NOT NULL,amount TEXT,currency TEXT NOT NULL,publisher_filed_at TEXT,
+            filing_period TEXT,first_published_at TEXT);
           CREATE TABLE race(id TEXT PRIMARY KEY,name TEXT NOT NULL);
           CREATE TABLE race_source(race TEXT,source TEXT,declaration TEXT,locator TEXT,PRIMARY KEY(race,source,declaration));
           CREATE TABLE entry(id INTEGER PRIMARY KEY,record TEXT,source TEXT,kind TEXT,title TEXT,locator TEXT,category TEXT,first TEXT,last TEXT,updated TEXT,attribution TEXT,terms TEXT,filing_clock TEXT,release_clock TEXT);
@@ -415,6 +453,9 @@ def write_index(pg, dest, edition):
                              catalog['transfer_diagram']['1']['parameters']['collapseShare'])
         if complete_home and names and selected == steps.keys():
             write_profile_diagram(pg, db, safe_assertions, catalog['transfer_diagram']['1']['parameters']['divisions'])
+            write_profile_transfer_history(pg, db, permitted)
+        db.execute("CREATE INDEX profile_transfer_history_payer ON profile_transfer_history(payer)")
+        db.execute("CREATE INDEX profile_transfer_history_payee ON profile_transfer_history(payee)")
         pg.execute("SELECT set_config('enable_mergejoin',%s,true)", (previous_mergejoin,))
         db.execute("CREATE TABLE public_entry(page TEXT NOT NULL)")
         if complete_home and names and selected == steps.keys():
