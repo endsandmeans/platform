@@ -331,6 +331,18 @@ The 19-transfer control matched all five methods and verified the loss and retur
 
 The next reader checkpoint is to measure exact counts separately from filing evidence assembly for mixed methods. Verify the five counts, the expenditure withdrawal and the selected ledger citations against the same control before replacing the full live calculation. Exercise the source-specific directory query immediately after changing an edition to reproduce the separate filing timeout.
 
+#### Mixed-method count and filing timing
+
+1. Compare an unfiltered count-only prototype with the registered results on the small mixed fixture, including the expenditure withdrawal.
+2. Time the same prototype on the owned million-transfer fixture. Use the normal five-second deadline for the availability result and one bounded diagnostic run for exact counts and stage timings.
+3. Measure the coded filing request immediately after each edition change. Retain the current live calculation until an alternative verifies the counts and citations within the required limits.
+
+**Raised in advance.** Removing evidence arrays can reduce sorting and output work while leaving the cost of admitting and grouping the whole filing population. Record those costs separately before choosing where to narrow the reader.
+
+The count-only prototype agreed with the registered results on the 19-transfer control, including withdrawal and release. On one million transfers it reached both the five-second reader deadline and 90-second diagnostic deadline before and after withdrawal. Looking up the admitted transfer by assertion took 1.577 seconds. The expenditure diagram reached the deadline even when filtered to the coded filing source. The separate production filing checks returned HTTP 200 through withdrawal and release with the expected locator changes. [Count and filing timings](operations/volume-test.md#count-only-and-directory-probe).
+
+Carry the next reader checkpoint forward with candidate selection before full admission. Start with the calendar organizations and assertion keys from coded filings, then compare exact counts and selected ledger citations against both fixtures before changing the live homepage.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.
