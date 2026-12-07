@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Bound temporary storage when compiling synthetic relationship records and clear incomplete reader inputs. Keep profiles and cited releases available through live queries when compilation reaches its limit.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Reuse bounded organization relationships, filing fields and signed transfer totals from the current eligible synthetic edition. Calculate documentation age for the selected reading day.",
       "nodes": ["s20", "s31"]
     },
