@@ -75,7 +75,7 @@ async function Page({
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
   const typedSources = records ? [...events, ...beneficiaries, ...objectives.filter(objective => objective.entity_id === id)]
     .map(record => record.source_id).filter((source): source is string => Boolean(source)) : undefined;
-  const sources = await getEntitySources(id,typedSources);
+  const sources = await getEntitySources(id,typedSources,overview?.attachedSourceIds);
   return (
     <RecordProfile subscriptions={e.kind === "organization" ? await getWatchSubscriptions("organization",id) : []} labels={labels}
       participants={participants} disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}

@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Use admitted profile filing IDs, filing coverage and attribution pointers from the current eligible synthetic edition. Preserve typed source links, display order and the live reader.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Bound temporary storage when compiling synthetic relationship records and clear incomplete reader inputs. Keep profiles and cited releases available through live queries when compilation reaches its limit.",
       "nodes": ["s20", "s31"]
     },

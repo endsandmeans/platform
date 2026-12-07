@@ -194,6 +194,18 @@ def write_profile_filing_details(pg, db, permitted, organizations):
     db.execute("INSERT INTO profile_filing_details_coverage VALUES (1)")
 
 
+def write_publication_source_context(pg, index):
+    coverage, credits = pg.execute("""
+        SELECT (SELECT max(coalesce((publisher_filed_at AT TIME ZONE 'UTC')::date,
+                     CASE WHEN filing_period ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN filing_period::date END))::text
+                FROM api.filing_clock),
+               coalesce((SELECT jsonb_agg(to_jsonb(credit) ORDER BY attribution) FROM (
+                   SELECT attribution,min(id::text) source_id FROM api.source GROUP BY attribution
+               ) credit),'[]'::jsonb)
+    """).fetchone()
+    index.execute("INSERT INTO publication_source_context VALUES (?)", (json.dumps(dict(coverage=coverage, credits=credits)),))
+
+
 def write_index(pg, dest, edition):
     catalog = json.loads(POLICY.read_text())
     with contextlib.closing(sqlite3.connect(dest/'records.sqlite')) as db:
@@ -223,6 +235,7 @@ def write_index(pg, dest, edition):
           CREATE TABLE profile_relationship_total(organization TEXT,currency TEXT,direction TEXT,payload BLOB NOT NULL,
             PRIMARY KEY(organization,currency,direction)) WITHOUT ROWID;
           CREATE TABLE profile_organization_overview(organization TEXT PRIMARY KEY,payload BLOB NOT NULL) WITHOUT ROWID;
+          CREATE TABLE publication_source_context(payload TEXT NOT NULL);
           CREATE TABLE race(id TEXT PRIMARY KEY,name TEXT NOT NULL);
           CREATE TABLE race_source(race TEXT,source TEXT,declaration TEXT,locator TEXT,PRIMARY KEY(race,source,declaration));
           CREATE TABLE entry(id INTEGER PRIMARY KEY,record TEXT,source TEXT,kind TEXT,title TEXT,locator TEXT,category TEXT,first TEXT,last TEXT,updated TEXT,attribution TEXT,terms TEXT,filing_clock TEXT,release_clock TEXT);
@@ -499,7 +512,8 @@ def write_index(pg, dest, edition):
         pg.execute("SELECT set_config('enable_mergejoin',%s,true)", (previous_mergejoin,))
         if complete_profiles:
             compile_profile_records(pg, db, names, safe_assertions)
-            compile_profile_overviews(pg, db, names)
+            compile_profile_overviews(pg, db, names, memberships)
+            write_publication_source_context(pg, db)
         db.execute("CREATE TABLE public_entry(page TEXT NOT NULL)")
         if complete_home and names and selected == steps.keys():
             paths = [[steps[first],steps[last]] for first,last in pairs]

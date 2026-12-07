@@ -1,4 +1,6 @@
 """Compile the filed fields used by the synthetic organization overview."""
+from collections import defaultdict
+
 from scripts.profile_records_index import pack_profile_record
 
 
@@ -43,11 +45,17 @@ ORDER BY e.id
 """
 
 
-def compile_profile_overviews(pg, index, organizations):
+def compile_profile_overviews(pg, index, organizations, memberships):
+    attached = defaultdict(list)
+    for organization, source in memberships:
+        attached[organization].append(source)
     with pg.cursor(name="profile_overviews") as cursor:
         cursor.itersize = 4096
         cursor.execute(OVERVIEWS)
         index.executemany("INSERT INTO profile_organization_overview VALUES (?,?)", (
-            (str(organization), pack_profile_record(dict(identity=identity, attributes=attributes, events=events, identifiers=identifiers)))
+            (str(organization), pack_profile_record(dict(
+                identity=identity, attributes=attributes, events=events, identifiers=identifiers,
+                attachedSourceIds=attached.get(str(organization), []),
+            )))
             for organization, identity, attributes, events, identifiers in cursor if str(organization) in organizations
         ))

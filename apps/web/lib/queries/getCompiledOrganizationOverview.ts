@@ -11,6 +11,7 @@ type OrganizationOverview = {
   attributes: EntityAttribute[];
   events: RecordedOutcome[];
   identifiers: EntityIdentifier[];
+  attachedSourceIds: string[];
 };
 
 export async function getCompiledOrganizationOverview(id: string): Promise<OrganizationOverview | undefined> {

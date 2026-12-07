@@ -72,6 +72,7 @@
   "getCompiledProfileDisclosureHistory": "lib/queries/getCompiledProfileDisclosureHistory.ts",
   "getCompiledProfileRecords": "lib/queries/getCompiledProfileRecords.ts",
   "getCompiledOrganizationOverview": "lib/queries/getCompiledOrganizationOverview.ts",
+  "getCompiledPublicationSourceContext": "lib/queries/getCompiledPublicationSourceContext.ts",
   "getSyntheticOrganizationProfileRecords": "lib/queries/getSyntheticOrganizationProfileRecords.ts",
   "getCurrentWatchIndex": "lib/queries/getCurrentWatchIndex.ts"
 }

@@ -126,6 +126,16 @@ def check_pages(base, db):
         connection.execute("SET LOCAL ROLE em_demo_reader")
         packed_overview, = compiled.execute(queries["profileOrganizationOverview"], (subject,)).fetchone()
         overview = json.loads(gzip.decompress(packed_overview))
+        attached = connection.execute("SELECT source_id::text FROM api.entity_source WHERE entity_id=%s ORDER BY source_id",
+                                      (subject,)).fetchall()
+        assert overview["attachedSourceIds"] == [source for source, in attached]
+        packed_sources, = compiled.execute(queries["publicationSourceContext"]).fetchone()
+        source_context = json.loads(packed_sources)
+        coverage, = connection.execute("""SELECT max(coalesce((publisher_filed_at AT TIME ZONE 'UTC')::date,
+            CASE WHEN filing_period ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN filing_period::date END))::text
+            FROM api.filing_clock""").fetchone()
+        credits = connection.execute("SELECT attribution,min(id::text) FROM api.source GROUP BY attribution ORDER BY attribution")
+        assert source_context == {"coverage":coverage,"credits":[dict(attribution=label,source_id=source) for label,source in credits]}
         identity, = connection.execute("""SELECT to_jsonb(e) FROM (
             SELECT e.*,e.name_source_id AS source_id,e.name_classification AS classification,
                 e.name_attribute_id AS attribute_id,jsonb_build_object('source_id',e.type_source_id,
@@ -215,6 +225,9 @@ def check_pages(base, db):
         assert compiled.execute("SELECT * FROM profile_diagram_boundary ORDER BY currency").fetchall() == cutoffs
     event_page = Page(base + "/entity/" + event_subject, True)
     assert "OfficialEventTimeline" in event_page.components and event["statement"] in event_page.text
+    assert source_context["coverage"] in event_page.text
+    assert all(any(credit["source_id"] in link for link in event_page.controls["inspect-value-source"])
+               for credit in source_context["credits"])
     event_link = next(href for href in event_page.controls["inspect-value-source"] if event_source in href)
     event_filing = Page(base + event_link, True)
     assert event["locator"] in event_filing.text and event["statement"] in event_filing.text

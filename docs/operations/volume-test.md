@@ -371,6 +371,18 @@ The synthetic edition retains the published identity, display attributes, curren
 
 The current million-transfer edition built in 668.551 seconds. It holds all 20,002 overviews with 9,584,001 compressed payload bytes. The SQLite index grew by 11,489,280 bytes to 3,290,746,880 bytes. The published committee, formation and chain profiles returned in 3.244, 3.182 and 4.181 seconds. The check matched 105 profile filing pointers, 5,000 ordered committee ledger pointers, four ranked payment filings and all five homepage counts. The published profile target remains two seconds.
 
+#### Compiler temporary storage and source metadata
+
+The first source metadata rebuild exceeded its 2,040,000 KiB PostgreSQL temporary-file limit on the profile relationship statement. The reader kept the previous edition. The revised statement validates all admitted assertions and serializes only the retained relationship and diagram fields. At that limit, it matched every stored relationship, diagram and directional total byte for byte. A 64 MiB control verified that the optional relationship inputs and coverage marker stayed empty. An injected limit after a partial write verified the production homepage, ledgers, profiles and filing links through the live profile fallback. Explicit record cleanup works with the index compiler's disabled SQLite rollback journal.
+
+The compiler retains admitted attachment IDs, the latest filing coverage date and the versioned source attribution pointers. A paired fixture forced the latest filing and the credited source to change together. The homepage and organization profile agreed while the receipt was invalidated and after recompilation. Release restored the date and the original event filing locator. Restricted synthetic and bounded official reads followed their existing paths.
+
+The full million-transfer retry finished in 659.755 seconds under a 2,035,000 KiB PostgreSQL temporary-file limit. The current receipt retained 20,002 profile attachment pointers. The SQLite index increased from 3,290,746,880 to 3,290,931,200 bytes. On the shared local volume, the one-second free-space samples showed a peak increase of 9,953,280,000 bytes in used space and a minimum of 6,717,440,000 bytes free. These samples include concurrent local verification work.
+
+The published committee, formation and chain profiles took 2.588, 2.590 and 3.537 seconds. The homepage returned in 0.120 seconds with all five counts and four ranked filing links. Both committee ledgers matched 5,000 ordered filing pointers, and the three profiles matched all 105 expected filing pointers. The selected filing locator passed.
+
+A separate traced production run confirmed that the three profiles used the compiled coverage, attribution and attachment IDs. The source statements took 4–8 milliseconds. The cold committee request took 4.066 seconds and the two warm profiles took 2.813 and 3.193 seconds in that run. The remaining receipt trace took approximately 1.1 seconds on the sampled committee and 1.8 seconds on the chain profile.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
