@@ -20,5 +20,6 @@ export async function getSourceFactClocks(sourceId:string):Promise<SourceFactClo
     index?.close();
   }
   return rows<SourceFactClock>(`SELECT fact_key,locator,publisher_filed_at,filing_period,first_published_at
-    FROM api.filing_fact_clock WHERE source_id=$1 /* metric:disclosure_timing */ ORDER BY locator,fact_key`,[sourceId]);
+    FROM api.filing_fact_clock WHERE source_id=$1 /* metric:disclosure_timing */ ORDER BY locator,fact_key`,
+    [sourceId], "source_fact_clocks");
 }

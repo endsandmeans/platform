@@ -160,3 +160,42 @@ def check_public_home(base, db):
         assert (filing_path in profile_sources) == (action != "suppress")
         if action != "suppress":
             assert description in Page(base + filing_path,True).text
+    check_beneficiary_filing(base, db)
+
+
+def check_beneficiary_filing(base, db):
+    beneficiary = case_id("unrelated/2")
+    institution = case_id("unrelated/3")
+    source = case_id("beneficiary-only-filing")
+    statement = "Fictional notice for the archival catalog"
+    locator = "beneficiary_statements[0]"
+    with writer(db) as connection:
+        connection.execute("""
+            INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,
+                published_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
+            VALUES('synthetic',%s,'Fictional register bulletin','beneficiary-only-filing',1,
+                'https://example.invalid/beneficiary-only-filing','2025-05-07T12:00Z','2025-05-07',
+                'synthetic',true,'secondary',jsonb_build_object('beneficiary_statements',
+                    jsonb_build_array(jsonb_build_object('beneficiary_id',%s::text,'from_id',%s::text,
+                        'relationship','potentially_benefits_from','statement',%s::text))),
+                'Authored beneficiary statement','Original beneficiary filing')
+        """, (source, beneficiary, institution, statement))
+        connection.execute("INSERT INTO core.filing_clock VALUES ('synthetic',%s,'2025-05-07 12:00+00','header')",
+                           (source,))
+        connection.execute("INSERT INTO core.fact_release VALUES ('synthetic',%s,'beneficiary/1','2025-05-08 09:00+00')",
+                           (source,))
+
+    for action in (None, "suppress", "release"):
+        if action:
+            psql(decision("source", source, action), db)
+        visible = action != "suppress"
+        for party in (beneficiary, institution):
+            profile = Page(base + "/entity/" + party, True)
+            assert (statement in profile.text) == visible, (action, party)
+            links = [href for href in profile.controls.get("inspect-value-source", [])
+                     if urlsplit(href).path == "/source/" + source and urlsplit(href).fragment == "beneficiary-entry-1"]
+            assert bool(links) == visible, (action, party, links)
+            if links:
+                filing = Page(base + links[0], True)
+                assert "SourceFactClocks" in filing.components
+                assert locator in filing.text and statement in filing.text

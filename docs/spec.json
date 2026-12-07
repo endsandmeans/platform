@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Use the bounded live plan for filing fact clocks. Limit typed filings and dated transfer inputs to reviewed candidates while preserving source rights, original locators and both disclosure dates.",
+      "nodes": ["s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Prepare the live synthetic receipt trace's visible identities, redirects and organization classes once per trace. Reuse them at each depth while keeping the same amounts and filing pointers.",
       "nodes": ["s20", "s29", "s31"]
     },

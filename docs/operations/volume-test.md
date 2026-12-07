@@ -418,6 +418,32 @@ The restored filing opened at its original locator. The live receipt statements 
 
 The overlapping compiler completed in 714.294 seconds. Its snapshot preceded the release. The reader rejected the resulting receipt and served the released facts. The shared local volume used 11,100,160,000 additional bytes at peak, with 14,909,440,000 bytes free at the lowest one-second sample.
 
+The released edition rebuilt in 692.802 seconds with a 3,345,149,952-byte SQLite index. Sampled peak additional disk use was 9,953,280,000 bytes. The released homepage returned in 0.121 seconds. All five counts, four ranked filings, 5,000 ledger pointers and 105 profile pointers matched. The committee, formation and chain profiles took 2.002, 1.473 and 1.745 seconds. The committee exceeded the two-second target in that run.
+
+#### Bounded live filing reads
+
+Opening the authored beneficiary-only filing returned HTTP 500 on the existing reader. The default `api.filing_fact_clock` plan reached the five-second statement limit. Disabling nested loops returned the same two clocks in 0.224 seconds. The full bounded reader plan returned them in 0.153 seconds. The paired production control followed the beneficiary entry link from both organizations, checked the original locator and repeated the check after withdrawal and release.
+
+Objective candidates now start with reviewed source IDs. The beneficiary reader can skip its filing and endpoint joins when there are no reviews. The separate controls preserved the original typed rows, locators and rights checks. The three million-transfer beneficiary queries took 0.030–0.035 seconds with the review presence check, compared with 0.368–0.412 seconds in the controls.
+
+The dated transfer query reuses the receipt candidate's admission step. The three volume samples matched 105 transfer facts and their original clocks, amounts and locators. The revised transfer queries took 1.456–1.507 seconds compared with 2.011–2.661 seconds for the existing live reader.
+
+| Million-transfer profile | Time | Exact transfer facts |
+| --- | ---: | ---: |
+| Committee before rebuild | 16.083 s | 100 |
+| Committee during withdrawal and rebuild | 19.137 s | 99 |
+| Committee after release during rebuild | 17.503 s | 100 |
+| Formation profile after release during rebuild | 14.915 s | 2 |
+| Chain profile after release during rebuild | 16.216 s | 3 |
+
+The released filing opened at its original locator. The committee requests included redirects at 1.019–1.065 seconds. The formation and chain redirects took 0.005–0.007 seconds. Withdrawal took 4.2 milliseconds from the statement through commit, and release took 2.5 milliseconds. With the local connection included they took 7.2 and 5.5 milliseconds. The PostgreSQL log reported no lock waits at the one-millisecond reporting threshold.
+
+Two simultaneous requests during the same rebuild returned the same 100 committee facts and two formation facts with every filing pointer. They took 18.952 and 18.984 seconds. Both comparisons completed inside the five-second SQL statement limit. Both complete responses exceeded the 15-second live target.
+
+Two writer transactions then overlapped during the same rebuild. The second withdrawal took 2.1 milliseconds and an independent accepted review took 6.9 milliseconds from statement through commit. The subsequent release took 2.6 milliseconds. PostgreSQL logged no lock waits at the one-millisecond setting. The committee reader returned 99 exact facts and locators in 20.218 seconds after withdrawal. After release it returned the original 100 facts in 18.792 seconds and opened the restored filing at its original locator.
+
+The overlapping compiler finished in 702.883 seconds. The new receipt reflected its older snapshot. The reader rejected it and served all 100 released facts and filing pointers in 14.217 seconds after the build. Sampled use of the shared local volume increased by 10,444,800,000 bytes at peak, with 14,704,640,000 bytes free at its lowest sample.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

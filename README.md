@@ -110,6 +110,7 @@ The [concurrent cold request check](docs/operations/volume-test.md#concurrent-co
 
 The [committee receipt trace check](docs/operations/volume-test.md#compiled-committee-receipt-traces) reconciles each hop to its filings, including a filtered explorer and a withdrawn receipt.
 The [live trace check](docs/operations/volume-test.md#live-committee-receipt-traces-during-republication) verifies the current totals and filing locators while a withdrawal and release overlap a rebuild.
+The [live filing check](docs/operations/volume-test.md#bounded-live-filing-reads) follows a beneficiary citation to its original filing clocks and compares dated transfer totals and locators.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 
