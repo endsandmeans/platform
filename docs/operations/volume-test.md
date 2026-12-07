@@ -389,6 +389,16 @@ On the same million-transfer receipt, two concurrent cold profile requests retur
 
 The complete million-transfer HTTP check passed on the same receipt. The committee, formation and chain profiles took 2.636, 2.554 and 3.483 seconds. The reader matched all five homepage counts, four ranked filings, 5,000 committee ledger pointers and 105 profile filing pointers. The homepage opened in 0.116 seconds.
 
+#### Compiled committee receipt traces
+
+The compiler uses the existing bulk trace calculation for unfiltered profiles on an eligible synthetic edition. The live reader handles an ambiguous organization classification, filtered trace or incomplete filing set. The paired production check matched the original receipt locators at each step, including a self-transfer cycle in EUR and unknown shares in USD. The unfiltered trace moved from five to four steps during withdrawal and back to five after release. The filtered explorer preserved its independently scoped filing set. Restricted synthetic and official production paths passed.
+
+The million-transfer build took 681.458 seconds. It retained 10,003 steps and 999,998 filing pointers for 10,001 committees. The compressed payloads occupied 50,413,847 bytes and enlarged SQLite by 54,218,752 bytes. The shared local volume peaked at 10,280,960,000 additional bytes used from the start of compilation to receipt publication, with at least 16,220,160,000 bytes free in the one-second samples.
+
+The warmed committee, formation and chain profiles took 1.486, 1.431 and 1.709 seconds. The benchmark matched all 105 cited profile filings, 5,000 committee ledger pointers, four ranked filings and five homepage counts. The selected source opened at its filing locator.
+
+A separate production trace confirmed that each profile used the compiled receipt records and linked all their filing pointers. The cold committee profile took 2.747 seconds. The warm formation and chain profiles took 1.863 and 1.429 seconds. The two concurrent cold profile requests completed in 3.032 and 2.984 seconds across two trials, each with one canonical version calculation.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

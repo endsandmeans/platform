@@ -153,6 +153,12 @@ def check_pages(base, db):
             SELECT namespace,identifier,source_id FROM api.entity_identifier WHERE entity_id=%s ORDER BY namespace,identifier
         ) filtered""", (subject,)).fetchall()
         assert overview["identifiers"] == [identifier for identifier, in identifiers]
+        receipt_trace, = compiled.execute(queries["profileReceiptTrace"], (subject,)).fetchone()
+        live_trace = connection.execute("""SELECT to_jsonb(trace) FROM (
+            SELECT root,step,payee,recipient_name,payer,payer_name,currency,share::text AS share,terminal,visited,evidence
+            FROM api.synthetic_committee_receipt_trace(%s)
+        ) trace""", (subject,)).fetchall()
+        assert live_trace and json.loads(gzip.decompress(receipt_trace)) == [step for step, in live_trace]
         event_overview, = compiled.execute(queries["profileOrganizationOverview"], (event_subject,)).fetchone()
         event, = json.loads(gzip.decompress(event_overview))["events"]
         assert (event["source_id"], event["locator"], event["event_period"], event["event_type"]) == (

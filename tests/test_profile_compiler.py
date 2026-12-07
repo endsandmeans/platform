@@ -2,10 +2,11 @@ from contextlib import closing, redirect_stderr
 from io import StringIO
 import sqlite3
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from psycopg.errors import ConfigurationLimitExceeded
 
+from scripts.profile_receipt_trace_index import compile_profile_receipt_traces
 from scripts.profile_records_index import compile_profile_records
 
 
@@ -43,3 +44,26 @@ class ProfileCompilerTest(unittest.TestCase):
             self.assertEqual(index.execute("SELECT * FROM profile_relationship_total").fetchall(), [])
             self.assertEqual(index.execute("SELECT * FROM profile_relationship_coverage").fetchall(), [])
             self.assertEqual(index.execute("SELECT page FROM public_entry").fetchone(), ("verified homepage",))
+
+    def test_execution_limit_discards_partial_receipt_traces(self):
+        pg = MagicMock()
+        pg.execute.return_value.fetchall.return_value = [("first", "committee", 1), ("second", "committee", 1)]
+        pg.execute.return_value.fetchone.return_value = ("32MB",)
+
+        def trace_rows():
+            evidence = [{"assertion_id": "assertion", "source_id": "filing"}]
+            yield "first", {"evidence": evidence}
+            yield "second", {"evidence": evidence}
+            raise ConfigurationLimitExceeded("temporary file size exceeds temp_file_limit")
+
+        pg.cursor.return_value.__enter__.return_value.__iter__.return_value = trace_rows()
+        with closing(sqlite3.connect(":memory:")) as index:
+            index.executescript("""
+                PRAGMA journal_mode=OFF;
+                CREATE TABLE profile_receipt_trace(organization TEXT PRIMARY KEY,payload BLOB NOT NULL);
+            """)
+            messages = StringIO()
+            with redirect_stderr(messages):
+                compile_profile_receipt_traces(pg, index, {"first", "second"}, {"assertion"}, {"filing"})
+            self.assertIn("Skipping compiled receipt traces", messages.getvalue())
+            self.assertEqual(index.execute("SELECT * FROM profile_receipt_trace").fetchall(), [])

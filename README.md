@@ -108,6 +108,8 @@ Run `.local/python/bin/python -m scripts.volume homepage-mixed-published --verif
 
 The [concurrent cold request check](docs/operations/volume-test.md#concurrent-cold-edition-checks) records publication-version calculation counts and checks edition isolation during withdrawal.
 
+The [committee receipt trace check](docs/operations/volume-test.md#compiled-committee-receipt-traces) reconciles each hop to its filings, including a filtered explorer and a withdrawn receipt.
+
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 
 The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.
