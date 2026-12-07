@@ -345,6 +345,12 @@ The next current receipt published in 605.603 seconds. The index retained 50,007
 
 The committee, formation and chain profiles returned HTTP 200 in 6.794, 6.749 and 7.977 seconds. The check matched all 105 profile filing pointers, five homepage counts, four ranked filings and 5,000 committee ledger pointers. A separate dated check matched the live values and source locators for three, five and three registration attributes. The compiled details statements in those requests each took less than one millisecond at the logged precision.
 
+#### Source lookup for organization and campaign profiles
+
+Selecting admitted filing IDs enabled an indexed source lookup. The paired source matched before withdrawal and after release, and the production campaign and organization paths kept all their ordered source links. The million-transfer lookup matched the existing first 50 filing records even with 2,500 candidate IDs. Twelve bounded official source lists matched the previous query. Both timed readers used the same compiled edition.
+
+The committee, formation and chain profiles returned HTTP 200 in 6.095, 6.008 and 7.319 seconds. All 105 profile filing pointers and both 25-organization ledger pages matched. The homepage returned in 0.424 seconds with all five counts and four ranked filing pointers. The timed HTTP source statements took 0.406–0.419 seconds with selected filing IDs and 1.126–1.181 seconds with the original lookup.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Select cited organization and campaign filing IDs before expanding their source metadata. Keep the same visible source set and ordering.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Read dated organization attributes and typed filings from the current synthetic edition when their evidence is eligible. Preserve the live filing reader for unavailable editions and equally ranked attribute versions.",
       "nodes": ["s20", "s31"]
     },
