@@ -467,7 +467,29 @@ The live homepage opened in 3.281 seconds during the same rebuild. All five patt
 
 The compiler finished in 720.612 seconds. Its snapshot preceded release. The reader rejected the stale receipt and returned all 100 released facts and filing pointers in 13.189 seconds. The shared volume used 10,076,160,000 additional bytes at its one-second peak sample and had 20,070,400,000 bytes free at its lowest sample.
 
+The released edition rebuilt in 656.851 seconds and retained a 3,345,149,952-byte index. Its homepage returned five exact counts and four ranked filings in 0.114 seconds. Both ledger pages matched their 2,500 filing pointers. The three warmed profiles matched all 105 original pointers in 0.845–1.113 seconds. A separate traced run confirmed use of the compiled overview and receipt inputs. The cold committee request took 2.280 seconds. The restore used 8,355,840,000 additional bytes at peak and had 11,796,480,000 bytes free at the lowest sample.
+
 In a separate simultaneous trial, the complete profile responses took 16.322 and 16.972 seconds. Transfer amounts and filing evidence matched. Parsing the relevant response sections took 0.001 and 0.004 seconds. The live diagram calculation took 2.818–2.826 seconds in a traced concurrent trial. The [next comparison checkpoint](../implementation-plan.md#organization-profiles-from-published-pattern-ledgers) records the shared transfer population probe and the checks needed before adopting it.
+
+#### Shared live profile transfer population
+
+The live profile admits transfers once per reader snapshot. The peer comparison uses documented transfers. The diagram uses all admitted transfers in the selected original currencies and keeps undisclosed amounts in the completeness check.
+
+The production paired profiles matched the published peer ranges and followed the same payment to its original locator before withdrawal and after release. During withdrawal the payment link was absent. The live presentation retained compact quartiles, and the published presentation retained their stored decimal scale. A disposable reader control forced PostgreSQL state `57014` in the shared calculation and verified the same separate comparison and diagram through the fallback. The official reader returned empty synthetic results in the native contract check.
+
+| Million-transfer profile | Entry link | Canonical link | Exact transfer facts |
+| --- | ---: | ---: | ---: |
+| Committee before rebuild | 13.346 s | | 100 |
+| Committee during withdrawal | 16.092 s | | 99 |
+| Committee after release | 14.450 s | 12.709 s | 100 |
+| Formation profile after release | 12.075 s | 12.398 s | 2 |
+| Chain profile after release | 12.926 s | 12.435 s | 3 |
+
+The first pair of parallel canonical requests took 14.243 and 14.984 seconds. The second took 15.076 and 15.537 seconds. The parallel entry links took 15.392 and 15.535 seconds. Each pair matched all 102 transfer facts and filing pointers. The shared statement took 4.099 and 4.125 seconds in the parallel entry trial. Client parsing added 0.001–0.006 seconds in the second canonical trial. The 15-second limit still applies to the complete response. Withdrawal and release took 2.7 and 2.6 milliseconds from statement through commit.
+
+The live homepage returned five exact counts and four ranked filing locators in 3.541 seconds during the rebuild. The bounded official production check retained all 29 public-sample transfers under its dedicated local login and followed its filing links. The ordinary public role excludes those local-only records.
+
+PostgreSQL logged no waits at the one-millisecond threshold for either writer. The overlapping compiler finished in 709.369 seconds. The reader rejected the older receipt and returned all 100 released facts and filing pointers in 12.121 seconds. The shared volume used 11,182,080,000 additional bytes at the one-second peak sample and had 25,804,800,000 bytes free at its lowest sample.
 
 ## Synthetic funding tree
 

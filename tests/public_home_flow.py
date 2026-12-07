@@ -3,10 +3,11 @@ import json
 import sqlite3
 from collections import defaultdict
 from datetime import timedelta
+from decimal import Decimal
 from urllib.parse import parse_qs, urlsplit
 
 from scripts.build_watch import directory
-from scripts.db import psql, writer
+from scripts.db import ROOT, psql, writer
 from tests.http_flow import Page
 from tests.funding_tree_flow import TreePage
 from tests.paired_flow import case_id
@@ -110,6 +111,14 @@ def check_public_home(base, db):
     live_profile = Page(profile_path,True)
     assert live_profile.controls["open-mechanism-explainer"] == published_profile.controls["open-mechanism-explainer"]
     assert set(live_profile.controls["inspect-value-source"]) == set(published_profile.controls["inspect-value-source"])
+    quartile_label = json.loads((ROOT / "governance/explorer-wording.json").read_text())["peerQuartiles"]
+
+    def peer_ranges(profile):
+        return [tuple(Decimal(value.strip().replace(",", "")) for value in part.split("·")[1:])
+                for part in profile.parts if part.startswith(quartile_label)]
+
+    ranges = peer_ranges(published_profile)
+    assert ranges and peer_ranges(live_profile) == ranges
     live_tree = TreePage(tree_path)
     assert (live_tree.lines, live_tree.text, live_tree.controls) == (
         published_tree.lines, published_tree.text, published_tree.controls)
@@ -120,7 +129,17 @@ def check_public_home(base, db):
     withdrawn = str(expected[0][1][0])
     payer = next(row[1] for row in funds if str(row[0]) == withdrawn)
     withdrawal_path = base + "/funding-tree/" + str(payer)
+    withdrawal_profile = base + "/entity/" + str(payer)
+
+    def payment_link():
+        profile = Page(withdrawal_profile,True)
+        assert "OrganizationAttributes" in profile.components
+        return next((href for href in profile.controls.get("inspect-relationship-evidence", [])
+                     if urlsplit(href).path.rsplit("/",1)[-1] == withdrawn), None)
+
     assert withdrawn in TreePage(withdrawal_path).lines
+    citation = payment_link()
+    assert citation and locators[withdrawn] in Page(base+citation,True).text
     psql(decision("assertion",withdrawn),db)
     try:
         refreshed = Page(base + "/",True)
@@ -132,8 +151,11 @@ def check_public_home(base, db):
         assert len(refreshed.controls["open-public-pattern-records"]) == 5
         assert all(withdrawn not in href for href in refreshed.controls.get("inspect-chain-token",[]))
         assert withdrawn not in TreePage(withdrawal_path).lines
+        assert payment_link() is None
     finally:
         psql(decision("assertion",withdrawn,"release"),db)
+    restored = payment_link()
+    assert restored and locators[withdrawn] in Page(base+restored,True).text
     print("Campaign-free homepage, published and live profiles and funding trees, filing clocks, citations and withdrawal passed.",flush=True)
 
     subject = case_id("marsh/subject")

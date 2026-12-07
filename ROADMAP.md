@@ -20,6 +20,8 @@ The [released profile check](docs/operations/volume-test.md#bounded-live-filing-
 
 The [cold edition check](docs/operations/volume-test.md#concurrent-cold-edition-checks) reduced two concurrent initial profile requests to one canonical edition calculation. Both profiles returned in 4.133–4.207 seconds. A source withdrawal produced separate edition results for the requests that crossed the write.
 
+The [shared transfer population](docs/operations/volume-test.md#shared-live-profile-transfer-population) reduced individual released canonical profiles during rebuild to 12.398–12.709 seconds and retained all 105 amounts and filing pointers. One concurrent canonical trial met the 15-second target. The other took 15.076–15.537 seconds. The committee withdrawal entry took 16.092 seconds. Exact released, withdrawn and restored facts remained available.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.

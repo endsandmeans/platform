@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Read live synthetic peer comparisons and diagram widths from a shared admitted transfer population. Keep the documented comparison scope, complete original-currency boundaries, filing pointers and the existing fallback.",
+      "nodes": ["s13", "s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Use the bounded query plan for cited events and avoid materializing intermediate current assertion and transfer rows in the synthetic peer comparison. Preserve the reviewed peer population and original filing pointers.",
       "nodes": ["s20", "s29", "s31"]
     },

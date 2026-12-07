@@ -112,6 +112,7 @@ The [committee receipt trace check](docs/operations/volume-test.md#compiled-comm
 The [live trace check](docs/operations/volume-test.md#live-committee-receipt-traces-during-republication) verifies the current totals and filing locators while a withdrawal and release overlap a rebuild.
 The [live filing check](docs/operations/volume-test.md#bounded-live-filing-reads) follows a beneficiary citation to its original filing clocks and compares dated transfer totals and locators.
 The [live peer comparison check](docs/operations/volume-test.md#live-peer-comparisons-and-event-reads) verifies comparison values, event citations and the timing of individual and simultaneous profile requests.
+The [shared transfer population check](docs/operations/volume-test.md#shared-live-profile-transfer-population) verifies the profile comparison and diagram against the existing filing evidence and withdrawal controls.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 

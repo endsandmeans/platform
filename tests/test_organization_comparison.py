@@ -187,9 +187,33 @@ class OrganizationComparison(unittest.TestCase):
                     FROM totals t LEFT JOIN cutoffs c USING(currency) ORDER BY 1,2
                 """,(currencies,*cutoffs,payers)).fetchall()
                 self.assertEqual(actual,expected,action)
+                comparison, diagram = c.execute("""
+                    SELECT * FROM api.synthetic_profile_analysis(%s,%s,%s,%s,%s)
+                """, (uid(18002),payers,currencies,*cutoffs)).fetchone()
+                self.assertEqual(diagram, [
+                    dict(payer=str(payer),currency=currency,small=None if small is None else str(small),
+                         medium=None if medium is None else str(medium),gross=None if gross is None else str(gross),
+                         complete=complete)
+                    for payer,currency,small,medium,gross,complete in expected
+                ])
+                reference, = c.execute("""
+                    SELECT jsonb_agg(to_jsonb(c) ORDER BY c.entity_id,c.fact,c.unit,c.value) FROM (
+                        SELECT entity_id,entity_name,org_class,jurisdiction,fact,unit,value,
+                            population::text,placement::text,
+                            CASE WHEN quartiles IS NOT NULL THEN ARRAY(
+                                SELECT trim_scale(q.value)::text FROM unnest(quartiles) WITH ORDINALITY q(value,ordinal)
+                                ORDER BY q.ordinal
+                            ) END AS quartiles,evidence
+                        FROM api.organization_comparison(ARRAY[%s::uuid],NULL,NULL,NULL,NULL,NULL)
+                    ) c
+                """, (uid(18002),)).fetchone()
+                self.assertEqual(comparison, reference, action)
                 c.execute('RESET ROLE')
             c.execute('SET LOCAL ROLE em_reader')
             self.assertEqual(c.execute(query,(payers,currencies,*cutoffs)).fetchall(),[])
+            self.assertEqual(c.execute("""
+                SELECT * FROM api.synthetic_profile_analysis(%s,%s,%s,%s,%s)
+            """, (uid(18002),payers,currencies,*cutoffs)).fetchone(), ([],[]))
             c.rollback()
 
     def test_live_profile_comparison_matches_the_current_reader_through_withdrawal(self):

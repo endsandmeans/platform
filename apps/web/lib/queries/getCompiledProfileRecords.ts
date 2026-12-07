@@ -13,14 +13,14 @@ function unpack<T>(payload: unknown): T {
   return JSON.parse(gunzipSync(payload).toString("utf8")) as T;
 }
 
-export async function getCompiledProfileRecords(id: string): Promise<ProfileRecords | undefined> {
+export async function getCompiledProfileRecords(id: string): Promise<{ current: boolean; records?: ProfileRecords }> {
   const index = await getCurrentWatchIndex();
-  if (!index) return;
+  if (!index) return { current: false };
   let edges: ProfileEdge[];
   let totals: EntityTransferTotal[];
   let transferFields: TransferFilingFields[];
   try {
-    if (!index.statement("profileRelationshipCoverage").get()) return;
+    if (!index.statement("profileRelationshipCoverage").get()) return { current: true };
     const records = index.statement("profileRelationshipEdges").all(id);
     edges = records.map(row => unpack<ProfileEdge>(row.edge));
     totals = index.statement("profileRelationshipTotals").all(id)
@@ -43,5 +43,5 @@ export async function getCompiledProfileRecords(id: string): Promise<ProfileReco
     transfer_fields: transferFields,
   };
   collectPageEntityIds(result);
-  return result;
+  return { current: true, records: result };
 }

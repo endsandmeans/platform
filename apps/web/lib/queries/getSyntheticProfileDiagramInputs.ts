@@ -1,4 +1,4 @@
-import type { Edge } from "../research";
+import { profileDiagramScope, type Edge } from "../research";
 import { rows } from "./client";
 import type { TransferFilingFields } from "./getDiagramTransfers";
 import { getCurrentWatchIndex } from "./getCurrentWatchIndex";
@@ -10,19 +10,19 @@ type DiagramBasis = {
   complete: boolean;
 };
 type DiagramInput = TransferFilingFields & DiagramBasis & { amount: string | null };
-type LiveDiagramBasis = DiagramBasis & { payer: string; currency: string };
+export type LiveDiagramBasis = DiagramBasis & { payer: string; currency: string };
 
 export async function getSyntheticProfileDiagramInputs(
   edges: Edge[], fields: TransferFilingFields[], divisions: number,
+  liveBasis?: LiveDiagramBasis[],
 ): Promise<DiagramInput[] | undefined> {
   const transfers = edges.flatMap(({id,subject,currency,amount}) => currency ? [{id,subject,currency,amount}] : []);
   const filingFields = new Map(fields.map(row => [row.assertion_id, row]));
-  const compiled = await readCompiled();
+  const compiled = liveBasis ? undefined : await readCompiled();
   if (compiled) return compiled;
 
-  const payers = [...new Set(transfers.map(edge => edge.subject))];
-  const currencies = [...new Set(transfers.map(edge => edge.currency))];
-  const basis = await rows<LiveDiagramBasis>(
+  const { payers, currencies } = profileDiagramScope(transfers);
+  const basis = liveBasis ?? await rows<LiveDiagramBasis>(
     "SELECT * FROM api.synthetic_profile_diagram_basis($1::uuid[],$2::text[],$3,$4)",
     [payers,currencies,1 / divisions,2 / divisions],
   );

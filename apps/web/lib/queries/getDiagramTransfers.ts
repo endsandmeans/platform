@@ -3,7 +3,7 @@ import { filterArgs, type Params, type Edge } from "../research";
 import registry from "../../ui/metric-registry.json";
 import { usesDocumentedEvidence } from "../discovery";
 import { relationshipFilter } from "./fragments";
-import { getSyntheticProfileDiagramInputs } from "./getSyntheticProfileDiagramInputs";
+import { getSyntheticProfileDiagramInputs, type LiveDiagramBasis } from "./getSyntheticProfileDiagramInputs";
 
 export type TransferMark = {
   assertion_id: string;
@@ -24,12 +24,12 @@ const markProjection = `SELECT assertion_id,category,category_label,quoted_purpo
     coalesce(complete AND gross>0 AND abs(amount)<gross*collapse_share,false) small_share`;
 
 export async function getDiagramTransfers(
-  edges: Edge[], params: Params, profileFields?: TransferFilingFields[],
+  edges: Edge[], params: Params, profileFields?: TransferFilingFields[], liveBasis?: LiveDiagramBasis[],
 ): Promise<Edge[]> {
   const ids = edges.filter(edge => edge.currency).map(edge => edge.id);
   if (!ids.length) return edges;
   const policy = registry.transfer_diagram["1"].parameters;
-  const inputs = profileFields ? await getSyntheticProfileDiagramInputs(edges, profileFields, policy.divisions) : undefined;
+  const inputs = profileFields ? await getSyntheticProfileDiagramInputs(edges, profileFields, policy.divisions, liveBasis) : undefined;
   const records = inputs ? await rows<TransferMark>(
     `WITH input AS (SELECT jsonb_array_elements($1::jsonb) AS value),
      details AS (
