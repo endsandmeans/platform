@@ -201,19 +201,23 @@ def cleanup():
     STATE.unlink()
 
 
-def verify_volume_counts(db):
+def verify_volume_counts(db, profile=None):
     counts = psql(
         """SELECT (SELECT count(*) FROM core.entity),(SELECT count(*) FROM core.source_record),
         (SELECT count(*) FROM core.assertion),(SELECT count(*) FROM core.transfer),
         (SELECT count(*) FROM core.claim_review WHERE decision='accept' AND assertion_id IS NOT NULL)""",
         db,
     ).stdout.strip()
-    if counts != "20000|120000|1000000|1000000|1000000":
+    expected = ("20002|120002|1000000|1000000|1000000" if profile == "homepage-mixed"
+                else "20000|120000|1000000|1000000|1000000")
+    if counts != expected:
         raise RuntimeError("Unexpected synthetic corpus counts: " + counts)
     print(counts, flush=True)
 
 
-def prepare(*, homepage_stress=False):
+def prepare(*, profile=None):
+    if profile not in (None, "homepage-stress", "homepage-mixed"):
+        raise ValueError("Unknown volume fixture profile")
     WORK.mkdir(parents=True, exist_ok=True)
     login("demo")
     db = "em_volume_" + uuid4().hex
@@ -227,14 +231,14 @@ def prepare(*, homepage_stress=False):
     try:
         migrate(db)
         organizations = (FIXTURES / "organizations.sql").read_text()
-        if homepage_stress:
-            organizations = "SET endsandmeans.volume_profile='homepage-stress';\n" + organizations
+        if profile:
+            organizations = f"SET endsandmeans.volume_profile='{profile}';\n" + organizations
         psql(organizations, db)
         for first in range(1, 1_000_001, 25_000):
             last = first + 24_999
             with writer(db) as connection:
-                if homepage_stress:
-                    connection.execute("SET LOCAL endsandmeans.volume_profile='homepage-stress'")
+                if profile:
+                    connection.execute("SELECT set_config('endsandmeans.volume_profile',%s,true)", (profile,))
                 copy_batch(
                     connection,
                     {"range": [{"first": first, "last": last}]},
@@ -242,7 +246,7 @@ def prepare(*, homepage_stress=False):
                 )
             print(f"Generated {last:,} of 1,000,000 transfers", flush=True)
         psql("ANALYZE", db)
-        verify_volume_counts(db)
+        verify_volume_counts(db, profile)
     except BaseException:
         cleanup()
         raise
@@ -289,7 +293,7 @@ def homepage_fixture_chains(db, excluded=None):
         """, (excluded,)).fetchall()
 
 
-def check_homepage_payment_citations(base, db, page, expected):
+def homepage_payment_citation_targets(db, page, expected):
     with writer(db) as connection:
         citations = connection.execute("""
             SELECT id::text,source_id::text,locator FROM core.assertion
@@ -300,6 +304,11 @@ def check_homepage_payment_citations(base, db, page, expected):
         url = next(link for link in page.controls["inspect-chain-token"]
                    if urlsplit(link).path == "/source/" + source
                    and parse_qs(urlsplit(link).query).get("assertion") == [claim])
+        yield url,locator
+
+
+def check_homepage_payment_citations(base, db, page, expected):
+    for url,locator in homepage_payment_citation_targets(db,page,expected):
         assert locator in Page(base + url, True).parts
 
 
@@ -410,6 +419,146 @@ def verify_homepage_stress(base, db):
         "rows" in results[name] for name in ("pattern_eligibility", "chains", "patterns")
     )
     return results
+
+
+def verify_homepage_mixed(base, db):
+    from psycopg.errors import QueryCanceled
+    from scripts.build_watch import directory
+    from scripts.contest_index import mechanism_rows
+    from tests.test_suppression import decision
+
+    assert not (directory(db) / "current.json").exists(), "Mixed pattern checks require a live-only fixture"
+    catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
+    counts = {"single_source_committee": 10001, "recent_formation": 1, "post_election_disclosure": 1,
+              "multi_step_chain": 1, "pass_through_spending": 1}
+    with writer(db) as connection:
+        cases = connection.execute("""
+            SELECT t.transaction_key,a.id::text,a.source_id::text,a.locator,t.amount,t.booked_on::text,
+                s.original->'transfer_lines'->t.transaction_key,
+                (clock.publisher_filed_at AT TIME ZONE 'UTC')::text
+            FROM core.transfer t JOIN core.assertion a ON (a.dataset,a.id)=(t.dataset,t.assertion_id)
+            JOIN core.source_record s ON (s.dataset,s.id)=(a.dataset,a.source_id)
+            JOIN core.filing_clock clock ON (clock.dataset,clock.source_id)=(s.dataset,s.id)
+            WHERE t.dataset='synthetic' AND t.namespace='volume-fixture'
+                AND t.transaction_key IN ('999996','999997','999998','999999')
+            ORDER BY t.transaction_key
+        """).fetchall()
+        assert [(row[0],row[4],row[5]) for row in cases] == [
+            ("999996",20,"2024-09-10"), ("999997",100,"2024-09-01"),
+            ("999998",100,"2024-09-09"), ("999999",100,"2024-09-20"),
+        ]
+        assert all(row[-1] == "2024-10-01 12:00:00" for row in cases)
+        assert cases[-1][6] == {"expenditure_type":"IE", "indicator":"support"}
+        attributes = connection.execute("""
+            SELECT series,value FROM core.entity_attribute WHERE dataset='synthetic'
+                AND entity_id=md5('volume-organization-20001')::uuid AND attribute='registration_detail'
+            ORDER BY series
+        """).fetchall()
+        assert attributes == [("formation","2024-08-26"),("organization_class","committee"),
+                              ("scheduled_election","2024-09-28")]
+        (eligible,) = connection.execute("""
+            WITH donors AS (
+                SELECT a.object payee,a.subject payer,t.currency,sum(t.amount) total
+                FROM core.entity_attribute c JOIN core.assertion a ON (a.dataset,a.object)=(c.dataset,c.entity_id)
+                JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+                WHERE c.dataset='synthetic' AND c.series='organization_class'
+                  AND c.value='committee' AND t.namespace='volume-fixture'
+                GROUP BY a.object,a.subject,t.currency
+            )
+            SELECT count(DISTINCT payee) FROM (
+                SELECT payee,currency FROM donors GROUP BY payee,currency
+                HAVING max(total)*100 >= sum(total)*80 AND sum(total)>0
+            ) matches
+        """).fetchone()
+        assert eligible == counts["single_source_committee"]
+
+    _, expenditure, source, locator, *_ = cases[-1]
+    source_path = "/source/" + source + "?assertion=" + expenditure
+
+    def check_expenditure(visible):
+        with writer(db) as connection:
+            connection.execute("SET LOCAL ROLE em_demo_reader")
+            connection.execute("SET LOCAL statement_timeout='5s'")
+            rows = connection.execute("""
+                SELECT DISTINCT locator FROM api.filing_evidence WHERE source_id=%s AND assertion_id=%s
+            """, (source,expenditure)).fetchall()
+        assert rows == ([(locator,)] if visible else [])
+        try:
+            filing = Page(base + source_path, True)
+        except HTTPError as error:
+            return {"status":error.code,"expected_locator":visible,"verified":False}
+        except TimeoutError:
+            return {"error":"request timeout","expected_locator":visible,"verified":False}
+        assert (locator in filing.parts) == visible
+        return {"status":200,"expected_locator":visible,"verified":True}
+
+    def measure_current(expected_counts, excluded=None):
+        expected_chains = [claim for pair in homepage_fixture_chains(db, excluded) for claim in pair]
+        with writer(db) as connection:
+            connection.execute("SET LOCAL ROLE em_demo_reader")
+            connection.execute("SET LOCAL statement_timeout='5s'")
+            connection.execute("SET LOCAL jit=off; SET LOCAL enable_nestloop=off; "
+                               "SET LOCAL join_collapse_limit=1; SET LOCAL from_collapse_limit=1")
+            assert connection.execute("SELECT api.public_single_source_population(80)").fetchone() == (None,)
+            started = time.monotonic()
+            try:
+                with connection.transaction():
+                    rows = mechanism_rows(connection, None, catalog).fetchall()
+            except QueryCanceled as error:
+                query = {"seconds":round(time.monotonic()-started,3),"sqlstate":error.sqlstate}
+            else:
+                actual = {row[1]:row[5] for row in rows}
+                assert actual == {method:n for method,n in expected_counts.items() if n}
+                query = {"seconds":round(time.monotonic()-started,3),"counts":actual}
+        started = time.monotonic()
+        page = Page(base + "/", True)
+        elapsed = round(time.monotonic()-started,3)
+        links = [urlsplit(link).path.rsplit("/",1)[1]
+                 for link in page.controls.get("inspect-public-chain-payment",[])]
+        pattern_links = page.controls.get("open-public-pattern-records",[])
+        suffix = json.loads((ROOT / "governance/explorer-wording.json").read_text())["organizationsInScope"]
+        figures = [int(n.replace(",","")) for n in re.findall(r"([0-9,]+)"+re.escape(suffix),page.text)]
+        methods = [parse_qs(urlsplit(href).query)["metric"][0] for href in pattern_links]
+        observed = dict(zip(methods,figures,strict=True))
+        assert not links or links == expected_chains
+        assert not observed or observed == expected_counts
+        assert "open-contest" in page.controls and "open-public-research-records" in page.controls
+        notices = page.parts.count("Calculation unavailable")
+        assert notices == int(not links) + int(not observed)
+        citations = {"verified":0, "failed":[]}
+        if links:
+            for url,locator in homepage_payment_citation_targets(db,page,expected_chains):
+                try:
+                    assert locator in Page(base + url, True).parts
+                except HTTPError as error:
+                    citations["failed"].append({"filing":urlsplit(url).path,"status":error.code})
+                except TimeoutError:
+                    citations["failed"].append({"filing":urlsplit(url).path,"error":"request timeout"})
+                else:
+                    citations["verified"] += 1
+        if observed:
+            ledger_link = pattern_links[methods.index("recent_formation")]
+            ledger = Page(base + ledger_link, True)
+            assert len(ledger.controls["open-pattern-organization"]) == 1
+            assert "inspect-value-source" in ledger.controls
+        result = {"query":query,"homepage_seconds":elapsed,"expected_counts":expected_counts,
+                  "actual_counts":observed,"payment_links":len(links),"unavailable_sections":notices,
+                  "citations":citations,"pass":not notices and not citations["failed"] and "counts" in query}
+        print("Mixed homepage", "after withdrawal" if excluded else "before withdrawal", result, flush=True)
+        return page.data_versions,result
+
+    initial_filing = check_expenditure(True)
+    edition,initial = measure_current(counts)
+    psql(decision("assertion",expenditure),db)
+    try:
+        hidden_filing = check_expenditure(False)
+        withdrawn_edition,replacement = measure_current({**counts,"multi_step_chain":0,"pass_through_spending":0},expenditure)
+        assert withdrawn_edition != edition
+    finally:
+        psql(decision("assertion",expenditure,"release"),db)
+    filing = {"before":initial_filing,"withdrawn":hidden_filing,"released":check_expenditure(True)}
+    return {"before":initial,"after":replacement,"filing":filing,
+            "pass":initial["pass"] and replacement["pass"] and all(check["verified"] for check in filing.values())}
 
 
 def verify_homepage_withdrawal(base, db):
@@ -601,12 +750,12 @@ def timed_case(base, title, path, budget, target, tree_filings=None):
 
 
 def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepage_only=False,
-            funding_tree_only=False, homepage_stress=False):
+            funding_tree_only=False, homepage_profile=None):
     db = owned_database()
     from scripts.build_watch import build, directory
     compiler = None
-    if contests_only or homepage_only or homepage_stress:
-        verify_volume_counts(db)
+    if contests_only or homepage_only or homepage_profile:
+        verify_volume_counts(db, homepage_profile)
     if contests_only or homepage_only:
         build(db)
     if feeds_only or funding_tree_only:
@@ -657,7 +806,7 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
                 route_cases = [case for case in CASES if case[0] == "homepage"]
             if funding_tree_only:
                 route_cases = [case for case in CASES if case[0] == "funding-tree"]
-            for title, path, budget, target in (() if feeds_only or homepage_stress else route_cases):
+            for title, path, budget, target in (() if feeds_only or homepage_profile else route_cases):
                 filings = funding_tree_filings(db) if title == "funding-tree" else None
                 report["routes"][title] = timed_case(base, title, path, budget, target, filings)
                 report_path.write_text(json.dumps(report, indent=2))
@@ -668,11 +817,13 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
                 report["withdrawal"] = verify_homepage_withdrawal(base, db)
                 report_path.write_text(json.dumps(report, indent=2))
                 print("Homepage after withdrawal", report["withdrawal"], flush=True)
-            if homepage_stress:
-                report["homepage_stress"] = verify_homepage_stress(base, db)
+            if homepage_profile:
+                check = verify_homepage_mixed if homepage_profile == "homepage-mixed" else verify_homepage_stress
+                profile_result = check(base, db)
+                report[homepage_profile] = profile_result
                 report_path.write_text(json.dumps(report, indent=2))
-                print("Homepage stress", report["homepage_stress"], flush=True)
-                return report["homepage_stress"]["pass"]
+                print(homepage_profile, profile_result, flush=True)
+                return profile_result["pass"]
             if funding_tree_only and report["routes"]["funding-tree"]["pass"]:
                 report["withdrawal"] = verify_funding_tree_withdrawal(base, db)
                 report_path.write_text(json.dumps(report, indent=2))
@@ -690,23 +841,28 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    homepage_profiles = ("homepage-stress", "homepage-mixed")
     parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds", "contests",
-                                          "homepage", "homepage-stress", "funding-tree"])
-    parser.add_argument("--homepage-stress", action="store_true", help="prepare the sparse-chain and committee fixture")
+                                          "homepage", "funding-tree", *homepage_profiles])
+    profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument("--homepage-stress", action="store_const", const="homepage-stress", dest="profile",
+                          help="prepare the sparse chain and committee concentration fixture")
+    profiles.add_argument("--homepage-mixed", action="store_const", const="homepage-mixed", dest="profile",
+                          help="prepare the fixture for all five homepage pattern methods")
     args = parser.parse_args()
     action = args.action
-    if args.homepage_stress and action != "prepare":
-        parser.error("--homepage-stress is only supported with prepare")
+    if args.profile and action != "prepare":
+        parser.error("fixture profiles are only supported with prepare")
     if action == "cleanup":
         cleanup()
     elif action == "prepare":
-        prepare(homepage_stress=args.homepage_stress)
+        prepare(profile=args.profile)
     elif action == "funding-tree":
         sys.exit(0 if measure(funding_tree_only=True) else 1)
     elif action == "homepage":
         sys.exit(0 if measure(homepage_only=True) else 1)
-    elif action == "homepage-stress":
-        sys.exit(0 if measure(homepage_stress=True) else 1)
+    elif action in homepage_profiles:
+        sys.exit(0 if measure(homepage_profile=action) else 1)
     elif action == "contests":
         sys.exit(0 if measure(contests_only=True) else 1)
     elif action == "feeds":
