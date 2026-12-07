@@ -343,6 +343,18 @@ The count-only prototype agreed with the registered results on the 19-transfer c
 
 Carry the next reader checkpoint forward with candidate selection before full admission. Start with the calendar organizations and assertion keys from coded filings, then compare exact counts and selected ledger citations against both fixtures before changing the live homepage.
 
+#### Mixed-method assertion candidates
+
+1. Select outgoing formation claims, incoming election claims, and coded expenditures with their possible receipt paths before admitting transfers. Certify complete single-payer buckets from a positive admitted witness and check all rows in ambiguous buckets.
+2. Compare populations with the registered methods on small fixtures. On the million-transfer fixture, check all five exact counts and trace selected citations to their original locators before, during, and after the coded withdrawal.
+3. Measure the five-second reader deadline separately from diagnostic completion. Keep public queries on their current implementation until the measured candidate query and ledger pass.
+
+**Raised in advance.** Raw candidates can include superseded, challenged or withdrawn filings. Resolve both endpoints and apply current admission before using candidates as evidence. One keyed positive receipt only certifies a bucket with one possible complete payer and no separate contributor input. Multi-payer and contributor buckets require exact totals.
+
+The prototype matched registered counts and citation pointers on both small controls. On one million transfers, the candidate query gave the five exact counts and selected evidence in 4.410, 4.738 and 4.520 seconds before withdrawal, during suppression and after release. Withdrawing the coded assertion removed just the multi-step and pass-through matches. The reader resolved six, five and six distinct basis locators in those states. The combined locator query exceeded even a diagnostic deadline in an earlier run. [Candidate and filing timings](operations/volume-test.md#candidate-first-mixed-patterns).
+
+The next checkpoint is to reproduce the candidate query under the ordinary reader and measure headroom. Preserve exact displayed values and organization ordering, page the qualifying population before loading citations, and verify release with the real homepage and pattern ledger. Keep the narrowed path on the synthetic, unfiltered population and use existing queries for other scopes. The current public entry point still uses the registered full calculation for mixed patterns.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

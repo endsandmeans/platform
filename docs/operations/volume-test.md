@@ -201,6 +201,20 @@ The count-only and registered queries matched on the 19-transfer control before 
 
 The follow-up is to select the calendar, coded filing and recipient candidates before expanding admitted transfers. The diagram can read the known assertion under the deadline. The next test should check the complete set of candidate assertions obtained from filed inputs. The earlier filing-directory timeout did not recur in this run and remains a separate latency risk.
 
+#### Candidate-first mixed patterns
+
+On the prepared disposable mixed fixture, run `.local/python/bin/python -m scripts.mixed_pattern_candidate_probe`. The diagnostic uses the existing no-login lookup role for raw candidate discovery. The regular demonstration role resolves each selected citation. Candidate IDs cover calendar filings, coded expenditures and their possible receipt paths. Unambiguous committee buckets use a positive admitted witness. Ambiguous buckets use all admitted rows and include contributor totals.
+
+| State | Count and selected evidence query | Exact counts in order: single source, formation, post-election, multi-step, pass-through | Reader locators |
+| --- | ---: | --- | --- |
+| Before withdrawal | 4.410 s | 10,001 / 1 / 1 / 1 / 1 | Six in 6.745 s across six statements |
+| Coded assertion withdrawn | 4.738 s | 10,001 / 1 / 1 / 0 / 0 | Five in 5.959 s across five statements |
+| Released | 4.520 s | 10,001 / 1 / 1 / 1 / 1 | Six in 6.368 s across six statements |
+
+The coded expenditure's basis locator returned in 0.500 seconds, disappeared in 0.454 seconds and returned again in 0.514 seconds. The 19-transfer mixed and paired-disclosure controls agreed with the registered methods on exact populations and citation pointers through suspension and release. The million-transfer proof covered the two authored committees and the complete organization counts, with locators checked against the raw authored records.
+
+Earlier candidate runs varied around the five-second boundary. Processing all witness rows through the detailed filing lookup increased work. The final query only expands the union of detailed assertion keys and shares the admitted organization population when checking endpoints. An earlier batched locator query reached the five- and 30-second deadlines. The final checks resolved basis locators using one statement per key and the normal per-statement deadline. The production homepage and ledger still use their current live mixed-method calculation while the candidate path is tested for reader permissions, full ledger rows and timing headroom.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
