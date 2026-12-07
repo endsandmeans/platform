@@ -459,7 +459,9 @@ On the committee profile, the relationship and total read took 1.698 seconds, th
 
 The comparison edition published in 625.076 seconds. All three published profiles and their 105 filing pointers passed in 10.961–12.413 seconds. The homepage, all five counts, four ranked filing pointers and 5,000 committee ledger pointers passed. The preceding build took 561.561 seconds. The concurrent profiling and verification work differed across those builds, so the measurements do not isolate the compiler cost of the comparison change.
 
-Reusing source IDs from the already-read profile records matched the original lists for the three million-transfer profiles, the six paired profiles and a separate unattached official-event filing through withdrawal and release. An order-reversed probe took 1.132–1.153 seconds for the reused source list and 1.795–1.851 seconds for the original. Verify this option through the production profile before adopting it.
+Reusing source IDs from the already-read profile records matched the original lists for the three million-transfer profiles, the six paired profiles and a separate unattached official-event filing through withdrawal and release. An order-reversed probe took 1.132–1.153 seconds for the reused source list and 1.795–1.851 seconds for the original. With that path wired, the published committee, formation and chain profiles took 11.170, 10.173 and 11.535 seconds. The same edition retained all five counts, all four ranked filing pointers, both 25-organization pages and the 105 profile filing pointers.
+
+The paired production regression followed the unattached event filing from the profile's source list, observed its removal during withdrawal and opened it again after release. The bounded official profile and its source list also passed.
 
 ### Audit of existing surfaces
 

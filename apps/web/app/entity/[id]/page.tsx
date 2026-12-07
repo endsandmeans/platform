@@ -49,7 +49,6 @@ async function Page({
     beneficiaries,
     edges,
     identifiers,
-    sources,
     transferTotals,
   ] = await Promise.all([
     getEntityAttributes("entity", id),
@@ -57,7 +56,6 @@ async function Page({
     getBeneficiaryStatements("entity", id),
     getEntityRelationships(id, records?.edges, records?.transfer_fields),
     getEntityIdentifiers(id),
-    getEntitySources(id),
     e.kind === "organization"
       ? (records?.totals ?? getEntityTransferTotals(id))
       : Promise.resolve([]),
@@ -73,6 +71,9 @@ async function Page({
   const participants = comparison.some(row=>row.org_class==="committee") ? await getParticipantDetails([id]) : undefined;
   const receiptTrace = comparison.some(row=>row.org_class==="committee") ? await getCommitteeReceiptTrace([id]) : [];
   const objectives = await getStatedObjectives("entity", [id, ...edges.flatMap(edge => [edge.subject, edge.object])]);
+  const typedSources = records ? [...events, ...beneficiaries, ...objectives.filter(objective => objective.entity_id === id)]
+    .map(record => record.source_id).filter((source): source is string => Boolean(source)) : undefined;
+  const sources = await getEntitySources(id,typedSources);
   return (
     <RecordProfile subscriptions={e.kind === "organization" ? await getWatchSubscriptions("organization",id) : []} labels={labels}
       participants={participants} disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}

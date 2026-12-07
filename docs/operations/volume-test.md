@@ -325,6 +325,8 @@ With the comparison path wired and the previous receipt invalidated, the committ
 
 The comparison edition published in 625.076 seconds. Its committee, formation and chain profiles returned in 12.039, 10.961 and 12.413 seconds. The verification matched all 105 profile filing pointers, opened one filing from each profile and passed the homepage and ledger checks.
 
+On the same compiled edition, reusing the profile's already-read source pointers reduced the three observed times to 11.170, 10.173 and 11.535 seconds. All 105 profile pointers and the homepage and ledger checks still matched.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

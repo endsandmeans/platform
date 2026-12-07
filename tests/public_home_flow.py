@@ -135,3 +135,28 @@ def check_public_home(base, db):
     finally:
         psql(decision("assertion",withdrawn,"release"),db)
     print("Campaign-free homepage, published and live profiles and funding trees, filing clocks, citations and withdrawal passed.",flush=True)
+
+    subject = case_id("marsh/subject")
+    source = case_id("marsh/unattached-event")
+    description = "Fictional certification was filed."
+    with writer(db) as connection:
+        connection.execute("""
+            INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,
+                published_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
+            VALUES('synthetic',%s,'Fictional civic register','unattached-event',1,
+                'https://example.invalid/unattached-event','2025-05-07T12:00Z','2025-05-07','synthetic',true,'primary',
+                jsonb_build_object('official_events',jsonb_build_array(jsonb_build_object(
+                    'subject_ids',jsonb_build_array(%s::text),'event_type','election_result',
+                    'occurred_on','2025-05-06','description',%s::text))),
+                'Authored event','Recorded source fields')
+        """,(source,subject,description))
+        assert not connection.execute("SELECT FROM core.entity_source WHERE source_id=%s",(source,)).fetchall()
+    for action in (None,"suppress","release"):
+        if action:
+            psql(decision("source",source,action),db)
+        profile = Page(base + "/entity/" + subject,True)
+        profile_sources = {urlsplit(href).path for href in profile.controls["open-profile-source"]}
+        filing_path = "/source/" + source
+        assert (filing_path in profile_sources) == (action != "suppress")
+        if action != "suppress":
+            assert description in Page(base + filing_path,True).text

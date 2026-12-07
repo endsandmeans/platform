@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Reuse the visible objectives, events and beneficiary statements already read for a synthetic profile when listing its source filings. Preserve unattached event citations through withdrawal and release.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Use the shared organization comparison calculation with current synthetic profile inputs during rebuilds. Assemble filing evidence for the requested organizations and preserve their complete peer groups.",
       "nodes": ["s20", "s31"]
     },
