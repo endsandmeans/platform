@@ -424,7 +424,7 @@ def verify_homepage_stress(base, db):
 def verify_homepage_mixed(base, db):
     from psycopg.errors import QueryCanceled
     from scripts.build_watch import directory
-    from scripts.contest_index import mechanism_rows
+    from scripts.mixed_pattern_candidate_probe import candidate_methods
     from tests.test_suppression import decision
 
     assert not (directory(db) / "current.json").exists(), "Mixed pattern checks require a live-only fixture"
@@ -471,6 +471,18 @@ def verify_homepage_mixed(base, db):
             ) matches
         """).fetchone()
         assert eligible == counts["single_source_committee"]
+        first_committees = [row[0] for row in connection.execute("""
+            SELECT entity_id::text FROM core.entity_attribute
+            WHERE dataset='synthetic' AND attribute='registration_detail'
+              AND series='organization_class' AND value='committee' ORDER BY entity_id LIMIT 50
+        """)]
+        committee_receipts = {entity: set() for entity in first_committees}
+        for entity, source, claim in connection.execute("""
+            SELECT a.object::text,a.source_id::text,a.id::text FROM core.assertion a
+            JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+            WHERE a.dataset='synthetic' AND a.object=ANY(%s::uuid[])
+        """, (first_committees,)):
+            committee_receipts[entity].add((source, claim))
 
     _, expenditure, source, locator, *_ = cases[-1]
     source_path = "/source/" + source + "?assertion=" + expenditure
@@ -492,7 +504,7 @@ def verify_homepage_mixed(base, db):
         assert (locator in filing.parts) == visible
         return {"status":200,"expected_locator":visible,"verified":True}
 
-    def measure_current(expected_counts, excluded=None):
+    def measure_current(expected_counts, excluded=None, *, verify_pages=False):
         expected_chains = [claim for pair in homepage_fixture_chains(db, excluded) for claim in pair]
         with writer(db) as connection:
             connection.execute("SET LOCAL ROLE em_demo_reader")
@@ -503,11 +515,10 @@ def verify_homepage_mixed(base, db):
             started = time.monotonic()
             try:
                 with connection.transaction():
-                    rows = mechanism_rows(connection, None, catalog).fetchall()
+                    actual, _ = candidate_methods(connection, catalog, [])
             except QueryCanceled as error:
                 query = {"seconds":round(time.monotonic()-started,3),"sqlstate":error.sqlstate}
             else:
-                actual = {row[1]:row[5] for row in rows}
                 assert actual == {method:n for method,n in expected_counts.items() if n}
                 query = {"seconds":round(time.monotonic()-started,3),"counts":actual}
         started = time.monotonic()
@@ -536,19 +547,47 @@ def verify_homepage_mixed(base, db):
                     citations["failed"].append({"filing":urlsplit(url).path,"error":"request timeout"})
                 else:
                     citations["verified"] += 1
+        ledger_seconds = None
+        committee_pages = []
         if observed:
             ledger_link = pattern_links[methods.index("recent_formation")]
+            started = time.monotonic()
             ledger = Page(base + ledger_link, True)
+            ledger_seconds = round(time.monotonic()-started,3)
             assert len(ledger.controls["open-pattern-organization"]) == 1
             assert "inspect-value-source" in ledger.controls
+        if verify_pages and observed:
+            committee_url = pattern_links[methods.index("single_source_committee")]
+            for offset in (0, 25):
+                started = time.monotonic()
+                committee_page = Page(base + committee_url, True)
+                seconds = round(time.monotonic()-started,3)
+                organizations = [urlsplit(url).path.rsplit("/", 1)[1]
+                                 for url in committee_page.controls["open-pattern-organization"]]
+                assert organizations == first_committees[offset:offset + 25]
+                page_citations = set()
+                for href in committee_page.controls["inspect-value-source"]:
+                    source = urlsplit(href)
+                    claim = parse_qs(source.query).get("assertion")
+                    if source.path.startswith("/source/") and claim:
+                        page_citations.add((source.path.rsplit("/", 1)[1], claim[0]))
+                expected_citations = set().union(*(committee_receipts[entity] for entity in organizations))
+                assert page_citations == expected_citations and len(page_citations) == 2500, (
+                    len(page_citations), len(expected_citations), len(page_citations - expected_citations),
+                    len(expected_citations - page_citations))
+                committee_url, = committee_page.controls["next-pattern-organizations"]
+                assert parse_qs(urlsplit(committee_url).query)["after"] == [organizations[-1]]
+                committee_pages.append({"seconds":seconds,"organizations":len(organizations),
+                                        "citations":len(page_citations)})
         result = {"query":query,"homepage_seconds":elapsed,"expected_counts":expected_counts,
                   "actual_counts":observed,"payment_links":len(links),"unavailable_sections":notices,
-                  "citations":citations,"pass":not notices and not citations["failed"] and "counts" in query}
+                  "citations":citations,"ledger_seconds":ledger_seconds,"committee_pages":committee_pages,
+                  "pass":not notices and not citations["failed"] and "counts" in query}
         print("Mixed homepage", "after withdrawal" if excluded else "before withdrawal", result, flush=True)
         return page.data_versions,result
 
     initial_filing = check_expenditure(True)
-    edition,initial = measure_current(counts)
+    edition,initial = measure_current(counts, verify_pages=True)
     psql(decision("assertion",expenditure),db)
     try:
         hidden_filing = check_expenditure(False)
@@ -557,8 +596,10 @@ def verify_homepage_mixed(base, db):
     finally:
         psql(decision("assertion",expenditure,"release"),db)
     filing = {"before":initial_filing,"withdrawn":hidden_filing,"released":check_expenditure(True)}
-    return {"before":initial,"after":replacement,"filing":filing,
-            "pass":initial["pass"] and replacement["pass"] and all(check["verified"] for check in filing.values())}
+    _, released = measure_current(counts)
+    return {"before":initial,"after":replacement,"restored":released,"filing":filing,
+            "pass":initial["pass"] and replacement["pass"] and released["pass"]
+            and all(check["verified"] for check in filing.values())}
 
 
 def verify_homepage_withdrawal(base, db):

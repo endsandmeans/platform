@@ -5,7 +5,7 @@ from unittest.mock import patch
 from uuid import uuid4
 from scripts.db import ROOT, load_demo, migrate, psql, start, writer
 from scripts.contest_index import mechanism_rows
-from scripts.mixed_pattern_candidate_probe import candidate_methods, evidence_keys
+from scripts.mixed_pattern_candidate_probe import candidate_methods, candidate_summary, evidence_keys
 from scripts.mixed_pattern_count_probe import count_methods
 from tests.test_data import uid
 from tests.test_suppression import decision
@@ -50,14 +50,26 @@ class Mechanisms(unittest.TestCase):
                 connection.execute("SET LOCAL ROLE em_demo_reader")
                 expected = mechanism_rows(connection, None, catalog).fetchall()
                 targets = sorted({row[0] for row in expected})
-                connection.execute("SET LOCAL ROLE em_funding_lookup")
                 counts, ledger = candidate_methods(connection, catalog, targets)
                 self.assertEqual(counts, {row[1]: row[5] for row in expected})
                 actual = {(row["entity_id"], row["method"], row["unit"], row["observed"]):
                           set(evidence_keys(row["evidence"])) for row in ledger}
                 canonical = {(str(row[0]), row[1], row[2], row[3]): set(evidence_keys(row[4])) for row in expected}
                 self.assertEqual(actual, canonical)
+                population = sorted({str(row[0]) for row in expected if row[1] == "single_source_committee"})
+                self.assertEqual(candidate_summary(connection, catalog, [], "single_source_committee")["page"],
+                                 population[:26])
+                if population:
+                    self.assertEqual(candidate_summary(
+                        connection, catalog, [], "single_source_committee", population[0])["page"], population[1:27])
+                source_page = candidate_summary(
+                    connection, catalog, targets, "single_source_committee", evidence_only=True)
+                self.assertEqual(source_page["counts"], {})
+                self.assertEqual(source_page["page"], [])
+                self.assertEqual(source_page["ledger"], ledger)
                 connection.execute("RESET ROLE")
+            connection.execute("SET LOCAL ROLE em_reader")
+            self.assertIsNone(candidate_summary(connection, catalog, [], "single_source_committee"))
             connection.rollback()
 
     def test_formation_threshold_and_first_donor_day(self):
@@ -151,7 +163,7 @@ class Mechanisms(unittest.TestCase):
             catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
 
             def candidate_count():
-                connection.execute("SET LOCAL ROLE em_funding_lookup")
+                connection.execute("SET LOCAL ROLE em_demo_reader")
                 counts, _ = candidate_methods(connection, catalog, [])
                 connection.execute("RESET ROLE")
                 return counts.get("single_source_committee", 0)

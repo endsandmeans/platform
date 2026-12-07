@@ -1,5 +1,54 @@
--- Diagnostic only. Raw committee buckets and filed codes identify a superset
--- of keys. All results use current receipt admission and resolved endpoints.
+-- Avoid planning the participant projections when no contributor filings exist.
+CREATE FUNCTION core.pattern_contributor_receipts() RETURNS SETOF api.contributor_receipts
+LANGUAGE plpgsql STABLE SET search_path=pg_catalog AS $$
+BEGIN
+    IF EXISTS(SELECT FROM core.participant_line WHERE dataset='synthetic' AND role='contributor') THEN
+        RETURN QUERY SELECT * FROM api.contributor_receipts;
+    END IF;
+END
+$$;
+
+CREATE FUNCTION core.pattern_contributor_locators() RETURNS SETOF api.participant_locator
+LANGUAGE plpgsql STABLE SET search_path=pg_catalog AS $$
+BEGIN
+    IF EXISTS(SELECT FROM core.participant_line WHERE dataset='synthetic' AND role='contributor') THEN
+        RETURN QUERY SELECT * FROM api.participant_locator WHERE role='contributor';
+    END IF;
+END
+$$;
+
+REVOKE ALL ON FUNCTION core.pattern_contributor_receipts(),core.pattern_contributor_locators() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION core.pattern_contributor_receipts(),core.pattern_contributor_locators() TO em_funding_lookup;
+
+-- Admit the prepared keys in the current snapshot. The complete population
+-- supplies counts and a cursor. Only the requested ledger rows carry evidence.
+CREATE FUNCTION api.public_mixed_pattern_summary(
+    targets uuid[], selected_method text, after_key text, formation_days integer, donor_share numeric,
+    chain_steps integer, days_after integer, receipt_share numeric, spending_share numeric, receipt_days integer,
+    evidence_only boolean DEFAULT false
+) RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path=pg_catalog
+SET work_mem='32MB'
+SET plan_cache_mode=force_generic_plan
+SET enable_nestloop=off
+SET join_collapse_limit=1
+SET from_collapse_limit=1
+SET jit=off
+AS $$
+DECLARE payload jsonb;
+BEGIN
+    IF NOT pg_has_role(CASE current_setting('role') WHEN 'none' THEN session_user
+        ELSE current_setting('role') END,'em_demo_reader','member') THEN
+        RETURN NULL;
+    END IF;
+    IF cardinality(targets)>25 THEN
+        RAISE EXCEPTION 'At most 25 organizations are allowed' USING ERRCODE='22023';
+    END IF;
+
+    SELECT jsonb_build_object('page',coalesce(to_jsonb(page),'[]'::jsonb),
+                              'counts',coalesce(counts,'{}'::jsonb),'ledger',ledger) INTO payload
+    FROM (
 WITH entities AS MATERIALIZED (SELECT id,kind FROM api.entity WHERE dataset='synthetic'),
 aliases AS MATERIALIZED (SELECT origin,survivor FROM api.entity_redirect WHERE dataset='synthetic'),
 registration_attributes AS MATERIALIZED (
@@ -36,7 +85,7 @@ intermediaries AS MATERIALIZED (
     FROM unnest(core.funding_claims(NULL,ARRAY(SELECT payer FROM spending_payers))) k(id)
     JOIN core.assertion a ON (a.dataset,a.id)=('synthetic',k.id)
     LEFT JOIN aliases r ON r.origin=a.subject
-), contributors AS MATERIALIZED (SELECT records FROM api.contributor_receipts),
+), contributors AS MATERIALIZED (SELECT records FROM core.pattern_contributor_receipts()),
 persons AS MATERIALIZED (
     SELECT l.committee AS payee,l.currency,sum(l.amount) AS amount,
         bool_and(l.amount IS NOT NULL AND l.amount>=0) AS complete,
@@ -51,7 +100,7 @@ persons AS MATERIALIZED (
     LEFT JOIN aliases rq ON rq.origin=a.object
     JOIN org o ON o.id=coalesce(rq.survivor,a.object) AND o.org_class='committee'
     LEFT JOIN aliases rp ON rp.origin=a.subject
-    WHERE t.dataset='synthetic' AND a.classification='documented'
+    WHERE NOT evidence_only AND t.dataset='synthetic' AND a.classification='documented'
 ), buckets AS MATERIALIZED (
     SELECT r.payee,r.currency,min(r.payer::text)::uuid AS payer,
         bool_and(r.amount IS NOT NULL AND r.amount>=0) AND min(r.payer::text)=max(r.payer::text)
@@ -65,7 +114,7 @@ persons AS MATERIALIZED (
         ARRAY(SELECT entity_id FROM registration WHERE series='scheduled_election'
               UNION SELECT payer FROM spending_payers UNION SELECT id FROM intermediaries
               UNION SELECT payee FROM buckets WHERE NOT simple
-              UNION SELECT id FROM unnest(%(targets)s::uuid[]) target(id)))) x(id)
+              UNION SELECT id FROM unnest(targets::uuid[]) target(id)))) x(id)
 ), keys AS MATERIALIZED (
     SELECT assertion_id FROM detailed_keys
     UNION SELECT b.witness FROM buckets b JOIN org o ON o.id=b.payer WHERE b.simple AND b.witness IS NOT NULL
@@ -113,10 +162,10 @@ persons AS MATERIALIZED (
     SELECT t.payee,t.payer,t.currency,
         array_agg(t.booked_on) FILTER (WHERE t.amount>0 AND t.payer<>t.payee) AS days,
         sum(t.amount) AS amount,bool_and(t.amount IS NOT NULL AND t.amount>=0 AND o.id IS NOT NULL) AS complete,
-        jsonb_agg(t.cite ORDER BY t.assertion_id) FILTER (WHERE t.payee=ANY(%(targets)s::uuid[])) AS cites
+        jsonb_agg(t.cite ORDER BY t.assertion_id) FILTER (WHERE t.payee=ANY(targets::uuid[])) AS cites
     FROM scoped t LEFT JOIN org o ON o.id=t.payer
     WHERE EXISTS(SELECT FROM spending_payers p WHERE p.payer=t.payee)
-       OR t.payee=ANY(%(targets)s::uuid[])
+       OR t.payee=ANY(targets::uuid[])
        OR EXISTS(SELECT FROM buckets b WHERE (b.payee,b.currency)=(t.payee,t.currency) AND NOT b.simple)
     GROUP BY t.payee,t.payer,t.currency
 ), donors AS MATERIALIZED (
@@ -132,7 +181,7 @@ persons AS MATERIALIZED (
     UNION ALL
     SELECT p.committee_id,p.source_id,NULL,p.line_no,
         jsonb_build_object('source_id',p.source_id,'source_anchor','participant-line-'||p.line_no)
-    FROM api.participant_locator p WHERE p.role='contributor'
+    FROM core.pattern_contributor_locators() p WHERE p.role='contributor'
       AND EXISTS (SELECT FROM registration r WHERE r.entity_id=p.committee_id AND r.series='scheduled_election')
 ), donor_dates AS MATERIALIZED (
     SELECT d.*,c.publisher_filed_at AS stamp FROM donor_sources d
@@ -153,12 +202,12 @@ persons AS MATERIALIZED (
     FROM concentration c JOIN donors d ON (d.payee,d.currency)=(c.payee,c.currency)
     JOIN expenditures x ON (x.payer,x.currency)=(c.payee,c.currency)
       AND x.independent_expenditure AND x.payer<>x.payee
-    WHERE d.amount=c.largest AND 100*d.amount >= %(receipt_share)s*c.total
+    WHERE d.amount=c.largest AND 100*d.amount >= receipt_share*c.total
       AND NOT EXISTS (SELECT FROM scoped r WHERE (r.payee,r.currency)=(c.payee,c.currency)
                       AND r.line->>(r.fields->>'payer_status')='not_disclosed')
       AND d.days IS NOT NULL AND array_position(d.days,NULL) IS NULL
       AND (x.booked_on IS NULL OR EXISTS (
-          SELECT FROM unnest(d.days) paid(day) WHERE x.booked_on-paid.day BETWEEN 0 AND %(receipt_days)s))
+          SELECT FROM unnest(d.days) paid(day) WHERE x.booked_on-paid.day BETWEEN 0 AND receipt_days))
     GROUP BY c.payee,c.currency,c.total,c.cites
     HAVING bool_and(x.booked_on IS NOT NULL AND x.amount IS NOT NULL AND x.amount>=0)
 ), chains AS (
@@ -166,7 +215,7 @@ persons AS MATERIALIZED (
     FROM expenditures x JOIN scoped b ON b.payee=x.payer AND b.currency=x.currency
     JOIN scoped a ON a.payee=b.payer AND a.currency=b.currency
     JOIN org origin ON origin.id=a.payer JOIN org mid ON mid.id=b.payer JOIN org vendor ON vendor.id=x.payee
-    WHERE x.indicator IN ('support','oppose') AND %(chain_steps)s=3
+    WHERE x.indicator IN ('support','oppose') AND chain_steps=3
       AND x.amount>0 AND b.amount>0 AND a.amount>0 AND a.booked_on<=b.booked_on AND b.booked_on<=x.booked_on
       AND a.payer<>b.payer AND x.payer<>ALL(ARRAY[a.payer,b.payer])
       AND x.payee<>ALL(ARRAY[a.payer,b.payer,x.payer])
@@ -175,24 +224,40 @@ persons AS MATERIALIZED (
     SELECT r.entity_id,'recent_formation' AS method,'days' AS unit,(s.booked_on-r.day)::text AS observed,
         jsonb_build_array(jsonb_build_object('source_id',r.source_id,'attribute_id',r.id),s.cite) AS evidence
     FROM registration r JOIN starts s ON s.payer=r.entity_id
-    WHERE r.series='formation' AND s.booked_on-r.day BETWEEN 0 AND %(formation_days)s
+    WHERE r.series='formation' AND s.booked_on-r.day BETWEEN 0 AND formation_days
     UNION ALL
     SELECT r.entity_id,'post_election_disclosure','days',((d.stamp AT TIME ZONE 'UTC')::date-r.day)::text,
         jsonb_build_array(jsonb_build_object('source_id',r.source_id,'attribute_id',r.id),d.cite)
     FROM registration r JOIN first_donors d ON d.payee=r.entity_id
-    WHERE r.series='scheduled_election' AND (d.stamp AT TIME ZONE 'UTC')::date-r.day >= %(days_after)s
+    WHERE r.series='scheduled_election' AND (d.stamp AT TIME ZONE 'UTC')::date-r.day >= days_after
     UNION ALL SELECT payee,'single_source_committee',currency,round(100*largest/total,4)::text,cites
-    FROM concentration WHERE 100*largest >= %(donor_share)s*total
+    FROM concentration WHERE 100*largest >= donor_share*total
     UNION ALL SELECT payee,'pass_through_spending',currency,round(100*spent/total,4)::text,cites
-    FROM spending WHERE 100*spent >= %(spending_share)s*total
-    UNION ALL SELECT payer,'multi_step_chain',currency,%(chain_steps)s::text,cites FROM chains
+    FROM spending WHERE 100*spent >= spending_share*total
+    UNION ALL SELECT payer,'multi_step_chain',currency,chain_steps::text,cites FROM chains
 ), qualified AS MATERIALIZED (
     SELECT c.* FROM cases c JOIN org o ON o.id=c.entity_id
     WHERE o.org_class='committee' OR c.method IN ('multi_step_chain','pass_through_spending')
 ), population AS (
     SELECT method,entity_id FROM qualified
-    UNION SELECT 'single_source_committee',payee FROM witnesses WHERE %(donor_share)s<=100
+    UNION SELECT 'single_source_committee',payee FROM witnesses WHERE donor_share<=100
 )
-SELECT (SELECT jsonb_object_agg(method,n) FROM (SELECT method,count(*) n FROM population GROUP BY method) counts),
+SELECT (SELECT array_agg(entity_id ORDER BY entity_id) FROM (
+           SELECT entity_id FROM population WHERE NOT evidence_only AND method=selected_method
+             AND (after_key IS NULL OR entity_id::text COLLATE "C">after_key COLLATE "C")
+           ORDER BY entity_id LIMIT 26) page_window),
+       (SELECT jsonb_object_agg(method,n) FROM (
+           SELECT method,count(*)::text n FROM population WHERE NOT evidence_only GROUP BY method) counts),
        (SELECT coalesce(jsonb_agg(to_jsonb(q) ORDER BY q.entity_id,q.method,q.unit),'[]'::jsonb)
-        FROM qualified q WHERE q.entity_id=ANY(%(targets)s::uuid[]));
+        FROM qualified q WHERE q.entity_id=ANY(targets::uuid[]))
+    ) result(page,counts,ledger);
+    RETURN payload;
+END
+$$;
+
+ALTER FUNCTION api.public_mixed_pattern_summary(uuid[],text,text,integer,numeric,integer,integer,numeric,numeric,integer,boolean)
+  OWNER TO em_funding_lookup;
+REVOKE ALL ON FUNCTION api.public_mixed_pattern_summary(uuid[],text,text,integer,numeric,integer,integer,numeric,numeric,integer,boolean)
+  FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION api.public_mixed_pattern_summary(uuid[],text,text,integer,numeric,integer,integer,numeric,numeric,integer,boolean)
+  TO em_reader,em_demo_reader;

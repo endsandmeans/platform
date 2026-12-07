@@ -229,6 +229,20 @@ The revised query scans the raw receipt population to certify simple buckets, th
 
 The revised count and evidence query took 3.051, 3.135 and 3.260 seconds before withdrawal, during suppression and after release. All population counts, selected evidence and reported values matched. The comparison covered the 14-day formation, three-day post-election disclosure, three-step chain, and the 100.0000% and 83.3333% receipt or spending shares. The coded locator appeared, disappeared and returned through the reader.
 
+#### Live mixed-pattern counts and ledger
+
+Run `.local/python/bin/python -m scripts.volume homepage-mixed` with a production build and a prepared mixed fixture. It checks the live homepage, formation ledger and coded filing before withdrawal, during suppression and after release. The first two committee ledger pages each reconcile 25 organization IDs and 2,500 assertion-to-filing pointers with the authored fixture.
+
+The reader uses current publication admission and stable organization cursors. It loads evidence after page selection without recounting the whole population. The demo login cannot access the underlying core schema. The official login receives null from the synthetic reader routine.
+
+| Fixture state | Count query | Homepage HTTP | Formation ledger HTTP | Coded filing |
+| --- | ---: | ---: | ---: | --- |
+| Before withdrawal | 2.822 s | 5.573 s | 4.473 s | HTTP 200 with locator |
+| Expenditure withdrawn | 3.038 s | 5.697 s | 4.603 s | HTTP 200 with locator absent |
+| Released | 2.936 s | 5.661 s | 4.558 s | HTTP 200 with locator restored |
+
+The counts were 10,001 single-source committees and one match for each remaining method. The withdrawal reduced the multi-step and pass-through counts to zero. All four ranked payment citations resolved in each state. The two committee ledger pages took 4.711 and 4.765 seconds. The live HTTP times exceed the three-second published homepage target. This run used the live reader without an active edition build.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

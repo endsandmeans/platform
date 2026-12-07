@@ -165,6 +165,12 @@
       "rule": "Count publisher-coded independent expenditure payments once in the inclusive windows of the dominant funding source. Compare exact original-currency receipts and spending before rounding."
     },
     {
+      "id": "unfiltered-pattern-qualification",
+      "version": 1,
+      "owner": "migrations/094_live_mixed_pattern_summary.sql",
+      "rule": "Apply the registered pattern methods to current admitted synthetic transfers. Use positive witnesses for complete single-payer buckets and exact amounts in all other buckets. Count distinct organizations and load evidence only for the selected organizations."
+    },
+    {
       "id": "funding-tree-shares",
       "version": 1,
       "owner": "migrations/075_funding_tree.sql",

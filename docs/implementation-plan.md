@@ -353,7 +353,7 @@ Carry the next reader checkpoint forward with candidate selection before full ad
 
 The prototype matched registered counts and citation pointers on both small controls. On one million transfers, the candidate query gave the five exact counts and selected evidence in 4.410, 4.738 and 4.520 seconds before withdrawal, during suppression and after release. Withdrawing the coded assertion removed just the multi-step and pass-through matches. The reader resolved six, five and six distinct basis locators in those states. The combined locator query exceeded even a diagnostic deadline in an earlier run. [Candidate and filing timings](operations/volume-test.md#candidate-first-mixed-patterns).
 
-The next checkpoint is to reproduce the candidate query under the ordinary reader and measure headroom. Preserve exact displayed values and organization ordering, page the qualifying population before loading citations, and verify release with the real homepage and pattern ledger. Keep the narrowed path on the synthetic, unfiltered population and use existing queries for other scopes. The current public entry point still uses the registered full calculation for mixed patterns.
+The timing and reader integration checkpoints below cover the unfiltered synthetic path. Filtered and published-edition routes retain their existing queries.
 
 #### Mixed-method timing headroom
 
@@ -363,7 +363,15 @@ The next checkpoint is to reproduce the candidate query under the ordinary reade
 
 **Raised in advance.** The previous candidate query sometimes completed in isolation and still timed out when a count and ledger ran together. Keep the five-second deadline. Scope work memory to the candidate read and measure the same overlapping workload when validating a database reader wrapper.
 
-The previous query timed out in all four overlapping reads. The revised query completed both overlapping pairs in 3.655–3.726 seconds and matched all 2,500 receipt pointers in each returned first ledger page. The probe uses a no-login lookup role and receives page IDs from the fixture oracle. Live role separation, cursor selection, and HTTP timing for candidate counts are the remaining checks. [Overlap measurements](operations/volume-test.md#mixed-pattern-count-and-ledger-overlap).
+The previous query timed out in all four overlapping reads. The revised query completed both overlapping pairs in 3.655–3.726 seconds and matched all 2,500 receipt pointers in each returned first ledger page. That probe used a no-login lookup role and received page IDs from the fixture oracle. [Overlap measurements](operations/volume-test.md#mixed-pattern-count-and-ledger-overlap).
+
+#### Live mixed-method counts and pattern ledger
+
+The guarded reader routine avoids planning contributor projections unless contributor lines exist. It returns a complete population count and cursor, then loads citations for the selected page in the same snapshot. The official login receives no synthetic results. The first two committee pages matched 50 organization IDs and 5,000 assertion-to-filing links on the million-transfer fixture. [Live reader measurements](operations/volume-test.md#live-mixed-pattern-counts-and-ledger).
+
+The next scale checkpoint measures these live reads while the synthetic edition compiler is active. Withdraw the same coded expenditure before starting the build. Verify the changed counts and filing locator during the build and after publication, then release the claim and check that the reader restores its counts and locator. Measure compiler time separately from reader availability.
+
+**Raised in advance.** The compiler still calculates the full population and can compete with interactive queries for I/O. Test concurrent availability on the disposable fixture before changing the compiler or the publication path.
 
 ### Audit of existing surfaces
 

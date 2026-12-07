@@ -6,18 +6,24 @@ from threading import Barrier
 
 from scripts.db import ROOT, psql, writer
 from scripts.mixed_pattern_count_probe import METRICS, timed
-from scripts.volume import FIXTURES, owned_database, verify_volume_counts
+from scripts.volume import owned_database, verify_volume_counts
 from tests.test_suppression import decision
 
-CANDIDATES = FIXTURES / "mixed_pattern_candidates.sql"
 MIXED_COUNTS = {"single_source_committee": 10001, "recent_formation": 1, "post_election_disclosure": 1,
                 "multi_step_chain": 1, "pass_through_spending": 1}
 
 
+def candidate_summary(connection, catalog, targets, method=None, after=None, *, evidence_only=False):
+    arguments = [catalog[method_id]["1"]["parameters"][key] for method_id, key in METRICS.values()]
+    (summary,) = connection.execute("""
+        SELECT api.public_mixed_pattern_summary(%s::uuid[],%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+    """, (targets, method, after, *arguments, evidence_only)).fetchone()
+    return summary
+
+
 def candidate_methods(connection, catalog, targets):
-    arguments = {name: catalog[method]["1"]["parameters"][key] for name, (method, key) in METRICS.items()}
-    counts, evidence = connection.execute(CANDIDATES.read_text(), {**arguments, "targets": targets}).fetchone()
-    return counts or {}, evidence
+    summary = candidate_summary(connection, catalog, targets)
+    return {key: int(value) for key, value in summary["counts"].items()}, summary["ledger"]
 
 
 def evidence_keys(evidence):
@@ -42,12 +48,6 @@ def verify_citations(connection, evidence, expected):
     return len(evidence)
 
 
-def read_candidates(connection, catalog, targets):
-    connection.execute("SET LOCAL ROLE em_funding_lookup")
-    connection.execute("SET LOCAL work_mem='32MB'")
-    return candidate_methods(connection, catalog, targets)
-
-
 def check_headroom(db, catalog):
     with writer(db) as connection:
         page = [row[0] for row in connection.execute("""
@@ -69,7 +69,7 @@ def check_headroom(db, catalog):
         def read(connection):
             if start:
                 start.wait(timeout=15)
-            counts, rows = read_candidates(connection, catalog, page if ledger else [])
+            counts, rows = candidate_methods(connection, catalog, page if ledger else [])
             assert counts == MIXED_COUNTS
             if not ledger:
                 assert rows == []
@@ -121,7 +121,7 @@ def main(*, headroom=False):
 
     def measure(state, visible):
         def read(connection):
-            return read_candidates(connection, catalog, targets)
+            return candidate_methods(connection, catalog, targets)
         result = timed(db, f"{state}: candidate counts and evidence", read)
         if result is None:
             result = timed(db, f"{state}: bounded diagnostic", read, deadline=90)
