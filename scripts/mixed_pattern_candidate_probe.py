@@ -1,5 +1,8 @@
 """Check candidate-first patterns on the disposable mixed fixture."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
+from threading import Barrier
 
 from scripts.db import ROOT, psql, writer
 from scripts.mixed_pattern_count_probe import METRICS, timed
@@ -7,6 +10,8 @@ from scripts.volume import FIXTURES, owned_database, verify_volume_counts
 from tests.test_suppression import decision
 
 CANDIDATES = FIXTURES / "mixed_pattern_candidates.sql"
+MIXED_COUNTS = {"single_source_committee": 10001, "recent_formation": 1, "post_election_disclosure": 1,
+                "multi_step_chain": 1, "pass_through_spending": 1}
 
 
 def candidate_methods(connection, catalog, targets):
@@ -37,12 +42,65 @@ def verify_citations(connection, evidence, expected):
     return len(evidence)
 
 
-def main():
+def read_candidates(connection, catalog, targets):
+    connection.execute("SET LOCAL ROLE em_funding_lookup")
+    connection.execute("SET LOCAL work_mem='32MB'")
+    return candidate_methods(connection, catalog, targets)
+
+
+def check_headroom(db, catalog):
+    with writer(db) as connection:
+        page = [row[0] for row in connection.execute("""
+            SELECT entity_id FROM core.entity_attribute
+            WHERE dataset='synthetic' AND attribute='registration_detail'
+              AND series='organization_class' AND value='committee'
+            ORDER BY entity_id LIMIT 25
+        """)]
+        expected = {str(entity): set() for entity in page}
+        for entity, source, claim in connection.execute("""
+            SELECT a.object::text,a.source_id::text,a.id::text FROM core.assertion a
+            JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+            WHERE a.dataset='synthetic' AND a.object=ANY(%s::uuid[])
+        """, (page,)):
+            expected[entity].add((source, claim, None, None))
+    assert len(page) == 25 and sum(map(len, expected.values())) == 2500
+
+    def check(label, *, ledger, start=None):
+        def read(connection):
+            if start:
+                start.wait(timeout=15)
+            counts, rows = read_candidates(connection, catalog, page if ledger else [])
+            assert counts == MIXED_COUNTS
+            if not ledger:
+                assert rows == []
+                return counts
+            assert [row["entity_id"] for row in rows] == [str(entity) for entity in page]
+            assert all((row["method"], row["unit"], row["observed"]) ==
+                       ("single_source_committee", "USD", "100.0000") for row in rows)
+            assert {row["entity_id"]: set(evidence_keys(row["evidence"])) for row in rows} == expected
+            return {"rows": len(rows), "citations": 2500}
+        return timed(db, label, read) is not None
+
+    outcomes = []
+    for trial in range(1, 4):
+        outcomes.append(check(f"isolated count {trial}", ledger=False))
+        outcomes.append(check(f"isolated ledger {trial}", ledger=True))
+    for trial in range(1, 3):
+        start = Barrier(2)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            count = pool.submit(check, f"overlap count {trial}", ledger=False, start=start)
+            ledger = pool.submit(check, f"overlap ledger {trial}", ledger=True, start=start)
+            outcomes.extend((count.result(), ledger.result()))
+    assert all(outcomes), f"{outcomes.count(False)} of {len(outcomes)} reads reached the deadline"
+
+
+def main(*, headroom=False):
     db = owned_database()
     verify_volume_counts(db, "homepage-mixed")
     catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
-    full_counts = {"single_source_committee": 10001, "recent_formation": 1, "post_election_disclosure": 1,
-                   "multi_step_chain": 1, "pass_through_spending": 1}
+    if headroom:
+        check_headroom(db, catalog)
+        return
     with writer(db) as connection:
         targets = [row[0] for row in connection.execute("""
             SELECT md5('volume-organization-'||n)::uuid FROM (VALUES (20001),(20002)) p(n)
@@ -63,15 +121,13 @@ def main():
 
     def measure(state, visible):
         def read(connection):
-            connection.execute("SET LOCAL ROLE em_funding_lookup")
-            return candidate_methods(connection, catalog, targets)
-
+            return read_candidates(connection, catalog, targets)
         result = timed(db, f"{state}: candidate counts and evidence", read)
         if result is None:
             result = timed(db, f"{state}: bounded diagnostic", read, deadline=90)
         assert result is not None, state
         counts, ledger = result
-        expected_counts = full_counts if visible else {k: v for k, v in full_counts.items()
+        expected_counts = MIXED_COUNTS if visible else {k: v for k, v in MIXED_COUNTS.items()
                                                         if k not in ("multi_step_chain", "pass_through_spending")}
         assert counts == expected_counts, counts
         expected_rows = {
@@ -80,11 +136,22 @@ def main():
             (str(targets[0]), "single_source_committee"): [claims["999997"]],
             (str(targets[1]), "single_source_committee"): [claims["999996"], claims["999998"]],
         }
+        expected_observed = {
+            (str(targets[0]), "recent_formation"): "14",
+            (str(targets[0]), "post_election_disclosure"): "3",
+            (str(targets[0]), "single_source_committee"): "100.0000",
+            (str(targets[1]), "single_source_committee"): "83.3333",
+        }
         if visible:
             expected_rows.update({
                 (str(targets[1]), "multi_step_chain"): [claims[key] for key in ("999997", "999998", "999999")],
                 (str(targets[1]), "pass_through_spending"): [claims[key] for key in ("999996", "999998", "999999")],
             })
+            expected_observed.update({
+                (str(targets[1]), "multi_step_chain"): "3",
+                (str(targets[1]), "pass_through_spending"): "83.3333",
+            })
+        assert {(row["entity_id"], row["method"]): row["observed"] for row in ledger} == expected_observed
         actual_rows = {(row["entity_id"], row["method"]): set(evidence_keys(row["evidence"])) for row in ledger}
         assert len(ledger) == len(expected_rows)
         expected_keys = {k: {citation[:4] for citation in v} for k, v in expected_rows.items()}
@@ -119,4 +186,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--headroom", action="store_true", help="time isolated and overlapping count and ledger reads")
+    main(headroom=parser.parse_args().headroom)

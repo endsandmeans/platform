@@ -215,6 +215,20 @@ The coded expenditure's basis locator returned in 0.500 seconds, disappeared in 
 
 Earlier candidate runs varied around the five-second boundary. Processing all witness rows through the detailed filing lookup increased work. The final query only expands the union of detailed assertion keys and shares the admitted organization population when checking endpoints. An earlier batched locator query reached the five- and 30-second deadlines. The final checks resolved basis locators using one statement per key and the normal per-statement deadline. The production homepage and ledger still use their current live mixed-method calculation while the candidate path is tested for reader permissions, full ledger rows and timing headroom.
 
+#### Mixed-pattern count and ledger overlap
+
+Run `.local/python/bin/python -m scripts.mixed_pattern_candidate_probe --headroom` on the prepared mixed fixture. It attempts three isolated counts, three isolated ledgers and two simultaneous count-and-ledger pairs. Every statement has a five-second deadline. The ledger checks all 25 organization IDs, their USD values and their 2,500 receipt pointers. The independent fixture query supplies the first page IDs. This measures page evidence loading once the IDs are known.
+
+| Candidate query | Isolated count | Isolated ledger | Both overlapping count and ledger pairs |
+| --- | --- | --- | --- |
+| Initial query | Two passed, one timed out | Two passed, one timed out | All four statements timed out |
+| Keyed buckets and witness retry | Two passed, one timed out | Three passed | Three passed, one ledger timed out |
+| Keyed buckets, shared registration and 32 MiB query work memory | 3.069–3.103 s | 3.103–3.244 s | Counts in 3.685 and 3.655 s. Ledgers in 3.726 and 3.694 s. |
+
+The revised query scans the raw receipt population to certify simple buckets, then fetches ambiguous receipts and replacement witnesses by recipient. The registered calendar and organization classification use the same attribute scan. A grouped candidate read requests 32 MiB of work memory per eligible operation. Interactive integration still requires a role-restricted interface, candidate cursor selection and HTTP timings under the ordinary reader.
+
+The revised count and evidence query took 3.051, 3.135 and 3.260 seconds before withdrawal, during suppression and after release. All population counts, selected evidence and reported values matched. The comparison covered the 14-day formation, three-day post-election disclosure, three-step chain, and the 100.0000% and 83.3333% receipt or spending shares. The coded locator appeared, disappeared and returned through the reader.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

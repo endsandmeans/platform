@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-06",
+      "summary": "Measure concurrent synthetic mixed-pattern counts and ledger reads, including page evidence and exact reported values.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31", "s34"]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Measure exact synthetic pattern populations and filing locators after selecting assertion candidates before transfer expansion.",
       "nodes": ["s13", "s16.evidence-inspection", "s34"]
     },

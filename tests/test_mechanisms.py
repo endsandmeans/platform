@@ -53,10 +53,10 @@ class Mechanisms(unittest.TestCase):
                 connection.execute("SET LOCAL ROLE em_funding_lookup")
                 counts, ledger = candidate_methods(connection, catalog, targets)
                 self.assertEqual(counts, {row[1]: row[5] for row in expected})
-                actual_citations = {(row["entity_id"], row["method"], row["unit"]):
-                                    set(evidence_keys(row["evidence"])) for row in ledger}
-                expected_citations = {(str(row[0]), row[1], row[2]): set(evidence_keys(row[4])) for row in expected}
-                self.assertEqual(actual_citations, expected_citations)
+                actual = {(row["entity_id"], row["method"], row["unit"], row["observed"]):
+                          set(evidence_keys(row["evidence"])) for row in ledger}
+                canonical = {(str(row[0]), row[1], row[2], row[3]): set(evidence_keys(row[4])) for row in expected}
+                self.assertEqual(actual, canonical)
                 connection.execute("RESET ROLE")
             connection.rollback()
 
@@ -148,6 +148,14 @@ class Mechanisms(unittest.TestCase):
                 connection.execute("RESET ROLE")
                 return None if ids is None else [str(id) for id in ids]
 
+            catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
+
+            def candidate_count():
+                connection.execute("SET LOCAL ROLE em_funding_lookup")
+                counts, _ = candidate_methods(connection, catalog, [])
+                connection.execute("RESET ROLE")
+                return counts.get("single_source_committee", 0)
+
             earliest = write_filing(connection, 741, 1, Line(1, 2, "USD", 100, "accepted"))
             later = write_filing(connection, 742, 1, Line(1, 2, "USD", 100, "accepted"))
             euro = write_filing(connection, 743, 1, Line(1, 2, "EUR", 100, "accepted"))
@@ -155,6 +163,7 @@ class Mechanisms(unittest.TestCase):
             self.assertEqual(population(), [uid(2), uid(3)])
             connection.execute(decision("assertion", earliest))
             self.assertEqual(population(), [uid(2), uid(3)])
+            self.assertEqual(candidate_count(), 2)
 
             connection.execute("SET LOCAL ROLE em_demo_reader")
             rows = connection.execute("""SELECT unit,evidence FROM api.public_single_source_evidence(%s::uuid[])
@@ -168,8 +177,10 @@ class Mechanisms(unittest.TestCase):
             connection.execute("RESET ROLE")
             connection.execute(decision("assertion", later) + decision("assertion", euro))
             self.assertEqual(population(), [uid(3)])
+            self.assertEqual(candidate_count(), 1)
             write_filing(connection, 745, 1, Line(4, 2, "USD", -100, "accepted"))
             self.assertIsNone(population())
+            self.assertEqual(candidate_count(), 1)
             connection.rollback()
 
     def test_exact_funding_threshold_currency_and_missing_amount(self):
