@@ -1,12 +1,20 @@
 -- Diagnostic only. Raw committee buckets and filed codes identify a superset
 -- of keys. All results use current receipt admission and resolved endpoints.
-WITH org AS MATERIALIZED (SELECT id,org_class FROM api.organization_class),
+WITH entities AS MATERIALIZED (SELECT id,kind FROM api.entity WHERE dataset='synthetic'),
 aliases AS MATERIALIZED (SELECT origin,survivor FROM api.entity_redirect WHERE dataset='synthetic'),
-registration AS MATERIALIZED (
+registration_attributes AS MATERIALIZED (
+    SELECT entity_id,series,value,source_id,id FROM api.entity_attribute
+    WHERE attribute='registration_detail' AND series IN ('formation','scheduled_election','organization_class')
+      AND is_current AND classification='documented'
+), registration AS MATERIALIZED (
     SELECT entity_id,series,CASE WHEN pg_input_is_valid(value,'date') THEN value::date END AS day,source_id,id
-    FROM api.entity_attribute
-    WHERE attribute='registration_detail' AND series IN ('formation','scheduled_election')
-      AND is_current AND classification='documented' AND value ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+    FROM registration_attributes
+    WHERE series IN ('formation','scheduled_election') AND value ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+), org AS MATERIALIZED (
+    SELECT e.id,coalesce(a.value,CASE WHEN i.entity_id IS NOT NULL THEN 'committee' ELSE 'organization' END) org_class
+    FROM entities e LEFT JOIN registration_attributes a ON a.entity_id=e.id AND a.series='organization_class'
+    LEFT JOIN (SELECT DISTINCT entity_id FROM api.entity_identifier WHERE namespace='FEC committee ID') i ON i.entity_id=e.id
+    WHERE e.kind='organization'
 ), coded AS MATERIALIZED (
     SELECT t.assertion_id,coalesce(r.survivor,a.subject) AS payer
     FROM core.expenditure_source_candidate x JOIN core.assertion a
@@ -37,7 +45,7 @@ persons AS MATERIALIZED (
     FROM contributors i CROSS JOIN LATERAL jsonb_to_recordset(i.records)
         l(committee uuid,currency text,amount numeric,source_id uuid,line int)
     GROUP BY i.records,l.committee,l.currency
-), raw_receipts AS MATERIALIZED (
+), raw_receipts AS NOT MATERIALIZED (
     SELECT t.assertion_id,coalesce(rp.survivor,a.subject) AS payer,o.id AS payee,t.currency,t.amount
     FROM core.transfer t JOIN core.assertion a ON (a.dataset,a.id)=(t.dataset,t.assertion_id)
     LEFT JOIN aliases rq ON rq.origin=a.object
@@ -56,8 +64,8 @@ persons AS MATERIALIZED (
         ARRAY(SELECT entity_id FROM registration WHERE series='formation'),
         ARRAY(SELECT entity_id FROM registration WHERE series='scheduled_election'
               UNION SELECT payer FROM spending_payers UNION SELECT id FROM intermediaries
+              UNION SELECT payee FROM buckets WHERE NOT simple
               UNION SELECT id FROM unnest(%(targets)s::uuid[]) target(id)))) x(id)
-    UNION SELECT r.assertion_id FROM raw_receipts r JOIN buckets b USING(payee,currency) WHERE NOT b.simple
 ), keys AS MATERIALIZED (
     SELECT assertion_id FROM detailed_keys
     UNION SELECT b.witness FROM buckets b JOIN org o ON o.id=b.payer WHERE b.simple AND b.witness IS NOT NULL
@@ -65,30 +73,22 @@ persons AS MATERIALIZED (
     SELECT p.assertion_id,p.source_id,coalesce(rp.survivor,p.payer) payer,coalesce(rq.survivor,p.payee) payee,p.currency,p.amount
     FROM core.funding_count_receipts(ARRAY(SELECT assertion_id FROM keys)) p
     LEFT JOIN aliases rp ON rp.origin=p.payer LEFT JOIN aliases rq ON rq.origin=p.payee
-), extra_members AS MATERIALIZED (
-    (SELECT payer AS id FROM aliases_admitted UNION SELECT payee FROM aliases_admitted)
-    EXCEPT SELECT id FROM org
-), entities AS MATERIALIZED (
-    SELECT DISTINCT id FROM org
-    UNION ALL
-    SELECT id FROM api.entity
-    WHERE dataset='synthetic' AND EXISTS(SELECT FROM extra_members)
-      AND id=ANY(ARRAY(SELECT id FROM extra_members))
 ), admitted AS MATERIALIZED (
     SELECT p.* FROM aliases_admitted p JOIN entities sender ON sender.id=p.payer JOIN entities recipient ON recipient.id=p.payee
-), retry AS MATERIALIZED (
-    SELECT array_agg(r.assertion_id) AS ids FROM buckets b JOIN org o ON o.id=b.payer
-    JOIN raw_receipts r USING(payee,currency)
-    WHERE b.simple AND b.witness IS NOT NULL AND r.amount>0
+), unresolved AS MATERIALIZED (
+    SELECT b.payee,b.currency,b.payer FROM buckets b JOIN org o ON o.id=b.payer
+    WHERE b.simple AND b.witness IS NOT NULL
       AND NOT EXISTS(SELECT FROM admitted a WHERE a.assertion_id=b.witness)
-    HAVING count(*)>0
+), retry AS MATERIALIZED (
+    SELECT core.funding_claims(NULL,array_agg(DISTINCT payee)) AS ids FROM unresolved HAVING count(*)>0
 ), witnesses AS (
     SELECT b.payee FROM buckets b JOIN admitted a ON a.assertion_id=b.witness JOIN org o ON o.id=b.payer
     WHERE b.simple
     UNION
-    SELECT r.payee FROM retry q CROSS JOIN LATERAL core.funding_count_receipts(q.ids) p
-    JOIN raw_receipts r ON r.assertion_id=p.assertion_id
-    JOIN org sender ON sender.id=r.payer JOIN org recipient ON recipient.id=r.payee
+    SELECT u.payee FROM retry q CROSS JOIN LATERAL core.funding_count_receipts(q.ids) p
+    LEFT JOIN aliases rp ON rp.origin=p.payer LEFT JOIN aliases rq ON rq.origin=p.payee
+    JOIN unresolved u ON (u.payee,u.payer,u.currency)=(coalesce(rq.survivor,p.payee),coalesce(rp.survivor,p.payer),p.currency)
+    WHERE p.amount>0
 ), scoped AS MATERIALIZED (
     SELECT p.*,t.booked_on,
         jsonb_build_object('source_id',p.source_id,'assertion_id',p.assertion_id) AS cite,
@@ -172,18 +172,20 @@ persons AS MATERIALIZED (
       AND x.payee<>ALL(ARRAY[a.payer,b.payer,x.payer])
     ORDER BY x.payer,x.currency,a.assertion_id,b.assertion_id,x.assertion_id
 ), cases AS (
-    SELECT r.entity_id,'recent_formation' AS method,'days' AS unit,
+    SELECT r.entity_id,'recent_formation' AS method,'days' AS unit,(s.booked_on-r.day)::text AS observed,
         jsonb_build_array(jsonb_build_object('source_id',r.source_id,'attribute_id',r.id),s.cite) AS evidence
     FROM registration r JOIN starts s ON s.payer=r.entity_id
     WHERE r.series='formation' AND s.booked_on-r.day BETWEEN 0 AND %(formation_days)s
     UNION ALL
-    SELECT r.entity_id,'post_election_disclosure','days',
+    SELECT r.entity_id,'post_election_disclosure','days',((d.stamp AT TIME ZONE 'UTC')::date-r.day)::text,
         jsonb_build_array(jsonb_build_object('source_id',r.source_id,'attribute_id',r.id),d.cite)
     FROM registration r JOIN first_donors d ON d.payee=r.entity_id
     WHERE r.series='scheduled_election' AND (d.stamp AT TIME ZONE 'UTC')::date-r.day >= %(days_after)s
-    UNION ALL SELECT payee,'single_source_committee',currency,cites FROM concentration WHERE 100*largest >= %(donor_share)s*total
-    UNION ALL SELECT payee,'pass_through_spending',currency,cites FROM spending WHERE 100*spent >= %(spending_share)s*total
-    UNION ALL SELECT payer,'multi_step_chain',currency,cites FROM chains
+    UNION ALL SELECT payee,'single_source_committee',currency,round(100*largest/total,4)::text,cites
+    FROM concentration WHERE 100*largest >= %(donor_share)s*total
+    UNION ALL SELECT payee,'pass_through_spending',currency,round(100*spent/total,4)::text,cites
+    FROM spending WHERE 100*spent >= %(spending_share)s*total
+    UNION ALL SELECT payer,'multi_step_chain',currency,%(chain_steps)s::text,cites FROM chains
 ), qualified AS MATERIALIZED (
     SELECT c.* FROM cases c JOIN org o ON o.id=c.entity_id
     WHERE o.org_class='committee' OR c.method IN ('multi_step_chain','pass_through_spending')

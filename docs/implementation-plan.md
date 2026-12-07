@@ -355,6 +355,16 @@ The prototype matched registered counts and citation pointers on both small cont
 
 The next checkpoint is to reproduce the candidate query under the ordinary reader and measure headroom. Preserve exact displayed values and organization ordering, page the qualifying population before loading citations, and verify release with the real homepage and pattern ledger. Keep the narrowed path on the synthetic, unfiltered population and use existing queries for other scopes. The current public entry point still uses the registered full calculation for mixed patterns.
 
+#### Mixed-method timing headroom
+
+1. Time isolated and overlapping count and ledger reads against the five-second reader deadline. Verify the first 25 ledger organizations and their complete receipt pointers against the fixture.
+2. Fetch ambiguous buckets and replacement witnesses by recipient. Share organization classification and calendar inputs from the current attributes. Check every displayed value and repeat the coded withdrawal and release.
+3. Before wiring the candidate path into the live reader, check role separation and cursor ordering. Exercise the production homepage, the ledger, and original filing links using the ordinary reader login through withdrawal and release.
+
+**Raised in advance.** The previous candidate query sometimes completed in isolation and still timed out when a count and ledger ran together. Keep the five-second deadline. Scope work memory to the candidate read and measure the same overlapping workload when validating a database reader wrapper.
+
+The previous query timed out in all four overlapping reads. The revised query completed both overlapping pairs in 3.655–3.726 seconds and matched all 2,500 receipt pointers in each returned first ledger page. The probe uses a no-login lookup role and receives page IDs from the fixture oracle. Live role separation, cursor selection, and HTTP timing for candidate counts are the remaining checks. [Overlap measurements](operations/volume-test.md#mixed-pattern-count-and-ledger-overlap).
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.
