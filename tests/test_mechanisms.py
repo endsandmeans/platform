@@ -3,6 +3,7 @@ import unittest
 from datetime import date, timedelta
 from unittest.mock import patch
 from uuid import uuid4
+from scripts.build_watch import watch_pattern_rows
 from scripts.db import ROOT, load_demo, migrate, psql, start, writer
 from scripts.contest_index import mechanism_rows
 from scripts.mixed_pattern_candidate_probe import candidate_methods, candidate_summary, evidence_keys
@@ -56,6 +57,10 @@ class Mechanisms(unittest.TestCase):
                           set(evidence_keys(row["evidence"])) for row in ledger}
                 canonical = {(str(row[0]), row[1], row[2], row[3]): set(evidence_keys(row[4])) for row in expected}
                 self.assertEqual(actual, canonical)
+                compiled = {(entity, method, unit, value): (set(evidence_keys(evidence)), int(count))
+                            for entity, method, unit, value, evidence, count in watch_pattern_rows(connection, catalog)}
+                self.assertEqual(compiled, {key: (citations, counts[key[1]]) for key, citations in canonical.items()})
+                self.assertEqual(connection.execute("SELECT current_user").fetchone(), ("em_demo_reader",))
                 for method in catalog.keys() & {
                     "recent_formation", "post_election_disclosure", "single_source_committee",
                     "multi_step_chain", "pass_through_spending",
@@ -80,6 +85,9 @@ class Mechanisms(unittest.TestCase):
                 connection.execute("RESET ROLE")
             connection.execute("SET LOCAL ROLE em_reader")
             self.assertIsNone(candidate_summary(connection, catalog, [], "single_source_committee"))
+            connection.execute("RESET ROLE")
+            connection.execute("SET LOCAL SESSION AUTHORIZATION em_demo_reader")
+            self.assertEqual(list(watch_pattern_rows(connection, catalog)), mechanism_rows(connection, None, catalog).fetchall())
             connection.rollback()
 
     def test_formation_threshold_and_first_donor_day(self):

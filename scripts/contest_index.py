@@ -3,16 +3,19 @@ import json
 from psycopg.rows import dict_row
 
 
-def mechanism_rows(reader, roots, catalog):
+def mechanism_parameters(catalog):
     parameters = (
         ('recent_formation','maximumDays'), ('single_source_committee','minimumPercent'),
         ('multi_step_chain','minimumSteps'), ('post_election_disclosure','minimumDaysAfter'),
         ('pass_through_spending','minimumReceiptPercent'), ('pass_through_spending','minimumSpendingPercent'),
         ('pass_through_spending','maximumDays'),
     )
-    values = [catalog[method]['1']['parameters'][key] for method,key in parameters]
+    return [catalog[method]['1']['parameters'][key] for method,key in parameters]
+
+
+def mechanism_rows(reader, roots, catalog):
     return reader.execute("""SELECT * FROM api.organization_mechanisms(
-        %s::uuid[],NULL,NULL,NULL,NULL,NULL,%s,%s,%s,%s,%s,%s,%s)""",(roots,*values))
+        %s::uuid[],NULL,NULL,NULL,NULL,NULL,%s,%s,%s,%s,%s,%s,%s)""",(roots,*mechanism_parameters(catalog)))
 
 
 def compile_contests(pg, index, catalog, permitted, safe_assertions, names, incomplete_receipts):

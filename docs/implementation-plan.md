@@ -375,6 +375,22 @@ The next scale checkpoint measures these live reads while the synthetic edition 
 
 The live homepage and coded filing passed while the compiler streamed records. During the full pattern calculation, a concurrent formation ledger reached the five-second database deadline. The ledger now selects its method before projecting and the homepage shares successful counts by edition. Both overlapping pairs passed with that edition populated. The cold homepage and ranked-chain timeouts observed during the compiler's full calculation remain open. [Concurrent evidence](operations/volume-test.md#concurrent-reads-during-mixed-edition-compilation).
 
+Three subsequent cold starts on the revised reader passed while the compiler's pattern calculation was active. The compiler reached the 900-second trial limit without publishing an edition. Releasing the expenditure restored the expected live counts and filing locator after the run stopped. [Cold reads and compiler outcome](operations/volume-test.md#concurrent-reads-during-mixed-edition-compilation).
+
+#### Mixed-edition evidence batches
+
+1. In a disposable synthetic database, compute the complete qualifying population once and verify its five counts. Time evidence batches of 25, 250 and 500 organizations under the same read-only snapshot.
+2. If batches scale, assemble evidence for the complete sampled population. Verify method membership, observed values and filing pointers against the registered methods on small fixtures and against original records on the million-transfer fixture.
+3. Before changing the compiler, account for its stricter redistribution and citation checks. Compare elapsed time and evidence size with the stopped full calculation, then repeat publication and the concurrent reader checks.
+
+**Raised in advance.** Evidence batching can repeat the same global population work or change a method's scope count. Reuse a single population per snapshot. Apply the existing compiler checks to every emitted filing and assertion.
+
+The candidate probe found the complete population in 3.114 seconds. The 21 evidence reads took 57.538 seconds and matched the approved method memberships and authored single-source pointers. The revised compiler published the withdrawn edition in 633.207 seconds. The stored counts, compiled homepage and live reads during construction verified. The release invalidated the withdrawn edition and restored the live counts and coded locator. [Compilation and reader measurements](operations/volume-test.md#compiler-pattern-evidence-batches).
+
+The first release rebuild reached the temporary-file ceiling inside organization comparisons. The revised comparison shares donor groups with the committee trace and separates numeric ranking from evidence. It matched the older comparison in four scopes under both reader roles. The million-transfer read completed at the previous disk cap using 128 MiB of work memory only for that cursor. The retry published the restored edition in 873.787 seconds. Its homepage opened in 2.601 seconds with the exact restored counts and ranked payment links, and the coded filing showed its original locator. Two concurrent cold homepage count reads still timed out inside receipt admission during the comparison.
+
+The current receipt join alone admitted all 10,001 sampled committee witnesses in 0.540–0.844 seconds during compilation. Forcing per-assertion transfer lookups reached the five-second limit in all three attempts. Keep the existing join. The full count's cold cost includes current organization and registration projections, receipt bucket grouping, and admission. Measure those stages together before replacing the live query.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

@@ -63,6 +63,37 @@ class OrganizationComparison(unittest.TestCase):
             self.assertNotIn(uid(18004),[str(r[0]) for r in receipts])
             c.rollback()
 
+    def test_comparison_layers_match_the_receipt_trace_after_withdrawal(self):
+        from tests.test_accounting_properties import Line, write_filing, BOOKED
+        from tests.test_suppression import decision
+        with writer(self.db) as c:
+            claim = write_filing(c, 746, 1, Line(1, 18001, "USD", 100, "accepted"))
+            write_filing(c, 747, 1, Line(18001, 18002, "USD", 100, "accepted"))
+            c.execute("""SELECT core.record_entity_attribute('synthetic',%s,'registration_detail','organization_class',
+                         'foundation',%s,'test class',203406,'documented','accept')""",
+                      (uid(1),uid(20000+10*746+1)))
+            for action in (None, "suppress", "release"):
+                if action:
+                    c.execute(decision("assertion", claim, action))
+                c.execute("SET LOCAL ROLE em_demo_reader")
+                for day in (None, BOOKED):
+                    args = ([uid(18002)], day, day)
+                    reference = c.execute("""
+                        SELECT currency,(max(step)-1)::text,jsonb_agg(evidence ORDER BY step,visited)
+                        FROM api.committee_receipt_trace(%s,'funds',%s,%s,NULL,NULL)
+                        WHERE terminal='source' GROUP BY currency ORDER BY currency
+                    """, args).fetchall()
+                    current = c.execute("""
+                        SELECT unit,value,evidence FROM api.organization_comparison(%s,'funds',%s,%s,NULL,NULL)
+                        WHERE fact='committee_layers' ORDER BY unit
+                    """, args).fetchall()
+                    self.assertEqual(current, reference)
+                    if day:
+                        self.assertEqual([(unit,value) for unit,value,_ in current],
+                                         [] if action == "suppress" else [("USD","1")])
+                c.execute("RESET ROLE")
+            c.rollback()
+
     def test_scoped_cash_matches_the_reviewed_relationship_and_filing(self):
         """The shorter join must preserve amounts, date precision and locators."""
         from tests.test_suppression import decision

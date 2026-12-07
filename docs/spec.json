@@ -5,6 +5,16 @@
   "revisions": [
     {
       "date": "2026-12-06",
+      "summary": "Reuse admitted comparison receipts for committee layers and keep evidence outside the numeric peer-ranking sort.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Compile synthetic pattern evidence in bounded batches from one verified population snapshot.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31", "s34"]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Restrict live synthetic pattern ledgers to their selected method and share successful homepage counts for the same edition.",
       "nodes": ["s13", "s16.evidence-inspection", "s31"]
     },

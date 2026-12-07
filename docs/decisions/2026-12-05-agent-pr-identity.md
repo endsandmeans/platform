@@ -8,6 +8,8 @@ Accepted. The default branch is protected by the `protect-main` repository rules
 
 GitHub does not let an author approve their own pull request, and the repository has one maintainer. Agents therefore push branches and do not open pull requests themselves. The [Agent PR workflow](../../.github/workflows/agent-pr.yml) opens a draft pull request as the repository's agent GitHub App, and the maintainer reviews, approves and merges it. A pull request opened with the maintainer's own credentials cannot be approved and must be closed and reopened by the workflow: close it, then push to the branch again.
 
+For stacked pull requests, merge the earlier pull request before approving the dependent one. A change to the merge base can dismiss an approval. Mark the dependent pull request **Ready for review** before requesting or submitting its code-owner approval. Check the review decision and required CI against the current head. [GitHub ruleset approvals](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) · [GitHub code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
+
 ## One-time App setup (organization owner)
 
 1. Organization **Settings → Developer settings → GitHub Apps → New GitHub App**. Name it `endsandmeans-agent`, set the homepage to the repository URL and clear **Webhook → Active**.

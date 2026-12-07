@@ -1,6 +1,6 @@
 """Compile export-eligible synthetic filings in one publication snapshot."""
 from scripts.funding_tree_index import compile_filing_clocks, compile_filter_options, compile_funding_tree
-from scripts.contest_index import compile_contests, mechanism_rows
+from scripts.contest_index import compile_contests, mechanism_parameters, mechanism_rows
 import contextlib
 from datetime import datetime, timezone
 import fcntl
@@ -49,6 +49,42 @@ def pointers(value):
             yield from pointers(member)
     elif isinstance(value, dict):
         yield value
+
+
+def watch_pattern_rows(reader, catalog):
+    (can_batch,) = reader.execute("SELECT pg_has_role(session_user,'em_funding_lookup','SET')").fetchone()
+    if not can_batch:
+        yield from mechanism_rows(reader, None, catalog)
+        return
+    parameters = mechanism_parameters(catalog)
+
+    def read(targets, *, evidence_only):
+        # The compiler has a writer connection but normally runs as the demo
+        # reader. Restore that role before handling any returned evidence.
+        with reader.transaction():
+            reader.execute("SET LOCAL ROLE em_funding_lookup")
+            (result,) = reader.execute("""
+                SELECT core.mixed_pattern_summary(%s::uuid[],NULL,NULL,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            """, (targets, *parameters, evidence_only, not evidence_only)).fetchone()
+            reader.execute("SET LOCAL ROLE em_demo_reader")
+        return result
+
+    summary = read([], evidence_only=False)
+    methods_by_entity = {}
+    for method, entities in (summary["population"] or {}).items():
+        for entity in entities:
+            methods_by_entity.setdefault(entity, set()).add(method)
+    entities = sorted(methods_by_entity)
+    batch_size = 500
+    for start in range(0, len(entities), batch_size):
+        page = entities[start:start + batch_size]
+        expected = {(entity, method) for entity in page for method in methods_by_entity[entity]}
+        ledger = read(page, evidence_only=True)["ledger"]
+        if {(row["entity_id"], row["method"]) for row in ledger} != expected:
+            raise RuntimeError("Mixed pattern evidence disagrees with the compiled population")
+        for row in ledger:
+            yield (row["entity_id"], row["method"], row["unit"], row["observed"], row["evidence"],
+                   summary["counts"][row["method"]])
 
 
 def citation(row):
@@ -246,6 +282,10 @@ def write_index(pg, dest, edition):
                         str(assertion),'assertion/'+str(assertion)))
             registry=catalog['organization_attributes']['2']['parameters']
             kinds={}; attrs={}
+            previous_work_mem, = pg.execute("SHOW work_mem").fetchone()
+            # Keep the full comparison's evidence sorts within the compiler's
+            # temporary-file cap without changing the rest of the build.
+            pg.execute("SET LOCAL work_mem='128MB'")
             with pg.cursor(name='watch_attributes') as comparison:
                 comparison.itersize = 128
                 comparison.execute("""SELECT entity_id,org_class,jurisdiction,fact,unit,value,population,placement,quartiles,evidence
@@ -257,6 +297,7 @@ def write_index(pg, dest, edition):
                     if fact in registry['rows'] and safe(e):
                         attrs.setdefault(id,[]).append(dict(fact=fact,unit=unit,value=value,sources=[citation(next(pointers(e)))],population=int(n),jurisdiction=jurisdiction,
                           placement=str(position) if position is not None else None,quartiles=[str(v) for v in quartiles] if quartiles else None))
+            pg.execute("SELECT set_config('work_mem',%s,true)", (previous_work_mem,))
             # A same-scope percentile is exportable only when its complete
             # measured peer group also passed the filing-rights checks.
             from collections import Counter
@@ -275,7 +316,7 @@ def write_index(pg, dest, edition):
                 local_cash.difference_update(row[0] for row in db.execute(
                     'SELECT m.org FROM member m JOIN entry e ON e.id=m.entry WHERE e.source=?', (str(source_id),)))
             if pg.execute("SELECT EXISTS (SELECT FROM api.organization_class WHERE org_class='committee')").fetchone()[0] or expenditure_sources:
-                for entity, method, unit, value, evidence, count in mechanism_rows(pg, None, catalog):
+                for entity, method, unit, value, evidence, count in watch_pattern_rows(pg, catalog):
                     pattern_counts[method] = str(count)
                     if str(entity) not in names or not safe(evidence):
                         complete_home = False
