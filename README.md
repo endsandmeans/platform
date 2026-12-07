@@ -98,6 +98,7 @@ On a prepared synthetic million-transfer database, run `.local/python/bin/python
 The [homepage stress fixture](docs/operations/volume-test.md#sparse-chains-and-qualifying-pattern-populations) verifies sparse chain citations, all five counts, and the first cited ledger page for 9,999 qualifying committees.
 
 The [mixed-method fixture](docs/operations/volume-test.md#live-mixed-pattern-counts-and-ledger) verifies all five live pattern counts, the first two committee ledger pages and the coded filing locator through withdrawal and release on one million synthetic transfers.
+The [shared registration check](docs/operations/volume-test.md#shared-pattern-registration-scope) repeats those controls when the pattern reader reuses its admitted organizations.
 
 The [mixed edition compiler](docs/operations/volume-test.md#compiler-pattern-evidence-batches) reads the qualifying population once and verifies each evidence batch before publishing it.
 

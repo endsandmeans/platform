@@ -243,6 +243,22 @@ The reader uses current publication admission and stable organization cursors. I
 
 The counts were 10,001 single-source committees and one match for each remaining method. The withdrawal reduced the multi-step and pass-through counts to zero. All four ranked payment citations resolved in each state. The two committee ledger pages took 4.711 and 4.765 seconds. The live HTTP times exceed the three-second published homepage target. This run used the live reader without an active edition build.
 
+#### Shared pattern registration scope
+
+The shared projection reuses the admitted entities and redirects already read by the pattern query. The underlying view is restricted to the lookup role, current documented registration fields and visible sources. Both web reader roles lack direct access.
+
+| Fixture state | Baseline count | Shared count | Baseline homepage | Shared homepage | Shared formation ledger | Coded filing locator |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Original | 2.789 s | 2.295 s | 5.454 s | 4.984 s | 1.895 s | Present |
+| Withdrawn | 2.726 s | 2.201 s | 5.374 s | 4.912 s | 1.893 s | Hidden |
+| Released | 2.783 s | 2.221 s | 5.337 s | 5.045 s | 1.893 s | Present |
+
+Counts and all four ranked filing links matched in each state. The updated committee pages took 3.335 and 3.316 seconds and returned all 5,000 original assertion-to-filing pointers. These measurements used the live reader before the next edition build.
+
+During the two builds' organization-comparison phases, a fresh reader served the homepage and formation ledger together. The baseline took 9.069 seconds for the homepage and 5.790 seconds for the ledger. The shared projection took 8.663 and 5.284 seconds. Both homepages returned all five restored counts and four ranked payment links. Both ledgers returned the expected organization and filing links. Earlier comparison-phase timeouts remain part of the workload record.
+
+The restored edition published in 525.785 seconds. The published homepage opened in 0.422 seconds with exact counts and ranked links. Both committee pages matched all 5,000 filing pointers in 3.329 and 3.232 seconds. The four other ledgers opened in 1.860–2.321 seconds with their original payment and registration locators. The coded filing showed its restored locator.
+
 #### Concurrent reads during mixed edition compilation
 
 With the coded expenditure withdrawn, the homepage returned the exact changed counts in 7.579 seconds and its filing returned without the coded locator in 6.539 seconds while the compiler streamed records.

@@ -45,9 +45,22 @@ class Mechanisms(unittest.TestCase):
     def test_candidate_counts_and_citations_match_registered_methods(self):
         catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
         with writer(self.db) as connection:
-            for action in (None, "suppress", "release"):
+            definition, = connection.execute("""
+                SELECT pg_get_functiondef('core.mixed_pattern_summary(uuid[],text,text,integer,numeric,integer,integer,numeric,numeric,integer,boolean,boolean)'::regprocedure)
+            """).fetchone()
+            self.assertIn("FROM core.pattern_registration_attribute", definition)
+            formation, = connection.execute("""
+                SELECT id FROM api.entity_attribute
+                WHERE dataset='synthetic' AND attribute='registration_detail'
+                  AND series='formation' AND is_current AND classification='documented'
+                ORDER BY id LIMIT 1
+            """).fetchone()
+            states = [(None, None, None), ("source", uid(18200), "suppress"),
+                      ("source", uid(18200), "release"), ("attribute", str(formation), "suppress"),
+                      ("attribute", str(formation), "release")]
+            for kind, target, action in states:
                 if action:
-                    connection.execute(decision("source", uid(18200), action))
+                    connection.execute(decision(kind, target, action))
                 connection.execute("SET LOCAL ROLE em_demo_reader")
                 expected = mechanism_rows(connection, None, catalog).fetchall()
                 targets = sorted({row[0] for row in expected})
@@ -83,6 +96,10 @@ class Mechanisms(unittest.TestCase):
                 self.assertEqual(source_page["ledger"], [row for row in ledger
                                                          if row["method"] == "single_source_committee"])
                 connection.execute("RESET ROLE")
+            for role in ("em_reader", "em_demo_reader"):
+                self.assertEqual(connection.execute("""
+                    SELECT has_table_privilege(%s,'core.pattern_registration_attribute','SELECT')
+                """, (role,)).fetchone(), (False,))
             connection.execute("SET LOCAL ROLE em_reader")
             self.assertIsNone(candidate_summary(connection, catalog, [], "single_source_committee"))
             connection.execute("RESET ROLE")

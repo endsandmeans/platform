@@ -14,6 +14,8 @@ The [implementation plan](docs/implementation-plan.md) records checks for the cu
 
 The [published pattern ledger check](docs/operations/volume-test.md#published-pattern-ledgers) opened all five pattern links after the million-transfer edition published and reconciled both committee pages and the linked filing locators.
 
+The [shared registration projection](docs/operations/volume-test.md#shared-pattern-registration-scope) passed the million-transfer live, overlapping compilation and restored edition controls.
+
 The [profile-link check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers) found three linked organizations that reached the reader deadline on that edition. Continue with the [profile checkpoint](docs/implementation-plan.md#organization-profiles-from-published-pattern-ledgers).
 
 ## Deferred items and triggers

@@ -399,6 +399,18 @@ The current receipt join alone admitted all 10,001 sampled committee witnesses i
 
 Two pairs of prepared cold reads reached the five-second limit at 32 MiB of query work memory during comparison compilation. Two more pairs also reached it at 64 MiB. The larger setting reduced temporary writes in isolation from about 137 MiB to 66 MiB. Moving the committee join before transfer expansion increased temporary writes in the isolated run and all four overlapping reads still reached the limit. Keep the current setting and join order.
 
+#### Shared pattern registration scope
+
+1. Compare registered attributes and the resolved registration projection under the pattern lookup role. Verify the current rows and original filing pointers before withdrawal, during withdrawal and after release.
+2. Use the admitted organization and redirect sets already in the pattern query. Restrict the underlying registration projection to the lookup role.
+3. Verify the production counts and filing links through withdrawal and release on the million-transfer fixture, then check the next compiled edition.
+
+The read-only probe matched all 10,003 current registration rows on the million-transfer fixture and all 232 on the paired fixture. Withdrawing one formation attribute removed exactly one row and release restored it. Two controlled overlap pairs under the lookup role took 2.942–2.971 seconds with the shared projection and 3.582–3.637 seconds with the original. The original also passed these pairs. This comparison measures the database statements during the compiler's organization-comparison workload.
+
+Both projections returned the exact live counts, all four ranked payment citations and correct coded filing visibility in all three states. The shared projection's count statements took 2.201–2.295 seconds and live homepages took 4.912–5.045 seconds. The first two committee pages preserved all 5,000 filing links. [Baseline and updated timings](operations/volume-test.md#shared-pattern-registration-scope).
+
+During the corrected build's organization comparison, the homepage and formation ledger passed together in 8.663 and 5.284 seconds. The restored edition published in 525.785 seconds. The published homepage, all five linked ledgers and the restored filing locator passed. Both committee pages matched all 5,000 filing pointers.
+
 #### Organization profiles from published pattern ledgers
 
 1. Follow a committee, a recent formation and a multi-step chain ledger entry into its organization profile. Isolate the reader statement that reaches its deadline.
@@ -412,6 +424,12 @@ All three linked profiles returned HTTP 500 in 6.998–7.317 seconds. The first 
 Selecting the admitted page and loading its current transfers as one batch returned 50, two and three relationships in 2.917, 2.199 and 2.527 seconds. Looking up one current transfer at a time allowed the version check to scan broadly for each row. The prototype remains outside the reader while the full profile is under test.
 
 The selected committee also hit the five-second limit in separate production-statement probes for transfer totals, diagram marks, pattern labels, peer comparisons and the receipt trace. Before wiring a replacement, check which fields the current synthetic edition can supply with the same scopes, signed amounts, complete source pointers and redistribution rules. Test the live reader separately when the edition is invalidated.
+
+The relationship prototype matched all 22 published rows across eight paired profiles before withdrawal, 21 during withdrawal and 22 after release. A separate candidate-first totals query matched the authored signed amounts, record counts and representative filing IDs for three million-transfer profiles in 1.247–1.336 seconds.
+
+The receipt-trace prototype loaded only the recipients reached at each depth. It matched all fields and filing pointers on the paired fixture before withdrawal, during withdrawal and after release, with 18, 16 and 18 trace rows. The first version reached the five-second statement limit on the million-transfer fixture while the compiler was active. Selecting admitted receipt assertion IDs without expanding their filing fields preserved the paired results and returned five trace rows with 104 verified filing pointers on the million-transfer fixture in 3.581 seconds during that build.
+
+The existing feed representation omits 201 filing pointers across comparison fields shared with the three sampled profiles, and omits six other live fields. A separate local test index retained all 80,018 comparison rows and 3,050,012 filing pointers in about 353 MiB. It passed the current-edition and source-eligibility checks. Compressing each organization record reduced the index to about 105 MiB and verified a byte-for-byte round trip for all 20,002 organizations. The three indexed reads and decompressions took 0.146 milliseconds in total. Use full comparison evidence if that representation moves into the compiled reader.
 
 ### Audit of existing surfaces
 

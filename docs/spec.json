@@ -4,6 +4,11 @@
   "noteLabel": "Supplement",
   "revisions": [
     {
+      "date": "2026-12-07",
+      "summary": "Resolve current synthetic pattern registration rows against the same admitted entity population used by the live counts and compiler.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31"]
+    },
+    {
       "date": "2026-12-06",
       "summary": "Measure organization profile links from a published synthetic pattern ledger and record the related reader deadlines.",
       "nodes": ["s16.evidence-inspection", "s31", "s34"]
