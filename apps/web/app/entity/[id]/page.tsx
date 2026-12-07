@@ -19,6 +19,8 @@ import { getEntityIdentifiers } from "../../../lib/queries/getEntityIdentifiers"
 import { getEntityTransferTotals } from "../../../lib/queries/getEntityTransferTotals";
 import { getEntitySources } from "../../../lib/queries/getEntitySources";
 import { getEntityRelationships } from "../../../lib/queries/getEntityRelationships";
+import { getSyntheticOrganizationProfileRecords } from "../../../lib/queries/getSyntheticOrganizationProfileRecords";
+import { demo } from "../../../lib/dataset";
 
 import { editionLink } from "../../../ui/sharedView";
 import { queryValue, type Params } from "../../../ui/navigation";
@@ -40,6 +42,7 @@ async function Page({
     const destination = e.kind === "campaign" ? routes.campaign(e.id) : routes.entity(e.id);
     redirect(editionLink(destination, { version: queryValue(shared, "data_version"), day: queryValue(shared, "as_of") }));
   }
+  const records = demo && e.kind === "organization" ? await getSyntheticOrganizationProfileRecords(id) : undefined;
   const [
     attributes,
     events,
@@ -52,11 +55,11 @@ async function Page({
     getEntityAttributes("entity", id),
     getRecordedOutcomes("entity", id),
     getBeneficiaryStatements("entity", id),
-    getEntityRelationships(id),
+    getEntityRelationships(id, records?.edges, records?.transfer_fields),
     getEntityIdentifiers(id),
     getEntitySources(id),
     e.kind === "organization"
-      ? getEntityTransferTotals(id)
+      ? (records?.totals ?? getEntityTransferTotals(id))
       : Promise.resolve([]),
   ]);
   const shared = await searchParams;

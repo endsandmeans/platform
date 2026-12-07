@@ -1,4 +1,5 @@
-import { rows } from "./client";
+import { inSnapshot, rows } from "./client";
+import { demo } from "../dataset";
 
 export type TimingEvidence = {source_id:string; locator:string; filing_time:string|null; site_time:string|null};
 export type DisclosureFact = {
@@ -6,7 +7,15 @@ export type DisclosureFact = {
   evidence:TimingEvidence[];
 };
 export async function getOrganizationDisclosure(id:string, day:string): Promise<DisclosureFact[]> {
-  return rows<DisclosureFact>(`WITH facts AS MATERIALIZED (SELECT * FROM api.organization_disclosure($1,$2::date)),
+  if (!demo) return readFacts("SELECT * FROM api.organization_disclosure($1,$2::date)", "organization_disclosure");
+  return inSnapshot(async () => {
+    const transfers = await readFacts("SELECT * FROM api.synthetic_organization_disclosure_transfers($1,$2::date)", "synthetic_disclosure_transfers");
+    const details = await readFacts("SELECT * FROM api.organization_disclosure_details($1,$2::date)", "organization_disclosure_details");
+    return [...transfers,...details].sort((a,b) => a.fact.localeCompare(b.fact) || a.unit.localeCompare(b.unit));
+  });
+
+  function readFacts(query:string, name:string) {
+    return rows<DisclosureFact>(`WITH facts AS MATERIALIZED (${query}),
     formatted AS (
       SELECT snapshot,fact,unit,CASE WHEN fact NOT IN ('spending','receipts') THEN value END label,
         value,source_id,locator,filing_time,site_time FROM facts
@@ -15,5 +24,6 @@ export async function getOrganizationDisclosure(id:string, day:string): Promise<
       CASE WHEN bool_and(value IS NOT NULL) THEN (/* metric:disclosure_timing */ sum(CASE WHEN fact IN ('spending','receipts') THEN value::numeric END))::text END ELSE label END value,
       jsonb_agg(jsonb_build_object('source_id',source_id,'locator',locator,'filing_time',filing_time,'site_time',site_time)
         /* metric:disclosure_timing */ ORDER BY source_id,locator) evidence
-    FROM formatted GROUP BY snapshot,fact,unit,label /* metric:disclosure_timing */ ORDER BY fact,unit,snapshot,label`, [id,day], "organization_disclosure");
+    FROM formatted GROUP BY snapshot,fact,unit,label /* metric:disclosure_timing */ ORDER BY fact,unit,snapshot,label`, [id,day], name);
+  }
 }

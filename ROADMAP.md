@@ -16,7 +16,7 @@ The [published pattern ledger check](docs/operations/volume-test.md#published-pa
 
 The [shared registration projection](docs/operations/volume-test.md#shared-pattern-registration-scope) passed the million-transfer live, overlapping compilation and restored edition controls.
 
-The [profile-link check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers) found three linked organizations that reached the reader deadline on that edition. Continue with the [profile checkpoint](docs/implementation-plan.md#organization-profiles-from-published-pattern-ledgers).
+The [profile-link check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers) opened the three linked organization profiles and verified 105 filing pointers on the current million-transfer edition. The pages took 10.887–12.035 seconds. The two-second profile target and the live diagram deadline during invalidation remain open. Continue with the [profile checkpoint](docs/implementation-plan.md#organization-profiles-from-published-pattern-ledgers).
 
 ## Deferred items and triggers
 

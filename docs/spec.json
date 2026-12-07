@@ -5,6 +5,36 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Select synthetic disclosure transfer families by endpoint before expanding their filing history. Keep dated transfers and typed details under separate statement deadlines in the same reader snapshot.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Use the registered reader join order when listing the filings that support an entity profile.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Select focus comparisons from the admitted profile edges before evaluating the complete scoped denominator.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Share admitted relationships between synthetic profile edges and transfer totals, and reuse complete current-edition diagram cutoffs and payer totals.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Serve complete unfiltered organization comparisons and pattern labels with all their filing pointers from the current synthetic edition when the full population is eligible.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31", "s34"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Bound the unfiltered synthetic committee trace to the recipients reached at each depth while retaining every eligible receipt in the denominator.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Resolve current synthetic pattern registration rows against the same admitted entity population used by the live counts and compiler.",
       "nodes": ["s13", "s16.evidence-inspection", "s31"]
     },

@@ -491,12 +491,14 @@ def verify_homepage_mixed(base, db, *, published=False, verify_profiles=False):
               AND series='organization_class' AND value='committee' ORDER BY entity_id LIMIT 50
         """)]
         committee_receipts = {entity: set() for entity in first_committees}
-        for entity, source, claim in connection.execute("""
-            SELECT a.object::text,a.source_id::text,a.id::text FROM core.assertion a
+        receipt_locators = {}
+        for entity, source, claim, locator in connection.execute("""
+            SELECT a.object::text,a.source_id::text,a.id::text,a.locator FROM core.assertion a
             JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
             WHERE a.dataset='synthetic' AND a.object=ANY(%s::uuid[])
         """, (first_committees,)):
             committee_receipts[entity].add((source, claim))
+            receipt_locators[claim] = locator
 
     _, expenditure, source, locator, *_ = cases[-1]
     source_path = "/source/" + source + "?assertion=" + expenditure
@@ -572,6 +574,7 @@ def verify_homepage_mixed(base, db, *, published=False, verify_profiles=False):
             ledger_seconds = round(time.monotonic()-started,3)
             assert len(ledger.controls["open-pattern-organization"]) == 1
             assert "inspect-value-source" in ledger.controls
+        profile_citations = {}
         if receipt:
             import sqlite3
             from contextlib import closing
@@ -609,6 +612,8 @@ def verify_homepage_mixed(base, db, *, published=False, verify_profiles=False):
                     actual = {citation_target(href) for href in hrefs}
                     expected = {citation_target(href) for href in json.loads(sources)}
                     assert actual == expected, (method, actual - expected, expected - actual)
+                    if verify_profiles and method in profile_links:
+                        profile_citations[method] = expected
                     for href in hrefs:
                         target = urlsplit(href)
                         request_path = target._replace(fragment="").geturl()
@@ -643,6 +648,10 @@ def verify_homepage_mixed(base, db, *, published=False, verify_profiles=False):
                     if source.path.startswith("/source/") and claim:
                         page_citations.add((source.path.rsplit("/", 1)[1], claim[0]))
                 expected_citations = set().union(*(committee_receipts[entity] for entity in organizations))
+                if verify_profiles and offset == 0:
+                    profile_citations["single_source_committee"] = {
+                        ("/source/" + source, "", (claim,)) for source, claim in committee_receipts[organizations[0]]
+                    }
                 assert page_citations == expected_citations and len(page_citations) == 2500, (
                     len(page_citations), len(expected_citations), len(page_citations - expected_citations),
                     len(expected_citations - page_citations))
@@ -660,10 +669,25 @@ def verify_homepage_mixed(base, db, *, published=False, verify_profiles=False):
             except TimeoutError:
                 profile_pages[method] = {"seconds":round(time.monotonic()-started,3),"error":"request timeout"}
             else:
-                links = profile.controls["open-mechanism-explainer"]
-                assert method in [parse_qs(urlsplit(href).query)["metric"][0] for href in links]
+                method_links = profile.controls["open-mechanism-explainer"]
+                assert method in [parse_qs(urlsplit(href).query)["metric"][0] for href in method_links]
                 assert profile.data_versions == page.data_versions
-                profile_pages[method] = {"seconds":round(time.monotonic()-started,3),"status":200}
+                seconds = round(time.monotonic()-started,3)
+                profile_sources = {citation_target(href): href for href in profile.controls.get("inspect-value-source", [])}
+                expected = profile_citations[method]
+                assert expected and expected <= profile_sources.keys(), (method, expected - profile_sources.keys())
+                witness = profile_sources[min(expected)]
+                destination = urlsplit(witness)
+                filing = Page(base + destination._replace(fragment="").geturl(), True)
+                if destination.fragment:
+                    assert destination.fragment in filing.anchors
+                for claim in parse_qs(destination.query).get("assertion", []):
+                    if claim in receipt_locators:
+                        assert receipt_locators[claim] in filing.parts
+                    for _, case, _, locator, *_ in cases:
+                        if claim == case:
+                            assert locator in filing.parts
+                profile_pages[method] = {"seconds":seconds,"status":200,"citations":len(expected)}
         profiles_pass = not verify_profiles or (
             len(profile_pages) == 3 and all(result.get("status") == 200 for result in profile_pages.values())
         )

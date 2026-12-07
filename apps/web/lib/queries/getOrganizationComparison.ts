@@ -1,4 +1,5 @@
 import { editionValue, fundingEdition } from "../fundingEdition";
+import { getCompiledOrganizationComparison } from "./getCompiledOrganizationComparison";
 import { getFundingEditionTransfers } from "./getFundingEditionTransfers";
 import { rows } from "./client";
 import { filterArgs, type Params } from "../research";
@@ -16,6 +17,10 @@ export async function getOrganizationComparison(targets: string[], params: Param
   if (!targets.length) return [];
   const [category,from,to,place,role] = filterArgs(params);
   const ids = [...new Set(targets)];
+  if (![category,from,to,place,role].some(Boolean)) {
+    const compiled = await getCompiledOrganizationComparison(ids);
+    if (compiled) return compiled.map(row => ({...row, coverage:{from,to,category,place,role}}));
+  }
   const edition = fundingEdition(params, typeof params.data_version === "string" ? params.data_version : "");
   if (edition) {
     const population = await getFundingEditionTransfers(edition);

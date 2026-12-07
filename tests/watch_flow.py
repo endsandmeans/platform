@@ -36,6 +36,9 @@ def check_restricted_publication(db):
         connection.execute("SET LOCAL ROLE em_demo_reader")
         restricted = connection.execute("SELECT id FROM api.source WHERE NOT export_allowed").fetchall()
         assert restricted and not index.execute("SELECT 1 FROM tree_coverage").fetchone()
+        assert not index.execute("SELECT 1 FROM organization_comparison").fetchone()
+        assert not index.execute("SELECT 1 FROM organization_mechanisms").fetchone()
+        assert not index.execute("SELECT 1 FROM profile_diagram_coverage").fetchone()
         for source, in restricted:
             assert not index.execute("SELECT 1 FROM clock_source WHERE source=?", (str(source),)).fetchone()
             assert not index.execute("SELECT 1 FROM filing_fact WHERE source=?", (str(source),)).fetchone()

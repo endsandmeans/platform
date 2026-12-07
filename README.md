@@ -98,12 +98,13 @@ On a prepared synthetic million-transfer database, run `.local/python/bin/python
 The [homepage stress fixture](docs/operations/volume-test.md#sparse-chains-and-qualifying-pattern-populations) verifies sparse chain citations, all five counts, and the first cited ledger page for 9,999 qualifying committees.
 
 The [mixed-method fixture](docs/operations/volume-test.md#live-mixed-pattern-counts-and-ledger) verifies all five live pattern counts, the first two committee ledger pages and the coded filing locator through withdrawal and release on one million synthetic transfers.
+
 The [shared registration check](docs/operations/volume-test.md#shared-pattern-registration-scope) repeats those controls when the pattern reader reuses its admitted organizations.
 
 The [mixed edition compiler](docs/operations/volume-test.md#compiler-pattern-evidence-batches) reads the qualifying population once and verifies each evidence batch before publishing it.
 
 The [published ledger check](docs/operations/volume-test.md#published-pattern-ledgers) follows all five homepage pattern links and reconciles their filing evidence against the current edition.
-Add `--verify-profiles` to follow sampled organization links through the [profile volume check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers).
+Run `.local/python/bin/python -m scripts.volume homepage-mixed-published --verify-profiles` to follow three ledger entries into their organization profiles. The [profile volume check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers) records their filing checks, timings and the remaining live diagram timeout during a rebuild.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 

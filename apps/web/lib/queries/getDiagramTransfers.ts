@@ -3,6 +3,7 @@ import { filterArgs, type Params, type Edge } from "../research";
 import registry from "../../ui/metric-registry.json";
 import { usesDocumentedEvidence } from "../discovery";
 import { relationshipFilter } from "./fragments";
+import { getCompiledProfileDiagramInputs } from "./getCompiledProfileDiagramInputs";
 
 export type TransferMark = {
   assertion_id: string;
@@ -12,14 +13,36 @@ export type TransferMark = {
   category_label: string | null;
   quoted_purpose: string | null;
   indicator: "support" | "oppose" | null;
-  undisclosed_payer: boolean;
+  undisclosed_payer: boolean | null;
 };
 
-export async function getDiagramTransfers(edges: Edge[], params: Params): Promise<Edge[]> {
+export type TransferFilingFields = Omit<TransferMark, "band" | "small_share">;
+
+const markProjection = `SELECT assertion_id,category,category_label,quoted_purpose,indicator,undisclosed_payer,
+    CASE WHEN amount IS NULL THEN 'undisclosed'
+         WHEN abs(amount)<=small THEN 'small' WHEN abs(amount)<=medium THEN 'medium' ELSE 'large' END band,
+    coalesce(complete AND gross>0 AND abs(amount)<gross*collapse_share,false) small_share`;
+
+export async function getDiagramTransfers(
+  edges: Edge[], params: Params, profileFields?: TransferFilingFields[],
+): Promise<Edge[]> {
   const ids = edges.filter(edge => edge.currency).map(edge => edge.id);
   if (!ids.length) return edges;
   const policy = registry.transfer_diagram["1"].parameters;
-  const records = await rows<TransferMark>(
+  const inputs = profileFields ? await getCompiledProfileDiagramInputs(edges, profileFields) : undefined;
+  const records = inputs ? await rows<TransferMark>(
+    `WITH input AS (SELECT jsonb_array_elements($1::jsonb) AS value),
+     details AS (
+       SELECT (value->>'assertion_id')::uuid AS assertion_id,value->>'category' AS category,
+         value->>'category_label' AS category_label,value->>'quoted_purpose' AS quoted_purpose,
+         value->>'indicator' AS indicator,(value->>'undisclosed_payer')::boolean AS undisclosed_payer,
+         (value->>'amount')::numeric AS amount,(value->>'small')::numeric AS small,
+         (value->>'medium')::numeric AS medium,(value->>'gross')::numeric AS gross,
+         (value->>'complete')::boolean AS complete,$2::numeric AS collapse_share
+       FROM input
+     ) ${markProjection} FROM details`,
+    [JSON.stringify(inputs), policy.collapseShare],
+  ) : await rows<TransferMark>(
     `WITH eligible AS MATERIALIZED (SELECT assertion_id,payer,amount,currency,category FROM api.transfer),
      scoped AS MATERIALIZED (
        SELECT id FROM api.relationship r WHERE ${relationshipFilter}
@@ -37,14 +60,13 @@ export async function getDiagramTransfers(edges: Edge[], params: Params): Promis
        FROM eligible t JOIN scoped ON scoped.id=t.assertion_id
        WHERE t.payer IN (SELECT payer FROM selected)
        GROUP BY t.payer,t.currency
-     )
-     SELECT t.assertion_id,t.category,n.category_label,n.quoted_purpose,n.indicator,n.undisclosed_payer,
-       CASE WHEN t.amount IS NULL THEN 'undisclosed'
-            WHEN abs(t.amount)<=b.cut[1] THEN 'small' WHEN abs(t.amount)<=b.cut[2] THEN 'medium' ELSE 'large' END band,
-       coalesce(d.complete AND d.gross>0 AND abs(t.amount)<d.gross*$9::numeric,false) small_share
-     FROM selected t LEFT JOIN boundaries b USING(currency)
-     LEFT JOIN denominators d ON (d.payer,d.currency)=(t.payer,t.currency)
-     LEFT JOIN api.transfer_diagram_entry n ON n.assertion_id=t.assertion_id`,
+     ), details AS (
+       SELECT t.assertion_id,t.category,n.category_label,n.quoted_purpose,n.indicator,n.undisclosed_payer,
+         t.amount,b.cut[1] AS small,b.cut[2] AS medium,d.gross,d.complete,$9::numeric AS collapse_share
+       FROM selected t LEFT JOIN boundaries b USING(currency)
+       LEFT JOIN denominators d ON (d.payer,d.currency)=(t.payer,t.currency)
+       LEFT JOIN api.transfer_diagram_entry n ON n.assertion_id=t.assertion_id
+     ) ${markProjection} FROM details`,
     [...filterArgs(params), ids, 1 / policy.divisions, 2 / policy.divisions, policy.collapseShare, usesDocumentedEvidence(params)], "network_transfer_marks",
   );
   const marks = new Map(records.map(record => [record.assertion_id,record]));

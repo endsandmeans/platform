@@ -31,6 +31,57 @@ class OrganizationComparison(unittest.TestCase):
             c.execute('RESET ROLE')
             c.execute('SET LOCAL ROLE em_reader')
             self.assertFalse(c.execute("SELECT * FROM api.organization_comparison(%s,NULL,NULL,NULL,NULL,NULL)",([uid(18001)],)).fetchall())
+            self.assertFalse(c.execute("SELECT * FROM api.synthetic_committee_receipt_trace(%s)", (uid(18002),)).fetchall())
+
+    def test_profile_records_preserve_approved_edges_and_signed_totals(self):
+        from tests.test_accounting_properties import Line, write_filing
+        from tests.test_suppression import decision
+        target = uid(18002)
+        with writer(self.db) as c:
+            claim = write_filing(c, 770, 1, Line(18002, 18002, "CAD", 100, "accepted"))
+            write_filing(c, 771, 1, Line(2, 18002, "CAD", None, "accepted"))
+            write_filing(c, 772, 1, Line(18002, 3, "EUR", -24, "accepted"))
+            for action in (None, "suppress", "release"):
+                if action:
+                    c.execute(decision("assertion", claim, action))
+                c.execute("SET LOCAL ROLE em_demo_reader")
+                edges, totals, transfer_fields = c.execute("""
+                    SELECT * FROM api.synthetic_organization_profile_records(%s)
+                """, (target,)).fetchone()
+                expected_edges, = c.execute("""
+                    SELECT jsonb_agg(to_jsonb(r)-'dataset'-'filter_end_period' ||
+                        jsonb_build_object('documentation',d.documentation) ORDER BY r.id)
+                    FROM (SELECT * FROM api.edge_record WHERE subject=%s OR object=%s ORDER BY id LIMIT 50) r
+                    LEFT JOIN api.relationship_documentation d ON d.assertion_id=r.id
+                """, (target,target)).fetchone()
+                expected_totals, = c.execute("""
+                    SELECT jsonb_agg(to_jsonb(g) ORDER BY g.currency,g.direction) FROM (
+                        SELECT b.direction,b.currency,bool_or(u.id IS NOT NULL) AS unreconciled,
+                            sum(b.amount)::text AS entity_total,count(*)::text AS entity_count,
+                            count(*) FILTER(WHERE b.amount IS NULL)::text AS entity_unknown,
+                            min(r.source_id::text) AS source_id
+                        FROM api.entity_transfer_basis(%s) b JOIN api.relationship r ON r.id=b.assertion_id
+                        LEFT JOIN api.unreconciled_assertion u ON u.id=b.assertion_id
+                        GROUP BY b.direction,b.currency
+                    ) g
+                """, (target,)).fetchone()
+                self.assertEqual(edges, expected_edges)
+                self.assertEqual(totals, expected_totals)
+                edge_ids = [edge["id"] for edge in edges if edge["currency"]]
+                expected_fields = [row for row, in c.execute("""
+                    SELECT to_jsonb(f) FROM (
+                        SELECT t.assertion_id,t.category,n.category_label,n.quoted_purpose,n.indicator,n.undisclosed_payer
+                        FROM api.transfer t LEFT JOIN api.transfer_diagram_entry n USING(assertion_id)
+                        WHERE t.assertion_id=ANY(%s::uuid[]) ORDER BY t.assertion_id
+                    ) f
+                """, (edge_ids,))]
+                self.assertEqual(transfer_fields, expected_fields)
+                c.execute("RESET ROLE")
+            c.execute("SET LOCAL ROLE em_reader")
+            self.assertFalse(c.execute("""
+                SELECT * FROM api.synthetic_organization_profile_records(%s)
+            """, (target,)).fetchall())
+            c.rollback()
 
     def test_five_comparable_known_values_and_period_exclusion(self):
         from decimal import Decimal
@@ -76,6 +127,11 @@ class OrganizationComparison(unittest.TestCase):
                 if action:
                     c.execute(decision("assertion", claim, action))
                 c.execute("SET LOCAL ROLE em_demo_reader")
+                self.assertEqual(c.execute("""
+                    SELECT * FROM api.synthetic_committee_receipt_trace(%s)
+                """, (uid(18002),)).fetchall(), c.execute("""
+                    SELECT * FROM api.committee_receipt_trace(%s,NULL,NULL,NULL,NULL,NULL)
+                """, ([uid(18002)],)).fetchall())
                 for day in (None, BOOKED):
                     args = ([uid(18002)], day, day)
                     reference = c.execute("""

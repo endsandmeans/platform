@@ -6,6 +6,13 @@ from tests.test_data import uid
 from tests.test_suppression import decision
 
 
+def disclosure_facts(connection, target, day):
+    original = connection.execute("SELECT * FROM api.organization_disclosure(%s,%s)", (target,day)).fetchall()
+    bounded = connection.execute("""SELECT * FROM api.synthetic_organization_disclosure_transfers(%s,%s)
+        UNION ALL SELECT * FROM api.organization_disclosure_details(%s,%s)""", (target,day,target,day)).fetchall()
+    return original, bounded
+
+
 class DisclosureTiming(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -20,8 +27,10 @@ class DisclosureTiming(unittest.TestCase):
         with writer(self.db) as c:
             c.execute('SET LOCAL ROLE em_demo_reader')
             def facts(day):
-                return c.execute("""SELECT fact,unit,value,locator FROM api.organization_disclosure(%s,%s)
-                    WHERE snapshot='chosen'""",(uid(18001),day)).fetchall()
+                original, bounded = disclosure_facts(c,uid(18001),day)
+                self.assertCountEqual(bounded, original)
+                return [(fact,unit,value,locator) for snapshot,fact,unit,value,_,locator,_,_ in original
+                        if snapshot=='chosen']
             early = facts('2025-05-06')
             self.assertEqual(sum(Decimal(v) for f,u,v,l in early if f=='spending' and u=='USD'),1000)
             self.assertIn('2025-05-12',[v for f,u,v,l in early if f=='report_due'])
@@ -38,6 +47,10 @@ class DisclosureTiming(unittest.TestCase):
             c.execute('RESET ROLE')
             c.execute('SET LOCAL ROLE em_reader')
             self.assertFalse(facts('2025-05-15'))
+            c.execute('RESET ROLE')
+            c.execute(decision('source',uid(18202),'release'))
+            c.execute('SET LOCAL ROLE em_demo_reader')
+            self.assertIn(('receipts','USD','1000','receipt'),facts('2025-05-15'))
             c.rollback()
 
     def test_partial_period_and_missing_release(self):
@@ -79,7 +92,8 @@ class DisclosureTiming(unittest.TestCase):
                 c.execute("INSERT INTO core.fact_release VALUES ('synthetic',%s,%s,%s)",(source,'assertion/'+assertion,stamp))
             c.execute('SET LOCAL ROLE em_demo_reader')
             for day,expected in [('2034-06-11',[]),('2034-06-12',['15.00']),('2034-06-15',['18.00'])]:
-                rows=c.execute("""SELECT value FROM api.organization_disclosure(%s,%s)
-                    WHERE snapshot='chosen' AND fact='spending' AND unit='GBP'""",(uid(18001),day)).fetchall()
-                self.assertEqual([row[0] for row in rows],expected)
+                original, bounded = disclosure_facts(c,uid(18001),day)
+                self.assertCountEqual(bounded, original)
+                self.assertEqual([value for snapshot,fact,unit,value,*_ in bounded
+                                  if (snapshot,fact,unit)==('chosen','spending','GBP')],expected)
             c.rollback()

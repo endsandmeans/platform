@@ -1,13 +1,16 @@
 """Compare two fictional causes through the same production readers."""
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from decimal import Decimal
+import gzip
 import hashlib
+import json
+import sqlite3
 from urllib.parse import parse_qs, urlencode, urlsplit
 from uuid import UUID, uuid4
 import shutil
 from xml.etree import ElementTree as ET
 
-from scripts.build_watch import directory
+from scripts.build_watch import directory, pointers
 from scripts.db import ROOT, migrate, psql, writer
 from tests.http_flow import Page
 from tests.watch_flow import ATOM, request
@@ -106,6 +109,34 @@ class ProfilePage(Page):
 def check_pages(base, db):
     from tests.public_home_flow import check_public_home
     check_records(db)
+    root = directory(db)
+    receipt = json.loads((root / "current.json").read_text())
+    index = root / "-".join(receipt[k] for k in ("instance", "edition", "revision")) / "records.sqlite"
+    subject = case_id("marsh/subject")
+    with writer(db) as connection, closing(sqlite3.connect(index.as_uri() + "?mode=ro", uri=True)) as compiled:
+        connection.execute("SET LOCAL ROLE em_demo_reader")
+        expected = [row for row, in connection.execute("""
+            SELECT to_jsonb(facts) FROM (
+                SELECT entity_id::text,entity_name,org_class,jurisdiction,fact,unit,value,population::text,
+                       placement::text,quartiles::text[],evidence
+                FROM api.organization_comparison(ARRAY[%s::uuid],NULL,NULL,NULL,NULL,NULL)
+            ) facts
+        """, (subject,))]
+        packed, = compiled.execute("SELECT records FROM organization_comparison WHERE id=?", (subject,)).fetchone()
+        cached = json.loads(gzip.decompress(packed))
+        def comparison_fields(rows):
+            return [dict(row, evidence=sorted(json.dumps(citation,sort_keys=True) for citation in pointers(row["evidence"])))
+                    for row in rows]
+        assert comparison_fields(cached) == comparison_fields(expected)
+        assert compiled.execute("SELECT complete FROM profile_diagram_coverage").fetchone() == (1,)
+        cutoffs = connection.execute("""
+            SELECT t.currency,cut[1]::text,cut[2]::text FROM (
+                SELECT currency,percentile_disc(ARRAY[1.0/3,2.0/3]::double precision[])
+                    WITHIN GROUP (ORDER BY abs(amount)) AS cut
+                FROM api.transfer WHERE amount IS NOT NULL GROUP BY currency
+            ) t ORDER BY t.currency
+        """).fetchall()
+        assert compiled.execute("SELECT * FROM profile_diagram_boundary ORDER BY currency").fetchall() == cutoffs
     from tests.funding_tree_flow import TreePage
     views = {}
     xhtml = "{http://www.w3.org/1999/xhtml}"

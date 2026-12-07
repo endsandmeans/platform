@@ -66,5 +66,9 @@
   "getPublicSingleSourcePopulation": "lib/queries/getPublicSingleSourcePopulation.ts",
   "getPublicEntryChains": "lib/queries/getPublicEntryChains.ts",
   "getCompiledPublicEntry": "lib/queries/getCompiledPublicEntry.ts",
+  "getCompiledMechanismLabels": "lib/queries/getCompiledMechanismLabels.ts",
+  "getCompiledOrganizationComparison": "lib/queries/getCompiledOrganizationComparison.ts",
+  "getCompiledProfileDiagramInputs": "lib/queries/getCompiledProfileDiagramInputs.ts",
+  "getSyntheticOrganizationProfileRecords": "lib/queries/getSyntheticOrganizationProfileRecords.ts",
   "getCurrentWatchIndex": "lib/queries/getCurrentWatchIndex.ts"
 }
