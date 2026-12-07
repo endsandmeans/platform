@@ -42,6 +42,14 @@ class EntityResolution(unittest.TestCase):
         migrate(cls.db)
         load_demo(cls.db)
 
+    def test_redirect_lookup_has_a_function_local_planner_setting(self):
+        with writer(self.db) as connection:
+            settings, = connection.execute("""
+                SELECT proconfig FROM pg_proc
+                WHERE oid='api.read_entity_redirects()'::regprocedure
+            """).fetchone()
+            self.assertIn("enable_mergejoin=on", settings or [])
+
     def test_identifier_evidence_merge_provenance_and_split(self):
         result=psql(f"""BEGIN;
           SELECT count(*) FROM core.entity_match_candidate;

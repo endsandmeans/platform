@@ -149,6 +149,44 @@ With the compiled receipt temporarily set aside on the disposable database, thre
 
 A diagnostic plan for the extracted label SQL sorted 999,997 candidate receipts and spilled 67,512 KiB to disk with its normal 32 MiB working-memory limit. Direct statements on a warmed database returned all five exact counts at 2.429–2.489 seconds with the normal limit and 2.350–2.717 seconds across 64 and 96 MiB trials. Each trial rolled back its setting. Keep the current limit and reproduce the deadline misses with controlled reader or rebuild load before changing the calculation.
 
+#### Controlled live race label check
+
+Use a separate copy of the mixed million-transfer fixture with the authored USD 100.00 contest line and without a publication receipt. For each of withdrawal and release, open the production race page in a fresh reader process. Repeat twice with the homepage and formation ledger starting after the race label query becomes active. Confirm the overlap through PostgreSQL activity and check the linked filings within the same edition.
+
+| State | Isolated race | Two concurrent-reader races |
+| --- | ---: | ---: |
+| Withdrawn | 16.744 s | 15.398 and 16.413 s |
+| Released | 15.038 s | 13.229 and 12.874 s |
+
+All six race responses preserved USD 121.25, both contest lines and their filing fields, and the receipt trace with the expected surviving locators. The race label statements were cancelled after 5.001–5.024 seconds and the page marked the calculation unavailable. Each competing homepage returned the exact five counts for its edition in 7.749–9.612 seconds. Each competing formation ledger returned its one qualifying organization in 3.487–4.461 seconds.
+
+An earlier first request on the newly copied database reached the HTTP test client deadline at 17.699 seconds. Its receipt statement was cancelled after 5.002 seconds. The reader log did not record a completed label statement for that request. The first request's response and locators remain unverified. A follow-up first request on a separate released copy returned the three exact labels, cited receipts and both spending lines in 11.632 seconds. The label statement took 3.844 seconds. The follow-up allowed a 30-second client timeout for diagnosis and completed within the original allowance with the database deadline still in effect.
+
+On the released database, two direct reader-role trials returned the same counts and citation payloads from the combined statement and separate count and evidence statements. The combined statement took 2.468–2.548 seconds, counts took 2.408–2.456 seconds, and evidence took 1.288–1.337 seconds. Moving the contributor lookup after receipt grouping preserved the results and took 2.515–2.836 seconds for the combined statement. A separate planner trial discouraged explicit sorts. It preserved the results but took 4.032–4.072 seconds for the label statement alone and 4.031–5.444 seconds after the race sequence. The paired controls took 2.538–3.336 and 4.073–4.757 seconds. Both trials rolled back.
+
+Using the production reader login and a fresh read-only snapshot for each trial, the combined statement took 2.557–2.667 seconds when preceded only by a spender lookup and 3.905–4.458 seconds when preceded by the race filing, totals, receipt trace and eligibility statements. Both trials with each sequence under the five-second limit completed, as did one comparison per sequence with a transaction-local 20-second limit. All six produced the same exact counts and cited evidence payload. The longer deadline was diagnostic and rolled back.
+
+Four follow-up released requests alternated between an edition-pinned race URL and the entry URL that redirects to it. The pinned page took 7.876 and 7.930 seconds, with label statements of 2.862 and 2.623 seconds. The entry page took 11.636 and 11.244 seconds, with label statements of 4.156 and 3.885 seconds. Both entry runs observed a separate entity-redirect lookup active while the race label statement ran. Every response matched the three released label counts and the cited filing and receipt fields. This comparison did not isolate which work caused the earlier cancellations.
+
+Buffer profiles isolated the additional work to plan reuse within the reader session. The label statement accessed about 503,000 shared blocks and wrote 17,148 temporary blocks by itself or after the spending totals. After either the receipt trace or the eligibility statement, it accessed about 835,000 shared blocks and wrote 18,309 temporary blocks. The session's planner settings matched before and after each earlier statement. Discarding cached plans before the label statement restored about 502,000 shared block accesses and 17,148 temporary blocks. The label statement took 2.720 and 2.856 seconds with the reset, compared with 4.312 and 4.294 seconds in the paired trials. These counts include repeated block accesses. One read-only profile reported three shared blocks written and zero dirtied. All profiling was on the disposable database. The first HTTP timeout remains unclassified.
+
+#### Stable entity-redirect planning
+
+Nested plans on PostgreSQL 16.16 identified the reused statement inside `api.read_entity_redirects()`. Both earlier calls disable merge joins within their own statements. A redirect plan prepared there was later reused three times by the label calculation. Each execution accessed 137,374 shared blocks, compared with 26,171 when merge joins were available at planning time.
+
+Migration 114 enables merge joins inside the redirect function. The function keeps its caller's permissions and uses the same security-barrier view. In rollback-only tests, the label statement after eligibility took 2.624 seconds after the change, compared with 3.762 seconds before it. The label statement after the receipt trace took 2.435 seconds, compared with 3.755 seconds before it. Nested redirect calls returned to 26,171 shared block accesses each. The complete counts and citation payloads matched across every trial.
+
+Apply the migration to the disposable mixed fixture and leave the publication receipt absent. After withdrawal and release, open both the entry URL and the edition-pinned URL in fresh production reader processes. In each state, repeat both forms while the homepage and formation ledger start during the label query. Follow both spending filings and the visible receipt citations. The table gives the whole race response time, followed by the label statement time in parentheses.
+
+| State | Entry alone | Pinned alone | Entry with readers | Pinned with readers |
+| --- | ---: | ---: | ---: | ---: |
+| Withdrawn | 7.626 s (2.781 s) | 7.256 s (2.381 s) | 8.192 s (2.944 s) | 7.209 s (2.626 s) |
+| Released | 7.143 s (2.277 s) | 8.409 s (2.780 s) | 10.395 s (3.923 s) | 11.060 s (4.470 s) |
+
+All eight responses returned USD 121.25, both original spending lines and locators, and the receipt trace. The withdrawn race showed 10,001 single-source committees without the withdrawn citation. Release restored that citation and the two coded label counts of one. The competing homepage returned all five expected counts in 4.990–8.218 seconds, and the formation ledger returned its one qualifying organization in 2.091–3.676 seconds. All label statements completed within five seconds. The live race page still exceeds the published edition's three-second budget in these trials.
+
+The first request on a fresh copy of the released database opened in 8.597 seconds with the normal client timeout. Its label statement ran in 2.558 seconds. Both spending filings, the released labels, and the original receipt locators matched.
+
 ## Synthetic public homepage
 
 With the disposable million-transfer database prepared, run `.local/python/bin/python -m scripts.volume homepage`. The test warms the production homepage, makes three timed requests under its existing three-second budget, checks the payment evidence links and all five pattern links, then withdraws and releases a displayed synthetic assertion. It checks the old shared URL and compares the current ranking with the input transfers before, during and after the replacement build. It opens the cited filings and a zero-count pattern ledger in each phase. The research register retains its own three-second case at `/?view=research`.
