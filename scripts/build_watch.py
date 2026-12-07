@@ -107,7 +107,6 @@ def citation(row):
 
 def write_profile_diagram(pg, db, safe_assertions, divisions):
     """Keep the complete unfiltered diagram's cutoffs and payer totals."""
-    db.execute("SAVEPOINT profile_diagram")
     with pg.cursor(name="profile_diagram") as cursor:
         cursor.itersize = 4096
         cursor.execute("""
@@ -125,7 +124,8 @@ def write_profile_diagram(pg, db, safe_assertions, divisions):
         for kind, key, currency, value, upper, complete in cursor:
             if kind == "eligibility":
                 if key not in safe_assertions:
-                    db.execute("ROLLBACK TO profile_diagram")
+                    db.execute("DELETE FROM profile_diagram_boundary")
+                    db.execute("DELETE FROM profile_diagram_total")
                     break
             elif kind == "boundary":
                 db.execute("INSERT INTO profile_diagram_boundary VALUES (?,?,?)", (key,value,upper))
@@ -133,14 +133,12 @@ def write_profile_diagram(pg, db, safe_assertions, divisions):
                 db.execute("INSERT INTO profile_diagram_total VALUES (?,?,?,?)", (key,currency,value,complete))
         else:
             db.execute("INSERT INTO profile_diagram_coverage VALUES (1)")
-    db.execute("RELEASE profile_diagram")
 
 
 def write_profile_transfer_history(pg, db, permitted):
     (can_read,) = pg.execute("SELECT pg_has_role(session_user,'em_funding_lookup','SET')").fetchone()
     if not can_read:
         return
-    db.execute("SAVEPOINT profile_transfer_history")
     complete = True
     with pg.transaction():
         previous_work_mem, = pg.execute("SHOW work_mem").fetchone()
@@ -166,8 +164,7 @@ def write_profile_transfer_history(pg, db, permitted):
     if complete:
         db.execute("INSERT INTO profile_transfer_history_coverage VALUES (1)")
     else:
-        db.execute("ROLLBACK TO profile_transfer_history")
-    db.execute("RELEASE profile_transfer_history")
+        db.execute("DELETE FROM profile_transfer_history")
 
 
 def write_profile_filing_details(pg, db, permitted, organizations):
@@ -181,7 +178,6 @@ def write_profile_filing_details(pg, db, permitted, organizations):
             ORDER BY entity_id,fact,source_id,locator,fact_key""",
          "INSERT INTO profile_typed_disclosure_history VALUES (?,?,?,?,?,?,?,?,?)"),
     )
-    db.execute("SAVEPOINT profile_filing_details")
     with pg.cursor(name="profile_filing_details") as cursor:
         cursor.itersize = 4096
         for select, insert in statements:
@@ -190,13 +186,12 @@ def write_profile_filing_details(pg, db, permitted, organizations):
                 if str(subject) not in organizations:
                     continue
                 if str(source) not in permitted:
-                    db.execute("ROLLBACK TO profile_filing_details")
-                    db.execute("RELEASE profile_filing_details")
+                    db.execute("DELETE FROM profile_attribute_history")
+                    db.execute("DELETE FROM profile_typed_disclosure_history")
                     return
                 values = tuple(value.isoformat() if isinstance(value, datetime) else value for value in fields)
                 db.execute(insert, (str(subject), str(source), *values))
     db.execute("INSERT INTO profile_filing_details_coverage VALUES (1)")
-    db.execute("RELEASE profile_filing_details")
 
 
 def write_index(pg, dest, edition):
@@ -405,7 +400,6 @@ def write_index(pg, dest, edition):
             registry=catalog['organization_attributes']['2']['parameters']
             kinds={}; attrs={}
             comparison_complete = complete_home
-            db.execute("SAVEPOINT profile_comparison")
             previous_work_mem, = pg.execute("SHOW work_mem").fetchone()
             # Keep the full comparison's evidence sorts within the compiler's
             # temporary-file cap without changing the rest of the build.
@@ -438,8 +432,7 @@ def write_index(pg, dest, edition):
                         db.execute("INSERT INTO organization_comparison VALUES (?,?)",
                                    (subject,gzip.compress(data,compresslevel=4,mtime=0)))
             if not comparison_complete:
-                db.execute("ROLLBACK TO profile_comparison")
-            db.execute("RELEASE profile_comparison")
+                db.execute("DELETE FROM organization_comparison")
             pg.execute("SELECT set_config('work_mem',%s,true)", (previous_work_mem,))
             # A same-scope percentile is exportable only when its complete
             # measured peer group also passed the filing-rights checks.
@@ -453,7 +446,6 @@ def write_index(pg, dest, edition):
                     if row['placement'] is not None and eligible_peers[peer_key(org,row)] != row['population']:
                         row.update(placement=None,quartiles=None,population=0)
             labels = {}
-            db.execute("SAVEPOINT profile_labels")
             # Date filters can make an expenditure qualify even when the full edition does not.
             expenditure_sources = list(pg.execute('SELECT source_id FROM api.watch_expenditure_source'))
             for source_id, in expenditure_sources:
@@ -479,8 +471,7 @@ def write_index(pg, dest, edition):
                             'sources': list(dict.fromkeys(citation(pointer) for pointer in pointers(evidence))),
                         })
             if not complete_home:
-                db.execute("ROLLBACK TO profile_labels")
-            db.execute("RELEASE profile_labels")
+                db.execute("DELETE FROM organization_mechanisms")
             db.execute("CREATE INDEX organization_mechanism_organization ON organization_mechanisms(id)")
             label_counts = Counter(method for cases in labels.values() for method in {case['method'] for case in cases})
             for cases in labels.values():

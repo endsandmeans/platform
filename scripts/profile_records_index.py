@@ -2,10 +2,13 @@
 from collections import defaultdict
 from gzip import compress
 import json
+import sys
+
+from psycopg.errors import ConfigurationLimitExceeded
 
 
 PROFILE_RECORDS = """
-WITH edges AS MATERIALIZED (
+WITH selected AS MATERIALIZED (SELECT unnest(%s::uuid[]) AS id), edges AS MATERIALIZED (
     SELECT id,subject,object,src,dst,src_source_id,src_classification,src_attribute_id,
         dst_source_id,dst_classification,dst_attribute_id,predicate,source_id,assertion_id,
         classification,challenged,amount,currency,filter_start_period
@@ -27,17 +30,21 @@ WITH edges AS MATERIALIZED (
             THEN line.value->>(terms.policy->'diagram_fields'->>'indicator') END indicator,
         CASE WHEN s.source_kind='primary'
             THEN coalesce(line.value->>(terms.policy->'diagram_fields'->>'payer_status')='not_disclosed',false) END undisclosed_payer
-    FROM edges e JOIN core.transfer t ON t.dataset='synthetic' AND t.assertion_id=e.id
+    FROM selected r JOIN edges e ON e.id=r.id JOIN core.transfer t ON t.dataset='synthetic' AND t.assertion_id=e.id
     JOIN core.source_record s ON s.dataset=t.dataset AND s.id=e.source_id
     JOIN core.admitted_terms terms USING(terms_key)
     CROSS JOIN LATERAL (SELECT CASE WHEN s.source_kind='primary'
         THEN s.original->(terms.policy->'diagram_fields'->>'lines')->t.transaction_key END AS value) line
     WHERE e.currency IS NOT NULL
 )
-SELECT 'edge' kind,e.id,to_jsonb(e) payload FROM edges e
-UNION ALL SELECT 'total',t.id,to_jsonb(t)-'id' FROM totals t
-UNION ALL SELECT 'diagram',d.assertion_id,to_jsonb(d) FROM diagrams d
-ORDER BY kind,id,payload
+SELECT kind,id,payload FROM (
+    SELECT 'edge' kind,e.id,CASE WHEN r.id IS NOT NULL THEN to_jsonb(e) END payload,
+        NULL::text currency,NULL::text direction
+    FROM edges e LEFT JOIN selected r ON r.id=e.id
+    UNION ALL SELECT 'total',t.id,to_jsonb(t)-'id',t.currency,t.direction FROM totals t
+    UNION ALL SELECT 'diagram',d.assertion_id,to_jsonb(d),NULL,NULL FROM diagrams d
+) records
+ORDER BY kind,id,currency,direction
 """
 
 
@@ -56,8 +63,22 @@ def compile_profile_records(pg, index, organizations, safe_assertions):
         ) SELECT DISTINCT record FROM ranked WHERE position<=50
     """)}
     remaining = safe_assertions.copy()
+    try:
+        complete = stage_profile_records(pg, index, organizations, selected, remaining)
+    except ConfigurationLimitExceeded as error:
+        print(f"Skipping compiled profile relationships after PostgreSQL reported {error.diag.message_primary}",
+              file=sys.stderr, flush=True)
+        complete = False
+    if complete and not remaining:
+        index.execute("INSERT INTO profile_relationship_coverage VALUES (1)")
+    else:
+        index.execute("DELETE FROM profile_relationship_edge")
+        index.execute("DELETE FROM profile_relationship_diagram")
+        index.execute("DELETE FROM profile_relationship_total")
+
+
+def stage_profile_records(pg, index, organizations, selected, remaining):
     complete = True
-    index.execute("SAVEPOINT profile_records")
     with pg.transaction():
         work_mem, = pg.execute("SHOW work_mem").fetchone()
         pg.execute("SET LOCAL ROLE em_funding_lookup; SET LOCAL work_mem='128MB'")
@@ -76,7 +97,7 @@ def compile_profile_records(pg, index, organizations, safe_assertions):
                     support[assertion].append({"source_id": source, "period": periods[source]})
         with pg.cursor(name="profile_records") as cursor:
             cursor.itersize = 4096
-            cursor.execute(PROFILE_RECORDS)
+            cursor.execute(PROFILE_RECORDS, (sorted(selected),))
             for kind, key, record in cursor:
                 key = str(key)
                 if kind == "edge":
@@ -84,7 +105,7 @@ def compile_profile_records(pg, index, organizations, safe_assertions):
                         complete = False
                         break
                     remaining.remove(key)
-                    if key in selected:
+                    if record is not None:
                         source = record["source_id"]
                         record["clocks"] = [{"source_id": source, "period": periods[source]}] + support.get(key, [])
                         index.execute("INSERT INTO profile_relationship_edge VALUES (?,?)", (key, pack_profile_record(record)))
@@ -95,8 +116,4 @@ def compile_profile_records(pg, index, organizations, safe_assertions):
                                   (key, record["currency"], record["direction"], pack_profile_record(record)))
         pg.execute("SET LOCAL ROLE em_demo_reader")
         pg.execute("SELECT set_config('work_mem',%s,true)", (work_mem,))
-    if complete and not remaining:
-        index.execute("INSERT INTO profile_relationship_coverage VALUES (1)")
-    else:
-        index.execute("ROLLBACK TO profile_records")
-    index.execute("RELEASE profile_records")
+    return complete
