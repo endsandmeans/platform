@@ -3,7 +3,6 @@ import { demo } from "../dataset";
 import { optionalCalculation, rows } from "./client";
 import { getContestReceiptTrace } from "./getContestReceiptTrace";
 import { getMechanismLabels } from "./getMechanismLabels";
-import { getPublishedDataVersion } from "./getPublishedDataVersion";
 
 import type { ContestData, ContestFiling, ContestLine, Spending } from "../contests";
 
@@ -21,13 +20,12 @@ export async function getContest(id:string, after:string|null):Promise<ContestDa
   const roster=filings.filter(row=>row.record_type==="contest_candidate");
   if (!roster.length) return;
   const spenders=[...new Set(totals.flatMap(row=>row.spender ? [row.spender] : []))];
-  const context=await optionalCalculation(async ()=>{
-    const steps=await getContestReceiptTrace(spenders);
+  const steps = await optionalCalculation(() => getContestReceiptTrace(spenders));
+  const labels = await optionalCalculation(async () => {
     const [eligibility] = spenders.length ? await rows<{possible:boolean}>(
       "SELECT api.contest_mechanisms_possible($1::uuid[]) AS possible", [spenders],
     ) : [];
-    const labels=eligibility?.possible ? await getMechanismLabels(spenders,{},await getPublishedDataVersion()) : [];
-    return {steps,labels};
+    return eligibility?.possible ? getMechanismLabels(spenders, {}, "", "race") : [];
   });
-  return {roster,totals,filings,lines:lines.slice(0,20),next:lines.length>20 ? lines[19].source_id : null,steps:context?.steps ?? [],labels:context?.labels ?? [],contextUnavailable:!context};
+  return {roster,totals,filings,lines:lines.slice(0,20),next:lines.length>20 ? lines[19].source_id : null,steps:steps ?? null,labels:labels ?? null};
 }

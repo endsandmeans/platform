@@ -45,6 +45,27 @@ def check_contest(base, db):
         c.execute("SET LOCAL ROLE em_reader")
         assert not c.execute("SELECT 1 FROM api.contest_filing LIMIT 1").fetchall()
         assert not c.execute("SELECT * FROM api.contest_live_receipt_trace(%s)", (spenders,)).fetchall()
+    # Inject the reader's cancellation into one live query at a time.
+    for procedure, heading, trace_available in (
+        ("api.contest_live_receipt_trace(uuid[])", "Sources of committee receipts", False),
+        ("api.public_mixed_pattern_summary(uuid[],text,text,integer,numeric,integer,integer,numeric,numeric,integer,boolean)",
+         "Documented mechanisms", True),
+    ):
+        with writer(db) as c:
+            original, = c.execute("SELECT pg_get_functiondef(%s::regprocedure)", (procedure,)).fetchone()
+        header, delimiter, _ = original.partition("AS $function$")
+        assert delimiter
+        psql(header.replace("LANGUAGE sql", "LANGUAGE plpgsql") + delimiter +
+             "\nBEGIN RAISE SQLSTATE '57014'; END;\n$function$;", db)
+        try:
+            partial = Page(url, True)
+            assert partial.data_versions == live.data_versions
+            assert "66.55 USD" in partial.text and "EX-01" in partial.text and filing_link in partial.links
+            assert heading + " · Calculation unavailable" in partial.text
+            assert ("CommitteeReceiptTrace" in partial.components) == trace_available
+            assert bool(partial.controls.get("open-mechanism-explainer")) != trace_available
+        finally:
+            psql(original, db)
     # A matching display name in a different contest cannot supply a candidate
     # key. An unrecognized position never turns into support or opposition.
     with writer(db) as c:

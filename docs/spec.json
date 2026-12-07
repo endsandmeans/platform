@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Recover race receipt traces and mechanism labels independently within one reader snapshot. Scope live receipts to the traversal frontier and end the race label calculation at its first cancelled statement.",
+      "nodes": ["s20", "s29", "s31", "s33"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Compare formation filing links against their published attribute identifiers and original locators in the concurrent homepage benchmark.",
       "nodes": ["s20", "s33"]
     },

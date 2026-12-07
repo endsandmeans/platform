@@ -127,6 +127,16 @@ The scoped prototype returned the original three-step receipt trace in 2.432–2
 
 The same-snapshot comparison showed that one evidence read and three method counts could produce the expected released labels and populations. Their database statements took 12.244 seconds before the receipt trace and other race queries. The next checkpoint separates the availability of the total and receipt trace from the label calculation, then retests cold label counts through withdrawal and release.
 
+The independent reader recovered from injected cancellations of the receipt and label queries separately over production HTTP. The retained section used the same edition as the filed amounts and sources. The scoped receipt traversal permits ordinary spenders at race roots. The eligibility check only opens the outgoing funding projection for claims in filings that can supply a publisher code. A database control kept an ordinary spender eligible through release of its coded claim.
+
+| Cold live state | Race page | Evidence and labels |
+| --- | ---: | --- |
+| Original | 10.173 s | Both spending lines, USD 121.25, original receipt locators and counts `10001`, `1`, `1` |
+| Funding assertion withdrawn | 7.448 s | Both spending lines, USD 121.25, original receipt locators and committee count `10001` |
+| Released, two repeats | 16.131 and 14.561 s | Both spending lines, USD 121.25 and original receipt locators. Labels unavailable at the five-second statement limit |
+
+The label statement ran once per cold race request. The earlier repeated calculation pushed HTTP requests past their timeout and could discard the trace. The independent reader preserves the trace when the label deadline is reached. A hash-plan trial on the disposable fixture still reached the label deadline in two of three states. Live label timing remains open.
+
 ## Synthetic public homepage
 
 With the disposable million-transfer database prepared, run `.local/python/bin/python -m scripts.volume homepage`. The test warms the production homepage, makes three timed requests under its existing three-second budget, checks the payment evidence links and all five pattern links, then withdraws and releases a displayed synthetic assertion. It checks the old shared URL and compares the current ranking with the input transfers before, during and after the replacement build. It opens the cited filings and a zero-count pattern ledger in each phase. The research register retains its own three-second case at `/?view=research`.
