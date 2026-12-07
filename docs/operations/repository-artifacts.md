@@ -4,7 +4,9 @@ The repository holds application code, operating instructions, source policies a
 
 Use the [repository split runbook](repository-split.md) to decide where to keep a file before staging it.
 
-Run `make test-repository-artifacts` after staging. This checks the staged bytes even when the working file has changed since staging. CI runs `python3 -m scripts.check_repository_artifacts --history` over every tree reachable from the checked-out commit. Removing a file in a later commit does not remove it from the earlier tree. Both commands report object IDs and reasons, without printing file contents or identifying filenames.
+See the [mechanical disclosure guards](repository-split.md#mechanical-guards) for the private marker, paths, link, identifier and hook checks.
+
+Run `make test-repository-artifacts` after staging. This checks the staged bytes even when the working file has changed since staging. CI checks the current tree and runs `python3 -m scripts.check_repository_artifacts --history` over every tree reachable from the checked-out commit. Removing a file in a later commit does not remove it from the earlier tree. The checks report object IDs and reasons without printing file contents or identifying filenames.
 
 Outside `tests/fixtures/`, structured data files require a registered project purpose and are limited to **64 KiB**. The application dependency lock is recognized as build metadata. The registry lists the source manifests, terms records, configuration and dependency files used by this project. The registered NTEE crosswalk contains major-group labels and its taxonomy reference. Entity assignments belong in the synthetic fixture. SQL migrations and ingestion programs are checked as code. The gate rejects database dumps, archive signatures, external large-file pointers, raw publisher headers and return XML, including known signatures in renamed files. Synthetic fixtures may exceed the size limit. Dumps, packaged archives and recognized publisher records remain prohibited there.
 

@@ -127,6 +127,6 @@ A qualified lawyer supplies legal review. Record the outcome before crossing a g
 - The founder has confirmed or changed every provisional default in Section 4 and the source-selection criteria.
 - The founder has taken legal advice on personal exposure, candidate publication near elections and the implications of charitable status. Revisit the limits before seeking that status.
 - A legal entity or fiscal sponsor exists, or the founder has decided in writing to proceed without one.
-- The [organization account safeguards](docs/operations/continuity.md) in item 6.2 are verified by the owner. The repository contains the procedure and code-owner designation.
+- The owner verifies the organization account safeguards in item 6.2 before launch and keeps the record privately. The [continuity procedure](docs/operations/continuity.md) records the verified default-branch rules.
 - The statement of how the software is built is approved and published.
 - Reconciliation passes for every source whose totals are displayed.

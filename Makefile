@@ -4,10 +4,14 @@ DB ?= compose
 export EM_DB_BACKEND := $(DB)
 export NEXT_TELEMETRY_DISABLED := 1
 
-.PHONY: setup dev demo test test-data test-http import-fec import-irs stop
+.PHONY: setup setup-hooks dev demo test test-data test-http import-fec import-irs stop
 setup: setup-python
 	npm ci --cache .scratch/npm
 	$(PROJECT_PYTHON) scripts/db.py setup
+	$(MAKE) setup-hooks
+
+setup-hooks:
+	git config --local core.hooksPath .githooks
 
 .PHONY: setup-python
 setup-python:

@@ -4,11 +4,11 @@ The organization owner completes the private account steps before granting acces
 
 ## Current repository controls
 
-| Control | Evidence on 2026-12-04 | Verification at activation |
+| Control | Verified state | How to verify |
 | --- | --- | --- |
 | Code ownership | The [CODEOWNERS file](../../.github/CODEOWNERS) assigns a maintainer to all paths, including itself. GitHub’s CODEOWNERS validation returned zero errors on the feature branch at `f48171c`. The named account merged [PR #1](https://github.com/endsandmeans/platform/pull/1). | On the target branch, open the file and check GitHub’s validation. After it reaches the base branch, inspect the reviewer requested on a subsequent eligible ready-for-review PR. A draft or a PR authored by the sole code owner does not prove notification delivery. [GitHub code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners). |
-| Protected default branch | The active branch-rules endpoint returned zero rules and zero required checks for `main`. Inspection of classic status-check protection returned HTTP 403, so its state is unknown. | Require a PR and the GitHub Actions job `verify` from **Research atlas checks**. Inspect the active rules on `main` and the required check on the next PR. [Workflow](../../.github/workflows/check.yml) · [GitHub rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository). |
-| Organization recovery | Organization-wide 2FA, recovery-code custody and a second owner or viable account-recovery route require private confirmation. | Record completion dates and custody locations in the private inventory. Do not put credentials, recovery codes, email addresses, physical locations or a contact roster in Git. [GitHub ownership continuity](https://docs.github.com/en/organizations/managing-peoples-access-to-your-organization-with-roles/maintaining-ownership-continuity-for-your-organization). |
+| Protected default branch | On 2026-12-07, the [`protect-main` ruleset](https://github.com/endsandmeans/platform/rules/28819593) was active on `main`. It required a pull request, one approving review, code-owner review, and the `verify` check from **Research atlas checks**. It listed no bypass actors. | Inspect the ruleset details and effective branch rules. Confirm the required check on the next eligible pull request. [Workflow](../../.github/workflows/check.yml) |
+| Organization recovery | The verification record belongs in the private inventory. | Verify organization-wide two-factor authentication, recovery access and owner succession under the [account continuity procedure](../founder-actions.md#account-continuity-procedure). |
 
 ## Private inventory
 

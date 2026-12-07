@@ -1,5 +1,15 @@
 # Working application plan
 
+## Repository disclosure guards
+
+1. Verify effective branch rules and hosted push protection. Record the verified controls in the continuity procedure.
+2. Publish disclosure rules and add the offline guards to the public checkout and private companion.
+3. Verify the guards on disposable commits and run the full public suite before opening a draft through the Agent PR workflow.
+
+**Raised in advance.** Before changing the guard configuration, use a disposable Git repository to prove that private paths remain allowed in historical trees and that marker and link detection cover entire blobs. Consult the private inventory before publishing a security-control status.
+
+GitHub reported secret scanning and push protection enabled. Disposable commits verified rejection of the private marker, private paths, and private deep links. The native full suite passed 95 data tests, 236 browser cases, and the production HTTP flows. The focused guard suite also passed after extending the direct-link variants. [Mechanical guards](operations/repository-split.md#mechanical-guards)
+
 ## Public and private repositories
 
 1. Initialize the private companion from the seven selected records on public main. Verify private visibility and the source SHA before removing the public copies.
@@ -744,7 +754,7 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.4 Shared views | Verified locally | Canonical links pin the available edition, source-age day and destination scope. Captions retain context in print. Withdrawals invalidate old shares and synthetic downloads. |
 | 5.5 Independent review preparation | Prepared and tested locally; independent review open | [Worked ledger, schema and template review](review/accounting-schema-and-claims.md), generated accounting checks and a private draft disclosure. |
 | 6.1 Repository artifacts | Verified locally and on [the merged main commit](https://github.com/endsandmeans/platform/actions/runs/47674013688/job/146159471506) | [Staged and historical object checks](operations/repository-artifacts.md) detect research data and dumps. The required workflow runs the historical check. |
-| 6.2 Continuity | Repository work verified; private account controls open | [Ownership and recovery](operations/continuity.md) and [exact owner steps](founder-actions.md#account-continuity-procedure). GitHub reported zero CODEOWNERS errors. |
+| 6.2 Continuity | Default-branch protection verified on 2026-12-07 | [Ownership and recovery](operations/continuity.md) records effective rules. Follow the [owner verification procedure](founder-actions.md#account-continuity-procedure) for private controls. |
 | 6.3 Cost | Measured and estimated | The cost estimate is kept privately. [Public synthetic volume measurements](operations/volume-test.md). |
 | 6.4 Election publishing | Uniform methods documented; counsel open | The methods apply throughout the cycle. The founder register records counsel before any public deployment and before seeking charitable status. |
 | 7.1 First user | Decided in Addendum 3 | The general public is the first audience. The race page and funding tree are its first workflow. |
