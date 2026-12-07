@@ -397,6 +397,22 @@ The restored edition passed all five linked ledger checks. Both committee pages 
 
 The current receipt join alone admitted all 10,001 sampled committee witnesses in 0.540–0.844 seconds during compilation. Forcing per-assertion transfer lookups reached the five-second limit in all three attempts. Keep the existing join. The full count's cold cost includes current organization and registration projections, receipt bucket grouping, and admission. Measure those stages together before replacing the live query.
 
+Two pairs of prepared cold reads reached the five-second limit at 32 MiB of query work memory during comparison compilation. Two more pairs also reached it at 64 MiB. The larger setting reduced temporary writes in isolation from about 137 MiB to 66 MiB. Moving the committee join before transfer expansion increased temporary writes in the isolated run and all four overlapping reads still reached the limit. Keep the current setting and join order.
+
+#### Organization profiles from published pattern ledgers
+
+1. Follow a committee, a recent formation and a multi-step chain ledger entry into its organization profile. Isolate the reader statement that reaches its deadline.
+2. On the disposable fixture, measure the affected statement with relationship IDs selected before joining expanded data. Verify the admitted order, payment fields and citation locators against the current reader on a smaller fixture.
+3. Verify the full production profile and its adjacent links before changing the published reader. Repeat for a withdrawn and released relationship if the fix changes admission or documentation.
+
+**Raised in advance.** A profile reads relationship evidence, transfer marks, pattern labels and peer comparisons. Check each on the same production path. Separate timings for an individual stage from evidence that the whole profile is available.
+
+All three linked profiles returned HTTP 500 in 6.998–7.317 seconds. The first failing statement scanned the reader's relationship projection with the two endpoint filters and reached the five-second limit. The same statement reached the limit with only two or three candidate relationships. Supplying candidate IDs to the existing edge projection also timed out with and without relationship documentation.
+
+Selecting the admitted page and loading its current transfers as one batch returned 50, two and three relationships in 2.917, 2.199 and 2.527 seconds. Looking up one current transfer at a time allowed the version check to scan broadly for each row. The prototype remains outside the reader while the full profile is under test.
+
+The selected committee also hit the five-second limit in separate production-statement probes for transfer totals, diagram marks, pattern labels, peer comparisons and the receipt trace. Before wiring a replacement, check which fields the current synthetic edition can supply with the same scopes, signed amounts, complete source pointers and redistribution rules. Test the live reader separately when the edition is invalidated.
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

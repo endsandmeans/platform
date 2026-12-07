@@ -102,6 +102,7 @@ The [mixed-method fixture](docs/operations/volume-test.md#live-mixed-pattern-cou
 The [mixed edition compiler](docs/operations/volume-test.md#compiler-pattern-evidence-batches) reads the qualifying population once and verifies each evidence batch before publishing it.
 
 The [published ledger check](docs/operations/volume-test.md#published-pattern-ledgers) follows all five homepage pattern links and reconciles their filing evidence against the current edition.
+Add `--verify-profiles` to follow sampled organization links through the [profile volume check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers).
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 

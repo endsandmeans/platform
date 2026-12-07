@@ -421,7 +421,7 @@ def verify_homepage_stress(base, db):
     return results
 
 
-def verify_homepage_mixed(base, db, *, published=False):
+def verify_homepage_mixed(base, db, *, published=False, verify_profiles=False):
     from psycopg.errors import QueryCanceled
     from scripts.build_watch import compiler_revision, directory
     from scripts.mixed_pattern_candidate_probe import candidate_methods
@@ -564,6 +564,7 @@ def verify_homepage_mixed(base, db, *, published=False):
         ledger_seconds = None
         committee_pages = []
         pattern_pages = {}
+        profile_links = {}
         if observed and not receipt:
             ledger_link = pattern_links[methods.index("recent_formation")]
             started = time.monotonic()
@@ -597,9 +598,10 @@ def verify_homepage_mixed(base, db, *, published=False):
                     method_page = Page(base + pattern_links[methods.index(method)], True)
                     seconds = round(time.monotonic()-started,3)
                     assert method_page.data_versions == page.data_versions
-                    assert [urlsplit(url).path for url in method_page.controls["open-pattern-organization"]] == [
-                        "/entity/" + entity
-                    ]
+                    profile_link, = method_page.controls["open-pattern-organization"]
+                    assert urlsplit(profile_link).path == "/entity/" + entity
+                    if verify_profiles and method in ("recent_formation", "multi_step_chain"):
+                        profile_links[method] = profile_link
                     # Method pages also cite entire source documents in their
                     # explainers. Ledger evidence on this fixture has locators.
                     hrefs = [href for href in method_page.controls["inspect-value-source"]
@@ -632,6 +634,8 @@ def verify_homepage_mixed(base, db, *, published=False):
                 organizations = [urlsplit(url).path.rsplit("/", 1)[1]
                                  for url in committee_page.controls["open-pattern-organization"]]
                 assert organizations == first_committees[offset:offset + 25]
+                if verify_profiles and offset == 0:
+                    profile_links["single_source_committee"] = committee_page.controls["open-pattern-organization"][0]
                 page_citations = set()
                 for href in committee_page.controls["inspect-value-source"]:
                     source = urlsplit(href)
@@ -646,11 +650,29 @@ def verify_homepage_mixed(base, db, *, published=False):
                 assert parse_qs(urlsplit(committee_url).query)["after"] == [organizations[-1]]
                 committee_pages.append({"seconds":seconds,"organizations":len(organizations),
                                         "citations":len(page_citations)})
+        profile_pages = {}
+        for method, path in profile_links.items():
+            started = time.monotonic()
+            try:
+                profile = Page(base + path, True)
+            except HTTPError as error:
+                profile_pages[method] = {"seconds":round(time.monotonic()-started,3),"status":error.code}
+            except TimeoutError:
+                profile_pages[method] = {"seconds":round(time.monotonic()-started,3),"error":"request timeout"}
+            else:
+                links = profile.controls["open-mechanism-explainer"]
+                assert method in [parse_qs(urlsplit(href).query)["metric"][0] for href in links]
+                assert profile.data_versions == page.data_versions
+                profile_pages[method] = {"seconds":round(time.monotonic()-started,3),"status":200}
+        profiles_pass = not verify_profiles or (
+            len(profile_pages) == 3 and all(result.get("status") == 200 for result in profile_pages.values())
+        )
         result = {"query":query,"homepage_seconds":elapsed,"expected_counts":expected_counts,
                   "actual_counts":observed,"payment_links":len(links),"unavailable_sections":notices,
                   "citations":citations,"ledger_seconds":ledger_seconds,"committee_pages":committee_pages,
                   "pattern_pages":pattern_pages,
-                  "pass":not notices and not citations["failed"] and "counts" in query}
+                  "profile_pages":profile_pages,
+                  "pass":not notices and not citations["failed"] and "counts" in query and profiles_pass}
         print("Mixed homepage", "after withdrawal" if excluded else "before withdrawal", result, flush=True)
         return page.data_versions,result
 
@@ -861,7 +883,7 @@ def timed_case(base, title, path, budget, target, tree_filings=None):
 
 
 def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepage_only=False,
-            funding_tree_only=False, homepage_profile=None, published_patterns=False):
+            funding_tree_only=False, homepage_profile=None, published_patterns=False, verify_pattern_profiles=False):
     db = owned_database()
     from scripts.build_watch import build, directory
     compiler = None
@@ -929,7 +951,8 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
                 report_path.write_text(json.dumps(report, indent=2))
                 print("Homepage after withdrawal", report["withdrawal"], flush=True)
             if homepage_profile:
-                profile_result = (verify_homepage_mixed(base, db, published=published_patterns)
+                profile_result = (verify_homepage_mixed(base, db, published=published_patterns,
+                                                       verify_profiles=verify_pattern_profiles)
                                   if homepage_profile == "homepage-mixed" else verify_homepage_stress(base, db))
                 report[homepage_profile] = profile_result
                 report_path.write_text(json.dumps(report, indent=2))
@@ -960,10 +983,13 @@ if __name__ == "__main__":
                           help="prepare the sparse chain and committee concentration fixture")
     profiles.add_argument("--homepage-mixed", action="store_const", const="homepage-mixed", dest="profile",
                           help="prepare the fixture for all five homepage pattern methods")
+    parser.add_argument("--verify-profiles", action="store_true", help="follow published pattern results into profiles")
     args = parser.parse_args()
     action = args.action
     if args.profile and action != "prepare":
         parser.error("fixture profiles are only supported with prepare")
+    if args.verify_profiles and action != "homepage-mixed-published":
+        parser.error("--verify-profiles requires homepage-mixed-published")
     if action == "cleanup":
         cleanup()
     elif action == "prepare":
@@ -973,7 +999,8 @@ if __name__ == "__main__":
     elif action == "homepage":
         sys.exit(0 if measure(homepage_only=True) else 1)
     elif action == "homepage-mixed-published":
-        sys.exit(0 if measure(homepage_profile="homepage-mixed", published_patterns=True) else 1)
+        sys.exit(0 if measure(homepage_profile="homepage-mixed", published_patterns=True,
+                              verify_pattern_profiles=args.verify_profiles) else 1)
     elif action in homepage_profiles:
         sys.exit(0 if measure(homepage_profile=action) else 1)
     elif action == "contests":

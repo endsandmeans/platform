@@ -279,6 +279,14 @@ Across two runs the restored edition returned the exact five counts in 0.497–0
 
 The first ledger retest exposed a separate filing timeout. The registered filing objective query exceeded five seconds when the source had one directory entity. Materializing the current and archived objective rows before joining the directory returned in 1.674 seconds for that filing. The final HTTP check opened the same filing and verified its registration anchor.
 
+#### Organization profiles from published ledgers
+
+Add `--verify-profiles` to the published ledger check to follow a committee, a recent formation and a multi-step chain entry into their profiles. The optional check returns a failing exit status if a profile cannot open. The homepage counts, ledger pages and filing citations are checked on the same run.
+
+The three sampled profiles returned HTTP 500 in 6.874–7.317 seconds across two runs. The optional check reproduced all three failures and verified the homepage counts, 5,000 committee filing pointers and ranked payment locators in the same run. The initial profile relationship statement reached the five-second database deadline. Passing candidate IDs to the existing edge projection still reached the limit. A read-only prototype selected admitted relationships before loading their current transfers as a batch and returned the expected 50, two and three rows in 2.917, 2.199 and 2.527 seconds.
+
+Five separate statement probes on the sampled committee also reached their five-second limits. They covered transfer totals, diagram marks, pattern labels, peer comparisons and the receipt trace. The relationship prototype is recorded in the [profile checkpoint](../implementation-plan.md#organization-profiles-from-published-pattern-ledgers). Full profile availability is still open.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
