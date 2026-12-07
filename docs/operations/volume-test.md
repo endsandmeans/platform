@@ -444,6 +444,31 @@ Two writer transactions then overlapped during the same rebuild. The second with
 
 The overlapping compiler finished in 702.883 seconds. The new receipt reflected its older snapshot. The reader rejected it and served all 100 released facts and filing pointers in 14.217 seconds after the build. Sampled use of the shared local volume increased by 10,444,800,000 bytes at peak, with 14,704,640,000 bytes free at its lowest sample.
 
+The restore reached its local free-space guard before compilation. After checking the released 100 facts, the restore removed the rejected synthetic files and retried with 19,374,080,000 bytes free. The released build finished in 667.970 seconds with a 3,345,149,952-byte SQLite index and 7,577,600,000 additional bytes used at peak.
+
+The concurrent review left one extra accepted review event on an existing assertion. The corpus check verified one million distinct assertions and transfers and 1,000,001 accepted reviews before repeating the published benchmark. The homepage opened in 0.114 seconds with five exact counts and four ranked filings. The committee, formation and chain profiles matched all 105 pointers in 0.950, 0.860 and 1.127 seconds. The two ledger pages matched all 5,000 pointers. A separate trace verified use of the compiled overview and receipt inputs. It measured a cold committee profile at 2.119 seconds.
+
+#### Live peer comparisons and event reads
+
+The event profile and filing queries use the bounded reader plan with separate prepared statement names. The synthetic comparison now passes current assertions and transfers into the existing peer calculation without storing the intermediate rows. It still materializes the review population. In the paired control the original and revised live comparisons returned identical ordered rows and citation arrays through withdrawal and release.
+
+Two simultaneous million-transfer comparisons took 4.679 and 4.680 seconds with the original query. The revised plan took 3.471 and 3.473 seconds and returned the same values, distributions and filing pointers.
+
+| Million-transfer profile during rebuild | Entry link | Canonical link | Exact transfer facts |
+| --- | ---: | ---: | ---: |
+| Committee during withdrawal | 18.346 s | | 99 |
+| Committee after release | 16.387 s | 14.680 s | 100 |
+| Formation profile after release | 13.863 s | 14.483 s | 2 |
+| Chain profile after release | 15.120 s | 14.422 s | 3 |
+
+The entry requests measured the normal redirect where required. The canonical links came from the registered shared view. They opened without a redirect. Each canonical request met the 15-second target on its own. Two canonical requests in parallel took 17.150 and 16.458 seconds and matched all 102 amounts and filing pointers. The withdrawal and release took 2.5 and 2.6 milliseconds from statement through commit. PostgreSQL logged no waits at the one-millisecond reporting threshold.
+
+The live homepage opened in 3.281 seconds during the same rebuild. All five pattern counts and four ranked payment citations matched. Each ranked citation opened at its original filing locator.
+
+The compiler finished in 720.612 seconds. Its snapshot preceded release. The reader rejected the stale receipt and returned all 100 released facts and filing pointers in 13.189 seconds. The shared volume used 10,076,160,000 additional bytes at its one-second peak sample and had 20,070,400,000 bytes free at its lowest sample.
+
+In a separate simultaneous trial, the complete profile responses took 16.322 and 16.972 seconds. Transfer amounts and filing evidence matched. Parsing the relevant response sections took 0.001 and 0.004 seconds. The live diagram calculation took 2.818–2.826 seconds in a traced concurrent trial. The [next comparison checkpoint](../implementation-plan.md#organization-profiles-from-published-pattern-ledgers) records the shared transfer population probe and the checks needed before adopting it.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
