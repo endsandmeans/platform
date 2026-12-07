@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Read filed organization identity, display attributes, current events and identifiers from the eligible synthetic edition. Keep current reader queries for redirected, restricted or ambiguous records.",
+      "nodes": ["s10", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Reuse bounded organization relationships, filing fields and signed transfer totals from the current eligible synthetic edition. Calculate documentation age for the selected reading day.",
       "nodes": ["s20", "s31"]
     },

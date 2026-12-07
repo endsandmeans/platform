@@ -41,7 +41,7 @@ ORDER BY kind,id,payload
 """
 
 
-def pack(record):
+def pack_profile_record(record):
     return compress(json.dumps(record, separators=(",", ":")).encode(), compresslevel=3, mtime=0)
 
 
@@ -87,12 +87,12 @@ def compile_profile_records(pg, index, organizations, safe_assertions):
                     if key in selected:
                         source = record["source_id"]
                         record["clocks"] = [{"source_id": source, "period": periods[source]}] + support.get(key, [])
-                        index.execute("INSERT INTO profile_relationship_edge VALUES (?,?)", (key, pack(record)))
+                        index.execute("INSERT INTO profile_relationship_edge VALUES (?,?)", (key, pack_profile_record(record)))
                 elif kind == "diagram" and key in selected:
-                    index.execute("INSERT INTO profile_relationship_diagram VALUES (?,?)", (key, pack(record)))
+                    index.execute("INSERT INTO profile_relationship_diagram VALUES (?,?)", (key, pack_profile_record(record)))
                 elif kind == "total" and key in organizations:
                     index.execute("INSERT INTO profile_relationship_total VALUES (?,?,?,?)",
-                                  (key, record["currency"], record["direction"], pack(record)))
+                                  (key, record["currency"], record["direction"], pack_profile_record(record)))
         pg.execute("SET LOCAL ROLE em_demo_reader")
         pg.execute("SELECT set_config('work_mem',%s,true)", (work_mem,))
     if complete and not remaining:

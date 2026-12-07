@@ -114,6 +114,8 @@ def check_pages(base, db):
     receipt = json.loads((root / "current.json").read_text())
     index = root / "-".join(receipt[k] for k in ("instance", "edition", "revision")) / "records.sqlite"
     subject = case_id("marsh/subject")
+    event_subject = case_id("unrelated/1")
+    event_source = case_id("unrelated/1/event")
     queries = json.loads((ROOT / "governance/watch-index-v1.json").read_text())["queries"]
 
     def stored_rows(cursor):
@@ -122,6 +124,30 @@ def check_pages(base, db):
 
     with writer(db) as connection, closing(sqlite3.connect(index.as_uri() + "?mode=ro", uri=True)) as compiled:
         connection.execute("SET LOCAL ROLE em_demo_reader")
+        packed_overview, = compiled.execute(queries["profileOrganizationOverview"], (subject,)).fetchone()
+        overview = json.loads(gzip.decompress(packed_overview))
+        identity, = connection.execute("""SELECT to_jsonb(e) FROM (
+            SELECT e.*,e.name_source_id AS source_id,e.name_classification AS classification,
+                e.name_attribute_id AS attribute_id,jsonb_build_object('source_id',e.type_source_id,
+                  'attribute_id',e.type_attribute_id,'classification',e.type_classification) AS type_evidence
+            FROM api.entity e WHERE e.id=%s
+        ) e""", (subject,)).fetchone()
+        assert overview["identity"] == identity
+        attributes = connection.execute("""SELECT to_jsonb(filtered) FROM (
+            SELECT id AS attribute_id,entity_id,attribute,coalesce(institution_name,series) AS series,
+                revision,value,statement,source_id,locator,classification,is_current
+            FROM api.entity_attribute WHERE entity_id=%s ORDER BY entity_id,attribute,series,is_current DESC,revision DESC
+        ) filtered""", (subject,)).fetchall()
+        assert overview["attributes"] == [attribute for attribute, in attributes]
+        identifiers = connection.execute("""SELECT to_jsonb(filtered) FROM (
+            SELECT namespace,identifier,source_id FROM api.entity_identifier WHERE entity_id=%s ORDER BY namespace,identifier
+        ) filtered""", (subject,)).fetchall()
+        assert overview["identifiers"] == [identifier for identifier, in identifiers]
+        event_overview, = compiled.execute(queries["profileOrganizationOverview"], (event_subject,)).fetchone()
+        event, = json.loads(gzip.decompress(event_overview))["events"]
+        assert (event["source_id"], event["locator"], event["event_period"], event["event_type"]) == (
+            event_source, "official_events[0]", "2025-04-30", "vote",
+        )
         expected = [row for row, in connection.execute("""
             SELECT to_jsonb(facts) FROM (
                 SELECT entity_id::text,entity_name,org_class,jurisdiction,fact,unit,value,population::text,
@@ -187,6 +213,11 @@ def check_pages(base, db):
             ) t ORDER BY t.currency
         """).fetchall()
         assert compiled.execute("SELECT * FROM profile_diagram_boundary ORDER BY currency").fetchall() == cutoffs
+    event_page = Page(base + "/entity/" + event_subject, True)
+    assert "OfficialEventTimeline" in event_page.components and event["statement"] in event_page.text
+    event_link = next(href for href in event_page.controls["inspect-value-source"] if event_source in href)
+    event_filing = Page(base + event_link, True)
+    assert event["locator"] in event_filing.text and event["statement"] in event_filing.text
     from tests.funding_tree_flow import TreePage
     views = {}
     xhtml = "{http://www.w3.org/1999/xhtml}"

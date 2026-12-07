@@ -104,7 +104,7 @@ The [shared registration check](docs/operations/volume-test.md#shared-pattern-re
 The [mixed edition compiler](docs/operations/volume-test.md#compiler-pattern-evidence-batches) reads the qualifying population once and verifies each evidence batch before publishing it.
 
 The [published ledger check](docs/operations/volume-test.md#published-pattern-ledgers) follows all five homepage pattern links and reconciles their filing evidence against the current edition.
-Run `.local/python/bin/python -m scripts.volume homepage-mixed-published --verify-profiles` to follow three ledger entries into their organization profiles. The [profile volume check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers) records exact filing links, compiled relationship and disclosure inputs, disk use and live requests during a rebuild.
+Run `.local/python/bin/python -m scripts.volume homepage-mixed-published --verify-profiles` to follow three ledger entries into their organization profiles. The [profile volume check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers) records exact filing links, compiled relationship and disclosure inputs, disk use and live requests during a rebuild. The [organization overview check](docs/operations/volume-test.md#compiled-organization-overviews) covers identity redirects, current filed events and rights restrictions.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 

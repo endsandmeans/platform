@@ -1,6 +1,7 @@
 """Compile export-eligible synthetic filings in one publication snapshot."""
 from scripts.funding_tree_index import compile_filing_clocks, compile_filter_options, compile_funding_tree
 from scripts.contest_index import compile_contests, mechanism_parameters, mechanism_rows
+from scripts.profile_overview_index import compile_profile_overviews
 from scripts.profile_records_index import compile_profile_records
 import contextlib
 from datetime import datetime, timezone
@@ -23,7 +24,7 @@ def compiler_revision():
     # A wording or method change must invalidate previously rendered bytes.
     files = [
         ROOT / 'scripts/build_watch.py', ROOT / 'scripts/funding_tree_index.py', ROOT / 'scripts/contest_index.py',
-        ROOT / 'scripts/profile_records_index.py', ROOT / 'scripts/render_watch.mjs',
+        ROOT / 'scripts/profile_overview_index.py', ROOT / 'scripts/profile_records_index.py', ROOT / 'scripts/render_watch.mjs',
         ROOT / 'governance/watch-index-v1.json', ROOT / 'governance/explorer-wording.json',
         ROOT / 'governance/public-wording.json', POLICY, ROOT / 'package-lock.json',
         *(ROOT / 'apps/web/lib').glob('watch*.ts'),
@@ -226,6 +227,7 @@ def write_index(pg, dest, edition):
           CREATE TABLE profile_relationship_diagram(assertion_id TEXT PRIMARY KEY,payload BLOB NOT NULL) WITHOUT ROWID;
           CREATE TABLE profile_relationship_total(organization TEXT,currency TEXT,direction TEXT,payload BLOB NOT NULL,
             PRIMARY KEY(organization,currency,direction)) WITHOUT ROWID;
+          CREATE TABLE profile_organization_overview(organization TEXT PRIMARY KEY,payload BLOB NOT NULL) WITHOUT ROWID;
           CREATE TABLE race(id TEXT PRIMARY KEY,name TEXT NOT NULL);
           CREATE TABLE race_source(race TEXT,source TEXT,declaration TEXT,locator TEXT,PRIMARY KEY(race,source,declaration));
           CREATE TABLE entry(id INTEGER PRIMARY KEY,record TEXT,source TEXT,kind TEXT,title TEXT,locator TEXT,category TEXT,first TEXT,last TEXT,updated TEXT,attribution TEXT,terms TEXT,filing_clock TEXT,release_clock TEXT);
@@ -506,6 +508,7 @@ def write_index(pg, dest, edition):
         pg.execute("SELECT set_config('enable_mergejoin',%s,true)", (previous_mergejoin,))
         if complete_profiles:
             compile_profile_records(pg, db, names, safe_assertions)
+            compile_profile_overviews(pg, db, names)
         db.execute("CREATE TABLE public_entry(page TEXT NOT NULL)")
         if complete_home and names and selected == steps.keys():
             paths = [[steps[first],steps[last]] for first,last in pairs]

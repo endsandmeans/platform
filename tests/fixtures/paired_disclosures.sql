@@ -125,4 +125,12 @@ UNION ALL SELECT 'synthetic',pg_temp.case_id(key||'/register'),'objective/0','20
 INSERT INTO core.disclosure_reference
 SELECT 'synthetic',pg_temp.case_id(side||'/spend'),pg_temp.case_id(side||'/main'),pg_temp.case_id(side||'/main/filing'),
  'transfer_lines.main.earlier_report_line' FROM causes;
+INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,
+ terms_key,record_cleared,source_kind,original,extraction,transformation)
+VALUES ('synthetic',pg_temp.case_id('unrelated/1/event'),'Fictional civic register','paired-overview-event',1,
+ 'https://example.invalid/filing/paired-overview-event','2025-05-02T12:00Z','2025-05-01','synthetic',true,'primary',
+ jsonb_build_object('official_events',jsonb_build_array(jsonb_build_object(
+   'subject_ids',jsonb_build_array(pg_temp.case_id('unrelated/1')),'event_type','vote','occurred_on','2025-04-30',
+   'description','The fictional register recorded a vote on its catalog.'))),
+ 'Authored event','Dated event with its original subject and locator.');
 COMMIT;

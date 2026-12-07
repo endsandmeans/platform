@@ -365,6 +365,12 @@ The million-transfer edition built in 647.899 seconds. It stored 499,956 distinc
 
 The published committee, formation and chain profiles returned in 5.458, 4.464 and 5.487 seconds. The check matched all 105 profile filing pointers, both ordered committee ledger pages, the original locators for four ranked payments and all five homepage counts. The selected original filing opened at its expected locator. A separate three-profile HTTP run matched 55 future-dated labels on January 1, 2022 and 55 dated labels on December 7, 2026. It opened the original filing on both dates. The reader log showed only the compiled relationship age statement, which took 1–8 milliseconds. These observations put the profiles above the two-second target.
 
+#### Compiled organization overviews
+
+The synthetic edition retains the published identity, display attributes, current filed events and identifiers in the existing display order. Redirect lookups, restricted editions and equally ordered attributes use the live queries. A paired merge and split exercised those paths through the same profile URL. The recorded event opened at its original filing locator. A separate withdrawn event check matched two dated links before and after release and zero while withdrawn. The official and restricted synthetic production reads passed.
+
+The current million-transfer edition built in 668.551 seconds. It holds all 20,002 overviews with 9,584,001 compressed payload bytes. The SQLite index grew by 11,489,280 bytes to 3,290,746,880 bytes. The published committee, formation and chain profiles returned in 3.244, 3.182 and 4.181 seconds. The check matched 105 profile filing pointers, 5,000 ordered committee ledger pointers, four ranked payment filings and all five homepage counts. The published profile target remains two seconds.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

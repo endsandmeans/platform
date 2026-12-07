@@ -15,6 +15,7 @@ import { getStatedObjectives } from "../../../lib/queries/getStatedObjectives";
 import { notFound, redirect } from "next/navigation";
 import { RecordProfile } from "../../../ui/templates/RecordProfile";
 import { getEntity } from "../../../lib/queries/getEntity";
+import { getCompiledOrganizationOverview } from "../../../lib/queries/getCompiledOrganizationOverview";
 import { getEntityIdentifiers } from "../../../lib/queries/getEntityIdentifiers";
 import { getEntityTransferTotals } from "../../../lib/queries/getEntityTransferTotals";
 import { getEntitySources } from "../../../lib/queries/getEntitySources";
@@ -35,7 +36,8 @@ async function Page({
 }) {
   const { id } = await params;
   if (!uuid(id)) notFound();
-  const [e] = await getEntity(id);
+  const overview = demo ? await getCompiledOrganizationOverview(id) : undefined;
+  const e = overview?.identity ?? (await getEntity(id))[0];
   if (!e) return <MissingResearchRecord kind="entity" id={id} />;
   if (e.kind === "campaign" || e.id !== id) {
     const shared = await searchParams;
@@ -51,11 +53,11 @@ async function Page({
     identifiers,
     transferTotals,
   ] = await Promise.all([
-    getEntityAttributes("entity", id),
-    getRecordedOutcomes("entity", id),
+    overview?.attributes ?? getEntityAttributes("entity", id),
+    overview?.events ?? getRecordedOutcomes("entity", id),
     getBeneficiaryStatements("entity", id),
     getEntityRelationships(id, records?.edges, records?.transfer_fields),
-    getEntityIdentifiers(id),
+    overview?.identifiers ?? getEntityIdentifiers(id),
     e.kind === "organization"
       ? (records?.totals ?? getEntityTransferTotals(id))
       : Promise.resolve([]),
