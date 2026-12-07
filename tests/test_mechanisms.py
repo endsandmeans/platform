@@ -3,9 +3,10 @@ import unittest
 from datetime import date, timedelta
 from unittest.mock import patch
 from uuid import uuid4
+from scripts.build_watch import watch_pattern_rows
 from scripts.db import ROOT, load_demo, migrate, psql, start, writer
 from scripts.contest_index import mechanism_rows
-from scripts.mixed_pattern_candidate_probe import candidate_methods, evidence_keys
+from scripts.mixed_pattern_candidate_probe import candidate_methods, candidate_summary, evidence_keys
 from scripts.mixed_pattern_count_probe import count_methods
 from tests.test_data import uid
 from tests.test_suppression import decision
@@ -44,20 +45,66 @@ class Mechanisms(unittest.TestCase):
     def test_candidate_counts_and_citations_match_registered_methods(self):
         catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
         with writer(self.db) as connection:
-            for action in (None, "suppress", "release"):
+            definition, = connection.execute("""
+                SELECT pg_get_functiondef('core.mixed_pattern_summary(uuid[],text,text,integer,numeric,integer,integer,numeric,numeric,integer,boolean,boolean)'::regprocedure)
+            """).fetchone()
+            self.assertIn("FROM core.pattern_registration_attribute", definition)
+            formation, = connection.execute("""
+                SELECT id FROM api.entity_attribute
+                WHERE dataset='synthetic' AND attribute='registration_detail'
+                  AND series='formation' AND is_current AND classification='documented'
+                ORDER BY id LIMIT 1
+            """).fetchone()
+            states = [(None, None, None), ("source", uid(18200), "suppress"),
+                      ("source", uid(18200), "release"), ("attribute", str(formation), "suppress"),
+                      ("attribute", str(formation), "release")]
+            for kind, target, action in states:
                 if action:
-                    connection.execute(decision("source", uid(18200), action))
+                    connection.execute(decision(kind, target, action))
                 connection.execute("SET LOCAL ROLE em_demo_reader")
                 expected = mechanism_rows(connection, None, catalog).fetchall()
                 targets = sorted({row[0] for row in expected})
-                connection.execute("SET LOCAL ROLE em_funding_lookup")
                 counts, ledger = candidate_methods(connection, catalog, targets)
                 self.assertEqual(counts, {row[1]: row[5] for row in expected})
                 actual = {(row["entity_id"], row["method"], row["unit"], row["observed"]):
                           set(evidence_keys(row["evidence"])) for row in ledger}
                 canonical = {(str(row[0]), row[1], row[2], row[3]): set(evidence_keys(row[4])) for row in expected}
                 self.assertEqual(actual, canonical)
+                compiled = {(entity, method, unit, value): (set(evidence_keys(evidence)), int(count))
+                            for entity, method, unit, value, evidence, count in watch_pattern_rows(connection, catalog)}
+                self.assertEqual(compiled, {key: (citations, counts[key[1]]) for key, citations in canonical.items()})
+                self.assertEqual(connection.execute("SELECT current_user").fetchone(), ("em_demo_reader",))
+                for method in catalog.keys() & {
+                    "recent_formation", "post_election_disclosure", "single_source_committee",
+                    "multi_step_chain", "pass_through_spending",
+                }:
+                    page = candidate_summary(connection, catalog, targets, method)
+                    self.assertEqual(page["counts"], {method: str(counts[method])} if method in counts else {})
+                    self.assertEqual(page["page"],
+                                     sorted({str(row[0]) for row in expected if row[1] == method})[:26])
+                    self.assertEqual(page["ledger"], [row for row in ledger if row["method"] == method])
+                population = sorted({str(row[0]) for row in expected if row[1] == "single_source_committee"})
+                self.assertEqual(candidate_summary(connection, catalog, [], "single_source_committee")["page"],
+                                 population[:26])
+                if population:
+                    self.assertEqual(candidate_summary(
+                        connection, catalog, [], "single_source_committee", population[0])["page"], population[1:27])
+                source_page = candidate_summary(
+                    connection, catalog, targets, "single_source_committee", evidence_only=True)
+                self.assertEqual(source_page["counts"], {})
+                self.assertEqual(source_page["page"], [])
+                self.assertEqual(source_page["ledger"], [row for row in ledger
+                                                         if row["method"] == "single_source_committee"])
                 connection.execute("RESET ROLE")
+            for role in ("em_reader", "em_demo_reader"):
+                self.assertEqual(connection.execute("""
+                    SELECT has_table_privilege(%s,'core.pattern_registration_attribute','SELECT')
+                """, (role,)).fetchone(), (False,))
+            connection.execute("SET LOCAL ROLE em_reader")
+            self.assertIsNone(candidate_summary(connection, catalog, [], "single_source_committee"))
+            connection.execute("RESET ROLE")
+            connection.execute("SET LOCAL SESSION AUTHORIZATION em_demo_reader")
+            self.assertEqual(list(watch_pattern_rows(connection, catalog)), mechanism_rows(connection, None, catalog).fetchall())
             connection.rollback()
 
     def test_formation_threshold_and_first_donor_day(self):
@@ -151,7 +198,7 @@ class Mechanisms(unittest.TestCase):
             catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
 
             def candidate_count():
-                connection.execute("SET LOCAL ROLE em_funding_lookup")
+                connection.execute("SET LOCAL ROLE em_demo_reader")
                 counts, _ = candidate_methods(connection, catalog, [])
                 connection.execute("RESET ROLE")
                 return counts.get("single_source_committee", 0)

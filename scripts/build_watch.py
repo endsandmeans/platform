@@ -1,11 +1,16 @@
 """Compile export-eligible synthetic filings in one publication snapshot."""
 from scripts.funding_tree_index import compile_filing_clocks, compile_filter_options, compile_funding_tree
-from scripts.contest_index import compile_contests, mechanism_rows
+from scripts.contest_index import compile_contests, mechanism_parameters, mechanism_rows
+from scripts.profile_overview_index import compile_profile_overviews
+from scripts.profile_receipt_trace_index import compile_profile_receipt_traces
+from scripts.profile_records_index import compile_profile_records
 import contextlib
 from datetime import datetime, timezone
 import fcntl
+import gzip
 import json
 import hashlib
+from itertools import groupby
 import re
 from pathlib import Path
 import shutil
@@ -19,7 +24,9 @@ def compiler_revision():
     # The static serializer and the database compiler share this format.
     # A wording or method change must invalidate previously rendered bytes.
     files = [
-        ROOT / 'scripts/build_watch.py', ROOT / 'scripts/funding_tree_index.py', ROOT / 'scripts/contest_index.py', ROOT / 'scripts/render_watch.mjs',
+        ROOT / 'scripts/build_watch.py', ROOT / 'scripts/funding_tree_index.py', ROOT / 'scripts/contest_index.py',
+        ROOT / 'scripts/profile_overview_index.py', ROOT / 'scripts/profile_receipt_trace_index.py',
+        ROOT / 'scripts/profile_records_index.py', ROOT / 'scripts/render_watch.mjs',
         ROOT / 'governance/watch-index-v1.json', ROOT / 'governance/explorer-wording.json',
         ROOT / 'governance/public-wording.json', POLICY, ROOT / 'package-lock.json',
         *(ROOT / 'apps/web/lib').glob('watch*.ts'),
@@ -51,6 +58,42 @@ def pointers(value):
         yield value
 
 
+def watch_pattern_rows(reader, catalog):
+    (can_batch,) = reader.execute("SELECT pg_has_role(session_user,'em_funding_lookup','SET')").fetchone()
+    if not can_batch:
+        yield from mechanism_rows(reader, None, catalog)
+        return
+    parameters = mechanism_parameters(catalog)
+
+    def read(targets, *, evidence_only):
+        # The compiler has a writer connection but normally runs as the demo
+        # reader. Restore that role before handling any returned evidence.
+        with reader.transaction():
+            reader.execute("SET LOCAL ROLE em_funding_lookup")
+            (result,) = reader.execute("""
+                SELECT core.mixed_pattern_summary(%s::uuid[],NULL,NULL,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            """, (targets, *parameters, evidence_only, not evidence_only)).fetchone()
+            reader.execute("SET LOCAL ROLE em_demo_reader")
+        return result
+
+    summary = read([], evidence_only=False)
+    methods_by_entity = {}
+    for method, entities in (summary["population"] or {}).items():
+        for entity in entities:
+            methods_by_entity.setdefault(entity, set()).add(method)
+    entities = sorted(methods_by_entity)
+    batch_size = 500
+    for start in range(0, len(entities), batch_size):
+        page = entities[start:start + batch_size]
+        expected = {(entity, method) for entity in page for method in methods_by_entity[entity]}
+        ledger = read(page, evidence_only=True)["ledger"]
+        if {(row["entity_id"], row["method"]) for row in ledger} != expected:
+            raise RuntimeError("Mixed pattern evidence disagrees with the compiled population")
+        for row in ledger:
+            yield (row["entity_id"], row["method"], row["unit"], row["observed"], row["evidence"],
+                   summary["counts"][row["method"]])
+
+
 def citation(row):
     path = '/source/' + str(row['source_id'])
     if row.get('assertion_id'):
@@ -64,12 +107,138 @@ def citation(row):
     return path
 
 
+def write_profile_diagram(pg, db, safe_assertions, divisions):
+    """Keep the complete unfiltered diagram's cutoffs and payer totals."""
+    with pg.cursor(name="profile_diagram") as cursor:
+        cursor.itersize = 4096
+        cursor.execute("""
+            WITH eligible AS MATERIALIZED (SELECT assertion_id,payer,currency,amount FROM api.transfer),
+            boundaries AS (
+                SELECT currency,percentile_disc(ARRAY[%s,%s]::double precision[])
+                    WITHIN GROUP (ORDER BY abs(amount)) AS cut
+                FROM eligible WHERE amount IS NOT NULL GROUP BY currency
+            )
+            SELECT 'eligibility',assertion_id::text,NULL::text,NULL::text,NULL::text,NULL::boolean FROM eligible
+            UNION ALL SELECT 'boundary',currency,NULL,cut[1]::text,cut[2]::text,NULL FROM boundaries
+            UNION ALL SELECT 'payer',payer::text,currency,sum(abs(amount))::text,NULL,bool_and(amount IS NOT NULL)
+                FROM eligible GROUP BY payer,currency
+        """, (1 / divisions,2 / divisions))
+        for kind, key, currency, value, upper, complete in cursor:
+            if kind == "eligibility":
+                if key not in safe_assertions:
+                    db.execute("DELETE FROM profile_diagram_boundary")
+                    db.execute("DELETE FROM profile_diagram_total")
+                    break
+            elif kind == "boundary":
+                db.execute("INSERT INTO profile_diagram_boundary VALUES (?,?,?)", (key,value,upper))
+            else:
+                db.execute("INSERT INTO profile_diagram_total VALUES (?,?,?,?)", (key,currency,value,complete))
+        else:
+            db.execute("INSERT INTO profile_diagram_coverage VALUES (1)")
+
+
+def write_profile_transfer_history(pg, db, permitted):
+    (can_read,) = pg.execute("SELECT pg_has_role(session_user,'em_funding_lookup','SET')").fetchone()
+    if not can_read:
+        return
+    complete = True
+    with pg.transaction():
+        previous_work_mem, = pg.execute("SHOW work_mem").fetchone()
+        pg.execute("SET LOCAL ROLE em_funding_lookup; SET LOCAL work_mem='128MB'")
+        with pg.cursor(name="profile_transfer_history") as cursor:
+            cursor.itersize = 4096
+            cursor.execute("""SELECT source_id,payer,payee,claim_key,revision,locator,amount,currency,
+                publisher_filed_at,filing_period,first_published_at FROM core.synthetic_profile_transfer_history
+                ORDER BY claim_key,revision""")
+            for source, *fields in cursor:
+                if str(source) not in permitted:
+                    complete = False
+                    break
+                line = tuple(
+                    value.isoformat() if isinstance(value, datetime) else str(value) if value is not None else None
+                    for value in fields
+                )
+                db.execute("""INSERT INTO profile_transfer_history(source_id,payer,payee,claim_key,revision,locator,
+                    amount,currency,publisher_filed_at,filing_period,first_published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                    (str(source), *line))
+        pg.execute("SET LOCAL ROLE em_demo_reader")
+        pg.execute("SELECT set_config('work_mem',%s,true)", (previous_work_mem,))
+    if complete:
+        db.execute("INSERT INTO profile_transfer_history_coverage VALUES (1)")
+    else:
+        db.execute("DELETE FROM profile_transfer_history")
+
+
+def write_profile_filing_details(pg, db, permitted, organizations):
+    statements = (
+        ("""SELECT entity_id,source_id,attribute,series,revision,value,locator,is_current,
+                publisher_filed_at,filing_period,first_published_at FROM api.disclosure_attribute
+            WHERE dataset='synthetic' ORDER BY entity_id,attribute,series,revision,source_id,locator,attribute_id""",
+         "INSERT INTO profile_attribute_history VALUES (?,?,?,?,?,?,?,?,?,?,?)"),
+        ("""SELECT entity_id,source_id,fact,value,locator,is_current,publisher_filed_at,filing_period,first_published_at
+            FROM api.typed_disclosure_clock WHERE dataset='synthetic' AND is_current
+            ORDER BY entity_id,fact,source_id,locator,fact_key""",
+         "INSERT INTO profile_typed_disclosure_history VALUES (?,?,?,?,?,?,?,?,?)"),
+    )
+    with pg.cursor(name="profile_filing_details") as cursor:
+        cursor.itersize = 4096
+        for select, insert in statements:
+            cursor.execute(select)
+            for subject, source, *fields in cursor:
+                if str(subject) not in organizations:
+                    continue
+                if str(source) not in permitted:
+                    db.execute("DELETE FROM profile_attribute_history")
+                    db.execute("DELETE FROM profile_typed_disclosure_history")
+                    return
+                values = tuple(value.isoformat() if isinstance(value, datetime) else value for value in fields)
+                db.execute(insert, (str(subject), str(source), *values))
+    db.execute("INSERT INTO profile_filing_details_coverage VALUES (1)")
+
+
+def write_publication_source_context(pg, index):
+    coverage, credits = pg.execute("""
+        SELECT (SELECT max(coalesce((publisher_filed_at AT TIME ZONE 'UTC')::date,
+                     CASE WHEN filing_period ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN filing_period::date END))::text
+                FROM api.filing_clock),
+               coalesce((SELECT jsonb_agg(to_jsonb(credit) ORDER BY attribution) FROM (
+                   SELECT attribution,min(id::text) source_id FROM api.source GROUP BY attribution
+               ) credit),'[]'::jsonb)
+    """).fetchone()
+    index.execute("INSERT INTO publication_source_context VALUES (?)", (json.dumps(dict(coverage=coverage, credits=credits)),))
+
+
 def write_index(pg, dest, edition):
     catalog = json.loads(POLICY.read_text())
     with contextlib.closing(sqlite3.connect(dest/'records.sqlite')) as db:
         db.executescript("""
           PRAGMA journal_mode=OFF;
           CREATE TABLE org(id TEXT PRIMARY KEY,name TEXT NOT NULL,kind TEXT,local_cash INTEGER NOT NULL DEFAULT 0,attributes TEXT NOT NULL DEFAULT '[]',labels TEXT NOT NULL DEFAULT '[]');
+          CREATE TABLE organization_comparison(id TEXT PRIMARY KEY,records BLOB NOT NULL);
+          CREATE TABLE organization_mechanisms(id TEXT NOT NULL,label BLOB NOT NULL);
+          CREATE TABLE profile_diagram_coverage(complete INTEGER NOT NULL);
+          CREATE TABLE profile_diagram_boundary(currency TEXT PRIMARY KEY,small TEXT,medium TEXT);
+          CREATE TABLE profile_diagram_total(payer TEXT NOT NULL,currency TEXT NOT NULL,gross TEXT,
+            complete INTEGER NOT NULL,PRIMARY KEY(payer,currency)) WITHOUT ROWID;
+          CREATE TABLE profile_transfer_history_coverage(complete INTEGER NOT NULL);
+          CREATE TABLE profile_transfer_history(payer TEXT,payee TEXT,claim_key TEXT NOT NULL,revision INTEGER NOT NULL,
+            source_id TEXT NOT NULL,locator TEXT NOT NULL,amount TEXT,currency TEXT NOT NULL,publisher_filed_at TEXT,
+            filing_period TEXT,first_published_at TEXT);
+          CREATE TABLE profile_filing_details_coverage(complete INTEGER NOT NULL);
+          CREATE TABLE profile_attribute_history(entity_id TEXT NOT NULL,source_id TEXT NOT NULL,attribute TEXT NOT NULL,
+            series TEXT NOT NULL,revision INTEGER NOT NULL,value TEXT,locator TEXT NOT NULL,is_current INTEGER NOT NULL,
+            publisher_filed_at TEXT,filing_period TEXT,first_published_at TEXT);
+          CREATE TABLE profile_typed_disclosure_history(entity_id TEXT NOT NULL,source_id TEXT NOT NULL,fact TEXT NOT NULL,
+            value TEXT,locator TEXT NOT NULL,is_current INTEGER NOT NULL,publisher_filed_at TEXT,filing_period TEXT,
+            first_published_at TEXT);
+          CREATE TABLE profile_relationship_coverage(complete INTEGER NOT NULL);
+          CREATE TABLE profile_relationship_edge(assertion_id TEXT PRIMARY KEY,payload BLOB NOT NULL) WITHOUT ROWID;
+          CREATE TABLE profile_relationship_diagram(assertion_id TEXT PRIMARY KEY,payload BLOB NOT NULL) WITHOUT ROWID;
+          CREATE TABLE profile_relationship_total(organization TEXT,currency TEXT,direction TEXT,payload BLOB NOT NULL,
+            PRIMARY KEY(organization,currency,direction)) WITHOUT ROWID;
+          CREATE TABLE profile_organization_overview(organization TEXT PRIMARY KEY,payload BLOB NOT NULL) WITHOUT ROWID;
+          CREATE TABLE publication_source_context(payload TEXT NOT NULL);
+          CREATE TABLE profile_receipt_trace(organization TEXT PRIMARY KEY,payload BLOB NOT NULL) WITHOUT ROWID;
           CREATE TABLE race(id TEXT PRIMARY KEY,name TEXT NOT NULL);
           CREATE TABLE race_source(race TEXT,source TEXT,declaration TEXT,locator TEXT,PRIMARY KEY(race,source,declaration));
           CREATE TABLE entry(id INTEGER PRIMARY KEY,record TEXT,source TEXT,kind TEXT,title TEXT,locator TEXT,category TEXT,first TEXT,last TEXT,updated TEXT,attribution TEXT,terms TEXT,filing_clock TEXT,release_clock TEXT);
@@ -246,17 +415,41 @@ def write_index(pg, dest, edition):
                         str(assertion),'assertion/'+str(assertion)))
             registry=catalog['organization_attributes']['2']['parameters']
             kinds={}; attrs={}
+            comparison_complete = complete_home
+            previous_work_mem, = pg.execute("SHOW work_mem").fetchone()
+            # Keep the full comparison's evidence sorts within the compiler's
+            # temporary-file cap without changing the rest of the build.
+            pg.execute("SET LOCAL work_mem='128MB'")
             with pg.cursor(name='watch_attributes') as comparison:
                 comparison.itersize = 128
-                comparison.execute("""SELECT entity_id,org_class,jurisdiction,fact,unit,value,population,placement,quartiles,evidence
+                comparison.execute("""SELECT entity_id,entity_name,org_class,jurisdiction,fact,unit,value,population,placement,quartiles,evidence
                 FROM api.organization_comparison(%s::uuid[],NULL,NULL,NULL,NULL,NULL)""",(list(names),))
-                for id,kind,jurisdiction,fact,unit,value,n,position,quartiles,e in comparison:
-                    id=str(id);kinds[id]=kind
-                    if kind == 'committee' or jurisdiction or fact == 'shared_infrastructure':
-                        local_cash.discard(id)
-                    if fact in registry['rows'] and safe(e):
-                        attrs.setdefault(id,[]).append(dict(fact=fact,unit=unit,value=value,sources=[citation(next(pointers(e)))],population=int(n),jurisdiction=jurisdiction,
-                          placement=str(position) if position is not None else None,quartiles=[str(v) for v in quartiles] if quartiles else None))
+                for entity, group in groupby(comparison, key=lambda row: row[0]):
+                    subject = str(entity)
+                    profile_rows = []
+                    for _,name,kind,jurisdiction,fact,unit,value,n,position,quartiles,e in group:
+                        kinds[subject] = kind
+                        if kind == 'committee' or jurisdiction or fact == 'shared_infrastructure':
+                            local_cash.discard(subject)
+                        is_safe = safe(e) if comparison_complete or fact in registry['rows'] else False
+                        comparison_complete = comparison_complete and is_safe
+                        placement = str(position) if position is not None else None
+                        points = [str(v) for v in quartiles] if quartiles else None
+                        if comparison_complete:
+                            profile_rows.append(dict(entity_id=subject,entity_name=name,org_class=kind,
+                                jurisdiction=jurisdiction,fact=fact,unit=unit,value=value,population=str(n),
+                                placement=placement,quartiles=points,evidence=e))
+                        if fact in registry['rows'] and is_safe:
+                            attrs.setdefault(subject,[]).append(dict(fact=fact,unit=unit,value=value,
+                                sources=[citation(next(pointers(e)))],population=int(n),jurisdiction=jurisdiction,
+                                placement=placement,quartiles=points))
+                    if comparison_complete:
+                        data = json.dumps(profile_rows,separators=(",",":")).encode()
+                        db.execute("INSERT INTO organization_comparison VALUES (?,?)",
+                                   (subject,gzip.compress(data,compresslevel=4,mtime=0)))
+            if not comparison_complete:
+                db.execute("DELETE FROM organization_comparison")
+            pg.execute("SELECT set_config('work_mem',%s,true)", (previous_work_mem,))
             # A same-scope percentile is exportable only when its complete
             # measured peer group also passed the filing-rights checks.
             from collections import Counter
@@ -275,17 +468,27 @@ def write_index(pg, dest, edition):
                 local_cash.difference_update(row[0] for row in db.execute(
                     'SELECT m.org FROM member m JOIN entry e ON e.id=m.entry WHERE e.source=?', (str(source_id),)))
             if pg.execute("SELECT EXISTS (SELECT FROM api.organization_class WHERE org_class='committee')").fetchone()[0] or expenditure_sources:
-                for entity, method, unit, value, evidence, count in mechanism_rows(pg, None, catalog):
+                for entity, method, unit, value, evidence, count in watch_pattern_rows(pg, catalog):
                     pattern_counts[method] = str(count)
-                    if str(entity) not in names or not safe(evidence):
-                        complete_home = False
                     entity = str(entity)
+                    permitted_label = entity in names and safe(evidence)
+                    if not permitted_label:
+                        complete_home = False
                     local_cash.discard(entity)
-                    if entity in names and safe(evidence):
+                    if permitted_label:
+                        if complete_home:
+                            profile_label = dict(entity_id=entity,method=method,unit=unit,observed=value,
+                                scope_count=str(count),evidence=list(pointers(evidence)))
+                            data = json.dumps(profile_label,separators=(",",":")).encode()
+                            db.execute("INSERT INTO organization_mechanisms VALUES (?,?)",
+                                       (entity,gzip.compress(data,compresslevel=4,mtime=0)))
                         labels.setdefault(entity, []).append({
                             'method': method, 'unit': unit, 'value': value,
                             'sources': list(dict.fromkeys(citation(pointer) for pointer in pointers(evidence))),
                         })
+            if not complete_home:
+                db.execute("DELETE FROM organization_mechanisms")
+            db.execute("CREATE INDEX organization_mechanism_organization ON organization_mechanisms(id)")
             label_counts = Counter(method for cases in labels.values() for method in {case['method'] for case in cases})
             for cases in labels.values():
                 for case in cases:
@@ -300,7 +503,21 @@ def write_index(pg, dest, edition):
         compile_filing_clocks(pg, db, permitted)
         compile_funding_tree(pg, db, complete_tree, permitted, safe_assertions, safe_entities,
                              catalog['transfer_diagram']['1']['parameters']['collapseShare'])
+        complete_profiles = complete_home and bool(names) and selected == steps.keys()
+        if complete_profiles:
+            write_profile_diagram(pg, db, safe_assertions, catalog['transfer_diagram']['1']['parameters']['divisions'])
+            write_profile_transfer_history(pg, db, permitted)
+            write_profile_filing_details(pg, db, permitted, names)
+        db.execute("CREATE INDEX profile_transfer_history_payer ON profile_transfer_history(payer)")
+        db.execute("CREATE INDEX profile_transfer_history_payee ON profile_transfer_history(payee)")
+        db.execute("CREATE INDEX profile_attribute_history_entity ON profile_attribute_history(entity_id)")
+        db.execute("CREATE INDEX profile_typed_disclosure_history_entity ON profile_typed_disclosure_history(entity_id)")
         pg.execute("SELECT set_config('enable_mergejoin',%s,true)", (previous_mergejoin,))
+        if complete_profiles:
+            compile_profile_records(pg, db, names, safe_assertions)
+            compile_profile_overviews(pg, db, names, memberships)
+            write_publication_source_context(pg, db)
+            compile_profile_receipt_traces(pg, db, names, safe_assertions, permitted)
         db.execute("CREATE TABLE public_entry(page TEXT NOT NULL)")
         if complete_home and names and selected == steps.keys():
             paths = [[steps[first],steps[last]] for first,last in pairs]

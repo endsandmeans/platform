@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import pg from "pg";
 import { getPublishedDataVersion } from "../apps/web/lib/queries/getPublishedDataVersion.ts";
 import { loadNetworkView } from "../apps/web/lib/networkView.ts";
 import { getNetworkExportRecords } from "../apps/web/lib/queries/getNetworkExportRecords.ts";
@@ -8,8 +9,18 @@ import { withReaderSnapshot } from "../apps/web/lib/queries/withReaderSnapshot.t
 
 const claim = process.argv[2];
 let original, focus, selectedIds;
+const query = pg.Client.prototype.query;
+let calculations = 0;
+pg.Client.prototype.query = function(config, ...args) {
+  if (config?.name === "published_data_version") calculations += 1;
+  return query.call(this, config, ...args);
+};
 await withReaderSnapshot(async () => {
-  original = await getPublishedDataVersion();
+  let duplicate;
+  [original, duplicate] = await Promise.all([getPublishedDataVersion(), getPublishedDataVersion()]);
+  assert.equal(duplicate, original);
+  assert.equal(calculations, 1);
+  pg.Client.prototype.query = query;
   const [record] = await getClaim(claim);
   focus = record.subject;
   const view = await loadNetworkView({focus, depth: "2"});

@@ -1,10 +1,32 @@
 import { demo } from "../dataset";
-import { rows } from "./client";
+import { inSnapshot, rows } from "./client";
 
 type EditionStamp = {instance:string; snapshot:string; day:string; valid:boolean};
 let remembered: {stamp:EditionStamp; version:string} | undefined;
+const pendingVersions = new Map<string, Promise<string>>();
 
-export async function getPublishedDataVersion(): Promise<string> {
+async function readCanonicalVersion(): Promise<string> {
+  const [release] = await rows<{ data_version: string }>(
+    "SELECT data_version FROM api.data_version", [], "published_data_version",
+  );
+  return release.data_version;
+}
+
+async function sharedSnapshotVersion(stamp: EditionStamp): Promise<string> {
+  // Only readers with the same database snapshot and day can share a digest.
+  const key = JSON.stringify([stamp.instance, stamp.snapshot, stamp.day]);
+  const pending = pendingVersions.get(key);
+  if (pending) return pending.catch(readCanonicalVersion);
+  const version = readCanonicalVersion();
+  pendingVersions.set(key, version);
+  try {
+    return await version;
+  } finally {
+    pendingVersions.delete(key);
+  }
+}
+
+async function readPublishedDataVersion(): Promise<string> {
   // Validate the saved stamp against this transaction. A write in another
   // database changes the cluster snapshot without changing this reader.
   const prior=remembered;
@@ -18,9 +40,11 @@ export async function getPublishedDataVersion(): Promise<string> {
     [prior?.stamp.instance ?? null, prior?.stamp.snapshot ?? null, prior?.stamp.day ?? null],
   ) : [];
   if (stamp?.valid && prior) return prior.version;
-  const [release] = await rows<{ data_version: string }>(
-    "SELECT data_version FROM api.data_version", [], "published_data_version",
-  );
-  if (stamp) remembered={stamp,version:release.data_version};
-  return release.data_version;
+  const version = stamp ? await sharedSnapshotVersion(stamp) : await readCanonicalVersion();
+  if (stamp) remembered = {stamp,version};
+  return version;
+}
+
+export function getPublishedDataVersion(): Promise<string> {
+  return inSnapshot(readPublishedDataVersion);
 }

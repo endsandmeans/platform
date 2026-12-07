@@ -35,6 +35,16 @@ export type Edge = SourcePointer & {
   currency: string | null;
   filter_start_period?: string | null;
 };
+export function profileDiagramScope(edges: readonly Pick<Edge, "subject" | "currency">[]) {
+  const payers = new Set<string>();
+  const currencies = new Set<string>();
+  for (const { subject, currency } of edges) {
+    if (!currency) continue;
+    payers.add(subject);
+    currencies.add(currency);
+  }
+  return { payers: [...payers], currencies: [...currencies] };
+}
 export const human = (s: string) => s.replaceAll("_", " ");
 export const profile = (e: Entity) =>
   e.kind === "campaign" ? routes.campaign(e.id) : routes.entity(e.id);

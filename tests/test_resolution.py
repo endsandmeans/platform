@@ -53,6 +53,8 @@ class EntityResolution(unittest.TestCase):
           SELECT count(*) FROM api.entity WHERE id='{uid(3)}';
           SELECT subject=object,amount FROM api.relationship JOIN api.transfer ON assertion_id=id WHERE id='{uid(203)}';
           SELECT count(*) FROM api.entity_attribute WHERE entity_id='{uid(2)}' AND value='Orvindle Relays' AND NOT is_current;
+          SELECT attributes IS NULL,dated_attributes IS NULL
+          FROM api.synthetic_profile_attribute_inputs('{uid(2)}');
           SELECT count(*) FROM api.stated_objective WHERE entity_id='{uid(2)}';
           RESET ROLE;
           {suppress('source',uid(852))}
@@ -62,13 +64,15 @@ class EntityResolution(unittest.TestCase):
           SET LOCAL ROLE em_demo_reader;
           SELECT count(*) FROM api.entity_redirect;
           SELECT count(*) FROM api.entity WHERE id='{uid(3)}';
+          SELECT attributes IS NOT NULL,dated_attributes IS NOT NULL
+          FROM api.synthetic_profile_attribute_inputs('{uid(3)}');
           SELECT subject=object,amount FROM api.relationship JOIN api.transfer ON assertion_id=id WHERE id='{uid(203)}';
           RESET ROLE;
           SELECT string_agg(decision,',' ORDER BY revision) FROM core.entity_match_decision;
           ROLLBACK;""",self.db)
         lines=result.stdout.strip().splitlines()
         self.assertEqual(lines[0],"0")
-        self.assertEqual(lines[3:],["exact-source-identifier|1",uid(3)+"|"+uid(2),"0","t|100.00","1","2","0","0","1","f|100.00","merge,split"])
+        self.assertEqual(lines[3:],["exact-source-identifier|1",uid(3)+"|"+uid(2),"0","t|100.00","1","t|t","2","0","0","1","t|t","f|100.00","merge,split"])
 
     def test_distinct_identifiers_and_uncited_names_never_merge(self):
         result=psql(f"""BEGIN; {observe(2,851,'FX-42')}{observe(3,852,'FX-43')}

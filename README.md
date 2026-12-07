@@ -97,7 +97,24 @@ On a prepared synthetic million-transfer database, run `.local/python/bin/python
 
 The [homepage stress fixture](docs/operations/volume-test.md#sparse-chains-and-qualifying-pattern-populations) verifies sparse chain citations, all five counts, and the first cited ledger page for 9,999 qualifying committees.
 
-The [mixed-method fixture](docs/operations/volume-test.md#mixed-method-homepage) exercises all five registered pattern methods on one million synthetic transfers. The [candidate-first probe](docs/operations/volume-test.md#candidate-first-mixed-patterns) checks exact populations and selected filing locators through withdrawal and release.
+The [mixed-method fixture](docs/operations/volume-test.md#live-mixed-pattern-counts-and-ledger) verifies all five live pattern counts, the first two committee ledger pages and the coded filing locator through withdrawal and release on one million synthetic transfers.
+
+The [shared registration check](docs/operations/volume-test.md#shared-pattern-registration-scope) repeats those controls when the pattern reader reuses its admitted organizations.
+
+The [mixed edition compiler](docs/operations/volume-test.md#compiler-pattern-evidence-batches) reads the qualifying population once and verifies each evidence batch before publishing it.
+
+The [published ledger check](docs/operations/volume-test.md#published-pattern-ledgers) follows all five homepage pattern links and reconciles their filing evidence against the current edition.
+Run `.local/python/bin/python -m scripts.volume homepage-mixed-published --verify-profiles` to follow three ledger entries into their organization profiles. The [profile volume check](docs/operations/volume-test.md#organization-profiles-from-published-ledgers) records exact filing links, compiled relationship and disclosure inputs, and live requests during a rebuild. The [organization overview check](docs/operations/volume-test.md#compiled-organization-overviews) covers redirects, filed events and source rights. The [source check](docs/operations/volume-test.md#compiler-temporary-storage-and-source-metadata) covers coverage dates, attribution pointers and peak disk use.
+
+The [concurrent cold request check](docs/operations/volume-test.md#concurrent-cold-edition-checks) records publication-version calculation counts and checks edition isolation during withdrawal.
+
+The [committee receipt trace check](docs/operations/volume-test.md#compiled-committee-receipt-traces) reconciles each hop to its filings, including a filtered explorer and a withdrawn receipt.
+The [live trace check](docs/operations/volume-test.md#live-committee-receipt-traces-during-republication) verifies the current totals and filing locators while a withdrawal and release overlap a rebuild.
+The [live filing check](docs/operations/volume-test.md#bounded-live-filing-reads) follows a beneficiary citation to its original filing clocks and compares dated transfer totals and locators.
+The [live peer comparison check](docs/operations/volume-test.md#live-peer-comparisons-and-event-reads) verifies comparison values, event citations and the timing of individual and simultaneous profile requests.
+The [shared transfer population check](docs/operations/volume-test.md#shared-live-profile-transfer-population) verifies the profile comparison and diagram against the existing filing evidence and withdrawal controls.
+The [focus-code lookup check](docs/operations/volume-test.md#focus-code-lookup-on-synthetic-profiles) verifies the faster uncoded path and follows the original filing links on a coded fixture.
+The [shared profile attribute check](docs/operations/volume-test.md#shared-profile-attributes-and-filing-clocks) verifies dated filing inputs, withdrawal and release, and concurrent profile times.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 

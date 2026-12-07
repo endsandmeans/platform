@@ -27,12 +27,14 @@ export function getStatedObjectives(
   const ids = [...new Set(source ? subjects : scopeIds)];
   const records = `SELECT c.*,false AS source_entry FROM api.stated_objective c WHERE c.entity_id=ANY($1::uuid[])`;
   const archive = `SELECT a.*,true AS source_entry FROM api.objective_source_entry a WHERE a.source_id=ANY($2::uuid[])`;
-  return rows(
-    `SELECT o.*,o.ordinal::text AS objective_ordinal,e.name,
-      api.entry_statement('objective_'||o.form,jsonb_build_object('quotation',o.quotation,'code',o.code,'label',o.label)) AS statement
-     FROM (${source ? records + " UNION ALL " + archive : records}) o
-     JOIN api.entity e ON (e.dataset,e.id)=(o.dataset,o.entity_id)
-     /* metric:source_entry_order */ ORDER BY o.source_id,o.ordinal`,
-    source ? [ids, scopeIds] : [ids],
-  );
+  const fields = `SELECT o.*,o.ordinal::text AS objective_ordinal,e.name,
+     api.entry_statement('objective_'||o.form,jsonb_build_object('quotation',o.quotation,'code',o.code,'label',o.label)) AS statement`;
+  const directory = `JOIN api.entity e ON (e.dataset,e.id)=(o.dataset,o.entity_id)
+     /* metric:source_entry_order */ ORDER BY o.source_id,o.ordinal`;
+  // Resolve the filing's objective rows before expanding the entity directory.
+  const query = source
+    ? `WITH objectives AS MATERIALIZED (${records} UNION ALL ${archive})
+       ${fields} FROM objectives o ${directory}`
+    : `${fields} FROM (${records}) o ${directory}`;
+  return rows(query, source ? [ids, scopeIds] : [ids]);
 }

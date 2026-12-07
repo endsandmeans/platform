@@ -107,7 +107,7 @@
     {
       "id": "organization-attributes",
       "version": 1,
-      "owner": "migrations/065_organization_comparisons.sql",
+      "owner": "migrations/096_share_comparison_receipt_population.sql",
       "rule": "Place each comparable known attribute in its own type, jurisdiction, time and currency cohort."
     },
     {
@@ -163,6 +163,12 @@
       "version": 1,
       "owner": "migrations/074_public_pattern_labels.sql",
       "rule": "Count publisher-coded independent expenditure payments once in the inclusive windows of the dominant funding source. Compare exact original-currency receipts and spending before rounding."
+    },
+    {
+      "id": "unfiltered-pattern-qualification",
+      "version": 1,
+      "owner": "migrations/095_batch_mixed_pattern_evidence.sql",
+      "rule": "Apply the registered pattern methods to current admitted synthetic transfers. Use positive witnesses for complete single-payer buckets and exact amounts in all other buckets. Count distinct organizations and load evidence only for the selected organizations."
     },
     {
       "id": "funding-tree-shares",

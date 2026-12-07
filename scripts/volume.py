@@ -421,17 +421,31 @@ def verify_homepage_stress(base, db):
     return results
 
 
-def verify_homepage_mixed(base, db):
+def verify_homepage_mixed(base, db, *, published=False, verify_profiles=False):
     from psycopg.errors import QueryCanceled
-    from scripts.build_watch import directory
-    from scripts.contest_index import mechanism_rows
+    from scripts.build_watch import compiler_revision, directory
+    from scripts.mixed_pattern_candidate_probe import candidate_methods
     from tests.test_suppression import decision
 
-    assert not (directory(db) / "current.json").exists(), "Mixed pattern checks require a live-only fixture"
+    root = directory(db)
+    receipt_path = root / "current.json"
+    receipt = json.loads(receipt_path.read_text()) if published else None
+    if receipt:
+        assert receipt["compiler"] == compiler_revision()
+    else:
+        assert not receipt_path.exists(), "Live mixed pattern checks require a live-only fixture"
     catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
     counts = {"single_source_committee": 10001, "recent_formation": 1, "post_election_disclosure": 1,
               "multi_step_chain": 1, "pass_through_spending": 1}
     with writer(db) as connection:
+        if receipt:
+            with connection.transaction():
+                connection.execute("SET LOCAL ROLE em_demo_reader")
+                assert connection.execute("""
+                    SELECT data_version, api.watch_snapshot_current(%s::uuid,%s::pg_snapshot)
+                    FROM api.data_version
+                """, (receipt["instance"], receipt["snapshot"])).fetchone() == (receipt["edition"], True)
+                connection.execute("SET LOCAL ROLE NONE")
         cases = connection.execute("""
             SELECT t.transaction_key,a.id::text,a.source_id::text,a.locator,t.amount,t.booked_on::text,
                 s.original->'transfer_lines'->t.transaction_key,
@@ -471,6 +485,20 @@ def verify_homepage_mixed(base, db):
             ) matches
         """).fetchone()
         assert eligible == counts["single_source_committee"]
+        first_committees = [row[0] for row in connection.execute("""
+            SELECT entity_id::text FROM core.entity_attribute
+            WHERE dataset='synthetic' AND attribute='registration_detail'
+              AND series='organization_class' AND value='committee' ORDER BY entity_id LIMIT 50
+        """)]
+        committee_receipts = {entity: set() for entity in first_committees}
+        receipt_locators = {}
+        for entity, source, claim, locator in connection.execute("""
+            SELECT a.object::text,a.source_id::text,a.id::text,a.locator FROM core.assertion a
+            JOIN core.transfer t ON (t.dataset,t.assertion_id)=(a.dataset,a.id)
+            WHERE a.dataset='synthetic' AND a.object=ANY(%s::uuid[])
+        """, (first_committees,)):
+            committee_receipts[entity].add((source, claim))
+            receipt_locators[claim] = locator
 
     _, expenditure, source, locator, *_ = cases[-1]
     source_path = "/source/" + source + "?assertion=" + expenditure
@@ -492,7 +520,7 @@ def verify_homepage_mixed(base, db):
         assert (locator in filing.parts) == visible
         return {"status":200,"expected_locator":visible,"verified":True}
 
-    def measure_current(expected_counts, excluded=None):
+    def measure_current(expected_counts, excluded=None, *, verify_pages=False):
         expected_chains = [claim for pair in homepage_fixture_chains(db, excluded) for claim in pair]
         with writer(db) as connection:
             connection.execute("SET LOCAL ROLE em_demo_reader")
@@ -503,11 +531,10 @@ def verify_homepage_mixed(base, db):
             started = time.monotonic()
             try:
                 with connection.transaction():
-                    rows = mechanism_rows(connection, None, catalog).fetchall()
+                    actual, _ = candidate_methods(connection, catalog, [])
             except QueryCanceled as error:
                 query = {"seconds":round(time.monotonic()-started,3),"sqlstate":error.sqlstate}
             else:
-                actual = {row[1]:row[5] for row in rows}
                 assert actual == {method:n for method,n in expected_counts.items() if n}
                 query = {"seconds":round(time.monotonic()-started,3),"counts":actual}
         started = time.monotonic()
@@ -536,19 +563,147 @@ def verify_homepage_mixed(base, db):
                     citations["failed"].append({"filing":urlsplit(url).path,"error":"request timeout"})
                 else:
                     citations["verified"] += 1
-        if observed:
+        ledger_seconds = None
+        committee_pages = []
+        pattern_pages = {}
+        profile_links = {}
+        if observed and not receipt:
             ledger_link = pattern_links[methods.index("recent_formation")]
+            started = time.monotonic()
             ledger = Page(base + ledger_link, True)
+            ledger_seconds = round(time.monotonic()-started,3)
             assert len(ledger.controls["open-pattern-organization"]) == 1
             assert "inspect-value-source" in ledger.controls
+        profile_citations = {}
+        if receipt:
+            import sqlite3
+            from contextlib import closing
+
+            def citation_target(href):
+                target = urlsplit(href)
+                return target.path, target.fragment, tuple(parse_qs(target.query).get("assertion",[]))
+
+            filings = {}
+            assert observed == expected_counts and receipt["edition"] in page.data_versions
+            index = root / "-".join(receipt[key] for key in ("instance", "edition", "revision")) / "records.sqlite"
+            with closing(sqlite3.connect(index.as_uri() + "?mode=ro", uri=True)) as compiled:
+                (entry,) = compiled.execute("SELECT page FROM public_entry").fetchone()
+                assert {method:int(count) for method,count in json.loads(entry)["counts"].items()} == expected_counts
+                for method in methods:
+                    if method == "single_source_committee":
+                        continue
+                    (entity, sources), = compiled.execute("""
+                        SELECT org.id, json_extract(label.value,'$.sources')
+                        FROM org, json_each(org.labels) AS label
+                        WHERE json_extract(label.value,'$.method')=?
+                    """, (method,))
+                    started = time.monotonic()
+                    method_page = Page(base + pattern_links[methods.index(method)], True)
+                    seconds = round(time.monotonic()-started,3)
+                    assert method_page.data_versions == page.data_versions
+                    profile_link, = method_page.controls["open-pattern-organization"]
+                    assert urlsplit(profile_link).path == "/entity/" + entity
+                    if verify_profiles and method in ("recent_formation", "multi_step_chain"):
+                        profile_links[method] = profile_link
+                    # Method pages also cite entire source documents in their
+                    # explainers. Ledger evidence on this fixture has locators.
+                    hrefs = [href for href in method_page.controls["inspect-value-source"]
+                             if any(citation_target(href)[1:])]
+                    actual = {citation_target(href) for href in hrefs}
+                    expected = {citation_target(href) for href in json.loads(sources)}
+                    assert actual == expected, (method, actual - expected, expected - actual)
+                    if verify_profiles and method in profile_links:
+                        profile_citations[method] = expected
+                    for href in hrefs:
+                        target = urlsplit(href)
+                        request_path = target._replace(fragment="").geturl()
+                        if request_path not in filings:
+                            try:
+                                filings[request_path] = Page(base + request_path, True)
+                            except HTTPError as error:
+                                raise AssertionError((method, href, error.code)) from error
+                        filing = filings[request_path]
+                        if target.fragment:
+                            assert target.fragment in filing.anchors
+                        for _, claim, _, locator, *_ in cases:
+                            if claim in parse_qs(target.query).get("assertion",[]):
+                                assert locator in filing.parts
+                    pattern_pages[method] = {"seconds":seconds,"citations":len(hrefs)}
+            ledger_seconds = pattern_pages["recent_formation"]["seconds"]
+        if verify_pages and observed:
+            committee_url = pattern_links[methods.index("single_source_committee")]
+            for offset in (0, 25):
+                started = time.monotonic()
+                committee_page = Page(base + committee_url, True)
+                seconds = round(time.monotonic()-started,3)
+                organizations = [urlsplit(url).path.rsplit("/", 1)[1]
+                                 for url in committee_page.controls["open-pattern-organization"]]
+                assert organizations == first_committees[offset:offset + 25]
+                if verify_profiles and offset == 0:
+                    profile_links["single_source_committee"] = committee_page.controls["open-pattern-organization"][0]
+                page_citations = set()
+                for href in committee_page.controls["inspect-value-source"]:
+                    source = urlsplit(href)
+                    claim = parse_qs(source.query).get("assertion")
+                    if source.path.startswith("/source/") and claim:
+                        page_citations.add((source.path.rsplit("/", 1)[1], claim[0]))
+                expected_citations = set().union(*(committee_receipts[entity] for entity in organizations))
+                if verify_profiles and offset == 0:
+                    profile_citations["single_source_committee"] = {
+                        ("/source/" + source, "", (claim,)) for source, claim in committee_receipts[organizations[0]]
+                    }
+                assert page_citations == expected_citations and len(page_citations) == 2500, (
+                    len(page_citations), len(expected_citations), len(page_citations - expected_citations),
+                    len(expected_citations - page_citations))
+                committee_url, = committee_page.controls["next-pattern-organizations"]
+                assert parse_qs(urlsplit(committee_url).query)["after"] == [organizations[-1]]
+                committee_pages.append({"seconds":seconds,"organizations":len(organizations),
+                                        "citations":len(page_citations)})
+        profile_pages = {}
+        for method, path in profile_links.items():
+            started = time.monotonic()
+            try:
+                profile = Page(base + path, True)
+            except HTTPError as error:
+                profile_pages[method] = {"seconds":round(time.monotonic()-started,3),"status":error.code}
+            except TimeoutError:
+                profile_pages[method] = {"seconds":round(time.monotonic()-started,3),"error":"request timeout"}
+            else:
+                method_links = profile.controls["open-mechanism-explainer"]
+                assert method in [parse_qs(urlsplit(href).query)["metric"][0] for href in method_links]
+                assert profile.data_versions == page.data_versions
+                seconds = round(time.monotonic()-started,3)
+                profile_sources = {citation_target(href): href for href in profile.controls.get("inspect-value-source", [])}
+                expected = profile_citations[method]
+                assert expected and expected <= profile_sources.keys(), (method, expected - profile_sources.keys())
+                witness = profile_sources[min(expected)]
+                destination = urlsplit(witness)
+                filing = Page(base + destination._replace(fragment="").geturl(), True)
+                if destination.fragment:
+                    assert destination.fragment in filing.anchors
+                for claim in parse_qs(destination.query).get("assertion", []):
+                    if claim in receipt_locators:
+                        assert receipt_locators[claim] in filing.parts
+                    for _, case, _, locator, *_ in cases:
+                        if claim == case:
+                            assert locator in filing.parts
+                profile_pages[method] = {"seconds":seconds,"status":200,"citations":len(expected)}
+        profiles_pass = not verify_profiles or (
+            len(profile_pages) == 3 and all(result.get("status") == 200 for result in profile_pages.values())
+        )
         result = {"query":query,"homepage_seconds":elapsed,"expected_counts":expected_counts,
                   "actual_counts":observed,"payment_links":len(links),"unavailable_sections":notices,
-                  "citations":citations,"pass":not notices and not citations["failed"] and "counts" in query}
+                  "citations":citations,"ledger_seconds":ledger_seconds,"committee_pages":committee_pages,
+                  "pattern_pages":pattern_pages,
+                  "profile_pages":profile_pages,
+                  "pass":not notices and not citations["failed"] and "counts" in query and profiles_pass}
         print("Mixed homepage", "after withdrawal" if excluded else "before withdrawal", result, flush=True)
         return page.data_versions,result
 
     initial_filing = check_expenditure(True)
-    edition,initial = measure_current(counts)
+    edition,initial = measure_current(counts, verify_pages=True)
+    if receipt:
+        return {"published":initial,"filing":initial_filing,"pass":initial["pass"] and initial_filing["verified"]}
     psql(decision("assertion",expenditure),db)
     try:
         hidden_filing = check_expenditure(False)
@@ -557,8 +712,10 @@ def verify_homepage_mixed(base, db):
     finally:
         psql(decision("assertion",expenditure,"release"),db)
     filing = {"before":initial_filing,"withdrawn":hidden_filing,"released":check_expenditure(True)}
-    return {"before":initial,"after":replacement,"filing":filing,
-            "pass":initial["pass"] and replacement["pass"] and all(check["verified"] for check in filing.values())}
+    _, released = measure_current(counts)
+    return {"before":initial,"after":replacement,"restored":released,"filing":filing,
+            "pass":initial["pass"] and replacement["pass"] and released["pass"]
+            and all(check["verified"] for check in filing.values())}
 
 
 def verify_homepage_withdrawal(base, db):
@@ -750,7 +907,7 @@ def timed_case(base, title, path, budget, target, tree_filings=None):
 
 
 def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepage_only=False,
-            funding_tree_only=False, homepage_profile=None):
+            funding_tree_only=False, homepage_profile=None, published_patterns=False, verify_pattern_profiles=False):
     db = owned_database()
     from scripts.build_watch import build, directory
     compiler = None
@@ -818,8 +975,9 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
                 report_path.write_text(json.dumps(report, indent=2))
                 print("Homepage after withdrawal", report["withdrawal"], flush=True)
             if homepage_profile:
-                check = verify_homepage_mixed if homepage_profile == "homepage-mixed" else verify_homepage_stress
-                profile_result = check(base, db)
+                profile_result = (verify_homepage_mixed(base, db, published=published_patterns,
+                                                       verify_profiles=verify_pattern_profiles)
+                                  if homepage_profile == "homepage-mixed" else verify_homepage_stress(base, db))
                 report[homepage_profile] = profile_result
                 report_path.write_text(json.dumps(report, indent=2))
                 print(homepage_profile, profile_result, flush=True)
@@ -843,16 +1001,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     homepage_profiles = ("homepage-stress", "homepage-mixed")
     parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds", "contests",
-                                          "homepage", "funding-tree", *homepage_profiles])
+                                          "homepage", "funding-tree", "homepage-mixed-published", *homepage_profiles])
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument("--homepage-stress", action="store_const", const="homepage-stress", dest="profile",
                           help="prepare the sparse chain and committee concentration fixture")
     profiles.add_argument("--homepage-mixed", action="store_const", const="homepage-mixed", dest="profile",
                           help="prepare the fixture for all five homepage pattern methods")
+    parser.add_argument("--verify-profiles", action="store_true", help="follow published pattern results into profiles")
     args = parser.parse_args()
     action = args.action
     if args.profile and action != "prepare":
         parser.error("fixture profiles are only supported with prepare")
+    if args.verify_profiles and action != "homepage-mixed-published":
+        parser.error("--verify-profiles requires homepage-mixed-published")
     if action == "cleanup":
         cleanup()
     elif action == "prepare":
@@ -861,6 +1022,9 @@ if __name__ == "__main__":
         sys.exit(0 if measure(funding_tree_only=True) else 1)
     elif action == "homepage":
         sys.exit(0 if measure(homepage_only=True) else 1)
+    elif action == "homepage-mixed-published":
+        sys.exit(0 if measure(homepage_profile="homepage-mixed", published_patterns=True,
+                              verify_pattern_profiles=args.verify_profiles) else 1)
     elif action in homepage_profiles:
         sys.exit(0 if measure(homepage_profile=action) else 1)
     elif action == "contests":

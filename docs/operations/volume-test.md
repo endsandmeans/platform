@@ -229,6 +229,310 @@ The revised query scans the raw receipt population to certify simple buckets, th
 
 The revised count and evidence query took 3.051, 3.135 and 3.260 seconds before withdrawal, during suppression and after release. All population counts, selected evidence and reported values matched. The comparison covered the 14-day formation, three-day post-election disclosure, three-step chain, and the 100.0000% and 83.3333% receipt or spending shares. The coded locator appeared, disappeared and returned through the reader.
 
+#### Live mixed-pattern counts and ledger
+
+Run `.local/python/bin/python -m scripts.volume homepage-mixed` with a production build and a prepared mixed fixture. It checks the live homepage, formation ledger and coded filing before withdrawal, during suppression and after release. The first two committee ledger pages each reconcile 25 organization IDs and 2,500 assertion-to-filing pointers with the authored fixture.
+
+The reader uses current publication admission and stable organization cursors. It loads evidence after page selection without recounting the whole population. The demo login cannot access the underlying core schema. The official login receives null from the synthetic reader routine.
+
+| Fixture state | Count query | Homepage HTTP | Formation ledger HTTP | Coded filing |
+| --- | ---: | ---: | ---: | --- |
+| Before withdrawal | 2.822 s | 5.573 s | 4.473 s | HTTP 200 with locator |
+| Expenditure withdrawn | 3.038 s | 5.697 s | 4.603 s | HTTP 200 with locator absent |
+| Released | 2.936 s | 5.661 s | 4.558 s | HTTP 200 with locator restored |
+
+The counts were 10,001 single-source committees and one match for each remaining method. The withdrawal reduced the multi-step and pass-through counts to zero. All four ranked payment citations resolved in each state. The two committee ledger pages took 4.711 and 4.765 seconds. The live HTTP times exceed the three-second published homepage target. This run used the live reader without an active edition build.
+
+#### Shared pattern registration scope
+
+The shared projection reuses the admitted entities and redirects already read by the pattern query. The underlying view is restricted to the lookup role, current documented registration fields and visible sources. Both web reader roles lack direct access.
+
+| Fixture state | Baseline count | Shared count | Baseline homepage | Shared homepage | Shared formation ledger | Coded filing locator |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Original | 2.789 s | 2.295 s | 5.454 s | 4.984 s | 1.895 s | Present |
+| Withdrawn | 2.726 s | 2.201 s | 5.374 s | 4.912 s | 1.893 s | Hidden |
+| Released | 2.783 s | 2.221 s | 5.337 s | 5.045 s | 1.893 s | Present |
+
+Counts and all four ranked filing links matched in each state. The updated committee pages took 3.335 and 3.316 seconds and returned all 5,000 original assertion-to-filing pointers. These measurements used the live reader before the next edition build.
+
+During the two builds' organization-comparison phases, a fresh reader served the homepage and formation ledger together. The baseline took 9.069 seconds for the homepage and 5.790 seconds for the ledger. The shared projection took 8.663 and 5.284 seconds. Both homepages returned all five restored counts and four ranked payment links. Both ledgers returned the expected organization and filing links. Earlier comparison-phase timeouts remain part of the workload record.
+
+The restored edition published in 525.785 seconds. The published homepage opened in 0.422 seconds with exact counts and ranked links. Both committee pages matched all 5,000 filing pointers in 3.329 and 3.232 seconds. The four other ledgers opened in 1.860–2.321 seconds with their original payment and registration locators. The coded filing showed its restored locator.
+
+#### Concurrent reads during mixed edition compilation
+
+With the coded expenditure withdrawn, the homepage returned the exact changed counts in 7.579 seconds and its filing returned without the coded locator in 6.539 seconds while the compiler streamed records.
+
+At the compiler's full pattern calculation, a concurrent formation ledger request reached the database deadline and returned HTTP 500. The homepage counts still matched in that pair. Restricting the ledger to its selected method removed the ledger failure in subsequent pairs. Cold homepage counts still timed out in two of those pairs. Splitting concentration and the remaining methods into separate homepage statements passed one of two pairs and introduced a separate ranked-chain timeout.
+
+The live reader uses the selected method for ledger reads and shares a successful mixed count by edition. After one homepage populated that edition, two overlapping homepage and formation ledger pairs returned the exact withdrawn counts, all four ranked payment links and the expected formation evidence. The homepages took 5.174 and 5.123 seconds and the ledgers took 5.847 and 5.896 seconds. The compiler's full pattern calculation remained active throughout. Cold count availability under that combined load still needs verification.
+
+Three fresh server processes subsequently returned the exact counts and ranked links in 10.272, 11.820 and 11.558 seconds while formation ledgers opened in 6.751, 8.177 and 8.177 seconds. Each next homepage returned in 5.038, 5.071 and 5.014 seconds with the same edition's counts available. The compiler reached the 900-second diagnostic limit without an edition receipt. Its last observed statement was the full unfiltered pattern calculation. After cancellation and release, the live homepage restored the original counts in 9.689 seconds and the coded filing showed its locator in 8.070 seconds.
+
+#### Compiler pattern evidence batches
+
+The isolated batch probe computed all five populations in 3.114 seconds. The first batches of 25, 250 and 500 organizations took 1.856, 2.649 and 2.639 seconds. The complete read generated 10,005 method rows in 21 batches. Its evidence statements took 57.538 seconds in total and returned 1,000,007 filing pointers, including pointers shared across methods. Every single-source receipt pointer and displayed share matched an independent query of the authored fixture. The cumulative statement time excludes the independent comparison and publication work.
+
+The compiler reads those populations once in its repeatable-read snapshot and verifies that each evidence batch covers the expected organizations and methods. It retains the existing redistribution checks and the requirement for a complete homepage. Compiler sessions without lookup-role access use the original reader query. The interactive reader retains its 25-organization evidence limit.
+
+With the coded expenditure withdrawn, the complete compiler published in 633.207 seconds. The stored homepage contained 10,001 single-source committees and one match each for formation and post-election disclosure. The reader continued to show zero multi-step and pass-through matches and hid the coded locator. During compilation the homepage and filing opened in 8.016 and 6.847 seconds. Two further overlapping homepage and formation ledger pairs passed during funding-tree compilation. The published homepage opened in 0.473 seconds. Releasing the expenditure invalidated that edition and the live homepage and filing restored the original counts and locator in 7.838 and 5.966 seconds.
+
+The first release rebuild stopped in the organization comparison query at PostgreSQL's 1,570,000 KiB temporary-file limit. The compiler had expanded the scoped transfers a second time to build committee receipt traces. The comparison now derives committee layer evidence from the donor groups already used in that comparison and carries the numeric peer fields through ranking separately from the evidence. Its existing recipient, currency, scope, cycle and depth rules still apply.
+
+The revised comparison returned 80,018 rows in 22.926 seconds at the same disk cap with 128 MiB of query work memory. The original query still reached the cap at that memory setting. The compiler uses the measured setting only for the comparison cursor and restores its normal memory setting before continuing.
+
+During that comparison phase on the release rebuild, both formation ledgers and all ranked chain links remained available. Both cold homepage counts reached the five-second statement limit inside receipt admission. The homepage showed the calculation as unavailable. The next reader check isolates the current-transfer join for these receipt witnesses.
+
+The release rebuild completed in 873.787 seconds. Its compiled counts were 10,001 single-source committees and one match for each of the other four methods. The previous withdrawn receipt was invalid after release. The replacement homepage opened in 2.601 seconds with all four ranked payment links. The coded filing opened with its original locator. The watch-feed HTTP checks on the paired fixture also passed redistribution, freshness and reader-limit controls. Node emitted its experimental SQLite warning during compilation.
+
+#### Published pattern ledgers
+
+With a production build and a current compiled edition of the million-transfer mixed fixture, run `.local/python/bin/python -m scripts.volume homepage-mixed-published`. The check validates the receipt and its compiler revision, follows all five homepage pattern links and reconciles the first two committee pages with the authored receipts. It checks the other ledgers against the compiled evidence and opens their cited filings at the original payment or attribute locators.
+
+Before the fix, all five published pattern links returned HTTP 500 in 6.233–6.857 seconds. A positive compiled count sent the ledger to the full population query, which reached the five-second database deadline. Published and live unfiltered ledgers now share the method-specific reader and its 25-organization pages.
+
+Across two runs the restored edition returned the exact five counts in 0.497–0.558 seconds and all four ranked payment links opened at their reported locators. Both committee pages opened in 5.023–5.841 seconds and matched all 5,000 assertion-to-filing pointers per run. The other four ledgers opened in 3.122–3.947 seconds. Their ten citations matched the compiled source pointers and opened the original payment and registration locators.
+
+The first ledger retest exposed a separate filing timeout. The registered filing objective query exceeded five seconds when the source had one directory entity. Materializing the current and archived objective rows before joining the directory returned in 1.674 seconds for that filing. The final HTTP check opened the same filing and verified its registration anchor.
+
+#### Organization profiles from published ledgers
+
+Add `--verify-profiles` to the published ledger check to follow a committee, a recent formation and a multi-step chain entry into their profiles. The optional check returns a failing exit status if a profile cannot open. The homepage counts, ledger pages and filing citations are checked on the same run.
+
+The three sampled profiles returned HTTP 500 in 6.874–7.317 seconds across two runs. The optional check reproduced all three failures and verified the homepage counts, 5,000 committee filing pointers and ranked payment locators in the same run. The initial profile relationship statement reached the five-second database deadline. Passing candidate IDs to the existing edge projection still reached the limit. A read-only prototype selected admitted relationships before loading their current transfers as a batch and returned the expected 50, two and three rows in 2.917, 2.199 and 2.527 seconds.
+
+Five separate statement probes on the sampled committee also reached their five-second limits. They covered transfer totals, diagram marks, pattern labels, peer comparisons and the receipt trace. The relationship prototype is recorded in the [profile checkpoint](../implementation-plan.md#organization-profiles-from-published-pattern-ledgers). Full profile availability is still open.
+
+With the candidate relationship, receipt and compiled profile readers, the million-transfer edition published in 543.614 seconds. The homepage returned in 0.432 seconds with exact counts and four verified ranked payment pointers. Both committee pages matched all 5,000 authored filing pointers. The three linked profiles still returned HTTP 500 in 8.831–8.883 seconds. The reader log recorded the five-second timeout in the source list query. A separate disclosure query also reached that deadline. The paired production profiles and their filing links passed with the candidate reader.
+
+The prepared source list reached dated disclosure for all three profiles. Separating transfers from typed disclosure details returned all facts in 3.661–3.780 seconds across six measured reads. One source withdrawal changed the sampled committee's transfer facts from 100 to 99 and release restored 100. The removed fact matched the original signed amount and filing locator. Invalidation of the prior compiled receipt still sent all three profile requests to the live diagram query, which reached its statement deadline.
+
+The completed replacement edition published in 565.771 seconds. The homepage passed in 0.430 seconds, with the exact five counts and four ranked filing links verified. Both 25-organization committee pages matched all 5,000 filing pointers. The committee, formation and chain profiles returned HTTP 200 in 11.223, 10.887 and 12.035 seconds. Those profiles matched 100, two and three filing pointers, respectively, and opened one filing each at its original locator. Each profile exceeded the two-second target.
+
+An isolated live diagram probe used separate sets for amended families and current reviews. The full currency count was 1,000,000, 999,990 and 1,000,000 before withdrawal, during withdrawal and after release. The selected payer's transfer count went from 100 to 99 and back to 100. The probe returned the same USD 263.64 and USD 541.42 cutoffs and the same selected payer totals as the canonical result in all three states. It took 2.698–2.933 seconds. The canonical query took 6.683–7.813 seconds with a diagnostic 20-second cap. The probe is outside the reader.
+
+The live reader now uses that basis for synthetic organization diagrams without a current compiled edition. The real reader login matched 50, two and three marks, including the original assertion IDs, currency bands and small-share flags. The marks took 2.420, 2.536 and 2.428 seconds. All three complete page requests still failed with the prior receipt invalidated. The reader log placed those failures in the pattern-label query.
+
+The next build reused the current pattern counts and bounded evidence pages. Under the reader role those queries matched 126 evidence pointers across the three profiles in 3.290–3.397 seconds per profile. All three full requests advanced to the peer-comparison statement and reached its five-second limit. The smaller paired profile passed after invalidation and kept its pattern and filing links.
+
+While the compiler was rebuilding the million-transfer edition, the live diagram reads matched all 55 marks in 2.293–2.315 seconds per profile. The live label reads matched all 126 filing pointers in 3.512–3.637 seconds per profile. The checks ran sequentially alongside the compiler.
+
+The rebuilt edition published in 561.561 seconds. The three profile requests returned HTTP 200 in 11.660–14.064 seconds and matched all 105 profile filing pointers. The homepage counts, ranked citations and both 25-organization committee pages passed. This run includes concurrent local verification activity.
+
+During that rebuild, the specialized comparison prototype matched all 22 canonical rows and their filing evidence before withdrawal, during withdrawal and after release. Its statements took 4.127, 4.045 and 3.800 seconds. The canonical reference used a diagnostic deadline, returning in 15.513, 15.059 and 14.421 seconds.
+
+With the comparison path wired and the previous receipt invalidated, the committee, formation and chain profiles returned HTTP 200 in 21.568, 17.943 and 18.657 seconds respectively. Each opened a cited filing. Those requests used a 45-second diagnostic HTTP deadline and the unchanged five-second database statement deadline. The full profiles still exceed the normal 15-second verification deadline.
+
+The comparison edition published in 625.076 seconds. Its committee, formation and chain profiles returned in 12.039, 10.961 and 12.413 seconds. The verification matched all 105 profile filing pointers, opened one filing from each profile and passed the homepage and ledger checks.
+
+On the same compiled edition, reusing the profile's already-read source pointers reduced the three observed times to 11.170, 10.173 and 11.535 seconds. All 105 profile pointers and the homepage and ledger checks still matched.
+
+#### Compiled transfer history for organization profiles
+
+The compiler selects current reviewed transfer families before loading their eligible historical filing versions. On the million-transfer fixture that statement returned 1,000,000 transfer inputs in 4.398 seconds. The indexed prototype matched the live amounts, currencies and filing locators across three profiles and two dates. Its lookup and date calculation took 0.4–1.9 milliseconds. The live transfer statement took 1.757–2.058 seconds. These timings cover transfer facts alone.
+
+Withdrawing one filing changed the selected committee's current disclosure from 100 transfer facts to 99. Release restored 100. The compiler input and live reader agreed on every fact, and the removed record matched the authored amount and locator. The fixture does not contain transfer amendments or separate site release clocks. The paired fixture exercised both clocks and the amended-filing test verified that revised amounts become visible only on their release day.
+
+The final compiler published a current receipt in 627.692 seconds. The SQLite index grew from 2,612,191,232 to 2,898,829,312 bytes. Both builds ran alongside different local verification work.
+
+The published committee, formation and chain profiles returned HTTP 200 in 8.477, 8.386 and 9.756 seconds. The homepage returned in 0.437 seconds with exact counts and four ranked filing pointers. The two committee ledger pages matched all 5,000 filing pointers. The profile check matched all 105 pointers and opened one cited filing from each profile.
+
+A separate check requested May 6, 2025 as the comparison day on the same edition. The profiles returned in 9.075, 8.568 and 9.932 seconds. Their dated disclosure tables matched the live amounts and all 105 current filing locators. The chosen-day columns contained no transfers because this fixture lacks the per-transfer site release clock used to admit earlier facts.
+
+#### Compiled registration details and typed filings
+
+The next current receipt published in 605.603 seconds. The index retained 50,007 organization attributes and grew by 8,744,960 bytes. The million-transfer fixture has no typed entries. The paired edition retained six typed entries, and the additional event control checked both displayed filing links and clocks through withdrawal and release. The selected profile retained the prior formation date until its amendment's first publication day. The restricted-source and equal-rank redirect controls kept the live selection when a compiled result could not preserve it.
+
+The committee, formation and chain profiles returned HTTP 200 in 6.794, 6.749 and 7.977 seconds. The check matched all 105 profile filing pointers, five homepage counts, four ranked filings and 5,000 committee ledger pointers. A separate dated check matched the live values and source locators for three, five and three registration attributes. The compiled details statements in those requests each took less than one millisecond at the logged precision.
+
+#### Source lookup for organization and campaign profiles
+
+Selecting admitted filing IDs enabled an indexed source lookup. The paired source matched before withdrawal and after release, and the production campaign and organization paths kept all their ordered source links. The million-transfer lookup matched the existing first 50 filing records even with 2,500 candidate IDs. Twelve bounded official source lists matched the previous query. Both timed readers used the same compiled edition.
+
+The committee, formation and chain profiles returned HTTP 200 in 6.095, 6.008 and 7.319 seconds. All 105 profile filing pointers and both 25-organization ledger pages matched. The homepage returned in 0.424 seconds with all five counts and four ranked filing pointers. The timed HTTP source statements took 0.406–0.419 seconds with selected filing IDs and 1.126–1.181 seconds with the original lookup.
+
+#### Live profile withdrawals and pattern batches
+
+With the compiler active, the committee profile showed 99 exact transfer facts after withdrawal and 100 after release. Those pages took 24.071 and 21.712 seconds. The formation and chain profiles took 18.360 and 20.150 seconds after release. The reader refused the compiler's withdrawn receipt and returned 100 current transfer facts in 16.900 seconds. The withdrawn build ran for 649.198 seconds. Each writer operation took 2.8 milliseconds from the statement through commit, which bounds its lock wait. Peak sampled local-volume consumption above the starting point was 10,035,200,000 bytes while the rebuild and diagnostics ran.
+
+The next reader fetched the first live label batch and its population counts in one 2.707-second statement. Two warm requests reused those counts and fetched their evidence in 1.152 and 1.190 seconds. The full profiles opened their cited filings in 23.928, 18.198 and 22.152 seconds during the corrective rebuild. Those observations used a 35-second diagnostic client. The normal 15-second live verification deadline remains open.
+
+#### Compiled relationship pages and signed totals
+
+The compiler reconciles the reader's relationship population against the export-eligible assertion set. A complete current edition supplies the first 50 relationships per organization, their filing fields and complete directional totals in each original currency. The reader calculates documentation age on the selected day using the existing policy. Missing eligibility or a stale receipt sends the request through the live reader.
+
+The million-transfer edition built in 647.899 seconds. It stored 499,956 distinct selected relationships, the same number of diagram filing inputs and 20,005 directional totals. SQLite grew from 2,907,574,272 to 3,279,257,600 bytes. The paired cases matched the live relationship, filing and age fields on two selected dates. A signed withdrawal control preserved distinct incoming, outgoing and self totals and kept the undisclosed line in the incoming count. The restricted edition omitted all three inputs and the coverage marker.
+
+The published committee, formation and chain profiles returned in 5.458, 4.464 and 5.487 seconds. The check matched all 105 profile filing pointers, both ordered committee ledger pages, the original locators for four ranked payments and all five homepage counts. The selected original filing opened at its expected locator. A separate three-profile HTTP run matched 55 future-dated labels on January 1, 2022 and 55 dated labels on December 7, 2026. It opened the original filing on both dates. The reader log showed only the compiled relationship age statement, which took 1–8 milliseconds. These observations put the profiles above the two-second target.
+
+#### Compiled organization overviews
+
+The synthetic edition retains the published identity, display attributes, current filed events and identifiers in the existing display order. Redirect lookups, restricted editions and equally ordered attributes use the live queries. A paired merge and split exercised those paths through the same profile URL. The recorded event opened at its original filing locator. A separate withdrawn event check matched two dated links before and after release and zero while withdrawn. The official and restricted synthetic production reads passed.
+
+The current million-transfer edition built in 668.551 seconds. It holds all 20,002 overviews with 9,584,001 compressed payload bytes. The SQLite index grew by 11,489,280 bytes to 3,290,746,880 bytes. The published committee, formation and chain profiles returned in 3.244, 3.182 and 4.181 seconds. The check matched 105 profile filing pointers, 5,000 ordered committee ledger pointers, four ranked payment filings and all five homepage counts. The published profile target remains two seconds.
+
+#### Compiler temporary storage and source metadata
+
+The first source metadata rebuild exceeded its 2,040,000 KiB PostgreSQL temporary-file limit on the profile relationship statement. The reader kept the previous edition. The revised statement validates all admitted assertions and serializes only the retained relationship and diagram fields. At that limit, it matched every stored relationship, diagram and directional total byte for byte. A 64 MiB control verified that the optional relationship inputs and coverage marker stayed empty. An injected limit after a partial write verified the production homepage, ledgers, profiles and filing links through the live profile fallback. Explicit record cleanup works with the index compiler's disabled SQLite rollback journal.
+
+The compiler retains admitted attachment IDs, the latest filing coverage date and the versioned source attribution pointers. A paired fixture forced the latest filing and the credited source to change together. The homepage and organization profile agreed while the receipt was invalidated and after recompilation. Release restored the date and the original event filing locator. Restricted synthetic and bounded official reads followed their existing paths.
+
+The full million-transfer retry finished in 659.755 seconds under a 2,035,000 KiB PostgreSQL temporary-file limit. The current receipt retained 20,002 profile attachment pointers. The SQLite index increased from 3,290,746,880 to 3,290,931,200 bytes. On the shared local volume, the one-second free-space samples showed a peak increase of 9,953,280,000 bytes in used space and a minimum of 6,717,440,000 bytes free. These samples include concurrent local verification work.
+
+The published committee, formation and chain profiles took 2.588, 2.590 and 3.537 seconds. The homepage returned in 0.120 seconds with all five counts and four ranked filing links. Both committee ledgers matched 5,000 ordered filing pointers, and the three profiles matched all 105 expected filing pointers. The selected filing locator passed.
+
+A separate traced production run confirmed that the three profiles used the compiled coverage, attribution and attachment IDs. The source statements took 4–8 milliseconds. The cold committee request took 4.066 seconds and the two warm profiles took 2.813 and 3.193 seconds in that run. The remaining receipt trace took approximately 1.1 seconds on the sampled committee and 1.8 seconds on the chain profile.
+
+#### Concurrent cold edition checks
+
+On the same million-transfer receipt, two concurrent cold profile requests returned in 5.035 and 5.467 seconds across two runs. Next issued four canonical version queries per run. With the in-flight read shared only across identical database snapshots and days, both profiles returned in 4.133 and 4.207 seconds with one version query per run. Both profiles verified the current edition and filing links. The official production path passed. A controlled timeout let a second snapshot reader compute its own version. The paired withdrawal control checked that a request opened on the prior snapshot still received its edition while later requests used the withdrawal's edition.
+
+The complete million-transfer HTTP check passed on the same receipt. The committee, formation and chain profiles took 2.636, 2.554 and 3.483 seconds. The reader matched all five homepage counts, four ranked filings, 5,000 committee ledger pointers and 105 profile filing pointers. The homepage opened in 0.116 seconds.
+
+#### Compiled committee receipt traces
+
+The compiler uses the existing bulk trace calculation for unfiltered profiles on an eligible synthetic edition. The live reader handles an ambiguous organization classification, filtered trace or incomplete filing set. The paired production check matched the original receipt locators at each step, including a self-transfer cycle in EUR and unknown shares in USD. The unfiltered trace moved from five to four steps during withdrawal and back to five after release. The filtered explorer preserved its independently scoped filing set. Restricted synthetic and official production paths passed.
+
+The million-transfer build took 681.458 seconds. It retained 10,003 steps and 999,998 filing pointers for 10,001 committees. The compressed payloads occupied 50,413,847 bytes and enlarged SQLite by 54,218,752 bytes. The shared local volume peaked at 10,280,960,000 additional bytes used from the start of compilation to receipt publication, with at least 16,220,160,000 bytes free in the one-second samples.
+
+The warmed committee, formation and chain profiles took 1.486, 1.431 and 1.709 seconds. The benchmark matched all 105 cited profile filings, 5,000 committee ledger pointers, four ranked filings and five homepage counts. The selected source opened at its filing locator.
+
+A separate production trace confirmed that each profile used the compiled receipt records and linked all their filing pointers. The cold committee profile took 2.747 seconds. The warm formation and chain profiles took 1.863 and 1.429 seconds. The two concurrent cold profile requests completed in 3.032 and 2.984 seconds across two trials, each with one canonical version calculation.
+
+#### Live committee receipt traces during republication
+
+The live receipt query prepares visible identities, redirects and organization classes once and reuses them across the three levels. Paired and million-transfer controls matched the receipt rows, original-currency shares and filing pointers. Production HTTP exercised the paired synthetic profile and explorer through withdrawal and release. The official reader kept its separate records and could not read synthetic receipts.
+
+The production profile requests used the five-second SQL statement limit and a 35-second HTTP client to measure the full response. A source withdrawal and release overlapped the offline rebuild. The reader reconciled the displayed figures and filing links against the current database within each publication state.
+
+| Million-transfer profile | Time | Exact transfer facts |
+| --- | ---: | ---: |
+| Committee before rebuild | 18.925 s | 100 |
+| Committee during withdrawal and rebuild | 21.860 s | 99 |
+| Committee after release during rebuild | 20.004 s | 100 |
+| Formation profile after release during rebuild | 18.123 s | 2 |
+| Chain profile after release during rebuild | 19.670 s | 3 |
+| Committee after the overlapping rebuild | 16.798 s | 100 |
+
+The restored filing opened at its original locator. The live receipt statements finished in 0.727–1.137 seconds. The full profiles exceeded the 15-second target. Writer statement and commit took 3.3 milliseconds for withdrawal and 3.6 milliseconds for release. These measurements bound lock wait within each transaction. Including the local connection, the transactions took 8.4 and 11.0 milliseconds.
+
+The overlapping compiler completed in 714.294 seconds. Its snapshot preceded the release. The reader rejected the resulting receipt and served the released facts. The shared local volume used 11,100,160,000 additional bytes at peak, with 14,909,440,000 bytes free at the lowest one-second sample.
+
+The released edition rebuilt in 692.802 seconds with a 3,345,149,952-byte SQLite index. Sampled peak additional disk use was 9,953,280,000 bytes. The released homepage returned in 0.121 seconds. All five counts, four ranked filings, 5,000 ledger pointers and 105 profile pointers matched. The committee, formation and chain profiles took 2.002, 1.473 and 1.745 seconds. The committee exceeded the two-second target in that run.
+
+#### Bounded live filing reads
+
+Opening the authored beneficiary-only filing returned HTTP 500 on the existing reader. The default `api.filing_fact_clock` plan reached the five-second statement limit. Disabling nested loops returned the same two clocks in 0.224 seconds. The full bounded reader plan returned them in 0.153 seconds. The paired production control followed the beneficiary entry link from both organizations, checked the original locator and repeated the check after withdrawal and release.
+
+Objective candidates now start with reviewed source IDs. The beneficiary reader can skip its filing and endpoint joins when there are no reviews. The separate controls preserved the original typed rows, locators and rights checks. The three million-transfer beneficiary queries took 0.030–0.035 seconds with the review presence check, compared with 0.368–0.412 seconds in the controls.
+
+The dated transfer query reuses the receipt candidate's admission step. The three volume samples matched 105 transfer facts and their original clocks, amounts and locators. The revised transfer queries took 1.456–1.507 seconds compared with 2.011–2.661 seconds for the existing live reader.
+
+| Million-transfer profile | Time | Exact transfer facts |
+| --- | ---: | ---: |
+| Committee before rebuild | 16.083 s | 100 |
+| Committee during withdrawal and rebuild | 19.137 s | 99 |
+| Committee after release during rebuild | 17.503 s | 100 |
+| Formation profile after release during rebuild | 14.915 s | 2 |
+| Chain profile after release during rebuild | 16.216 s | 3 |
+
+The released filing opened at its original locator. The committee requests included redirects at 1.019–1.065 seconds. The formation and chain redirects took 0.005–0.007 seconds. Withdrawal took 4.2 milliseconds from the statement through commit, and release took 2.5 milliseconds. With the local connection included they took 7.2 and 5.5 milliseconds. The PostgreSQL log reported no lock waits at the one-millisecond reporting threshold.
+
+Two simultaneous requests during the same rebuild returned the same 100 committee facts and two formation facts with every filing pointer. They took 18.952 and 18.984 seconds. Both comparisons completed inside the five-second SQL statement limit. Both complete responses exceeded the 15-second live target.
+
+Two writer transactions then overlapped during the same rebuild. The second withdrawal took 2.1 milliseconds and an independent accepted review took 6.9 milliseconds from statement through commit. The subsequent release took 2.6 milliseconds. PostgreSQL logged no lock waits at the one-millisecond setting. The committee reader returned 99 exact facts and locators in 20.218 seconds after withdrawal. After release it returned the original 100 facts in 18.792 seconds and opened the restored filing at its original locator.
+
+The overlapping compiler finished in 702.883 seconds. The new receipt reflected its older snapshot. The reader rejected it and served all 100 released facts and filing pointers in 14.217 seconds after the build. Sampled use of the shared local volume increased by 10,444,800,000 bytes at peak, with 14,704,640,000 bytes free at its lowest sample.
+
+The restore reached its local free-space guard before compilation. After checking the released 100 facts, the restore removed the rejected synthetic files and retried with 19,374,080,000 bytes free. The released build finished in 667.970 seconds with a 3,345,149,952-byte SQLite index and 7,577,600,000 additional bytes used at peak.
+
+The concurrent review left one extra accepted review event on an existing assertion. The corpus check verified one million distinct assertions and transfers and 1,000,001 accepted reviews before repeating the published benchmark. The homepage opened in 0.114 seconds with five exact counts and four ranked filings. The committee, formation and chain profiles matched all 105 pointers in 0.950, 0.860 and 1.127 seconds. The two ledger pages matched all 5,000 pointers. A separate trace verified use of the compiled overview and receipt inputs. It measured a cold committee profile at 2.119 seconds.
+
+#### Live peer comparisons and event reads
+
+The event profile and filing queries use the bounded reader plan with separate prepared statement names. The synthetic comparison now passes current assertions and transfers into the existing peer calculation without storing the intermediate rows. It still materializes the review population. In the paired control the original and revised live comparisons returned identical ordered rows and citation arrays through withdrawal and release.
+
+Two simultaneous million-transfer comparisons took 4.679 and 4.680 seconds with the original query. The revised plan took 3.471 and 3.473 seconds and returned the same values, distributions and filing pointers.
+
+| Million-transfer profile during rebuild | Entry link | Canonical link | Exact transfer facts |
+| --- | ---: | ---: | ---: |
+| Committee during withdrawal | 18.346 s | | 99 |
+| Committee after release | 16.387 s | 14.680 s | 100 |
+| Formation profile after release | 13.863 s | 14.483 s | 2 |
+| Chain profile after release | 15.120 s | 14.422 s | 3 |
+
+The entry requests measured the normal redirect where required. The canonical links came from the registered shared view. They opened without a redirect. Each canonical request met the 15-second target on its own. Two canonical requests in parallel took 17.150 and 16.458 seconds and matched all 102 amounts and filing pointers. The withdrawal and release took 2.5 and 2.6 milliseconds from statement through commit. PostgreSQL logged no waits at the one-millisecond reporting threshold.
+
+The live homepage opened in 3.281 seconds during the same rebuild. All five pattern counts and four ranked payment citations matched. Each ranked citation opened at its original filing locator.
+
+The compiler finished in 720.612 seconds. Its snapshot preceded release. The reader rejected the stale receipt and returned all 100 released facts and filing pointers in 13.189 seconds. The shared volume used 10,076,160,000 additional bytes at its one-second peak sample and had 20,070,400,000 bytes free at its lowest sample.
+
+The released edition rebuilt in 656.851 seconds and retained a 3,345,149,952-byte index. Its homepage returned five exact counts and four ranked filings in 0.114 seconds. Both ledger pages matched their 2,500 filing pointers. The three warmed profiles matched all 105 original pointers in 0.845–1.113 seconds. A separate traced run confirmed use of the compiled overview and receipt inputs. The cold committee request took 2.280 seconds. The restore used 8,355,840,000 additional bytes at peak and had 11,796,480,000 bytes free at the lowest sample.
+
+In a separate simultaneous trial, the complete profile responses took 16.322 and 16.972 seconds. Transfer amounts and filing evidence matched. Parsing the relevant response sections took 0.001 and 0.004 seconds. The live diagram calculation took 2.818–2.826 seconds in a traced concurrent trial. The [next comparison checkpoint](../implementation-plan.md#organization-profiles-from-published-pattern-ledgers) records the shared transfer population probe and the checks needed before adopting it.
+
+#### Shared live profile transfer population
+
+The live profile admits transfers once per reader snapshot. The peer comparison uses documented transfers. The diagram uses all admitted transfers in the selected original currencies and keeps undisclosed amounts in the completeness check.
+
+The production paired profiles matched the published peer ranges and followed the same payment to its original locator before withdrawal and after release. During withdrawal the payment link was absent. The live presentation retained compact quartiles, and the published presentation retained their stored decimal scale. A disposable reader control forced PostgreSQL state `57014` in the shared calculation and verified the same separate comparison and diagram through the fallback. The official reader returned empty synthetic results in the native contract check.
+
+| Million-transfer profile | Entry link | Canonical link | Exact transfer facts |
+| --- | ---: | ---: | ---: |
+| Committee before rebuild | 13.346 s | | 100 |
+| Committee during withdrawal | 16.092 s | | 99 |
+| Committee after release | 14.450 s | 12.709 s | 100 |
+| Formation profile after release | 12.075 s | 12.398 s | 2 |
+| Chain profile after release | 12.926 s | 12.435 s | 3 |
+
+The first pair of parallel canonical requests took 14.243 and 14.984 seconds. The second took 15.076 and 15.537 seconds. The parallel entry links took 15.392 and 15.535 seconds. Each pair matched all 102 transfer facts and filing pointers. The shared statement took 4.099 and 4.125 seconds in the parallel entry trial. Client parsing added 0.001–0.006 seconds in the second canonical trial. The 15-second limit still applies to the complete response. Withdrawal and release took 2.7 and 2.6 milliseconds from statement through commit.
+
+The live homepage returned five exact counts and four ranked filing locators in 3.541 seconds during the rebuild. The bounded official production check retained all 29 public-sample transfers under its dedicated local login and followed its filing links. The ordinary public role excludes those local-only records.
+
+PostgreSQL logged no waits at the one-millisecond threshold for either writer. The overlapping compiler finished in 709.369 seconds. The reader rejected the older receipt and returned all 100 released facts and filing pointers in 12.121 seconds. The shared volume used 11,182,080,000 additional bytes at the one-second peak sample and had 25,804,800,000 bytes free at its lowest sample.
+
+The released compiler completed in 682.916 seconds and retained a 3,345,149,952-byte SQLite index. The homepage returned the five exact counts and four ranked filings in 0.118 seconds. Both ledger pages matched their 2,500 filing pointers. The warmed profiles matched all 105 filing pointers in 0.862–1.149 seconds. The separate cold committee request used the compiled overview and trace and took 2.163 seconds. The restore used 9,543,680,000 additional bytes at peak, with a sampled minimum of 15,400,960,000 bytes free.
+
+#### Focus-code lookup on synthetic profiles
+
+The code lookup skips entry into the published attribute view when there are no candidate registration records in the synthetic dataset. A candidate still needs current documented status and reader admission to supply a code. Comparisons with missing codes retain their unknown state.
+
+The guarded routine matched all 55 comparison rows on the million-transfer fixture. It took 0.0375–0.0390 seconds, compared with 0.5348–0.5560 seconds for the original query in that run. The fixture has no filed focus codes. On the small coded fixture, the guarded routine took 0.1184–0.1336 seconds against 0.1119–0.1130 seconds while retaining the code pointers and rates through source withdrawal and release.
+
+The built app returned the 10.0 percent edition-wide rate and 20.0 percent one-day rate on the coded fixture. It kept the separate geographic threshold and verified the full published denominator above the 64-transfer reuse limit. The profile opened the original code locator, omitted the citation when withdrawn, and followed it again after release.
+
+| Million-transfer profile | Entry link | Canonical link | Exact transfer facts |
+| --- | ---: | ---: | ---: |
+| Committee before rebuild | 13.145 s | | 100 |
+| Committee during withdrawal | 15.914 s | | 99 |
+| Committee after release | 14.566 s | 12.468 s | 100 |
+| Formation profile after release | 11.610 s | 11.949 s | 2 |
+| Chain profile after release | 12.512 s | 12.416 s | 3 |
+
+The simultaneous entry links took 14.636 and 14.834 seconds. The first canonical trial took 14.215 and 14.730 seconds. The second took 14.733 and 15.415 seconds. All three pairs retained the exact amounts and 102 filing pointers. Parsing the second pair took 0.001–0.005 seconds after the responses completed. The focus-code statement took 0.079–0.084 seconds on the three committee requests through withdrawal and release. The live homepage returned five exact counts and four ranked filing locators in 3.487 seconds during the rebuild.
+
+Withdrawal and release took 5.7 and 2.5 milliseconds from statement through commit. PostgreSQL logged no waits at the one-millisecond threshold. The compiler finished in 711.515 seconds. The shared volume used 10,117,120,000 additional bytes at the one-second peak sample and had 12,124,160,000 bytes free at its lowest sample. The reader rejected the withdrawal-era receipt and returned all 100 released facts and filing pointers in 11.716 seconds.
+
+The restore removed a superseded synthetic edition to meet its starting disk requirement. The released build finished in 662.984 seconds with a 3,345,149,952-byte SQLite index. At peak it used 10,076,160,000 additional bytes, with a sampled minimum of 12,124,160,000 bytes free. The homepage matched five counts and four filing locators in 0.123 seconds. The 5,000 ledger pointers and all 105 profile pointers matched. Warmed profiles took 0.525–0.754 seconds. The cold committee request used the compiled overview and receipt records and opened in 1.767 seconds.
+
+#### Shared profile attributes and filing clocks
+
+The live profile selects the organization's admitted identities and their filing IDs before reading attributes. It uses the same published attribute projection for display rows and documented dated inputs. Tied rows continue through the existing reader. Chosen-day and current facts retain the source's original locator and filing and site clocks.
+
+| Million-transfer profile | Entry link | Canonical link | Exact transfer facts |
+| --- | ---: | ---: | ---: |
+| Committee before rebuild | 12.149 s | | 100 |
+| Committee during withdrawal | 14.455 s | | 99 |
+| Committee after release | 13.147 s | 10.971 s | 100 |
+| Formation profile after release | 10.573 s | 10.884 s | 2 |
+| Chain profile after release | 11.273 s | 11.220 s | 3 |
+
+The concurrent entry links took 13.431 and 13.595 seconds. Two trials with simultaneous canonical requests took 12.849 and 13.533 seconds, then 13.227 and 13.978 seconds. Every pair matched all 102 facts and filing pointers. The live homepage took 3.465 seconds during the rebuild and retained all five counts and four ranked filing locators.
+
+An independent comparison with the existing dated reader verified all 11 rendered attribute values, source pointers, original filing locators and the available filing timestamps while the compiler was active. Withdrawal and release took 2.5 and 2.6 milliseconds from statement through commit. PostgreSQL logged no waits at the one-millisecond threshold. The overlapping build finished in 701.919 seconds. The volume used 10,199,040,000 additional bytes at its one-second peak sample and had 11,878,400,000 bytes free at its lowest sample. The reader rejected the old receipt and returned all 100 released facts and their filing pointers in 10.573 seconds.
+
+After removing a superseded synthetic edition for disk headroom, the released build finished in 650.860 seconds and retained a 3,345,149,952-byte SQLite index. The restore used 9,994,240,000 additional bytes at peak, with 11,960,320,000 bytes free at its minimum. The homepage returned all five counts and four ranked filing locators in 0.122 seconds. Both ledger pages retained their 2,500 pointers, and all three profiles retained their 105 pointers in 0.521–0.762 seconds after warmup. The cold committee request opened in 1.759 seconds with the compiled overview and receipt records.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.

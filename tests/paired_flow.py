@@ -1,13 +1,17 @@
 """Compare two fictional causes through the same production readers."""
-from contextlib import contextmanager
+from collections import Counter
+from contextlib import closing, contextmanager
 from decimal import Decimal
+import gzip
 import hashlib
+import json
+import sqlite3
 from urllib.parse import parse_qs, urlencode, urlsplit
 from uuid import UUID, uuid4
 import shutil
 from xml.etree import ElementTree as ET
 
-from scripts.build_watch import directory
+from scripts.build_watch import directory, pointers
 from scripts.db import ROOT, migrate, psql, writer
 from tests.http_flow import Page
 from tests.watch_flow import ATOM, request
@@ -106,6 +110,145 @@ class ProfilePage(Page):
 def check_pages(base, db):
     from tests.public_home_flow import check_public_home
     check_records(db)
+    root = directory(db)
+    receipt = json.loads((root / "current.json").read_text())
+    index = root / "-".join(receipt[k] for k in ("instance", "edition", "revision")) / "records.sqlite"
+    subject = case_id("marsh/subject")
+    event_subject = case_id("unrelated/1")
+    event_source = case_id("unrelated/1/event")
+    queries = json.loads((ROOT / "governance/watch-index-v1.json").read_text())["queries"]
+
+    def stored_rows(cursor):
+        columns = [column[0] for column in cursor.description]
+        return json.dumps([dict(zip(columns,line,strict=True)) for line in cursor])
+
+    with writer(db) as connection, closing(sqlite3.connect(index.as_uri() + "?mode=ro", uri=True)) as compiled:
+        connection.execute("SET LOCAL ROLE em_demo_reader")
+        packed_overview, = compiled.execute(queries["profileOrganizationOverview"], (subject,)).fetchone()
+        overview = json.loads(gzip.decompress(packed_overview))
+        attached = connection.execute("SELECT source_id::text FROM api.entity_source WHERE entity_id=%s ORDER BY source_id",
+                                      (subject,)).fetchall()
+        assert overview["attachedSourceIds"] == [source for source, in attached]
+        packed_sources, = compiled.execute(queries["publicationSourceContext"]).fetchone()
+        source_context = json.loads(packed_sources)
+        coverage, = connection.execute("""SELECT max(coalesce((publisher_filed_at AT TIME ZONE 'UTC')::date,
+            CASE WHEN filing_period ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' THEN filing_period::date END))::text
+            FROM api.filing_clock""").fetchone()
+        credits = connection.execute("SELECT attribution,min(id::text) FROM api.source GROUP BY attribution ORDER BY attribution")
+        assert source_context == {"coverage":coverage,"credits":[dict(attribution=label,source_id=source) for label,source in credits]}
+        identity, = connection.execute("""SELECT to_jsonb(e) FROM (
+            SELECT e.*,e.name_source_id AS source_id,e.name_classification AS classification,
+                e.name_attribute_id AS attribute_id,jsonb_build_object('source_id',e.type_source_id,
+                  'attribute_id',e.type_attribute_id,'classification',e.type_classification) AS type_evidence
+            FROM api.entity e WHERE e.id=%s
+        ) e""", (subject,)).fetchone()
+        assert overview["identity"] == identity
+        attributes = connection.execute("""SELECT to_jsonb(filtered) FROM (
+            SELECT id AS attribute_id,entity_id,attribute,coalesce(institution_name,series) AS series,
+                revision,value,statement,source_id,locator,classification,is_current
+            FROM api.entity_attribute WHERE entity_id=%s ORDER BY entity_id,attribute,series,is_current DESC,revision DESC
+        ) filtered""", (subject,)).fetchall()
+        assert overview["attributes"] == [attribute for attribute, in attributes]
+        identifiers = connection.execute("""SELECT to_jsonb(filtered) FROM (
+            SELECT namespace,identifier,source_id FROM api.entity_identifier WHERE entity_id=%s ORDER BY namespace,identifier
+        ) filtered""", (subject,)).fetchall()
+        assert overview["identifiers"] == [identifier for identifier, in identifiers]
+        receipt_trace, = compiled.execute(queries["profileReceiptTrace"], (subject,)).fetchone()
+        live_trace = connection.execute("""SELECT to_jsonb(trace) FROM (
+            SELECT root,step,payee,recipient_name,payer,payer_name,currency,share::text AS share,terminal,visited,evidence
+            FROM api.synthetic_committee_receipt_trace(%s)
+        ) trace""", (subject,)).fetchall()
+        assert live_trace and json.loads(gzip.decompress(receipt_trace)) == [step for step, in live_trace]
+        event_overview, = compiled.execute(queries["profileOrganizationOverview"], (event_subject,)).fetchone()
+        event, = json.loads(gzip.decompress(event_overview))["events"]
+        assert (event["source_id"], event["locator"], event["event_period"], event["event_type"]) == (
+            event_source, "official_events[0]", "2025-04-30", "vote",
+        )
+        expected = [row for row, in connection.execute("""
+            SELECT to_jsonb(facts) FROM (
+                SELECT entity_id::text,entity_name,org_class,jurisdiction,fact,unit,value,population::text,
+                       placement::text,quartiles::text[],evidence
+                FROM api.organization_comparison(ARRAY[%s::uuid],NULL,NULL,NULL,NULL,NULL)
+            ) facts
+        """, (subject,))]
+        packed, = compiled.execute("SELECT records FROM organization_comparison WHERE id=?", (subject,)).fetchone()
+        cached = json.loads(gzip.decompress(packed))
+        def comparison_fields(rows):
+            return [dict(row, evidence=sorted(json.dumps(citation,sort_keys=True) for citation in pointers(row["evidence"])))
+                    for row in rows]
+        assert comparison_fields(cached) == comparison_fields(expected)
+        assert compiled.execute("SELECT complete FROM profile_diagram_coverage").fetchone() == (1,)
+        assert compiled.execute("SELECT complete FROM profile_transfer_history_coverage").fetchone() == (1,)
+        assert compiled.execute("SELECT count(*) FROM profile_transfer_history").fetchone() == (18,)
+        inputs = stored_rows(compiled.execute(queries["profileTransferHistory"], {"organization":subject}))
+        dated = connection.execute("SELECT * FROM api.profile_disclosure_transfer_facts(%s,'2025-05-06',%s::jsonb)",
+                                   (subject,inputs)).fetchall()
+        live = connection.execute("SELECT * FROM api.synthetic_organization_disclosure_transfers(%s,'2025-05-06')",
+                                  (subject,)).fetchall()
+        assert Counter(dated) == Counter(live) and {row[0] for row in dated} == {"chosen","current"}
+        assert compiled.execute(queries["profileRelationshipCoverage"]).fetchone() == (1,)
+        cached = compiled.execute(queries["profileRelationshipEdges"], (subject,)).fetchall()
+        edges = [json.loads(gzip.decompress(edge)) for edge,_ in cached]
+        marks = [json.loads(gzip.decompress(mark)) for _,mark in cached if mark is not None]
+        totals = [json.loads(gzip.decompress(row)) for row, in compiled.execute(queries["profileRelationshipTotals"], (subject,))]
+        clocks = {edge["id"]: edge.pop("clocks") for edge in edges}
+        for day in ("2025-05-06", "2034-06-01"):
+            connection.execute("SELECT set_config('endsandmeans.documentation_day',%s,true)", (day,))
+            live_edges, live_totals, live_marks = connection.execute(
+                "SELECT * FROM api.synthetic_organization_profile_records(%s)", (subject,)).fetchone()
+            docs = dict(connection.execute("""
+                SELECT id,api.documentation_age(clocks,api.documentation_day(),older_after_days,version)
+                FROM jsonb_each(%s::jsonb) e(id,clocks) CROSS JOIN api.relationship_age_policy
+            """, (json.dumps(clocks),)).fetchall())
+            assert [dict(edge, documentation=docs[edge["id"]]) for edge in edges] == live_edges
+            assert totals == live_totals and marks == live_marks
+        coverage = queries["profileFilingDetailsCoverage"]
+        profile = {"organization":subject}
+        assert compiled.execute(coverage, profile).fetchone() == (1,)
+        attributes = stored_rows(compiled.execute(queries["profileAttributeHistory"], (subject,)))
+        typed = stored_rows(compiled.execute(queries["profileTypedDisclosureHistory"], (subject,)))
+        details = connection.execute("SELECT * FROM api.profile_disclosure_detail_facts('2025-05-06',%s::jsonb,%s::jsonb)",
+                                     (attributes,typed)).fetchall()
+        current = connection.execute("SELECT * FROM api.organization_disclosure_details(%s,'2025-05-06')",
+                                     (subject,)).fetchall()
+        assert len(details) == 14 and Counter(details) == Counter(current)
+        live_attributes, live_dated = connection.execute(
+            "SELECT * FROM api.synthetic_profile_attribute_inputs(%s)", (subject,)
+        ).fetchone()
+        assert live_attributes == overview["attributes"]
+        for selected_date in ("2025-05-06", "2025-05-16"):
+            from_shared_attributes = connection.execute("""
+                SELECT * FROM api.profile_disclosure_detail_facts(%s::date,%s::jsonb,%s::jsonb)
+            """, (selected_date, json.dumps(live_dated), typed)).fetchall()
+            from_reader = connection.execute("""
+                SELECT * FROM api.organization_disclosure_details(%s,%s::date)
+            """, (subject, selected_date)).fetchall()
+            assert Counter(from_shared_attributes) == Counter(from_reader)
+        with closing(sqlite3.connect(":memory:")) as tied:
+            compiled.backup(tied)
+            for series in ("report_due", "report_due/other"):
+                tied.execute("""INSERT INTO profile_attribute_history
+                    SELECT entity_id,source_id,attribute,?,revision,value,locator||'.other',is_current,
+                        publisher_filed_at,filing_period,first_published_at FROM profile_attribute_history
+                    WHERE entity_id=? AND attribute='registration_detail' AND series='report_due'""", (series,subject))
+                assert tied.execute(coverage, profile).fetchone() is None
+                tied.rollback()
+        cutoffs = connection.execute("""
+            SELECT t.currency,cut[1]::text,cut[2]::text FROM (
+                SELECT currency,percentile_disc(ARRAY[1.0/3,2.0/3]::double precision[])
+                    WITHIN GROUP (ORDER BY abs(amount)) AS cut
+                FROM api.transfer WHERE amount IS NOT NULL GROUP BY currency
+            ) t ORDER BY t.currency
+        """).fetchall()
+        assert compiled.execute("SELECT * FROM profile_diagram_boundary ORDER BY currency").fetchall() == cutoffs
+    event_page = Page(base + "/entity/" + event_subject, True)
+    assert "OfficialEventTimeline" in event_page.components and event["statement"] in event_page.text
+    assert source_context["coverage"] in event_page.text
+    assert all(any(credit["source_id"] in link for link in event_page.controls["inspect-value-source"])
+               for credit in source_context["credits"])
+    event_link = next(href for href in event_page.controls["inspect-value-source"] if event_source in href)
+    event_filing = Page(base + event_link, True)
+    assert event["locator"] in event_filing.text and event["statement"] in event_filing.text
     from tests.funding_tree_flow import TreePage
     views = {}
     xhtml = "{http://www.w3.org/1999/xhtml}"

@@ -1148,6 +1148,19 @@
       "owners": [
         "getPatternLedger"
       ]
+    },
+    "2": {
+      "name": "Qualifying organization order",
+      "definition": "Order contributing organizations by stable record ID in the ledger and profile evidence batches.",
+      "formula": "Order distinct qualifying organizations by stable identifier. Continue after the last identifier when the ledger is paginated.",
+      "inclusion": "Only records permitted to this reader and dataset.",
+      "limitations": "This order is for navigation and does not measure influence.",
+      "methodologyVersion": "1",
+      "kind": "order",
+      "owners": [
+        "getPatternLedger",
+        "getMechanismLabels"
+      ]
     }
   },
   "public_pattern_frequency": {

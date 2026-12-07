@@ -4,6 +4,181 @@
   "noteLabel": "Supplement",
   "revisions": [
     {
+      "date": "2026-12-07",
+      "summary": "Reuse scoped synthetic organization attributes for the profile and its dated disclosures. Preserve edition, filed details, historical locators and the separate reader fallback.",
+      "nodes": ["s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Skip expanding the synthetic focus-code view when no registration records could supply codes. Keep the published code locators, crosswalk and scoped transfer base rates.",
+      "nodes": ["s13", "s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Read live synthetic peer comparisons and diagram widths from a shared admitted transfer population. Keep the documented comparison scope, complete original-currency boundaries, filing pointers and the existing fallback.",
+      "nodes": ["s13", "s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Use the bounded query plan for cited events and avoid materializing intermediate current assertion and transfer rows in the synthetic peer comparison. Preserve the reviewed peer population and original filing pointers.",
+      "nodes": ["s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Use the bounded live plan for filing fact clocks. Limit typed filings and dated transfer inputs to reviewed candidates while preserving source rights, original locators and both disclosure dates.",
+      "nodes": ["s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Prepare the live synthetic receipt trace's visible identities, redirects and organization classes once per trace. Reuse them at each depth while keeping the same amounts and filing pointers.",
+      "nodes": ["s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Read unfiltered committee receipt traces and their complete filing pointers from the current eligible synthetic edition. Keep the scoped reader for filtered, ambiguous or ineligible records.",
+      "nodes": ["s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Share an in-flight synthetic publication version calculation only between readers on the same database instance, snapshot and day. Keep each reader's version tied to its transaction.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Use admitted profile filing IDs, filing coverage and attribution pointers from the current eligible synthetic edition. Preserve typed source links, display order and the live reader.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Bound temporary storage when compiling synthetic relationship records and clear incomplete reader inputs. Keep profiles and cited releases available through live queries when compilation reaches its limit.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Read filed organization identity, display attributes, current events and identifiers from the eligible synthetic edition. Keep current reader queries for redirected, restricted or ambiguous records.",
+      "nodes": ["s10", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Reuse bounded organization relationships, filing fields and signed transfer totals from the current eligible synthetic edition. Calculate documentation age for the selected reading day.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Populate live organization pattern counts and the first evidence batch in one reader statement when the current edition has no cached counts. Keep the existing bounded evidence and filing locators.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Select cited organization and campaign filing IDs before expanding their source metadata. Keep the same visible source set and ordering.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Read dated organization attributes and typed filings from the current synthetic edition when their evidence is eligible. Preserve the live filing reader for unavailable editions and equally ranked attribute versions.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Index eligible organization transfer history in the current synthetic edition. Apply the same filing and first-publication clocks to both profile dates and retain all visible source locators.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Reuse the visible objectives, events and beneficiary statements already read for a synthetic profile when listing its source filings. Preserve unattached event citations through withdrawal and release.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Use the shared organization comparison calculation with current synthetic profile inputs during rebuilds. Assemble filing evidence for the requested organizations and preserve their complete peer groups.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Keep published metric definitions immutable when adding profile pattern evidence ordering. Check retained versions against the default branch before an upgrade.",
+      "nodes": ["s31", "s34"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Read live pattern evidence for the organizations shown in a synthetic profile while retaining the complete current population count for every label.",
+      "nodes": ["s20", "s31", "s34"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Recompute current synthetic profile diagram cutoffs and payer totals from admitted transfers whenever the compiled edition is invalidated.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Apply the registered disclosure order when combining dated transfers and typed filing details in an organization profile.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Select synthetic disclosure transfer families by endpoint before expanding their filing history. Keep dated transfers and typed details under separate statement deadlines in the same reader snapshot.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Use the registered reader join order when listing the filings that support an entity profile.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Select focus comparisons from the admitted profile edges before evaluating the complete scoped denominator.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Share admitted relationships between synthetic profile edges and transfer totals, and reuse complete current-edition diagram cutoffs and payer totals.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Serve complete unfiltered organization comparisons and pattern labels with all their filing pointers from the current synthetic edition when the full population is eligible.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31", "s34"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Bound the unfiltered synthetic committee trace to the recipients reached at each depth while retaining every eligible receipt in the denominator.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
+      "summary": "Resolve current synthetic pattern registration rows against the same admitted entity population used by the live counts and compiler.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31"]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Measure organization profile links from a published synthetic pattern ledger and record the related reader deadlines.",
+      "nodes": ["s16.evidence-inspection", "s31", "s34"]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Keep published pattern ledgers on the bounded reader query and resolve filing objectives before joining the entity directory.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31"]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Reuse admitted comparison receipts for committee layers and keep evidence outside the numeric peer-ranking sort.",
+      "nodes": ["s16.evidence-inspection", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Compile synthetic pattern evidence in bounded batches from one verified population snapshot.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31", "s34"]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Restrict live synthetic pattern ledgers to their selected method and share successful homepage counts for the same edition.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31"]
+    },
+    {
+      "date": "2026-12-06",
+      "summary": "Read live unfiltered synthetic pattern counts and paged filing evidence from current assertion candidates.",
+      "nodes": ["s13", "s16.evidence-inspection", "s31", "s34"]
+    },
+    {
       "date": "2026-12-06",
       "summary": "Measure concurrent synthetic mixed-pattern counts and ledger reads, including page evidence and exact reported values.",
       "nodes": ["s13", "s16.evidence-inspection", "s31", "s34"]
