@@ -62,6 +62,7 @@
   "getCompiledContest": "lib/queries/getCompiledContest.ts",
   "getPatternLedger": "lib/queries/getPatternLedger.ts",
   "getPublicPatternCounts": "lib/queries/getPublicPatternCounts.ts",
+  "getPublicSingleSourcePopulation": "lib/queries/getPublicSingleSourcePopulation.ts",
   "getPublicEntryChains": "lib/queries/getPublicEntryChains.ts",
   "getCompiledPublicEntry": "lib/queries/getCompiledPublicEntry.ts",
   "getCurrentWatchIndex": "lib/queries/getCurrentWatchIndex.ts"

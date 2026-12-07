@@ -40,7 +40,9 @@
     "contest_mechanisms_possible(spenders uuid[])": "boolean",
     "public_entry_chain_details(ids uuid[])": "TABLE(id uuid, assertion_id uuid, subject uuid, object uuid, src text, dst text, src_source_id uuid, src_attribute_id uuid, dst_source_id uuid, dst_attribute_id uuid, source_id uuid, filter_start_period text, amount text, currency text, classification text, challenged boolean)",
     "public_entry_live_chain()": "TABLE(incoming uuid, outgoing uuid, currency text, chain_rank bigint)",
-    "public_mechanisms_possible()": "boolean"
+    "public_mechanisms_possible()": "boolean",
+    "public_single_source_evidence(ids uuid[])": "TABLE(entity_id uuid, unit text, observed text, evidence jsonb)",
+    "public_single_source_population(donor_share numeric)": "uuid[]"
   },
   "major": 1,
   "schema": "api",

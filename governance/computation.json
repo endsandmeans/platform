@@ -226,15 +226,27 @@
     },
     {
       "id": "public-entry-live-chains",
+      "version": 2,
+      "owner": "migrations/091_sparse_public_entry_chains.sql",
+      "rule": "Walk filed dates to find the latest qualifying payment, then walk exact final amounts within the registered period. If the first batch is insufficient, intersect raw funding endpoints using current redirects before continuing. Use one current funding admission pass per batch and select the earliest qualifying receipt."
+    },
+    {
+      "id": "public-chain-candidate-admission",
       "version": 1,
-      "owner": "migrations/090_live_public_entry.sql",
-      "rule": "Walk filed dates to find the latest qualifying payment, then walk exact final amounts within the registered period. Admit both steps through current funding admission and select the earliest qualifying receipt."
+      "owner": "migrations/093_shared_public_chain_admission.sql",
+      "rule": "Resolve the raw payer of each indexed candidate, gather its possible receipt keys and admit both sets together using the current funding reader."
     },
     {
       "id": "public-pattern-population-eligibility",
-      "version": 1,
-      "owner": "migrations/090_live_public_entry.sql",
+      "version": 2,
+      "owner": "migrations/092_live_public_pattern_counts.sql",
       "rule": "Use the full registered label calculation whenever a committee or an admitted coded expenditure filing could qualify. Return empty counts only when there are no such inputs."
+    },
+    {
+      "id": "public-single-source-population",
+      "version": 1,
+      "owner": "migrations/092_live_public_pattern_counts.sql",
+      "rule": "Prove when the concentration label is the only possible method. A committee and currency with one possible organization payer and complete nonnegative receipts qualifies when a current positive filing survives admission. Count distinct committees and load citations for the selected page. Use the complete registered calculation when the proof cannot decide the population."
     }
   ],
   "reviewed_runtime_packages": [

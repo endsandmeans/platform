@@ -81,6 +81,62 @@ class Mechanisms(unittest.TestCase):
                 connection.execute("RESET ROLE")
             connection.rollback()
 
+    def test_single_source_certification_requires_admitted_positive_receipts(self):
+        db = 'em_test_' + uuid4().hex
+        psql('CREATE DATABASE ' + db, 'postgres')
+        self.addCleanup(psql, 'DROP DATABASE ' + db, 'postgres')
+        migrate(db)
+        with writer(db) as connection:
+            for n, kind in [(1, "organization"), (2, "committee"), (3, "committee"), (4, "organization")]:
+                name = f"Fictional certification register {n}"
+                source = uid(85000+n)
+                connection.execute("""INSERT INTO core.entity(dataset,id,name,kind,publishable)
+                    VALUES ('synthetic',%s,%s,'organization',true)""", (uid(n),name))
+                connection.execute("""INSERT INTO core.source_record(dataset,id,publisher,source_key,version,
+                    original_url,retrieved_at,published_on,terms_key,record_cleared,source_kind,original,extraction,transformation)
+                    VALUES ('synthetic',%s,'Fictional certification register',%s,1,'https://example.invalid/register',
+                    '2034-06-15','2034-06-15','synthetic',true,'primary',
+                    jsonb_build_object('name',%s::text,'type','organization','organization_class',%s::text),
+                    'Authored register','Exact cited fields')""", (source,str(n),name,kind))
+                connection.execute("INSERT INTO core.entity_source VALUES ('synthetic',%s,%s)", (uid(n),source))
+                for attribute, series, value, locator in (
+                    ("name", "", name, "name"),
+                    ("type", "", "organization", "type"),
+                    ("registration_detail", "organization_class", kind, "organization_class"),
+                ):
+                    connection.execute("""SELECT core.record_entity_attribute('synthetic',%s,%s,%s,%s,%s,%s,203406,
+                        'documented','accept')""", (uid(n),attribute,series,value,source,locator))
+
+            def population():
+                connection.execute("SET LOCAL ROLE em_demo_reader")
+                (ids,) = connection.execute("SELECT api.public_single_source_population(80)").fetchone()
+                connection.execute("RESET ROLE")
+                return None if ids is None else [str(id) for id in ids]
+
+            earliest = write_filing(connection, 741, 1, Line(1, 2, "USD", 100, "accepted"))
+            later = write_filing(connection, 742, 1, Line(1, 2, "USD", 100, "accepted"))
+            euro = write_filing(connection, 743, 1, Line(1, 2, "EUR", 100, "accepted"))
+            write_filing(connection, 744, 1, Line(1, 3, "USD", 100, "accepted"))
+            self.assertEqual(population(), [uid(2), uid(3)])
+            connection.execute(decision("assertion", earliest))
+            self.assertEqual(population(), [uid(2), uid(3)])
+
+            connection.execute("SET LOCAL ROLE em_demo_reader")
+            rows = connection.execute("""SELECT unit,evidence FROM api.public_single_source_evidence(%s::uuid[])
+                ORDER BY unit""", ([uid(2)],)).fetchall()
+            self.assertEqual([(unit,[entry["assertion_id"] for entry in evidence]) for unit,evidence in rows],
+                             [("EUR",[euro]),("USD",[later])])
+            connection.execute("SET LOCAL ROLE em_reader")
+            self.assertEqual(connection.execute("SELECT api.public_single_source_population(80)").fetchone(), (None,))
+            self.assertEqual(connection.execute("SELECT * FROM api.public_single_source_evidence(%s::uuid[])",
+                                                ([uid(2)],)).fetchall(), [])
+            connection.execute("RESET ROLE")
+            connection.execute(decision("assertion", later) + decision("assertion", euro))
+            self.assertEqual(population(), [uid(3)])
+            write_filing(connection, 745, 1, Line(4, 2, "USD", -100, "accepted"))
+            self.assertIsNone(population())
+            connection.rollback()
+
     def test_exact_funding_threshold_currency_and_missing_amount(self):
         with writer(self.db) as c:
             for key,payer,currency,cents in [(710,1,'GBP',8000),(711,2,'GBP',2000),

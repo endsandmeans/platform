@@ -157,6 +157,20 @@ A repeat returned HTTP 200 in 12.099 seconds and the same two unavailable notice
 
 The fixture demonstrates separate limits in finding eligible payments, checking the committee population and calculating positive counts. Completing a future stress run requires both ranked pairs with their original filing locators and all five pattern counts, including 9,999 organizations for the single-source committee label.
 
+#### Live reader repair
+
+The sparse lookup now uses raw funding adjacency to skip candidates that cannot connect, then applies current admission to both steps. It returned the two independently ranked pairs in 2.503 seconds on the first repair checkpoint and 3.586 seconds in the combined run. The homepage opened all four original filing locators.
+
+The combined run matched all 9,999 committee IDs in 2.953 seconds. The homepage took 8.545 seconds and displayed 9,999, 0, 0, 0 and 0. The first 25 ledger organizations and their continuation link opened in 4.707 seconds. A displayed citation resolved to its original locator. The count excludes calendar, coded expenditure and contributor cases from the proof by checking whether their input can exist. It returns to the complete calculation when multiple payers or incomplete raw amounts prevent the proof.
+
+A second combined run verified the same responses. The chain query took 4.069 seconds, the count took 2.506 seconds, the homepage took 13.286 seconds and the cited ledger page took 5.608 seconds. Each of the two calculations stayed within its five-second database deadline.
+
+After withdrawing the first possible witness, the live homepage retained both chains and 9,999 qualifying committees through another current receipt. After withdrawing all receipts into the intermediary, it returned zero chains and 9,998 committees. Releasing the receipts restored both pairs and 9,999 committees. This volume check covers the proven concentration-only population. Large populations with mixed qualifying methods still need a separate timing control.
+
+The original dense fixture's cold homepage omitted the chain links. The isolated chain query returned the correct pairs in 4.443 seconds. The candidate reader was reopening filing and entity admission for the payments and their receipts. After switching to a single admission pass per batch, the page opened in 6.053 seconds with four verified original filing locators and five zero counts.
+
+On the final sparse run the chain query took 2.013 seconds and the complete count took 2.656 seconds. The homepage opened in 8.047 seconds with both calculations available. The cited ledger opened in 5.760 seconds, with the first 25 expected organizations and a verified original filing locator. Withdrawing and releasing receipts repeated the expected changes in both calculations.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
