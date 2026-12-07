@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-06",
+      "summary": "Measure exact synthetic pattern populations and filing locators after selecting assertion candidates before transfer expansion.",
+      "nodes": ["s13", "s16.evidence-inspection", "s34"]
+    },
+    {
+      "date": "2026-12-06",
       "summary": "Measure the unfiltered synthetic mixed-method count separately from citation assembly and exercise the filing directory after withdrawal and release.",
       "nodes": ["s13", "s16.evidence-inspection", "s34"]
     },

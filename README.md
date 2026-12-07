@@ -97,7 +97,7 @@ On a prepared synthetic million-transfer database, run `.local/python/bin/python
 
 The [homepage stress fixture](docs/operations/volume-test.md#sparse-chains-and-qualifying-pattern-populations) verifies sparse chain citations, all five counts, and the first cited ledger page for 9,999 qualifying committees.
 
-The [mixed-method fixture](docs/operations/volume-test.md#mixed-method-homepage) exercises all five registered pattern methods on one million synthetic transfers.
+The [mixed-method fixture](docs/operations/volume-test.md#mixed-method-homepage) exercises all five registered pattern methods on one million synthetic transfers. The [candidate-first probe](docs/operations/volume-test.md#candidate-first-mixed-patterns) checks exact populations and selected filing locators through withdrawal and release.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 

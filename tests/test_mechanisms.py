@@ -5,6 +5,7 @@ from unittest.mock import patch
 from uuid import uuid4
 from scripts.db import ROOT, load_demo, migrate, psql, start, writer
 from scripts.contest_index import mechanism_rows
+from scripts.mixed_pattern_candidate_probe import candidate_methods, evidence_keys
 from scripts.mixed_pattern_count_probe import count_methods
 from tests.test_data import uid
 from tests.test_suppression import decision
@@ -37,6 +38,25 @@ class Mechanisms(unittest.TestCase):
                 connection.execute("SET LOCAL ROLE em_demo_reader")
                 expected = {row[1]: row[5] for row in mechanism_rows(connection, None, catalog).fetchall()}
                 self.assertEqual(count_methods(connection, catalog), expected)
+                connection.execute("RESET ROLE")
+            connection.rollback()
+
+    def test_candidate_counts_and_citations_match_registered_methods(self):
+        catalog = json.loads((ROOT / "apps/web/ui/metric-registry.json").read_text())
+        with writer(self.db) as connection:
+            for action in (None, "suppress", "release"):
+                if action:
+                    connection.execute(decision("source", uid(18200), action))
+                connection.execute("SET LOCAL ROLE em_demo_reader")
+                expected = mechanism_rows(connection, None, catalog).fetchall()
+                targets = sorted({row[0] for row in expected})
+                connection.execute("SET LOCAL ROLE em_funding_lookup")
+                counts, ledger = candidate_methods(connection, catalog, targets)
+                self.assertEqual(counts, {row[1]: row[5] for row in expected})
+                actual_citations = {(row["entity_id"], row["method"], row["unit"]):
+                                    set(evidence_keys(row["evidence"])) for row in ledger}
+                expected_citations = {(str(row[0]), row[1], row[2]): set(evidence_keys(row[4])) for row in expected}
+                self.assertEqual(actual_citations, expected_citations)
                 connection.execute("RESET ROLE")
             connection.rollback()
 
