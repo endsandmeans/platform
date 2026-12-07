@@ -1,5 +1,17 @@
 # Working application plan
 
+## Public and private repositories
+
+1. Initialize the private companion from the seven selected records on public main. Verify private visibility and the source SHA before removing the public copies.
+2. Remove the public copies and their links. Record the contribution policy and the rules for future repository changes.
+3. Verify the public checkout independently with the staged artifact check and full suite. Open the draft through the Agent PR workflow.
+
+**Raised in advance.** Removing a public copy leaves its earlier versions in public history. Confirm the new location before deleting a current public file. Before merging any outside contribution, obtain the legally reviewed contributor agreement and verify the contributor's signature.
+
+The private companion holds the seven records from public commit `0cd1bbd850813104a6665a4535d8f42d85d63a2f`. The contribution policy and repository runbook set the rules for subsequent work. [Decision](decisions/2026-12-07-public-private-split.md)
+
+The isolated public checkout passed the staged artifact check and `make DB=native test` on a disposable database with Node 24.23.0. The suite passed 91 data tests, 236 browser cases, and the production HTTP flows. The public link audit found no links to the seven removed paths.
+
 ## Descriptive names in the demonstration dataset
 
 1. Label authored synthetic entities, candidates, parties and filings by type and a stable identifier. Keep record IDs, relationships, citations and disclosure history intact.
@@ -117,13 +129,13 @@ The production suite passed all 25 UI checks, 36 official, 144 synthetic and fou
 
 ### Paired disclosure acceptance
 
-[Addendum 4 verification report](addendum-4-report.md)
+The Addendum 4 verification report is kept privately.
 
 The isolated corpus uses two different quoted objectives with matching organizational roles and filing histories. Each case includes a recently formed committee, a nested sole-funded committee and a diversified long-standing comparison. Two vendors also serve 200 committees without financial connections to the paired cases. [Private acceptance procedure](operations/private-disclosure-acceptance.md)
 
 The paired database contains 214 organizations and 18 transfers. Across both quoted causes the subjects had the same four labels, a 90% source share and a donor disclosure three days after the election. The nested committees had a 100% source share and a four-day delay. Neither long-standing control qualified. Each treasurer served two committees and each vendor served 204. Six dated profiles and six conditional feeds reconciled to filing evidence. The graph and search results used the same badge order. The official reader returned zero synthetic organizations.
 
-On this fixture the comparison query took 9.430 seconds with its default plan. Preserving the declared join order and preferring set joins took 0.876 seconds with the same results. Repeated relationship scans also exceeded the production five-second SQL limit. The revised reads returned the same four cited relationships in 46 milliseconds. The two bounded readers retained their comparison result digests. The private check of the admitted official sample found 108 organizations and 29 transfers. Missing publication clocks, election attributes, released participant details and quoted objectives limit which real-case checks can be made. No additional intake was needed.
+On this fixture the comparison query took 9.430 seconds with its default plan. Preserving the declared join order and preferring set joins took 0.876 seconds with the same results. Repeated relationship scans also exceeded the production five-second SQL limit. The revised reads returned the same four cited relationships in 46 milliseconds. The two bounded readers retained their comparison result digests.
 
 The final native suite passed 25 UI tests, 74 Python and database tests, 36 official, 144 synthetic and four unavailable-reader browser cases, and the paired HTTP workflow. The latter checks the ordered component and control presentation on both paired profiles and resolves a filing citation from every subject, child and control feed.
 
@@ -311,7 +323,7 @@ The campaign-free paired fixture contains two independently authored structures.
 
 The native verification used `source .local/native-review/environment.sh && make DB=native test`. It passed 77 database tests, 26 UI tests and 236 production browser cases (52 official, 180 synthetic and four unavailable). The initial campaign-free research register exceeded its SQL deadline while expanding detailed attributions before limiting the page. The reader now selects the original ordered IDs first, then loads attributions only for those rows. The shared-URL check preserves the keyboard fragment while comparing the canonical document URL.
 
-On one million transfers, the three published homepage requests took 1.822, 1.912 and 1.817 seconds after a 3.957-second cold request. A withdrawal invalidated the published page. The current edition, race selector and research link remained available in 12.893 seconds. The reader omitted the withdrawn payment and showed an unavailable notice for the timed-out calculations. The combined benchmark and withdrawal command repeated the result: the slowest timed request was 1.353 seconds and the withdrawal response took 12.067 seconds. The [volume report](operations/volume-test.md#synthetic-public-homepage) records both runs and the repeat command. The [Addendum 3 report](addendum-3-report.md) includes the original audit, all seven checkpoints and the founder-action record.
+On one million transfers, the three published homepage requests took 1.822, 1.912 and 1.817 seconds after a 3.957-second cold request. A withdrawal invalidated the published page. The current edition, race selector and research link remained available in 12.893 seconds. The reader omitted the withdrawn payment and showed an unavailable notice for the timed-out calculations. The combined benchmark and withdrawal command repeated the result: the slowest timed request was 1.353 seconds and the withdrawal response took 12.067 seconds. The [volume report](operations/volume-test.md#synthetic-public-homepage) records both runs and the repeat command. The Addendum 3 report is kept privately.
 
 **Raised in advance.** A high-volume edition with many currencies or qualifying organizations can make a complete selection expensive. Before expanding a real edition, reproduce the largest expected currency and committee populations, including withdrawals, against the existing route budgets. The public route uses the published snapshot only when it can reproduce the full visible result. The research register reads its original ledger independently.
 
@@ -682,7 +694,7 @@ The documentation checkpoint passed `source .local/native-review/environment.sh 
 
 ## F2 incremental publication experiment
 
-**Paused on 2026-12-04.** Resume here on `feat/session-1-data-foundation`. The completed [full-refresh prototype](decisions/2026-12-04-published-record-access.md) is at `33a5702`. Its four route budgets passed, but a withdrawal forced a 250.83-second rebuild and the live total exceeded the five-second statement limit. The [landscape review](landscape.md#expanded-scan) is also on this branch.
+**Paused on 2026-12-04.** Resume here on `feat/session-1-data-foundation`. The completed [full-refresh prototype](decisions/2026-12-04-published-record-access.md) is at `33a5702`. Its four route budgets passed, but a withdrawal forced a 250.83-second rebuild and the live total exceeded the five-second statement limit.
 
 The interrupted run generated and counted 1,000,000 transfers, 1,000,000 assertions, 1,000,000 accepted assertion reviews, 120,000 sources and 20,000 organizations. It stopped during initial projection construction. The disposable database and receipt were removed. Incremental maintenance is still at design stage. No concurrent workload ran, so there are no incremental availability, citation, writer-wait or disk measurements.
 
@@ -733,12 +745,12 @@ Addendum 1 was present. Its item 5.1 was complete at `a194db3`. No other foundat
 | 5.5 Independent review preparation | Prepared and tested locally; independent review open | [Worked ledger, schema and template review](review/accounting-schema-and-claims.md), generated accounting checks and a private draft disclosure. |
 | 6.1 Repository artifacts | Verified locally and on [the merged main commit](https://github.com/endsandmeans/platform/actions/runs/47674013688/job/146159471506) | [Staged and historical object checks](operations/repository-artifacts.md) detect research data and dumps. The required workflow runs the historical check. |
 | 6.2 Continuity | Repository work verified; private account controls open | [Ownership and recovery](operations/continuity.md) and [exact owner steps](founder-actions.md#account-continuity-procedure). GitHub reported zero CODEOWNERS errors. |
-| 6.3 Cost | Measured and estimated | [Cost estimate](operations/cost-estimate.md). The two scenarios need 15.33–62.41 GiB of relational storage plus publisher archives. The unprojected baseline missed all four budgets. The F2 checkpoint records the indexed reader and its additional storage. |
+| 6.3 Cost | Measured and estimated | The cost estimate is kept privately. [Public synthetic volume measurements](operations/volume-test.md). |
 | 6.4 Election publishing | Uniform methods documented; counsel open | The methods apply throughout the cycle. The founder register records counsel before any public deployment and before seeking charitable status. |
 | 7.1 First user | Decided in Addendum 3 | The general public is the first audience. The race page and funding tree are its first workflow. |
-| 7.2 Landscape | Reviewed | [Five projects](landscape.md) compared against official product, access and rights material opened on 2026-12-04. An [expanded scan](landscape.md#expanded-scan) on the same date classifies about forty more at a lower verification standard. Availability and rights gaps are explicit. No integration or source selection. |
+| 7.2 Landscape | Reviewed | The landscape review is kept privately. |
 
-The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit, §38 evidence, scale results, owner register and outstanding hosted check.
+The December 4 addenda review is kept privately.
 
 ### Review checkpoints
 
@@ -750,7 +762,7 @@ The [December 4 addenda report](addenda-review-2026-12-04.md) contains the audit
 
 | Requirement or risk | Trigger | First step |
 | --- | --- | --- |
-| The original million-transfer measurement predates source receipts and editioned reads. | Before handing off the cost estimate | Reran all four routes on the current fixture. All 16 requests returned HTTP 500. The cost estimate now uses the measured tables and indexes. [Results](operations/volume-test.md#current-schema-and-reader). |
+| The original million-transfer measurement predates source receipts and editioned reads. | Before handing off the private cost estimate | Reran all four routes on the current fixture. All 16 requests returned HTTP 500. [Results](operations/volume-test.md#current-schema-and-reader). |
 | Moving a copy key into a versioned metric can break a documented maintenance command. | Before handing off registry ownership | Run the lookup examples against source lines and verify prior metric label and description pointers resolve to their present owners. |
 | A search for an earlier name, identifier or objective can display a current name alongside a citation for a different source field. | Before accepting point-of-use citations | Follow each marker in the search row, compare it with the displayed field, and exercise both the current and historical source locators. |
 | The development database contains the retained sample of an unavailable publisher edition and was initialized under a scratch directory subject to expiry. | Before leaving the review environment idle | Stop the dedicated local services, relocate the existing private cluster within the same filesystem, then compare the cluster identity, source and review counts, both reader editions and both HTTP paths. |
@@ -817,15 +829,13 @@ The native cluster was relocated by same-filesystem rename after a clean stop. I
 
 ### Existing-project review verification
 
-The landscape compares five relevant projects and assigns each one classification. Current OpenSecrets rights and service availability remain unverified after HTTP 403 responses. Its publisher’s guide is dated 2015. LittleSis’s live site returned an interstitial, and its official source repository supplied the database terms and bulk-page documentation. The review did not call a research-data endpoint or download outside records. The source-selection document and deferred integration row point to the dated comparison. A wider web scan on the same date added about forty projects across political money, grant flows, open-source tooling and non-US registers. Its rights and status claims are marked not verified. It found no project combining ranked network discovery, per-relationship citation, reconciled ledgers and non-causal outcomes.
+The existing-project review is kept privately.
 
 ### Storage and cost verification
 
 At application commit `342ff8c`, the complete native gate passed 19 UI tests, 53 Python/database tests, 76 headless cases and six HTTP workflows. Both persistent review links passed after restarting the application. The separate million-transfer run returned HTTP 500 on all 16 requests and removed its disposable database. The retained cluster and both reader editions matched their pre-run receipt.
 
-The existing official sample accounted for 441,804 dataset-scoped row bytes across 89 accepted inputs. The separate million-transfer fixture included 799,358,976 bytes of tables and 403,382,272 bytes of indexes on the current schema. The 2017–2018 FEC master and OTH archives matched their pinned digests, publisher lengths and row counts. The 2024 IRS index held 728,719 rows. HTTP HEAD and ETag-checked range requests for all 12 IRS ZIP directories found exactly 728,719 XML files, totaling 24,040,940,815 expanded bytes. No return bodies were downloaded or imported. The four original input downloads total 4,518,029,891 bytes.
-
-The [estimate](operations/cost-estimate.md) separates measured publisher bytes, derived counts, assumed extraction density, indexes and private backups. Independent arithmetic reproduced 15.33 and 62.41 GiB, USD 33.80 and USD 129.89 monthly, and an 8.16 GiB increase per ten extra detail lines per filing. No hardware performance or legal conclusion follows from these prices.
+The cost estimate is kept privately. [Public synthetic volume measurements](operations/volume-test.md#current-schema-and-reader).
 
 ### Continuity verification
 
@@ -1023,7 +1033,7 @@ At the first delivery, verification used HTTP and database checks. The governanc
 
 ## UI governance checkpoint
 
-The [civic ledger inventory and verification](review/2026-12-04-civic-ledger.md) tracks the cross-route design system, the governance gate and the production browser matrix. The [entity introduction and graph label review](review/2026-12-04-stated-objective-design.md) records the completed checkpoint for batched objectives, edition-specific citations and graph layout v3. All 152 production browser cases passed. The four-width review covered 120 route and theme combinations with zero axe violations.
+The civic ledger review and the entity introduction and graph label review are kept privately. All 152 production browser cases passed. The four-width review covered 120 route and theme combinations with zero axe violations.
 
 1. Inventory the routes, duplicate controls and rendering dependencies. Preserve GET form fields, stable URLs, evidence links, responsive layouts, both color modes and no-JavaScript reading.
 2. Wire the application to named page templates, reusable research patterns, maintained control and graph libraries, and one theme. Give rendered controls stable inspection pointers and document their owners.

@@ -40,7 +40,7 @@ At application commit `342ff8c`, the same fixture and budgets ran against migrat
 | Exact organization-name search | 2 s | 6.862 s | 0/4 |
 | Depth-two network | 2 s | 7.173 s | 0/4 |
 
-All 16 requests returned HTTP 500. PostgreSQL reported statement cancellations at the configured timeout. The measurements include other request work and cannot attribute the extra elapsed time to individual queries. The command exited 1 and removed its disposable database. Successful latency at this scale remains unknown. The [cost estimate](cost-estimate.md) uses this fixture’s storage. Larger real imports still require an approved performance approach and a passing representative run.
+All 16 requests returned HTTP 500. PostgreSQL reported statement cancellations at the configured timeout. The measurements include other request work and cannot attribute the extra elapsed time to individual queries. The command exited 1 and removed its disposable database. Successful latency at this scale remains unknown. Larger real imports still require an approved performance approach and a passing representative run.
 
 ## Publication projection prototype
 
