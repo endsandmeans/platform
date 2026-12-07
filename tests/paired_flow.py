@@ -144,6 +144,22 @@ def check_pages(base, db):
         live = connection.execute("SELECT * FROM api.synthetic_organization_disclosure_transfers(%s,'2025-05-06')",
                                   (subject,)).fetchall()
         assert Counter(dated) == Counter(live) and {row[0] for row in dated} == {"chosen","current"}
+        assert compiled.execute(queries["profileRelationshipCoverage"]).fetchone() == (1,)
+        cached = compiled.execute(queries["profileRelationshipEdges"], (subject,)).fetchall()
+        edges = [json.loads(gzip.decompress(edge)) for edge,_ in cached]
+        marks = [json.loads(gzip.decompress(mark)) for _,mark in cached if mark is not None]
+        totals = [json.loads(gzip.decompress(row)) for row, in compiled.execute(queries["profileRelationshipTotals"], (subject,))]
+        clocks = {edge["id"]: edge.pop("clocks") for edge in edges}
+        for day in ("2025-05-06", "2034-06-01"):
+            connection.execute("SELECT set_config('endsandmeans.documentation_day',%s,true)", (day,))
+            live_edges, live_totals, live_marks = connection.execute(
+                "SELECT * FROM api.synthetic_organization_profile_records(%s)", (subject,)).fetchone()
+            docs = dict(connection.execute("""
+                SELECT id,api.documentation_age(clocks,api.documentation_day(),older_after_days,version)
+                FROM jsonb_each(%s::jsonb) e(id,clocks) CROSS JOIN api.relationship_age_policy
+            """, (json.dumps(clocks),)).fetchall())
+            assert [dict(edge, documentation=docs[edge["id"]]) for edge in edges] == live_edges
+            assert totals == live_totals and marks == live_marks
         coverage = queries["profileFilingDetailsCoverage"]
         profile = {"organization":subject}
         assert compiled.execute(coverage, profile).fetchone() == (1,)

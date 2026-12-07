@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Reuse bounded organization relationships, filing fields and signed transfer totals from the current eligible synthetic edition. Calculate documentation age for the selected reading day.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Populate live organization pattern counts and the first evidence batch in one reader statement when the current edition has no cached counts. Keep the existing bounded evidence and filing locators.",
       "nodes": ["s20", "s31"]
     },

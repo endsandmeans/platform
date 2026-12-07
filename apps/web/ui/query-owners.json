@@ -70,6 +70,7 @@
   "getCompiledOrganizationComparison": "lib/queries/getCompiledOrganizationComparison.ts",
   "getSyntheticProfileDiagramInputs": "lib/queries/getSyntheticProfileDiagramInputs.ts",
   "getCompiledProfileDisclosureHistory": "lib/queries/getCompiledProfileDisclosureHistory.ts",
+  "getCompiledProfileRecords": "lib/queries/getCompiledProfileRecords.ts",
   "getSyntheticOrganizationProfileRecords": "lib/queries/getSyntheticOrganizationProfileRecords.ts",
   "getCurrentWatchIndex": "lib/queries/getCurrentWatchIndex.ts"
 }

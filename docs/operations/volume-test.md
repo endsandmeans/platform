@@ -357,6 +357,14 @@ With the compiler active, the committee profile showed 99 exact transfer facts a
 
 The next reader fetched the first live label batch and its population counts in one 2.707-second statement. Two warm requests reused those counts and fetched their evidence in 1.152 and 1.190 seconds. The full profiles opened their cited filings in 23.928, 18.198 and 22.152 seconds during the corrective rebuild. Those observations used a 35-second diagnostic client. The normal 15-second live verification deadline remains open.
 
+#### Compiled relationship pages and signed totals
+
+The compiler reconciles the reader's relationship population against the export-eligible assertion set. A complete current edition supplies the first 50 relationships per organization, their filing fields and complete directional totals in each original currency. The reader calculates documentation age on the selected day using the existing policy. Missing eligibility or a stale receipt sends the request through the live reader.
+
+The million-transfer edition built in 647.899 seconds. It stored 499,956 distinct selected relationships, the same number of diagram filing inputs and 20,005 directional totals. SQLite grew from 2,907,574,272 to 3,279,257,600 bytes. The paired cases matched the live relationship, filing and age fields on two selected dates. A signed withdrawal control preserved distinct incoming, outgoing and self totals and kept the undisclosed line in the incoming count. The restricted edition omitted all three inputs and the coverage marker.
+
+The published committee, formation and chain profiles returned in 5.458, 4.464 and 5.487 seconds. The check matched all 105 profile filing pointers, both ordered committee ledger pages, the original locators for four ranked payments and all five homepage counts. The selected original filing opened at its expected locator. A separate three-profile HTTP run matched 55 future-dated labels on January 1, 2022 and 55 dated labels on December 7, 2026. It opened the original filing on both dates. The reader log showed only the compiled relationship age statement, which took 1–8 milliseconds. These observations put the profiles above the two-second target.
+
 ## Synthetic funding tree
 
 On a prepared disposable volume database, run `.local/python/bin/python -m scripts.volume funding-tree`. The check opens the production tree for volume organization 42 under the current synthetic edition. The fixture gives that organization 50 outgoing payments. Its expanded tree exceeds 100 lines, so the expected first page has 20 transfers and a continuation link. The control reads the expected assertion and source IDs directly from the fixture, checks their links on each response, and follows one link to its filing locator after timing the warmup. Each of the next three tree requests has a three-second budget, the same as contest detail.
