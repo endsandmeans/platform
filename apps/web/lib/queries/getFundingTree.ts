@@ -78,9 +78,11 @@ export async function getFundingTree(origin: string, params: Params): Promise<Fu
       let rootRecords: TreeLine[] = [];
       const levels: { parents: string[]; depth: number; records: TreeLine[] }[] = [];
       for (let depth=0; frontier.length && depth<=policy.defaultDepth; depth++) {
+        // Each level supplies the admitted frontier for the next depth.
         const records = await level(frontier,depth<policy.defaultDepth,remaining+1,undefined,Boolean(compiled));
         if (depth === 0) rootRecords = records;
         if (records.length > remaining) {
+          // Reuse the established live root-page selection when the tree overflows.
           page(compiled ? rootRecords : await liveLevel([origin],true,pageSize+1));
           break;
         }
@@ -95,6 +97,7 @@ export async function getFundingTree(origin: string, params: Params): Promise<Fu
         for (const {parents,depth,records} of levels) {
           for (let offset=0; offset<records.length; offset+=pageSize) {
             const size = records.slice(offset,offset+pageSize).length;
+            // Keep share calculations and their paging in the same reader snapshot.
             attach(await liveLevel(parents,depth<policy.defaultDepth,size,records[offset-1]?.assertion_id),depth);
           }
         }

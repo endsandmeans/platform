@@ -9,7 +9,7 @@ SELECT 'public_record',d.id,i.data->>'publisher',d.source_key,coalesce((
    SELECT max(s.version) FROM core.source_record s WHERE dataset='public_record'
    AND publisher=i.data->>'publisher' AND s.source_key=d.source_key),0)+1,
    d.url,now(),d.filed_on,i.data->>'terms_key',core.require_source_terms(i.data->>'terms_key'),'primary',d.original,d.checksum,d.extraction,d.transformation
-FROM documents d,incoming i WHERE NOT EXISTS(SELECT FROM core.source_record s WHERE s.dataset='public_record' AND s.id=d.id);
+FROM documents d,incoming i ON CONFLICT(dataset,id) DO NOTHING;
 
 CREATE TEMP TABLE organizations ON COMMIT DROP AS SELECT x.* FROM import_stage s
 CROSS JOIN LATERAL jsonb_to_record(s.data) x(id uuid,identifier text,name text,source_id uuid) WHERE s.section='organizations';

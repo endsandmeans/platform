@@ -102,6 +102,7 @@ export async function expandNetwork(
       : (distances.get(root) ?? Infinity);
     if (!allowed || distance >= branchLimits.distance) continue;
     const limit = branch.pages * branchLimits.pageSize;
+    // A child's admission depends on the preceding branch's eligible endpoints.
     const records = await load(root, limit + 1);
     const endpoints = new Set<string>(),
       key = branch.path.join(".");

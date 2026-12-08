@@ -11,6 +11,8 @@ import signal
 import socket
 import subprocess
 import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -37,6 +39,11 @@ CASES = (
     ("search", "/search?q=Volume%20organization%20000042", 2, f"/entity/{FOCUS}"),
     ("depth-two", f"/network?focus={FOCUS}&depth=2", 2, "/evidence/"),
 )
+CI_BUDGETS = {"research-register": 8, "entity": 3, "search": 8, "depth-two": 4.5}
+CI_CASES = tuple((name, path, CI_BUDGETS.get(name, budget), target) for name, path, budget, target in CASES) + (
+    ("evidence", "/evidence/" + str(UUID(hashlib.md5(b"volume-claim-42", usedforsecurity=False).hexdigest())), 2, "/source/"),
+)
+CI_TRANSFERS = 1_000
 
 RACE = str(UUID(hashlib.md5(b"volume-contest", usedforsecurity=False).hexdigest()))
 CONTEST_CASES = (
@@ -208,15 +215,17 @@ def verify_volume_counts(db, profile=None):
         (SELECT count(*) FROM core.claim_review WHERE decision='accept' AND assertion_id IS NOT NULL)""",
         db,
     ).stdout.strip()
-    expected = ("20002|120002|1000000|1000000|1000000" if profile == "homepage-mixed"
-                else "20000|120000|1000000|1000000|1000000")
+    organizations = 100 if profile == "ci" else 20002 if profile == "homepage-mixed" else 20000
+    transfers = CI_TRANSFERS if profile == "ci" else 1_000_000
+    filings = organizations + transfers // 10
+    expected = "|".join(str(count) for count in (organizations, filings, transfers, transfers, transfers))
     if counts != expected:
         raise RuntimeError("Unexpected synthetic corpus counts: " + counts)
     print(counts, flush=True)
 
 
 def prepare(*, profile=None):
-    if profile not in (None, "homepage-stress", "homepage-mixed"):
+    if profile not in (None, "homepage-stress", "homepage-mixed", "ci"):
         raise ValueError("Unknown volume fixture profile")
     WORK.mkdir(parents=True, exist_ok=True)
     login("demo")
@@ -234,8 +243,9 @@ def prepare(*, profile=None):
         if profile:
             organizations = f"SET endsandmeans.volume_profile='{profile}';\n" + organizations
         psql(organizations, db)
-        for first in range(1, 1_000_001, 25_000):
-            last = first + 24_999
+        transfers = CI_TRANSFERS if profile == "ci" else 1_000_000
+        for first in range(1, transfers+1, 25_000):
+            last = min(first+24_999, transfers)
             with writer(db) as connection:
                 if profile:
                     connection.execute("SELECT set_config('endsandmeans.volume_profile',%s,true)", (profile,))
@@ -244,7 +254,7 @@ def prepare(*, profile=None):
                     {"range": [{"first": first, "last": last}]},
                     FIXTURES / "transfers.sql",
                 )
-            print(f"Generated {last:,} of 1,000,000 transfers", flush=True)
+            print(f"Generated {last:,} of {transfers:,} transfers", flush=True)
         psql("ANALYZE", db)
         verify_volume_counts(db, profile)
     except BaseException:
@@ -913,7 +923,7 @@ def timed_case(base, title, path, budget, target, tree_filings=None):
 
 
 def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepage_only=False,
-            funding_tree_only=False, homepage_profile=None, published_patterns=False, verify_pattern_profiles=False):
+            funding_tree_only=False, homepage_profile=None, published_patterns=False, verify_pattern_profiles=False, ci=False):
     db = owned_database()
     from scripts.build_watch import build, directory
     compiler = None
@@ -965,6 +975,8 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
         try:
             server_ready(base, server)
             route_cases = CONTEST_CASES if contests_only else CASES + CONTEST_CASES
+            if ci:
+                route_cases = CI_CASES
             if homepage_only:
                 route_cases = [case for case in CASES if case[0] == "homepage"]
             if funding_tree_only:
@@ -1000,13 +1012,26 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
             if server.poll() is None:
                 os.killpg(server.pid, signal.SIGTERM)
                 server.wait(timeout=10)
-    return all(r["pass"] for r in report["routes"].values())
+    passed = all(r["pass"] and (not ci or (
+        r["warmup"]["error"] is None and r["warmup"]["seconds"] <= r["budget_seconds"]
+    )) for r in report["routes"].values())
+    if ci and not passed:
+        for title, route in report["routes"].items():
+            budget = route["budget_seconds"]
+            attempts = [route["warmup"], *route["timed"]]
+            misses = [attempt for attempt in attempts if attempt["error"] or attempt["seconds"] > budget]
+            if misses:
+                print(f"{title} missed its {budget:g}-second CI budget: {misses}", flush=True)
+        states = set(re.findall(r"\bcode: ['\"]([A-Z0-9]{5})['\"]", (WORK / "server.log").read_text()))
+        if states:
+            print("Small-volume reader PostgreSQL states:", ", ".join(sorted(states)), flush=True)
+    return passed
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     homepage_profiles = ("homepage-stress", "homepage-mixed")
-    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "feeds", "contests",
+    parser.add_argument("action", choices=["prepare", "measure", "cleanup", "run", "ci", "feeds", "contests",
                                           "homepage", "funding-tree", "homepage-mixed-published", *homepage_profiles])
     profiles = parser.add_mutually_exclusive_group()
     profiles.add_argument("--homepage-stress", action="store_const", const="homepage-stress", dest="profile",
@@ -1022,6 +1047,16 @@ if __name__ == "__main__":
         parser.error("--verify-profiles requires homepage-mixed-published")
     if action == "cleanup":
         cleanup()
+    elif action == "ci":
+        WORK.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix="volume-ci-", dir=WORK.parent) as work:
+            WORK = Path(work)
+            STATE = WORK / "database"
+            prepare(profile="ci")
+            try:
+                sys.exit(0 if measure(ci=True) else 1)
+            finally:
+                cleanup()
     elif action == "prepare":
         prepare(profile=args.profile)
     elif action == "funding-tree":

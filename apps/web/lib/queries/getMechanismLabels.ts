@@ -36,6 +36,7 @@ async function readPatternEvidence(
 ): Promise<MechanismLabel[]> {
   const labels = firstBatch ?? [];
   for (let start = firstBatch ? patternBatchSize : 0; start < targets.length; start += patternBatchSize) {
+    // Stay within the query's target cap and keep evidence in the current snapshot.
     const {ledger} = await getPublicMixedPatterns({targets:targets.slice(start,start + patternBatchSize),populationCounts:counts});
     labels.push(...ledger);
   }

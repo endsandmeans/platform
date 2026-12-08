@@ -8,6 +8,7 @@ from uuid import uuid4
 from zipfile import ZipFile
 
 from ingestion import fec_transfers as connector
+from tests.test_idempotency import ingestion_state
 from tests.terms_fixture import install
 from scripts.db import ROOT, migrate, psql, start
 
@@ -126,7 +127,9 @@ class CommitteeTransfers(unittest.TestCase):
                 ).stdout.strip()
 
             self.assertEqual(release(filings, details), (1, 1, 1))
+            previous = ingestion_state(self.db)
             self.assertEqual(release(filings, details), (1, 1, 1))
+            self.assertEqual(ingestion_state(self.db), previous)
             self.assertEqual(reader("SELECT amount FROM api.transfer"), "100.42")
             self.assertEqual(reader("SELECT count(*) FROM api.evidence"), "2")
             self.assertEqual(reader("SELECT count(*) FROM api.source"), "4")
@@ -168,7 +171,12 @@ class CommitteeTransfers(unittest.TestCase):
             self.assertEqual(reader("SELECT count(*) FROM api.relationship"), "0")
             corrected = [{**details[0], "disbursement_amount": "100.43"}]
             self.assertEqual(release(filings, corrected), (1, 1, 1))
-            self.assertEqual(reader("SELECT amount FROM api.transfer"), "100.43")
+            self.assertEqual(reader("SELECT count(*),sum(amount),currency FROM api.transfer GROUP BY currency"), "1|100.43|USD")
+            self.assertEqual(reader("SELECT count(*),sum(amount::numeric) FROM api.edge_record WHERE currency='USD'"), "1|100.43")
+            self.assertEqual(psql("SELECT count(*),sum(amount) FROM core.transfer", self.db).stdout.strip(), "2|200.85")
+            amended = ingestion_state(self.db)
+            self.assertEqual(release(filings, corrected), (1, 1, 1))
+            self.assertEqual(ingestion_state(self.db), amended)
             self.assertEqual(reader("SELECT revision FROM api.relationship"), "3")
             self.assertEqual(
                 psql(
