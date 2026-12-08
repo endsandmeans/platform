@@ -692,6 +692,16 @@ The released edition rebuilt in 650.860 seconds after a superseded synthetic edi
 
 A separate compiled beneficiary probe packed 23 cited entries for two authored profiles. The same entries, locators and age evaluations matched at two selected dates before withdrawal and after release. No entries remained during withdrawal. The first bulk read exceeded five seconds with the default join plan. The compiler's fixed join order returned the complete paired inputs in 0.075–0.080 seconds. The million-transfer fixture contains no filed beneficiary entries. Its ordinary profile queries took 0.470–0.508 seconds to establish that absence before the review-presence check. A future compiled version needs to verify every displayed statement, self-references, original source navigation and the rights fallback.
 
+#### Compiled beneficiary statements for organization profiles
+
+1. Extend the current synthetic organization overview with beneficiary entries from the reviewed reader projection. Preserve both canonical endpoints, the filing order, the exact statement and the original locator. Keep the selected-day age calculation in the reader.
+2. Compare the compiled and live production profiles at two selected dates. Exercise a statement naming the same organization twice, a statement with distinct endpoints, withdrawal, release and a filing permitted for local display only. Open the original filing anchor in each applicable case.
+3. Compare the empty beneficiary path with the prior reader on the million-transfer fixture. Record the compilation and profile results before treating the checkpoint as complete.
+
+**Raised in advance.** At compilation, require every included filing and canonical endpoint to be eligible for distribution. If any current statement for an organization is unsuitable for the index, use the complete live result for that organization. At read time, reject stale receipts and compute documentation age from the selected comparison date and the current age policy.
+
+The synthetic overview now carries the reviewed statements when the publication covers them. The paired production reader returned 12 statements on one profile and 11 on its counterpart, with the self-reference appearing once. Both dates and the original filing anchors matched in the compiled and live readers. Withdrawal removed the statements, release restored them, and a display-only filing kept both profiles on the live path. A resource-limit test confirmed that an interrupted beneficiary scan leaves the complete live query available. The million-transfer empty-profile comparison is the remaining checkpoint. [Beneficiary verification](operations/volume-test.md#compiled-profile-beneficiary-statements).
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

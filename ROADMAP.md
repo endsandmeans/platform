@@ -28,6 +28,8 @@ The [focus-code lookup](docs/operations/volume-test.md#focus-code-lookup-on-synt
 
 The [shared attribute and clock reads](docs/operations/volume-test.md#shared-profile-attributes-and-filing-clocks) brought the withdrawal entry to 14.455 seconds and the slowest concurrent canonical profile to 13.978 seconds. The restored edition's cold committee request took 1.759 seconds. The million-transfer run met both profile budgets with exact amounts and filing pointers.
 
+The [compiled beneficiary check](docs/operations/volume-test.md#compiled-profile-beneficiary-statements) matched the live reader on both paired organization profiles, including selected-day ages, original filing anchors, and display-only fallback.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.

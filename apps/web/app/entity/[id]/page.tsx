@@ -58,7 +58,7 @@ async function Page({
   ] = await Promise.all([
     overview?.attributes ?? liveAttributes?.attributes ?? getEntityAttributes("entity", id),
     overview?.events ?? getRecordedOutcomes("entity", id),
-    getBeneficiaryStatements("entity", id),
+    getBeneficiaryStatements("entity", id, overview?.beneficiaries),
     getEntityRelationships(id, records?.edges, records?.transfer_fields, records?.analysis?.diagram),
     overview?.identifiers ?? getEntityIdentifiers(id),
     e.kind === "organization"
