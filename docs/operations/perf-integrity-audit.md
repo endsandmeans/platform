@@ -38,7 +38,19 @@ Migration 115 adds the source-first index. In the disposable volume clone the lo
 
 The 50,000- and 10,000-transfer trials returned HTTP 500 on live research-register, search, depth-two network and evidence requests. The reader reported PostgreSQL state `57014`. A 10,000-transfer control without migration 115's index reproduced all four. Tracing assigned the cancellations to `getRelationshipRegister`, `searchRecords`, `bounded_network_relationships` and `claim_evidence`. The 2,500-transfer trial still timed out in the research register and search. Its network and evidence requests returned and exceeded their two-second targets. The 10,000- and 2,500-transfer funding trees each returned HTTP 500 for a linked filing. The failing filing statement remains to be isolated. These larger live paths remain follow-ups.
 
-The initial CI profile uses 100 organizations and 1,000 transfers. It concentrates transfers at one anchor to exercise funding-tree pagination and open the original filing. The CI research-register and search budgets are 4.5 seconds and the network budget is three seconds. They cover the observed maxima of 3.178, 3.043 and 1.846 seconds with room for the hosted runner. The original million-transfer budgets keep their own settings. The initial CI profile gates both the first request and the three repeats.
+The CI profile uses 100 organizations and 1,000 transfers. It concentrates transfers at one anchor to exercise funding-tree pagination and open the original filing. The first hosted Ubuntu run passed the functional and statement-count checks. Its 28 timed requests returned their expected results and the filing locator opened. Four routes exceeded the ceilings derived from the native database, so the timing gate failed. The same seven checks use the hosted measurements below. Every first request and repeat must fit its route's budget and return the expected result. PostgreSQL's five-second deadline still applies to each statement, and the million-transfer benchmark keeps its own budgets. [First hosted run](https://github.com/endsandmeans/platform/actions/runs/47976954236).
+
+| CI route | Hosted maximum, seconds | Budget, seconds |
+| --- | ---: | ---: |
+| Homepage | 1.292 | 3 |
+| Research register | 5.962 | 8 |
+| Organization profile | 2.197 | 3 |
+| Funding tree | 1.765 | 3 |
+| Search | 6.182 | 8 |
+| Depth-two network | 3.476 | 4.5 |
+| Evidence | 0.952 | 2 |
+
+The hosted timing target took 83 seconds including setup and cleanup. The complete job reached its timing verdict after 28 minutes and 29 seconds on the 35-minute runner. The four revised ceilings have 29–37% headroom above their observed maxima. Recheck repeatability on the next hosted run.
 
 The standalone volume run took 40.95 seconds. The complete native `make test` passed with the new performance gate in 571.50 seconds. It ran 102 Python tests, 27 UI tests, 236 browser cases and the production HTTP workflows. The seven volume routes reached a maximum of 2.468 seconds in that run. The browser runner reported its existing `NO_COLOR` and `FORCE_COLOR` conflict in console formatting.
 

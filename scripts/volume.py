@@ -39,7 +39,7 @@ CASES = (
     ("search", "/search?q=Volume%20organization%20000042", 2, f"/entity/{FOCUS}"),
     ("depth-two", f"/network?focus={FOCUS}&depth=2", 2, "/evidence/"),
 )
-CI_BUDGETS = {"research-register": 4.5, "search": 4.5, "depth-two": 3}
+CI_BUDGETS = {"research-register": 8, "entity": 3, "search": 8, "depth-two": 4.5}
 CI_CASES = tuple((name, path, CI_BUDGETS.get(name, budget), target) for name, path, budget, target in CASES) + (
     ("evidence", "/evidence/" + str(UUID(hashlib.md5(b"volume-claim-42", usedforsecurity=False).hexdigest())), 2, "/source/"),
 )
@@ -1016,6 +1016,12 @@ def measure(*, verify_reader=None, feeds_only=False, contests_only=False, homepa
         r["warmup"]["error"] is None and r["warmup"]["seconds"] <= r["budget_seconds"]
     )) for r in report["routes"].values())
     if ci and not passed:
+        for title, route in report["routes"].items():
+            budget = route["budget_seconds"]
+            attempts = [route["warmup"], *route["timed"]]
+            misses = [attempt for attempt in attempts if attempt["error"] or attempt["seconds"] > budget]
+            if misses:
+                print(f"{title} missed its {budget:g}-second CI budget: {misses}", flush=True)
         states = set(re.findall(r"\bcode: ['\"]([A-Z0-9]{5})['\"]", (WORK / "server.log").read_text()))
         if states:
             print("Small-volume reader PostgreSQL states:", ", ".join(sorted(states)), flush=True)

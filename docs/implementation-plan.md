@@ -10,6 +10,8 @@
 
 The audit, replay, route timing and index checkpoints passed the complete native suite. The default test target now includes the smaller volume profile, production statement budgets and loop checks. [Verification results](operations/perf-integrity-audit.md#verified-changes).
 
+The first hosted run passed the functional suite and all five statement budgets. Four route timings exceeded ceilings derived from the native run despite returning the expected records and citations. Use the hosted measurements to calibrate the CI profile and confirm the gate in a second hosted run. [Hosted timing baselines](operations/perf-integrity-audit.md#verified-changes).
+
 The next live-reader checkpoint compares documentation for a single admitted claim before aggregating its citation dates. The [first probe](operations/perf-integrity-audit.md#next-live-reader-probe) matched the demo through challenges and withdrawals and reconciled the result to the million-transfer authored filing. Verify the production evidence and filing URLs before applying the same approach to a bounded page of claims.
 
 ## Repository disclosure guards

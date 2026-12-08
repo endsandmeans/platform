@@ -5,7 +5,7 @@
   "revisions": [
     {
       "date": "2026-12-07",
-      "summary": "Enforce production-route query budgets, smaller synthetic volume timings and exact ingestion replay checks. Preserve filed amendments and index organization associations by filing.",
+      "summary": "Enforce production-route query budgets, hosted small-volume timing budgets and exact ingestion replay checks. Preserve filed amendments and index organization associations by filing.",
       "nodes": ["s6", "s16", "s20", "s31"]
     },
     {
