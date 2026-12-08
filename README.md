@@ -126,6 +126,8 @@ The [compiled beneficiary check](docs/operations/volume-test.md#compiled-profile
 
 The [compiled subscription check](docs/operations/volume-test.md#compiled-profile-subscription-eligibility) verifies the profile link through receipt invalidation, rights changes and organization withdrawal.
 
+The [live evidence check](docs/operations/volume-test.md#live-evidence-from-a-selected-claim) opens the original cited filing without a current receipt and verifies the exact amount, parties and locator.
+
 The [edition receipt check](docs/operations/volume-test.md#cold-synthetic-edition-from-the-publication-receipt) covers the synthetic reader's cold edition lookup and the canonical fallback.
 
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.

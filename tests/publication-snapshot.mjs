@@ -5,6 +5,7 @@ import { getPublishedDataVersion } from "../apps/web/lib/queries/getPublishedDat
 import { loadNetworkView } from "../apps/web/lib/networkView.ts";
 import { getNetworkExportRecords } from "../apps/web/lib/queries/getNetworkExportRecords.ts";
 import { getClaim } from "../apps/web/lib/queries/getClaim.ts";
+import { getClaimCitations } from "../apps/web/lib/queries/getClaimCitations.ts";
 import { withReaderSnapshot } from "../apps/web/lib/queries/withReaderSnapshot.ts";
 import { getWatchEdition } from "../apps/web/lib/queries/getWatchEdition.ts";
 import { rows } from "../apps/web/lib/queries/client.ts";
@@ -33,6 +34,15 @@ await withReaderSnapshot(async () => {
   assert.equal(duplicate, original);
   assert.equal(calculations, 0);
   const [record] = await getClaim(claim);
+  const [reference] = await rows("SELECT documentation FROM api.relationship_documentation WHERE assertion_id=$1", [claim]);
+  assert.deepEqual(record.documentation, reference.documentation);
+  for (const assertion of [claim, process.argv[3]]) {
+    const originalCitations = await rows(`SELECT e.stance,e.locator,e.assertion_id,e.source_id,s.*
+      FROM api.evidence e JOIN api.source s ON (s.dataset,s.id)=(e.dataset,e.source_id)
+      WHERE e.assertion_id=$1 ORDER BY e.stance,s.id`, [assertion]);
+    assert.ok(originalCitations.length);
+    assert.deepEqual(await getClaimCitations(assertion), originalCitations);
+  }
   focus = record.subject;
   const view = await loadNetworkView({focus, depth: "2"});
   selectedIds = view.edges.map(edge => edge.id);

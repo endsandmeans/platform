@@ -30,7 +30,7 @@ def check_suppression(base, db):
     original_download = export()["view"]["href"]
     baseline=export()["data_version"]
     assert build(db)[0] == baseline
-    with subprocess.Popen(["node","--import","tsx","tests/publication-snapshot.mjs",claim],
+    with subprocess.Popen(["node","--import","tsx","tests/publication-snapshot.mjs",claim,uid(213)],
             cwd=ROOT, env={**reader_environment("demo"),"PGDATABASE":db,"EM_WATCH_DIRECTORY":str(directory(db))},
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as snapshot:
         try:
