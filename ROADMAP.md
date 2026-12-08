@@ -30,7 +30,7 @@ The [shared attribute and clock reads](docs/operations/volume-test.md#shared-pro
 
 The [compiled beneficiary check](docs/operations/volume-test.md#compiled-profile-beneficiary-statements) matched the live reader on both paired organization profiles and on three million-transfer profiles without beneficiary statements. Repeated cold committee requests exceeded two seconds. The edition lookup and subscription eligibility accounted for most of the traced request.
 
-The [compiled subscription check](docs/operations/volume-test.md#compiled-profile-subscription-eligibility) preserves the existing organization feed link and verified the live fallback, export restrictions and withdrawal. The same-edition cold timing comparison is in progress.
+The [compiled subscription check](docs/operations/volume-test.md#compiled-profile-subscription-eligibility) preserved the feed link and skipped the live subscription query. Same-edition cold profiles were faster, but the committee and formation profiles still exceeded two seconds. The [edition guard probe](docs/operations/volume-test.md#published-edition-guard-probe) begins the next check of the remaining version lookup.
 
 ## Deferred items and triggers
 

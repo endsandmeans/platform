@@ -623,6 +623,20 @@ A current-receipt control matched the 20,002 compiled organization identities an
 
 Current compiled organization overviews supply the identity already approved for the synthetic watch edition. The profile keeps the same named subscription and URL. In the paired production run a stale receipt still let an eligible profile offer the link through the live reader. Disabling export removed the link and the rebuilt feed returned HTTP 404. A withheld organization returned HTTP 404 even while its old overview remained on disk. Release restored the live link. Source filing assignments keep the existing query.
 
+The mixed million-transfer edition published in 763.627 seconds. The merged baseline and subscription change used that one receipt in eight fresh production reader processes. Every profile kept the same text, ordered citations, edition and feed destination.
+
+| Cold profile | Live subscription lookup | Compiled subscription |
+| --- | ---: | ---: |
+| Committee | 4.453 and 4.550 s | 3.362 and 3.372 s |
+| Formation | 4.426 s | 2.690 s |
+| Chain | 2.106 s | 1.500 s |
+
+The live subscription statement took 0.482–1.046 seconds and did not run in the compiled requests. The cold edition statement still took 1.089–2.303 seconds on those requests. The committee and formation profiles exceeded the two-second goal.
+
+#### Published edition guard probe
+
+On the same million-transfer receipt, the snapshot guard ran in 0.0003–0.0011 seconds and the canonical version lookup took 1.050–1.377 seconds in a direct reader transaction. Before withdrawal, both recognized the compiled edition. A reader that held its earlier snapshot kept that result after the write. New readers rejected the receipt and obtained the changed canonical version after withdrawal and release. The catalog dependency walk found 31 core tables reachable through the edition views, all with the publication invalidation trigger. The probe did not cover dependencies hidden in function bodies or every date-sensitive input. The reader continues to compute the canonical edition when a cold request requires it.
+
 #### Cold homepage and formation ledger during publication
 
 Build the application, prepare a disposable fixture with `.local/python/bin/python -m scripts.volume prepare --homepage-mixed`, and run `.local/python/bin/python -m scripts.volume_homepage_overlap`. Use the same cluster settings for both commands. The benchmark starts a fresh production reader for each concurrent pair. It requires both responses to finish while the compiler's comparison is active. It checks five counts, four ranked payment links, both formation locators and the coded filing line through withdrawal, release and restored publication. The withdrawal build stops after collecting the overlap evidence. The release build publishes the current edition. The disposable database retains its review history until `scripts.volume cleanup`.
