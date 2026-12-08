@@ -6,6 +6,8 @@ import { loadNetworkView } from "../apps/web/lib/networkView.ts";
 import { getNetworkExportRecords } from "../apps/web/lib/queries/getNetworkExportRecords.ts";
 import { getClaim } from "../apps/web/lib/queries/getClaim.ts";
 import { withReaderSnapshot } from "../apps/web/lib/queries/withReaderSnapshot.ts";
+import { getWatchEdition } from "../apps/web/lib/queries/getWatchEdition.ts";
+import { rows } from "../apps/web/lib/queries/client.ts";
 
 const claim = process.argv[2];
 let original, focus, selectedIds;
@@ -15,12 +17,21 @@ pg.Client.prototype.query = function(config, ...args) {
   if (config?.name === "published_data_version") calculations += 1;
   return query.call(this, config, ...args);
 };
+if (claim === "--version") {
+  const [expected, count, timeZone] = process.argv.slice(3);
+  await withReaderSnapshot(async () => {
+    if (timeZone) await rows("SELECT set_config('TimeZone',$1,true)", [timeZone]);
+    const versions = await Promise.all([getPublishedDataVersion(), getPublishedDataVersion()]);
+    assert.deepEqual(versions, [expected, expected]);
+    assert.equal(calculations, Number(count));
+  }, "2019-12-31");
+  process.exit(0);
+}
 await withReaderSnapshot(async () => {
   let duplicate;
   [original, duplicate] = await Promise.all([getPublishedDataVersion(), getPublishedDataVersion()]);
   assert.equal(duplicate, original);
-  assert.equal(calculations, 1);
-  pg.Client.prototype.query = query;
+  assert.equal(calculations, 0);
   const [record] = await getClaim(claim);
   focus = record.subject;
   const view = await loadNetworkView({focus, depth: "2"});
@@ -31,11 +42,13 @@ await withReaderSnapshot(async () => {
   const changed = once(process.stdin, "data");
   process.stdout.write("snapshot open\n");
   await changed;
+  assert.equal(await getWatchEdition(), null);
   assert.equal(await getPublishedDataVersion(), original);
   assert.equal((await getClaim(claim)).length, 1);
 });
 await withReaderSnapshot(async () => {
   assert.notEqual(await getPublishedDataVersion(), original);
+  assert.equal(calculations, 0);
   assert.equal((await getClaim(claim)).length, 0);
   // A bare download pins its initial traversal internally. A change between
   // traversal and serialization must withhold the entire earlier selection.

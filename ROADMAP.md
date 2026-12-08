@@ -32,6 +32,8 @@ The [compiled beneficiary check](docs/operations/volume-test.md#compiled-profile
 
 The [compiled subscription check](docs/operations/volume-test.md#compiled-profile-subscription-eligibility) preserved the feed link and skipped the live subscription query. Same-edition cold profiles were faster, but the committee and formation profiles still exceeded two seconds. The [edition guard probe](docs/operations/volume-test.md#published-edition-guard-probe) begins the next check of the remaining version lookup.
 
+The [cold edition checkpoint](docs/operations/volume-test.md#cold-synthetic-edition-from-the-publication-receipt) served all four cold candidate profiles in 0.534–0.765 seconds on the published million-transfer fixture. The canonical path remains available when a receipt is unavailable or stale, and for public reads.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.
