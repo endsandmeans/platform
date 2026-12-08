@@ -14,8 +14,10 @@ const claim = process.argv[2];
 let original, focus, selectedIds;
 const query = pg.Client.prototype.query;
 let calculations = 0;
+let stampReads = 0;
 pg.Client.prototype.query = function(config, ...args) {
   if (config?.name === "published_data_version") calculations += 1;
+  if (typeof config === "string" && config.includes("pg_current_snapshot()::text AS snapshot")) stampReads += 1;
   return query.call(this, config, ...args);
 };
 if (claim === "--version") {
@@ -24,6 +26,7 @@ if (claim === "--version") {
     if (timeZone) await rows("SELECT set_config('TimeZone',$1,true)", [timeZone]);
     const versions = await Promise.all([getPublishedDataVersion(), getPublishedDataVersion()]);
     assert.deepEqual(versions, [expected, expected]);
+    assert.equal(stampReads, 1, "concurrent version reads must share the edition stamp lookup");
     assert.equal(calculations, Number(count));
   }, "2019-12-31");
   process.exit(0);
@@ -54,10 +57,12 @@ await withReaderSnapshot(async () => {
   await changed;
   assert.equal(await getWatchEdition(), null);
   assert.equal(await getPublishedDataVersion(), original);
+  assert.equal(stampReads, 1);
   assert.equal((await getClaim(claim)).length, 1);
 });
 await withReaderSnapshot(async () => {
   assert.notEqual(await getPublishedDataVersion(), original);
+  assert.equal(stampReads, 2);
   assert.equal(calculations, 0);
   assert.equal((await getClaim(claim)).length, 0);
   // A bare download pins its initial traversal internally. A change between

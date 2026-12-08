@@ -5,14 +5,17 @@
 1. Audit the merged production reader and synthetic ingestion paths. Record query counts, PostgreSQL plans, reviewed exceptions, natural keys and amendment behavior in the [audit](operations/perf-integrity-audit.md).
 2. Enforce the measured route statement budgets, ingestion replay invariants, loop checks and route timing on a smaller profile of the existing volume fixture. Keep the million-transfer invocation and the governed ESLint boundaries.
 3. Apply schema changes only for confirmed gaps. Report existing duplicates before adding any uniqueness constraint. Verify the source-first plan on synthetic data and run the full suite and staged artifact check before pushing.
+4. Reconcile the merged checks with hosted CI. Share publication version validation within a reader snapshot and verify the fallback count, withdrawn evidence and unchanged reader boundaries.
 
 **Raised in advance.** The migration runner applies its batch in one transaction. Keep index creation under the existing runner and avoid rewrites. Measure the added CI time before choosing its gate. Existing serial reads that depend on prior rows or on a shared snapshot keep documented exceptions.
 
 The audit, replay, route timing and index checkpoints passed the complete native suite. The default test target now includes the smaller volume profile, production statement budgets and loop checks. [Verification results](operations/perf-integrity-audit.md#verified-changes).
 
-The first hosted run passed the functional suite and all five statement budgets. Four route timings exceeded ceilings derived from the native run despite returning the expected records and citations. Use the hosted measurements to calibrate the CI profile and confirm the gate in a second hosted run. [Hosted timing baselines](operations/perf-integrity-audit.md#verified-changes).
+The calibrated CI profile passed both the pull-request run and the combined main run. The latter passed 102 data tests, 236 browser cases, five query-count budgets and seven route timings. [Hosted timing baselines](operations/perf-integrity-audit.md#verified-changes).
 
-The next live-reader checkpoint compares documentation for a single admitted claim before aggregating its citation dates. The [first probe](operations/perf-integrity-audit.md#next-live-reader-probe) matched the demo through challenges and withdrawals and reconciled the result to the million-transfer authored filing. Verify the production evidence and filing URLs before applying the same approach to a bounded page of claims.
+The merged [selected-evidence repair](operations/volume-test.md#live-evidence-from-a-selected-claim) verified two cold million-transfer readers, exact citations, withdrawal and release. The larger uncompiled register, search, network and filing reads remain separate follow-ups. Start with the register's candidate selection and verify the exact ordered results through withdrawal and release before reusing it in other routes.
+
+The [publication version race](operations/perf-integrity-audit.md#publication-version-race) has a regression check for a single edition-stamp read in the current snapshot and a fresh lookup in the next snapshot. Keep separate historical filing deadlines under the live filings checkpoint.
 
 ## Repository disclosure guards
 

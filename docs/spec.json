@@ -4,6 +4,11 @@
   "noteLabel": "Supplement",
   "revisions": [
     {
+      "date": "2026-12-08",
+      "summary": "Share edition validation and its canonical fallback within each reader snapshot. Recalibrate route statement budgets after removing duplicate reads. Keep withdrawn evidence unavailable to new readers.",
+      "nodes": ["s16", "s20", "s31", "s33"]
+    },
+    {
       "date": "2026-12-07",
       "summary": "Enforce production-route query budgets, hosted small-volume timing budgets and exact ingestion replay checks. Preserve filed amendments and index organization associations by filing.",
       "nodes": ["s6", "s16", "s20", "s31"]

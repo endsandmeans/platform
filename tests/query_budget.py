@@ -17,11 +17,11 @@ from tests.test_data import uid
 
 # Count transactions, redirects and reader startup in addition to data reads.
 BUDGETS = (
-    ("homepage", "/", 48, "open-public-research-records"),
-    ("profile", f"/entity/{uid(2)}", 88, "inspect-value-source"),
-    ("search", "/search?q=Organization", 52, "open-search-result"),
-    ("network", f"/network?focus={uid(2)}&depth=2", 56, "inspect-value-source"),
-    ("evidence", f"/evidence/{uid(202)}", 44, "inspect-value-source"),
+    ("homepage", "/", 44, "open-public-research-records"),
+    ("profile", f"/entity/{uid(2)}", 78, "inspect-value-source"),
+    ("search", "/search?q=Organization", 46, "open-search-result"),
+    ("network", f"/network?focus={uid(2)}&depth=2", 51, "inspect-value-source"),
+    ("evidence", f"/evidence/{uid(202)}", 43, "inspect-value-source"),
 )
 
 

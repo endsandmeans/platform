@@ -93,7 +93,7 @@ The demonstration network page can download its filtered table and citations as 
 
 Run `make test-computation` to check registered product methods, runtime dependencies, model service calls and publisher destinations.
 
-`make test` includes the performance and integrity gates. Run `make test-perf` or `make DB=native test-perf` for the five production route statement budgets and the smaller synthetic volume timings. Ingestion replay and Python loop checks run in `make test-data`. See the [performance and integrity audit](docs/operations/perf-integrity-audit.md) for the measured baselines and exceptions.
+`make test` includes the performance and integrity gates. Run `make test-perf` or `make DB=native test-perf` for the five production route statement budgets and the smaller synthetic volume timings. Ingestion replay and Python loop checks run in `make test-data`. The publication checks in `make test-http` verify that each reader snapshot performs one edition lookup and that new snapshots reflect withdrawals. See the [performance and integrity audit](docs/operations/perf-integrity-audit.md) for measured baselines and exceptions.
 
 Run the [million-transfer benchmark](docs/operations/volume-test.md) with `make test-volume`. To build the indexed publication prototype in a disposable database, time the same four routes and verify a withdrawal against every cited transfer, run `make test-volume-projection` (or `make DB=native test-volume-projection` on the native cluster). Normal setup uses the existing v1 reader. See the [prototype decision](docs/decisions/2026-12-04-published-record-access.md) before expanding imports.
 
