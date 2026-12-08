@@ -90,6 +90,11 @@
     },
     {
       "date": "2026-12-07",
+      "summary": "Calculate evidence documentation age from the selected relationship's admitted basis and supporting filings before reading the evidence page. Preserve the edition, original citations and chosen reading day.",
+      "nodes": ["s16", "s20", "s29", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Use admitted profile filing IDs, filing coverage and attribution pointers from the current eligible synthetic edition. Preserve typed source links, display order and the live reader.",
       "nodes": ["s20", "s31"]
     },

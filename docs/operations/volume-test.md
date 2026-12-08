@@ -655,6 +655,20 @@ The disposable one-million-transfer fixture published in 908.444 seconds. The me
 
 The baseline ran one canonical edition query per fresh reader in 1.127–1.541 seconds. The receipt reader skipped that query in all four requests and met the two-second target. The baseline committee was faster than in the earlier subscription comparison on a different build run. The cause of the baseline difference was not isolated. These timings compare only the alternating readers on this edition and do not measure cold reads during compilation or without a current receipt.
 
+#### Live evidence from a selected claim
+
+On the retained million-transfer fixture without a current receipt, the merged production evidence page returned HTTP 500 in 7.031 seconds. The trace attributed the five-second deadline to `claim_evidence`. Its documentation view expanded the admitted relationship and source populations before selecting the claim.
+
+Selecting the admitted filing evidence for the claim before aggregating dates brought that statement under deadline. The built route then exposed a separate timeout in the citation list. The source-first filing evidence view needed the reader's named plan in this case. On the same fixture the unnamed citation query reached the five-second deadline and the named plan returned the expected filing in 0.485 seconds. The named plan used the established reader settings for parameterized claims.
+
+The first production candidate opened evidence in 6.034 and 6.044 seconds and followed the original cited locator, but another cold clone still cancelled `claim_evidence`. The final query selects the claim first, loads its participants together, bounds the transfer lookup to the claim and reuses the admitted basis filing. A paired cold-clone plan reduced shared block reads from 578,039 to 419,681 and execution from 2.897 to 2.005 seconds.
+
+Two fresh production readers on separate million-transfer clones opened evidence in 5.159 seconds each. Withdrawal returned the public notice in 1.621 and 1.622 seconds and rejected the superseded edition. Release opened the evidence in 4.787 and 4.756 seconds. Both restored citations opened the exact original filing locator under the new edition. The separate 1,000-transfer CI profile has a two-second evidence budget.
+
+The disposable production demo matched the original documentation and citation rows, including an explicitly challenged claim. The snapshot reader held the original evidence through a separate withdrawal. The fresh page and export withheld it, and release restored the original links. The ordinary public reader excluded the synthetic evidence.
+
+The next register probe separated candidate selection, structured edge rows and cited filings. With nested loops disabled and join order fixed, the probe returned the 25 supplied edges in 4.248 seconds and their filings in 1.403 seconds. Candidate selection still reached the deadline. A temporary candidate-first view in a disposable clone also reached it. The evidence fix leaves the wider register selection as a separate checkpoint.
+
 #### Cold homepage and formation ledger during publication
 
 Build the application, prepare a disposable fixture with `.local/python/bin/python -m scripts.volume prepare --homepage-mixed`, and run `.local/python/bin/python -m scripts.volume_homepage_overlap`. Use the same cluster settings for both commands. The benchmark starts a fresh production reader for each concurrent pair. It requires both responses to finish while the compiler's comparison is active. It checks five counts, four ranked payment links, both formation locators and the coded filing line through withdrawal, release and restored publication. The withdrawal build stops after collecting the overlap evidence. The release build publishes the current edition. The disposable database retains its review history until `scripts.volume cleanup`.

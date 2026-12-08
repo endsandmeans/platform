@@ -732,6 +732,16 @@ The dependency audit covered the redirect function and all 31 tables that can ch
 
 The four cold candidate requests on the published million-transfer fixture took 0.534–0.765 seconds. The four merged #66 controls took 1.786–2.293 seconds on the same edition. Every response matched the edition, page text, ordered filing citations and feed link. All candidate profiles met the two-second budget and skipped the canonical edition query. The live path keeps its separate 15-second budget. [Cold profile timings](operations/volume-test.md#cold-synthetic-edition-from-the-publication-receipt).
 
+#### Evidence reads at volume
+
+1. Read documentation dates from the selected claim's admitted filing references. Keep the same age policy, comparison day and role boundaries.
+2. Compare complete evidence and filing responses through supporting sources, a challenge, withdrawal and release. Verify the public reader excludes synthetic evidence.
+3. Compare cold production evidence requests to the retained million-transfer filing. Exercise the live path without a current receipt. Record any other statement that reaches the deadline before extending the change to a list of claims.
+
+**Raised in advance.** The canonical evidence route can reach its statement deadline before yielding a row. Reconcile the candidate with the authored original in that case. Keep the existing admitted filing projection so a withdrawn reference cannot advance a claim's documentation date.
+
+The selected-claim documentation query and named citation plan restored the evidence page on the million-transfer fixture without a current receipt. Two cold clones returned the evidence in 5.159 seconds each. Withdrawal withheld the claim and rejected its prior edition. Release restored the same filing and locator in the new edition. [Live evidence verification](operations/volume-test.md#live-evidence-from-a-selected-claim).
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.
