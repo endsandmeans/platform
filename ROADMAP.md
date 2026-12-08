@@ -30,6 +30,8 @@ The [shared attribute and clock reads](docs/operations/volume-test.md#shared-pro
 
 The [compiled beneficiary check](docs/operations/volume-test.md#compiled-profile-beneficiary-statements) matched the live reader on both paired organization profiles and on three million-transfer profiles without beneficiary statements. Repeated cold committee requests exceeded two seconds. The edition lookup and subscription eligibility accounted for most of the traced request.
 
+The [compiled subscription check](docs/operations/volume-test.md#compiled-profile-subscription-eligibility) preserves the existing organization feed link and verified the live fallback, export restrictions and withdrawal. The same-edition cold timing comparison is in progress.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.

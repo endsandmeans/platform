@@ -706,6 +706,16 @@ The million-transfer published profiles retained the live text, citation order, 
 
 A current-receipt probe matched all 20,002 compiled organization IDs and names with the live subscription population. In the next checkpoint, test the compiled identity as the subscription input and retain the live lookup when a profile has no current compiled identity. Verify the subscription control, its destination, and the fallback through an export-rights change and withdrawal. Repeat the cold profile measurements before changing the timing status.
 
+#### Profile subscriptions from the compiled organization overview
+
+1. Reuse a current compiled organization's identity for its existing subscription control. Keep the existing live lookup for an unavailable overview and the filed assignments on source pages.
+2. Exercise the production profile and its feed link before and after a receipt expires, an organization is withdrawn and released, and export rights change. Keep the public reader and the original link destination covered.
+3. Compare fresh production readers at the same published edition on the million-transfer fixture. Verify the page text and citations, trace the subscription query, and record the cold profile timing before closing the checkpoint.
+
+**Raised in advance.** The overview is eligible only if the compiler admits the name, type, and attached filing sources for distribution. The reader must validate the compiled snapshot before using the name. During timing comparisons, keep the receipt and fixture fixed so a scope change or a different published edition cannot explain a faster response.
+
+The organization profile now takes its subscription identity from the current compiled overview when available. The paired production check matched the subscription destination across the compiled and live readers. A stale receipt sent the profile through the live path. When export was disabled the profile retained its locally displayable statements and dropped the subscription. Withdrawing the organization withheld the profile despite the saved overview. Release restored its subscription through the live reader. [Subscription verification](operations/volume-test.md#compiled-profile-subscription-eligibility).
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

@@ -619,6 +619,10 @@ The first published profile missed the two-second goal. Three repeats on fresh r
 
 A current-receipt control matched the 20,002 compiled organization identities and their raw names against the same-snapshot live subscription population. This establishes the candidate source for a compiled subscription lookup on the synthetic edition. The paired rights and expired-receipt paths still need their own test before changing the lookup.
 
+#### Compiled profile subscription eligibility
+
+Current compiled organization overviews supply the identity already approved for the synthetic watch edition. The profile keeps the same named subscription and URL. In the paired production run a stale receipt still let an eligible profile offer the link through the live reader. Disabling export removed the link and the rebuilt feed returned HTTP 404. A withheld organization returned HTTP 404 even while its old overview remained on disk. Release restored the live link. Source filing assignments keep the existing query.
+
 #### Cold homepage and formation ledger during publication
 
 Build the application, prepare a disposable fixture with `.local/python/bin/python -m scripts.volume prepare --homepage-mixed`, and run `.local/python/bin/python -m scripts.volume_homepage_overlap`. Use the same cluster settings for both commands. The benchmark starts a fresh production reader for each concurrent pair. It requires both responses to finish while the compiler's comparison is active. It checks five counts, four ranked payment links, both formation locators and the coded filing line through withdrawal, release and restored publication. The withdrawal build stops after collecting the overlap evidence. The release build publishes the current edition. The disposable database retains its review history until `scripts.volume cleanup`.
