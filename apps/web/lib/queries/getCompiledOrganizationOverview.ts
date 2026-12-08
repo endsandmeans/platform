@@ -2,6 +2,7 @@ import { gunzipSync } from "node:zlib";
 import type { Entity } from "../research";
 import { collectPageEntityIds } from "./client";
 import { getCurrentWatchIndex } from "./getCurrentWatchIndex";
+import type { CompiledBeneficiaryStatement } from "./getBeneficiaryStatements";
 import type { EntityAttribute } from "./getEntityAttributes";
 import type { RecordedOutcome } from "./getRecordedOutcomes";
 import type { EntityIdentifier } from "./types";
@@ -12,6 +13,7 @@ type OrganizationOverview = {
   events: RecordedOutcome[];
   identifiers: EntityIdentifier[];
   attachedSourceIds: string[];
+  beneficiaries: CompiledBeneficiaryStatement[] | null;
 };
 
 export async function getCompiledOrganizationOverview(id: string): Promise<OrganizationOverview | undefined> {

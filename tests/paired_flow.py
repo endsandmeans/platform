@@ -323,6 +323,8 @@ def check_pages(base, db):
             views[role] = signature
     print("Paired profiles, filing links, feeds, thresholds, vendor counts, receipt traces and both disclosure dates passed.",flush=True)
     check_public_home(base, db)
+    from tests.beneficiary_flow import check_beneficiaries
+    check_beneficiaries(base, db, subject, case_id("marsh/child"))
 
 
 if __name__ == "__main__":

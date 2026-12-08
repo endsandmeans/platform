@@ -1,5 +1,8 @@
 """Compile the filed fields used by the synthetic organization overview."""
 from collections import defaultdict
+import sys
+
+from psycopg.errors import ConfigurationLimitExceeded
 
 from scripts.profile_records_index import pack_profile_record
 
@@ -45,10 +48,58 @@ ORDER BY e.id
 """
 
 
-def compile_profile_overviews(pg, index, organizations, memberships):
+BENEFICIARIES = """
+WITH entries AS MATERIALIZED (
+    SELECT b.source_id,b.ordinal::text,b.locator,
+        api.entry_statement('beneficiary',jsonb_build_object('quotation',b.statement)) AS statement,
+        b.predicate,b.publisher,b.source_kind,b.classification,b.beneficiary_id,b.from_id
+    FROM api.beneficiary_statement b
+    WHERE b.dataset='synthetic' AND b.is_current
+), filing_dates AS MATERIALIZED (
+    SELECT id,coalesce(publication_period,filing_period) AS period
+    FROM api.source WHERE id=ANY(ARRAY(SELECT DISTINCT source_id FROM entries))
+)
+SELECT e.owner,b.beneficiary_id,b.from_id,
+    to_jsonb(b)-'beneficiary_id'-'from_id'||jsonb_build_object('period',d.period)
+FROM entries b JOIN filing_dates d ON d.id=b.source_id
+CROSS JOIN LATERAL (
+    SELECT b.beneficiary_id AS owner UNION ALL SELECT b.from_id WHERE b.from_id<>b.beneficiary_id
+) e
+ORDER BY e.owner,b.source_id,b.ordinal
+"""
+
+
+def compile_profile_beneficiaries(pg, organizations, permitted_sources, safe_entities):
+    profiles = {}
+    try:
+        with pg.transaction(), pg.cursor(name="profile_beneficiary_inputs") as cursor:
+            cursor.itersize = 4096
+            cursor.execute(BENEFICIARIES)
+            for owner, beneficiary, origin, statement in cursor:
+                owner = str(owner)
+                if owner not in organizations:
+                    continue
+                if (
+                    statement["source_id"] not in permitted_sources
+                    or str(beneficiary) not in safe_entities
+                    or str(origin) not in safe_entities
+                ):
+                    # The profile needs the complete live result whenever one entry is restricted.
+                    profiles[owner] = None
+                elif (statements := profiles.setdefault(owner, [])) is not None:
+                    statements.append(statement)
+    except ConfigurationLimitExceeded as error:
+        print(f"Skipping compiled beneficiary statements after PostgreSQL reported {error.diag.message_primary}",
+              file=sys.stderr, flush=True)
+        return None
+    return profiles
+
+
+def compile_profile_overviews(pg, index, organizations, memberships, permitted_sources, safe_entities):
     attached = defaultdict(list)
     for organization, source in memberships:
         attached[organization].append(source)
+    beneficiaries = compile_profile_beneficiaries(pg, organizations, permitted_sources, safe_entities)
     with pg.cursor(name="profile_overviews") as cursor:
         cursor.itersize = 4096
         cursor.execute(OVERVIEWS)
@@ -56,6 +107,7 @@ def compile_profile_overviews(pg, index, organizations, memberships):
             (str(organization), pack_profile_record(dict(
                 identity=identity, attributes=attributes, events=events, identifiers=identifiers,
                 attachedSourceIds=attached.get(str(organization), []),
+                beneficiaries=beneficiaries.get(str(organization), []) if beneficiaries is not None else None,
             )))
             for organization, identity, attributes, events, identifiers in cursor if str(organization) in organizations
         ))

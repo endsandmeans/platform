@@ -6,11 +6,39 @@ from unittest.mock import MagicMock, Mock, patch
 
 from psycopg.errors import ConfigurationLimitExceeded
 
+from scripts.profile_overview_index import compile_profile_beneficiaries
 from scripts.profile_receipt_trace_index import compile_profile_receipt_traces
 from scripts.profile_records_index import compile_profile_records
 
 
 class ProfileCompilerTest(unittest.TestCase):
+    def test_one_restricted_beneficiary_entry_requires_complete_live_profile(self):
+        pg = MagicMock()
+        admitted = {"source_id": "filing"}
+        restricted = {"source_id": "restricted filing"}
+        pg.cursor.return_value.__enter__.return_value.__iter__.return_value = iter([
+            ("first", "first", "second", admitted),
+            ("first", "first", "second", restricted),
+            ("first", "first", "second", admitted),
+            ("second", "first", "second", admitted),
+            ("third", "third", "unavailable", admitted),
+        ])
+        self.assertEqual(
+            compile_profile_beneficiaries(pg, {"first", "second", "third"}, {"filing"}, {"first", "second", "third"}),
+            {"first": None, "second": [admitted], "third": None},
+        )
+
+    def test_execution_limit_discards_partial_beneficiary_statements(self):
+        pg = MagicMock()
+
+        def filed_rows():
+            yield "first", "first", "second", {"source_id": "filing"}
+            raise ConfigurationLimitExceeded("temporary file size exceeds temp_file_limit")
+
+        pg.cursor.return_value.__enter__.return_value.__iter__.return_value = filed_rows()
+        with redirect_stderr(StringIO()):
+            self.assertIsNone(compile_profile_beneficiaries(pg, {"first"}, {"filing"}, {"first", "second"}))
+
     def test_execution_limit_discards_partial_profile_records(self):
         pg = Mock()
         pg.execute.return_value.fetchone.return_value = (True,)

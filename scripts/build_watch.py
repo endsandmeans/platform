@@ -515,7 +515,7 @@ def write_index(pg, dest, edition):
         pg.execute("SELECT set_config('enable_mergejoin',%s,true)", (previous_mergejoin,))
         if complete_profiles:
             compile_profile_records(pg, db, names, safe_assertions)
-            compile_profile_overviews(pg, db, names, memberships)
+            compile_profile_overviews(pg, db, names, memberships, permitted, safe_entities)
             write_publication_source_context(pg, db)
             compile_profile_receipt_traces(pg, db, names, safe_assertions, permitted)
         db.execute("CREATE TABLE public_entry(page TEXT NOT NULL)")

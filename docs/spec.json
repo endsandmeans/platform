@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Compile reviewed beneficiary statements for synthetic organization profiles when the filings and endpoints are distributable. Retain the original locators, selected-day documentation age, and live fallback.",
+      "nodes": ["s16", "s29", "s31", "s33"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Keep merge joins available inside the cited entity-redirect lookup so its cached plan is consistent when race receipt and eligibility queries run first.",
       "nodes": ["s20", "s29", "s31", "s33"]
     },
