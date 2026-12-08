@@ -18,7 +18,7 @@ Baseline `660807e` includes PR #67. The audit used the production build with Nod
 
 The audited route modules use grouped reads outside loops. The branch expansion call is in the reachable helper. The registry excludes SQL from route modules. The reader has a five-second deadline in [the PostgreSQL client](../../apps/web/lib/queries/client.ts#L6).
 
-| Demo route | Baseline statements | Budget |
+| Demo route | Original #68 baseline statements | Original budget |
 | --- | ---: | ---: |
 | Homepage | 45, 42 | 48 |
 | Organization profile | 84, 84 | 88 |
@@ -36,7 +36,7 @@ The replay checks compare counts and ordered row digests for all core tables and
 
 Migration 115 adds the source-first index. In the disposable volume clone the lookup returned the same organization before and after migration. It moved from a sequential scan over 167 cached blocks at 1.443 ms to an index-only scan over three blocks at 0.009 ms. This isolates the lookup and does not estimate the speed of a whole filing page.
 
-The 50,000- and 10,000-transfer trials returned HTTP 500 on live research-register, search, depth-two network and evidence requests. The reader reported PostgreSQL state `57014`. A 10,000-transfer control without migration 115's index reproduced all four. Tracing assigned the cancellations to `getRelationshipRegister`, `searchRecords`, `bounded_network_relationships` and `claim_evidence`. The 2,500-transfer trial still timed out in the research register and search. Its network and evidence requests returned and exceeded their two-second targets. The 10,000- and 2,500-transfer funding trees each returned HTTP 500 for a linked filing. The failing filing statement remains to be isolated. These larger live paths remain follow-ups.
+The 50,000- and 10,000-transfer trials returned HTTP 500 on live research-register, search, depth-two network and evidence requests. The reader reported PostgreSQL state `57014`. A 10,000-transfer control without migration 115's index reproduced all four. Tracing assigned the cancellations to `getRelationshipRegister`, `searchRecords`, `bounded_network_relationships` and `claim_evidence`. The 2,500-transfer trial still timed out in the research register and search. Its network and evidence requests returned and exceeded their two-second targets. The 10,000- and 2,500-transfer funding trees each returned HTTP 500 for a linked filing. The failing filing statement remains to be isolated. PR #69 addressed the selected evidence page and its cited filing. Register, search, depth-two network and the broader filing paths remain follow-ups.
 
 The CI profile uses 100 organizations and 1,000 transfers. It concentrates transfers at one anchor to exercise funding-tree pagination and open the original filing. The first hosted Ubuntu run passed the functional and statement-count checks. Its 28 timed requests returned their expected results and the filing locator opened. Four routes exceeded the ceilings derived from the native database, so the timing gate failed. The same seven checks use the hosted measurements below. Every first request and repeat must fit its route's budget and return the expected result. PostgreSQL's five-second deadline still applies to each statement, and the million-transfer benchmark keeps its own budgets. [First hosted run](https://github.com/endsandmeans/platform/actions/runs/47976954236).
 
@@ -50,12 +50,32 @@ The CI profile uses 100 organizations and 1,000 transfers. It concentrates trans
 | Depth-two network | 3.476 | 4.5 |
 | Evidence | 0.952 | 2 |
 
-The hosted timing target took 83 seconds including setup and cleanup. The complete job reached its timing verdict after 28 minutes and 29 seconds on the 35-minute runner. The four revised ceilings have 29–37% headroom above their observed maxima. Recheck repeatability on the next hosted run.
+The hosted timing target took 83 seconds including setup and cleanup. The complete job reached its timing verdict after 28 minutes and 29 seconds on the 35-minute runner. The four revised ceilings have 29–37% headroom above their observed maxima. Both the calibrated pull-request run and the combined merge `63a1d8c` passed. The combined run used about 91 seconds for the two performance checks and completed in under 25 minutes. Its evidence page used 42 statements per request against the budget of 44. Search was the slowest small-profile request at 5.035 seconds against its eight-second budget. [Calibrated run](https://github.com/endsandmeans/platform/actions/runs/47981021712), [combined main run](https://github.com/endsandmeans/platform/actions/runs/47992113137).
 
 The standalone volume run took 40.95 seconds. The complete native `make test` passed with the new performance gate in 571.50 seconds. It ran 102 Python tests, 27 UI tests, 236 browser cases and the production HTTP workflows. The seven volume routes reached a maximum of 2.468 seconds in that run. The browser runner reported its existing `NO_COLOR` and `FORCE_COLOR` conflict in console formatting.
 
-## Next live-reader probe
+## Selected evidence and remaining live paths
 
-`claim_evidence` joins a documentation view that materializes the admitted relationship and source populations before selecting the claim. A read-only probe selected the claim's admitted filing evidence before aggregating documentation dates. Both queries returned the same complete demo rows with supporting sources, a challenge and two reading days. Withdrawal removed the claim, release restored it and the public reader received no synthetic row. On the million-transfer fixture the original reached the five-second statement deadline and then reached a separate 30-second diagnostic deadline. The candidate returned one row in 3.199 and 4.100 seconds. Its amount, endpoints, locator and documentation dates matched the authored filing. The original full-size row remains unavailable for direct comparison. The next application check opens the evidence and filing routes. Share the bounded documentation input across the register, network and search only after the single-claim path passes.
+`claim_evidence` joined a documentation view that materialized the admitted relationship and source populations before selecting the claim. A read-only probe selected the claim's admitted filing evidence before aggregating documentation dates. Both queries returned the same complete demo rows with supporting sources, a challenge and two reading days. Withdrawal removed the claim, release restored it and the public reader received no synthetic row. On the million-transfer fixture the original reached the five-second statement deadline and then reached a separate 30-second diagnostic deadline. The full-size original row remains unavailable for direct comparison. The repaired production evidence page opened in 5.159 seconds on two cold million-transfer clones. The exact amount, endpoints and citation matched the authored record through withdrawal and release. [Production evidence and filing verification](volume-test.md#live-evidence-from-a-selected-claim).
 
 A separate register probe batched the filing dates and edge rows for the first 25 admitted assertions. On the 1,000-transfer fixture it matched the original ordered rows in 0.431–0.447 seconds against 0.584–0.645 seconds. Both versions timed out on the retained million-transfer fixture. The next larger register probe must isolate candidate selection and entity admission as well as citation assembly.
+
+The earlier `660807e` main run returned HTTP 500 when opening a beneficiary filing in the paired fixture. Its synthetic server recorded PostgreSQL state `57014`. The failed step retained no statement name. The combined main run passed that flow. Treat it as a separate filing latency finding and capture the statement label if it recurs. [Paired-filing failure](https://github.com/endsandmeans/platform/actions/runs/47973364569).
+
+The older local preview seed retains five registration attributes that differ from the [current authored fixture](../../tests/fixtures/organization_registration.sql#L22) at the same source version and locators. The database rejected replay of those changed values. Use a fresh disposable database for verification and retain the preview's earlier filing history. [Fixture upgrade boundary](../implementation-plan.md#descriptive-names-in-the-demonstration-dataset).
+
+## Publication version race
+
+Medium severity. The merge of PR #69 returned the expected edition twice but executed two canonical calculations where the test required one. Two calls in the same reader transaction could both begin [edition validation](../../apps/web/lib/queries/getPublishedDataVersion.ts#L34) before either reached the cross-snapshot calculation cache. If a validation finished after the other calculation settled, it missed that cache. The combined main run passed the same test. A local control consistently counted two stamp reads around the real missing-receipt fallback before the fix. [Failed merge run](https://github.com/endsandmeans/platform/actions/runs/47992064412).
+
+The [reader snapshot](../../apps/web/lib/queries/client.ts#L78) now owns a single promise for the edition lookup, including receipt validation and any canonical fallback. The [regression check](../../tests/publication-snapshot.mjs#L21) requires one stamp read as well as the exact edition and expected fallback count. A fresh transaction still checks its own edition after withdrawal. The existing cross-transaction cache keeps its database, snapshot, day and time-zone boundaries.
+
+The production route check measured fewer statements on all five paths. The revised [statement budgets](../../tests/query_budget.py) retain the initial margins of three to four statements per route.
+
+| Demo route | Measured statements | Budget |
+| --- | ---: | ---: |
+| Homepage | 41, 38 | 44 |
+| Organization profile | 74, 74 | 78 |
+| Search | 42, 38 | 46 |
+| Network | 47, 47 | 51 |
+| Evidence | 39, 39 | 43 |

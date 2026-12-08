@@ -34,7 +34,7 @@ The [compiled subscription check](docs/operations/volume-test.md#compiled-profil
 
 The [cold edition checkpoint](docs/operations/volume-test.md#cold-synthetic-edition-from-the-publication-receipt) served all four cold candidate profiles in 0.534–0.765 seconds on the published million-transfer fixture. The canonical path remains available when a receipt is unavailable or stale, and for public reads.
 
-The [performance and integrity audit](docs/operations/perf-integrity-audit.md) adds standing route and ingestion checks. The smaller profile exercises per-route budgets between full million-transfer benchmarks. Filing-to-organization lookups now have a source-first index.
+The [performance and integrity audit](docs/operations/perf-integrity-audit.md) records the standing route and ingestion checks and their hosted baseline. Filing-to-organization lookups use a source-first index. The selected evidence page passed withdrawal, release and citation checks on two million-transfer copies. Register, search, depth-two network and broader filing latency remain separate live-reader work.
 
 ## Deferred items and triggers
 

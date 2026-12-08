@@ -47,7 +47,12 @@ export function collectPageEntityIds(records:unknown) {
   if (context) collectEntityIds(records,context.entityIds);
 }
 export const pageEntityIds=()=>Array.from(snapshots.getStore()?.entityIds ?? []);
-type Snapshot = { entityIds:Set<string>; connection: PoolClient; pending: Promise<unknown> };
+type Snapshot = {
+  entityIds: Set<string>;
+  connection: PoolClient;
+  pending: Promise<unknown>;
+  publicationVersion?: Promise<string>;
+};
 const snapshots = new AsyncLocalStorage<Snapshot>();
 
 export async function inSnapshot<T>(work: () => Promise<T>, day?: string): Promise<T> {
@@ -68,6 +73,16 @@ export async function inSnapshot<T>(work: () => Promise<T>, day?: string): Promi
       connection.release(true);
     }
   }
+}
+
+export function publicationVersionInSnapshot(read: () => Promise<string>): Promise<string> {
+  const snapshot = snapshots.getStore();
+  if (!snapshot) return inSnapshot(() => publicationVersionInSnapshot(read));
+  // Share receipt validation and its fallback before starting either read.
+  return (snapshot.publicationVersion ??= read().catch((error) => {
+    snapshot.publicationVersion = undefined;
+    throw error;
+  }));
 }
 
 // An optional calculation may reach the reader deadline. Roll back only that

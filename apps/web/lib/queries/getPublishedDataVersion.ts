@@ -1,5 +1,5 @@
 import { demo } from "../dataset";
-import { inSnapshot, rows } from "./client";
+import { publicationVersionInSnapshot, rows } from "./client";
 import { getWatchEdition } from "./getWatchEdition";
 
 type EditionStamp = {instance:string; snapshot:string; day:string; time_zone:string; valid:boolean};
@@ -54,5 +54,5 @@ async function readPublishedDataVersion(): Promise<string> {
 }
 
 export function getPublishedDataVersion(): Promise<string> {
-  return inSnapshot(readPublishedDataVersion);
+  return publicationVersionInSnapshot(readPublishedDataVersion);
 }
