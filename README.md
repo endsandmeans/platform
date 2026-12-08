@@ -122,6 +122,10 @@ The [shared transfer population check](docs/operations/volume-test.md#shared-liv
 The [focus-code lookup check](docs/operations/volume-test.md#focus-code-lookup-on-synthetic-profiles) verifies the faster uncoded path and follows the original filing links on a coded fixture.
 The [shared profile attribute check](docs/operations/volume-test.md#shared-profile-attributes-and-filing-clocks) verifies dated filing inputs, withdrawal and release, and concurrent profile times.
 
+The [compiled beneficiary check](docs/operations/volume-test.md#compiled-profile-beneficiary-statements) compares the filed statements, dates and source anchors with the live reader and records the million-transfer empty-profile behavior.
+
+The [compiled subscription check](docs/operations/volume-test.md#compiled-profile-subscription-eligibility) verifies the profile link through receipt invalidation, rights changes and organization withdrawal.
+
 The incremental F2 experiment is paused before implementation. The [session handoff](docs/implementation-plan.md#f2-incremental-publication-experiment) records the verified baseline, fixture cleanup and the first unfinished checkpoint.
 
 The web reader uses [public data contract v1](docs/public-data-contract.md). Its inventory records PostgreSQL view columns, function signatures and return types.

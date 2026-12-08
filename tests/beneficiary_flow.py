@@ -3,6 +3,7 @@ from contextlib import closing
 import gzip
 import json
 import sqlite3
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -10,6 +11,7 @@ from scripts.build_watch import build, directory
 from scripts.db import psql, writer
 from tests.http_flow import Page
 from tests.test_suppression import decision
+from tests.watch_flow import request
 
 
 def compiled_beneficiaries(db, entity):
@@ -40,8 +42,10 @@ def check_beneficiaries(base, db, subject, counterpart):
             FROM unnest(%s::text[]) WITH ORDINALITY entries(sentence,n)
         """, (source, subject, subject, counterpart, statements))
 
-    def profile(entity, day, expected):
+    def profile(entity, day, expected, subscribable=True):
         page = Page(f"{base}/entity/{entity}?as_of={day}", True)
+        expected_subscriptions = [f"/api/v1/watch?organization={entity}"] if subscribable else []
+        assert page.controls.get("subscribe-filing-scope", []) == expected_subscriptions
         citations = [link for link in page.controls.get("inspect-value-source", [])
                      if urlsplit(link).path == filing_path and urlsplit(link).fragment.startswith("beneficiary-entry-")]
         assert [urlsplit(link).fragment for link in citations] == [
@@ -56,6 +60,8 @@ def check_beneficiaries(base, db, subject, counterpart):
 
     build(db)
     owners = [(subject, sorted(range(1, 13), key=str)), (counterpart, sorted(range(1, 12), key=str))]
+    feed = "?organization=" + subject
+    assert request(base, feed)[0] == 200
     for entity, expected in owners:
         assert [int(entry["ordinal"]) for entry in compiled_beneficiaries(db, entity)] == expected
         for day in ("2023-01-01", "2025-05-17"):
@@ -66,6 +72,7 @@ def check_beneficiaries(base, db, subject, counterpart):
 
     # A no-op write invalidates the snapshot while retaining the same filing edition.
     psql("INSERT INTO core.entity_source SELECT * FROM core.entity_source WHERE false", db)
+    assert request(base, feed)[0] == 503
     for entity, expected in owners:
         for day in ("2023-01-01", "2025-05-17"):
             profile(entity, day, expected)
@@ -93,9 +100,27 @@ def check_beneficiaries(base, db, subject, counterpart):
         connection.execute("SET LOCAL ROLE em_demo_reader")
         assert connection.execute("SELECT export_allowed FROM api.source WHERE id=%s", (source,)).fetchone() == (False,)
     for entity, expected in owners:
-        profile(entity, "2025-05-17", expected)
+        profile(entity, "2025-05-17", expected, subscribable=False)
     build(db)
     for entity, expected in owners:
         assert compiled_beneficiaries(db, entity) is None
-        profile(entity, "2025-05-17", expected)
-    print("Compiled and live beneficiary profiles preserved filed statements, dates, locators and rights.", flush=True)
+        profile(entity, "2025-05-17", expected, subscribable=False)
+    assert request(base, feed)[0] == 404
+
+    psql("""UPDATE core.source_terms SET policy=jsonb_set(policy,'{allow_export}','true')
+            WHERE terms_key='synthetic'""", db)
+    build(db)
+    profile(subject, "2025-05-17", owners[0][1])
+    assert request(base, feed)[0] == 200
+    psql(decision("entity", subject), db)
+    assert compiled_beneficiaries(db, subject)
+    try:
+        profile(subject, "2025-05-17", owners[0][1])
+    except HTTPError as error:
+        assert error.code == 404
+    else:
+        raise AssertionError("The stale overview exposed a withdrawn organization")
+    assert request(base, feed)[0] == 503
+    psql(decision("entity", subject, "release"), db)
+    profile(subject, "2025-05-17", owners[0][1])
+    print("Compiled and live profiles preserved beneficiary evidence and subscription rights.", flush=True)

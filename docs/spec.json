@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Reuse the current compiled organization identity for its synthetic filing subscription. Retain live eligibility checks when the organization overview is unavailable and keep source filing assignments unchanged.",
+      "nodes": ["s29", "s31", "s32", "s33"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Compile reviewed beneficiary statements for synthetic organization profiles when the filings and endpoints are distributable. Retain the original locators, selected-day documentation age, and live fallback.",
       "nodes": ["s16", "s29", "s31", "s33"]
     },

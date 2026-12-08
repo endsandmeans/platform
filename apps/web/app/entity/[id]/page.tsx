@@ -83,7 +83,7 @@ async function Page({
     .map(record => record.source_id).filter((source): source is string => Boolean(source)) : undefined;
   const sources = await getEntitySources(id,typedSources,overview?.attachedSourceIds);
   return (
-    <RecordProfile subscriptions={e.kind === "organization" ? await getWatchSubscriptions("organization",id) : []} labels={labels}
+    <RecordProfile subscriptions={e.kind === "organization" ? await getWatchSubscriptions("organization",id,overview?.identity) : []} labels={labels}
       participants={participants} disclosure={{day,version:queryValue(shared,"data_version"),facts:history,links:disclosureLinks}}
       comparison={comparison} receiptTrace={receiptTrace}
       graphParams={await searchParams}

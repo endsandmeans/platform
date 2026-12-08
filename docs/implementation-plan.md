@@ -700,7 +700,21 @@ A separate compiled beneficiary probe packed 23 cited entries for two authored p
 
 **Raised in advance.** At compilation, require every included filing and canonical endpoint to be eligible for distribution. If any current statement for an organization is unsuitable for the index, use the complete live result for that organization. At read time, reject stale receipts and compute documentation age from the selected comparison date and the current age policy.
 
-The synthetic overview now carries the reviewed statements when the publication covers them. The paired production reader returned 12 statements on one profile and 11 on its counterpart, with the self-reference appearing once. Both dates and the original filing anchors matched in the compiled and live readers. Withdrawal removed the statements, release restored them, and a display-only filing kept both profiles on the live path. A resource-limit test confirmed that an interrupted beneficiary scan leaves the complete live query available. The million-transfer empty-profile comparison is the remaining checkpoint. [Beneficiary verification](operations/volume-test.md#compiled-profile-beneficiary-statements).
+The synthetic overview now carries the reviewed statements when the publication covers them. The paired production reader returned 12 statements on one profile and 11 on its counterpart, with the self-reference appearing once. Both dates and the original filing anchors matched in the compiled and live readers. Withdrawal removed the statements, release restored them, and a display-only filing kept both profiles on the live path. A resource-limit test confirmed that an interrupted beneficiary scan leaves the complete live query available.
+
+The million-transfer published profiles retained the live text, citation order, and absence of beneficiary statements with the beneficiary query removed. The cold committee profile still exceeded two seconds. The same-edition comparison reproduced a miss with the prior beneficiary reader and with the compiled reader. The edition lookup and subscription eligibility accounted for most of the traced request. [Beneficiary verification](operations/volume-test.md#compiled-profile-beneficiary-statements).
+
+A current-receipt probe matched all 20,002 compiled organization IDs and names with the live subscription population. In the next checkpoint, test the compiled identity as the subscription input and retain the live lookup when a profile has no current compiled identity. Verify the subscription control, its destination, and the fallback through an export-rights change and withdrawal. Repeat the cold profile measurements before changing the timing status.
+
+#### Profile subscriptions from the compiled organization overview
+
+1. Reuse a current compiled organization's identity for its existing subscription control. Keep the existing live lookup for an unavailable overview and the filed assignments on source pages.
+2. Exercise the production profile and its feed link before and after a receipt expires, an organization is withdrawn and released, and export rights change. Keep the public reader and the original link destination covered.
+3. Compare fresh production readers at the same published edition on the million-transfer fixture. Verify the page text and citations, trace the subscription query, and record the cold profile timing before closing the checkpoint.
+
+**Raised in advance.** The overview is eligible only if the compiler admits the name, type, and attached filing sources for distribution. The reader must validate the compiled snapshot before using the name. During timing comparisons, keep the receipt and fixture fixed so a scope change or a different published edition cannot explain a faster response.
+
+The organization profile now takes its subscription identity from the current compiled overview when available. The paired production check matched the subscription destination across the compiled and live readers. A stale receipt sent the profile through the live path. When export was disabled the profile retained its locally displayable statements and dropped the subscription. Withdrawing the organization withheld the profile despite the saved overview. Release restored its subscription through the live reader. [Subscription verification](operations/volume-test.md#compiled-profile-subscription-eligibility).
 
 ### Audit of existing surfaces
 
