@@ -7,7 +7,7 @@ SELECT n,md5('volume-organization-'||n)::uuid id,md5('volume-register-'||n)::uui
     CASE WHEN n=20001 THEN '2024-08-26' END AS formation,
     CASE WHEN n=20001 THEN '2024-09-28' END AS scheduled_election
 FROM (SELECT current_setting('endsandmeans.volume_profile',true) AS profile) settings
-CROSS JOIN LATERAL generate_series(1,CASE WHEN profile='homepage-mixed' THEN 20002 ELSE 20000 END) n;
+CROSS JOIN LATERAL generate_series(1,CASE profile WHEN 'ci' THEN 100 WHEN 'homepage-mixed' THEN 20002 ELSE 20000 END) n;
 INSERT INTO core.entity(dataset,id,name,kind,publishable)
 SELECT 'synthetic',id,name,'organization',true FROM organizations;
 INSERT INTO core.source_record(dataset,id,publisher,source_key,version,original_url,retrieved_at,published_on,

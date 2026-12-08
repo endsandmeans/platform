@@ -55,6 +55,7 @@ class RepositoryArtifacts(unittest.TestCase):
             ("tests/fixtures/generated.json", b'{"fictional":true}', DATA_LIMIT + 1),
             ("docs/spec.md", b"# Specification", DATA_LIMIT + 1),
             ("governance/computation.json", b"{}", 2),
+            ("eslint-suppressions.json", b"{}", 2),
             ("migrations/001_example.sql", b"CREATE TABLE example (id int);", 30),
         ]:
             self.assertIsNone(classification(path, content, size), path)

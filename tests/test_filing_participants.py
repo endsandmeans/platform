@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from ingestion.filing_participants import grouping_code
 from scripts.db import compose, load_demo, migrate, psql, start, writer
+from tests.test_idempotency import ingestion_state
 from tests.test_data import uid
 from tests.test_suppression import decision
 
@@ -57,7 +58,9 @@ class FilingParticipants(unittest.TestCase):
                 self.assertNotIn(value, result.stdout + result.stderr)
             return result.returncode
         self.assertEqual(run(lines), 0)
+        previous = ingestion_state(self.db)
         self.assertEqual(run(lines), 0)
+        self.assertEqual(ingestion_state(self.db), previous)
         self.assertEqual(run([dict(contributor, line=1004), dict(contributor, plaintext_extra=name)]), 1)
         self.assertEqual(run([dict(lines[2], line=1005, namespace="IRS EIN")]), 1)
         self.assertEqual(run([dict(contributor, amount="11.00")]), 1)

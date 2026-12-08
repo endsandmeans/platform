@@ -1,5 +1,17 @@
 # Working application plan
 
+## Performance and integrity checkpoints
+
+1. Audit the merged production reader and synthetic ingestion paths. Record query counts, PostgreSQL plans, reviewed exceptions, natural keys and amendment behavior in the [audit](operations/perf-integrity-audit.md).
+2. Enforce the measured route statement budgets, ingestion replay invariants, loop checks and route timing on a smaller profile of the existing volume fixture. Keep the million-transfer invocation and the governed ESLint boundaries.
+3. Apply schema changes only for confirmed gaps. Report existing duplicates before adding any uniqueness constraint. Verify the source-first plan on synthetic data and run the full suite and staged artifact check before pushing.
+
+**Raised in advance.** The migration runner applies its batch in one transaction. Keep index creation under the existing runner and avoid rewrites. Measure the added CI time before choosing its gate. Existing serial reads that depend on prior rows or on a shared snapshot keep documented exceptions.
+
+The audit, replay, route timing and index checkpoints passed the complete native suite. The default test target now includes the smaller volume profile, production statement budgets and loop checks. [Verification results](operations/perf-integrity-audit.md#verified-changes).
+
+The next live-reader checkpoint compares documentation for a single admitted claim before aggregating its citation dates. The [first probe](operations/perf-integrity-audit.md#next-live-reader-probe) matched the demo through challenges and withdrawals and reconciled the result to the million-transfer authored filing. Verify the production evidence and filing URLs before applying the same approach to a bounded page of claims.
+
 ## Repository disclosure guards
 
 1. Verify effective branch rules and hosted push protection. Record the verified controls in the continuity procedure.

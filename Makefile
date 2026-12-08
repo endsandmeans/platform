@@ -25,7 +25,7 @@ dev:
 demo:
 	$(PROJECT_PYTHON) scripts/db.py demo
 
-test: test-repository-artifacts test-spec test-licenses test-computation test-ui test-data test-http
+test: test-repository-artifacts test-spec test-licenses test-computation test-ui test-data test-http test-perf
 
 .PHONY: test-repository-artifacts
 test-repository-artifacts:
@@ -55,9 +55,16 @@ test-ui:
 test-data:
 	$(PROJECT_PYTHON) -m unittest discover -s tests -v
 
-test-http:
+.PHONY: build-web test-perf
+build-web:
 	npm run build
+
+test-http: build-web
 	$(PROJECT_PYTHON) -m scripts.check_http
+
+test-perf: build-web
+	$(PROJECT_PYTHON) -m tests.query_budget
+	$(PROJECT_PYTHON) -m scripts.volume ci
 
 import-fec:
 	$(PROJECT_PYTHON) -m ingestion.import_records fec

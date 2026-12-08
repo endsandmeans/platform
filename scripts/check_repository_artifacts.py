@@ -22,7 +22,7 @@ SOURCE_MANIFESTS = {"ingestion/manifests.json", "ingestion/fec_transfers_manifes
 # Files with structured data outside the fictional fixtures must have a known
 # project purpose. The dependency lock is generated metadata with its own shape.
 CONFIG = {
-    "package.json", "apps/web/tsconfig.json", "compose.yaml", ".github/dependabot.yml",
+    "package.json", "apps/web/tsconfig.json", "compose.yaml", ".github/dependabot.yml", "eslint-suppressions.json",
     "requirements.txt", "requirements-checks.txt",
     "governance/watch-index-v1.json", "governance/ntee-focus-v1.json",
     "governance/explorer-wording.json", "governance/api-v1.json", "governance/computation.json", "governance/public-wording.json", "governance/dependency-licenses.json",

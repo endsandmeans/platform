@@ -1,0 +1,17 @@
+{
+  "apps/web/lib/networkBranches.ts": {
+    "no-await-in-loop": {
+      "count": 1
+    }
+  },
+  "apps/web/lib/queries/getFundingTree.ts": {
+    "no-await-in-loop": {
+      "count": 3
+    }
+  },
+  "apps/web/lib/queries/getMechanismLabels.ts": {
+    "no-await-in-loop": {
+      "count": 1
+    }
+  }
+}

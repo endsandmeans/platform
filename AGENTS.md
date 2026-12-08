@@ -22,6 +22,15 @@ Register each deterministic product method, version and owner in `governance/com
 
 Before committing changes, run `make test-repository-artifacts` on the staged index. Keep original downloads and database dumps in private local storage. Only authored synthetic examples belong in `tests/fixtures/`. CI checks all commits reachable from the checkout, including files removed in a later commit.
 
+## Performance and data integrity
+
+* Audit existing behavior first. Record the file, line, severity, evidence and proposed action in the [performance and integrity audit](docs/operations/perf-integrity-audit.md). Report the audit before changing behavior.
+* Batch database calls with set-based reads or writes and cap inputs. Give list queries a limit or cursor, set a statement deadline, and bound traversal depth and fanout. Fetch repeated page inputs once within the reader snapshot. Invalidate caches based on the changed data and its publication dependencies.
+* Measure queries and changes to filters, joins and ordering on large tables with `EXPLAIN`. Add an index in the same migration when a demonstrated path needs one. Reuse `scripts/volume.py` for CI route timings and the million-transfer benchmark. Enforce query-count budgets on production HTTP routes.
+* Verify ingestion replays against all affected tables and exact totals. Enforce natural keys in PostgreSQL and use explicit conflict handling. Preserve amendment history and compute totals from the current eligible version. Keep original currencies and decimal amounts. Resolve identities from documented deterministic identifiers and retain unresolved cases separately.
+* Check existing rows for violations before adding a constraint. Report duplicates and stop before applying the constraint if they exist. Keep schema changes versioned and preserve data. Explain any necessary query loop, table without a natural key or broad cache invalidation in the pull request and link its audit entry.
+* Run the affected checks while iterating and the full `make test` suite at the end. Run the staged artifact gate before committing. Keep the audit, spec revisions and checkpoint documentation current.
+
 Keep code, synthetic tests, and public rules here. Keep real-data run records and decisions, internal reviews, and strategy in the private companion. Public files may name private material. Follow the [repository split runbook](docs/operations/repository-split.md) before creating or moving material or accepting outside contributions.
 
 Apply the [public disclosure rules](docs/operations/repository-split.md#what-public-documents-may-contain) to files, Git metadata, pull requests, issues and CI output.

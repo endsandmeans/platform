@@ -1,17 +1,19 @@
 CREATE TEMP TABLE volume_lines ON COMMIT DROP AS
 SELECT n,md5('volume-claim-'||n)::uuid AS id,(n-1)/10+1 AS filing,(n-1)%10 AS line,
     md5('volume-filing-'||((n-1)/10+1))::uuid AS source_id,
-    md5('volume-organization-'||coalesce(example.payer,CASE WHEN stress AND n IN (500000,1000000) THEN 10001
-        WHEN stress THEN 1+(n-1)%9999 ELSE 1+(n-1)%20000 END))::uuid AS payer,
+    md5('volume-organization-'||coalesce(example.payer,CASE WHEN profile='ci' AND n BETWEEN 801 AND 840 THEN 42
+        WHEN stress AND n IN (500000,1000000) THEN 10001
+        WHEN stress THEN 1+(n-1)%9999 ELSE 1+(n-1)%organization_count END))::uuid AS payer,
     md5('volume-organization-'||coalesce(example.payee,CASE WHEN stress AND n IN (500000,1000000) THEN 20000
-        WHEN stress THEN 10001+(n-1)%9999 ELSE 1+(n+(n-1)/20000)%20000 END))::uuid AS payee,
+        WHEN stress THEN 10001+(n-1)%9999 ELSE 1+(n+(n-1)/organization_count)%organization_count END))::uuid AS payee,
     coalesce(example.amount,(1+(n%81919))/100.0) AS amount,
     coalesce(example.booked_on,'2024-01-01'::date+(n%366)) AS booking,
     example.field IS NOT NULL AS filed_example,
     n=999999 AND example.field IS NOT NULL AS coded
 FROM import_stage s CROSS JOIN LATERAL generate_series((s.data->>'first')::int,(s.data->>'last')::int) n
 CROSS JOIN (SELECT current_setting('endsandmeans.volume_profile',true) AS profile) settings
-CROSS JOIN LATERAL (SELECT profile IN ('homepage-stress','homepage-mixed') AS stress) topology
+CROSS JOIN LATERAL (SELECT profile IN ('homepage-stress','homepage-mixed') AS stress,
+    CASE WHEN profile='ci' THEN 100 ELSE 20000 END AS organization_count) topology
 LEFT JOIN (VALUES (999996,9999,20002,20.00,'2024-09-10'::date),
                   (999997,10000,20001,100.00,'2024-09-01'::date),
                   (999998,20001,20002,100.00,'2024-09-09'::date),

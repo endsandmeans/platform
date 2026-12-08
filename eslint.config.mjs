@@ -89,6 +89,10 @@ const configs = [
   { linterOptions: { noInlineConfig: true } },
   { ignores: ["**/.next/**", "**/node_modules/**", "**/.scratch/**"] },
   {
+    files: [web("app/**/*.{ts,tsx}"), web("lib/**/*.{ts,tsx}")],
+    rules: { "no-await-in-loop": "error" },
+  },
+  {
     files: [web("**/*.{ts,tsx,js,jsx,mjs,cjs}")],
     languageOptions: {
       parser: tsParser,

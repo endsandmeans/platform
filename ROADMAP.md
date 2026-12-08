@@ -34,6 +34,8 @@ The [compiled subscription check](docs/operations/volume-test.md#compiled-profil
 
 The [cold edition checkpoint](docs/operations/volume-test.md#cold-synthetic-edition-from-the-publication-receipt) served all four cold candidate profiles in 0.534–0.765 seconds on the published million-transfer fixture. The canonical path remains available when a receipt is unavailable or stale, and for public reads.
 
+The [performance and integrity audit](docs/operations/perf-integrity-audit.md) adds standing route and ingestion checks. The smaller profile exercises per-route budgets between full million-transfer benchmarks. Filing-to-organization lookups now have a source-first index.
+
 ## Deferred items and triggers
 
 These gates govern new work. Prepared government terms permit bounded samples on the local reader. The network export is a local demonstration path. Real-data distribution needs legal review and the launch gate. No deferred implementation is authorized by this table alone.

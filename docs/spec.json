@@ -5,6 +5,11 @@
   "revisions": [
     {
       "date": "2026-12-07",
+      "summary": "Enforce production-route query budgets, smaller synthetic volume timings and exact ingestion replay checks. Preserve filed amendments and index organization associations by filing.",
+      "nodes": ["s6", "s16", "s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Reuse the current compiled organization identity for its synthetic filing subscription. Retain live eligibility checks when the organization overview is unavailable and keep source filing assignments unchanged.",
       "nodes": ["s29", "s31", "s32", "s33"]
     },

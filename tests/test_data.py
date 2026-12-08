@@ -10,6 +10,7 @@ import zipfile
 
 from ingestion.import_records import MANIFEST, ingest
 from ingestion import source_terms
+from tests.test_idempotency import ingestion_state
 from tests.terms_fixture import install
 from scripts.db import ROOT, compose_connection, load_demo, migrate, psql, start
 
@@ -403,7 +404,9 @@ class DataLayer(unittest.TestCase):
                             writer.writerow(["1","000000001",name,"990","202312","2024"])
                     with patch.dict(MANIFEST[source],terms_key=install(self.db,source),sha256=hashlib.sha256(path.read_bytes()).hexdigest()):
                         self.assertEqual(ingest(source,path,self.db),(1,1))
+                        previous = ingestion_state(self.db)
                         self.assertEqual(ingest(source,path,self.db),(1,1))
+                        self.assertEqual(ingestion_state(self.db), previous)
                 with patch.dict(MANIFEST[source],terms_key=install(self.db,source)), self.assertRaisesRegex(ValueError,"checksum"):
                     ingest(source,path,self.db)
                 publisher=MANIFEST[source]["publisher"]
