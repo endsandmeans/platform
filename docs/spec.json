@@ -85,6 +85,11 @@
     },
     {
       "date": "2026-12-07",
+      "summary": "Read a synthetic publication edition from the current compiler receipt only when it matches the reader snapshot and database time zone. Keep the canonical database calculation available and use it for every public edition.",
+      "nodes": ["s20", "s31"]
+    },
+    {
+      "date": "2026-12-07",
       "summary": "Use admitted profile filing IDs, filing coverage and attribution pointers from the current eligible synthetic edition. Preserve typed source links, display order and the live reader.",
       "nodes": ["s20", "s31"]
     },

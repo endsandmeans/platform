@@ -716,6 +716,22 @@ A current-receipt probe matched all 20,002 compiled organization IDs and names w
 
 The organization profile now takes its subscription identity from the current compiled overview when available. The paired production check matched the subscription destination across the compiled and live readers. A stale receipt sent the profile through the live path. When export was disabled the profile retained its locally displayable statements and dropped the subscription. Withdrawing the organization withheld the profile despite the saved overview. Release restored its subscription through the live reader. [Subscription verification](operations/volume-test.md#compiled-profile-subscription-eligibility).
 
+All eight cold production requests matched on the same million-transfer edition. The compiled reader skipped the subscription statement and reduced the committee's two cold responses from 4.453–4.550 seconds to 3.362–3.372 seconds. The formation profile improved from 4.426 to 2.690 seconds and the chain profile from 2.106 to 1.500 seconds. The cold committee and formation targets remain open. [Subscription timings](operations/volume-test.md#compiled-profile-subscription-eligibility).
+
+#### Cold synthetic edition from the publication receipt
+
+1. Trace the canonical edition through its views and the redirect reader function. Check the inputs that can change without a data write, including the reading day and database time zone.
+2. Accept the receipt edition only in a synthetic reader snapshot that admits the current compiler output. Test the canonical path with a missing, damaged or stale receipt, a different database time zone, a changed policy and a write that commits out of order. Keep the separate public reader and an older pinned snapshot covered.
+3. Repeat the controlled cold profile comparison on one million-transfer edition. Match the page text, citations and links. Check that the canonical edition statement is absent when the receipt is accepted and record the timings and any remaining budget misses.
+
+**Raised in advance.** A receipt can be newer than a reader that is already serving a request. The existing snapshot guard must reject that receipt even when the database has accepted the publication. The reading day remains an independent input to age and disclosure calculations. The receipt must also match the database time zone used when the compiler computed the edition.
+
+The initial direct probe rejected the old receipt after withdrawal and release while the previously pinned reader retained its original edition. The receipt guard returned in 0.0003–0.0011 seconds. [Edition guard probe](operations/volume-test.md#published-edition-guard-probe).
+
+The dependency audit covered the redirect function and all 31 tables that can change the digest. The synthetic reader now verifies the compiler receipt in the same transaction and requires its database time zone to match. A pinned production reader rejected a receipt built from a future snapshot and retained its old citations. A fresh reader saw the withdrawal. Missing and damaged receipts, a late commit, an age policy change and a registry change exercised the canonical fallback. The separate public reader returned its canonical edition. [Edition verification](operations/volume-test.md#cold-synthetic-edition-from-the-publication-receipt).
+
+The four cold candidate requests on the published million-transfer fixture took 0.534–0.765 seconds. The four merged #66 controls took 1.786–2.293 seconds on the same edition. Every response matched the edition, page text, ordered filing citations and feed link. All candidate profiles met the two-second budget and skipped the canonical edition query. The live path keeps its separate 15-second budget. [Cold profile timings](operations/volume-test.md#cold-synthetic-edition-from-the-publication-receipt).
+
 ### Audit of existing surfaces
 
 The documentation checkpoint passed `source .local/native-review/environment.sh && make DB=native test` with the existing application: 19 UI tests, 56 Python/database tests, 76 headless cases and six HTTP workflows. The production build passed. Node reported a console-color environment warning in the test workers. The supplied Addendum 3 matched the repository copy under `cmp`. These checks cover the existing reader. The public-layer acceptance checks and the incremental million-transfer measurements are pending.

@@ -11,10 +11,24 @@ from xml.etree import ElementTree as ET
 
 from scripts.build_watch import build, directory
 from scripts.db import ROOT, psql, reader_environment, writer
+from tests.http_flow import Page
 from tests.test_data import uid
 from tests.test_suppression import decision
 
 ATOM = {"a": "http://www.w3.org/2005/Atom", "em": "urn:endsandmeans:watch:v1"}
+
+
+def check_version_reader(db, calculations, *, time_zone=None, publication=None):
+    with writer(db) as connection:
+        connection.execute("SET LOCAL ROLE em_demo_reader")
+        if time_zone:
+            connection.execute("SELECT set_config('TimeZone',%s,true)", (time_zone,))
+        version, = connection.execute("SELECT data_version FROM api.data_version").fetchone()
+    command = ["node", "--import", "tsx", "tests/publication-snapshot.mjs", "--version", version, str(calculations)]
+    if time_zone:
+        command.append(time_zone)
+    subprocess.run(command, cwd=ROOT, check=True, env={**reader_environment("demo"),
+        "PGDATABASE": db, "EM_WATCH_DIRECTORY": str(publication if publication is not None else directory(db))})
 
 
 def request(base, query, tag=None):
@@ -68,6 +82,34 @@ def check_watch(base, db, server_log):
     receipt = json.loads((root / "current.json").read_text())
     static = root / (receipt["instance"] + "-" + edition + "-" + receipt["revision"]) / "organization" / (uid(18001) + ".atom.gz")
     stamp = static.stat().st_mtime_ns
+    check_version_reader(db, 0)
+    other_time_zone = "Asia/Tokyo" if receipt["time_zone"] != "Asia/Tokyo" else "UTC"
+    check_version_reader(db, 1, time_zone=other_time_zone)
+    pointer = root / "current.json"
+    try:
+        pointer.write_text("{")
+        assert Page(base + "/methodology", True).data_versions == {edition}
+        assert request(base, "?organization=" + uid(18001))[0] == 503
+    finally:
+        pointer.write_text(json.dumps(receipt))
+    damaged = root / "damaged-receipt"
+    damaged.mkdir()
+    edition_path = static.parent.parent
+    mirror = damaged / edition_path.name
+    mirror.symlink_to(edition_path, target_is_directory=True)
+    try:
+        check_version_reader(db, 1, publication=damaged)
+        (damaged / "current.json").write_text("{")
+        check_version_reader(db, 1, publication=damaged)
+        for snapshot in ("invalid", "100:102:101,100", "100:102:102", "100:102:101\n"):
+            (damaged / "current.json").write_text(json.dumps({**receipt, "snapshot": snapshot}))
+            check_version_reader(db, 1, publication=damaged)
+        (damaged / "current.json").write_text(json.dumps({**receipt, "compiler": "other"}))
+        check_version_reader(db, 1, publication=damaged)
+    finally:
+        (damaged / "current.json").unlink(missing_ok=True)
+        mirror.unlink()
+        damaged.rmdir()
     def verify_catalog():
         receipt = json.loads((root / "current.json").read_text())
         path = root / "-".join(receipt[key] for key in ("instance", "edition", "revision"))
@@ -122,6 +164,7 @@ def check_watch(base, db, server_log):
         build(db)
         older.execute(decision("source",uid(18202)))
     assert request(base,race)[0] == 503
+    check_version_reader(db, 1)
     psql(decision("source",uid(18202),"release"),db)
     build(db)
     # A filing that is visible but excluded from export can be associated with

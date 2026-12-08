@@ -5,6 +5,7 @@ import subprocess
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
+from scripts.build_watch import build, directory
 from scripts.db import ROOT, psql, reader_environment
 from tests.http_flow import Page
 from tests.test_data import uid
@@ -28,13 +29,15 @@ def check_suppression(base, db):
     original = page(graph).controls["share-research-view"][0]
     original_download = export()["view"]["href"]
     baseline=export()["data_version"]
+    assert build(db)[0] == baseline
     with subprocess.Popen(["node","--import","tsx","tests/publication-snapshot.mjs",claim],
-            cwd=ROOT, env={**reader_environment("demo"),"PGDATABASE":db},
+            cwd=ROOT, env={**reader_environment("demo"),"PGDATABASE":db,"EM_WATCH_DIRECTORY":str(directory(db))},
             stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as snapshot:
         try:
             if not select.select([snapshot.stdout],[],[],15)[0] or snapshot.stdout.readline().strip()!="snapshot open":
                 raise RuntimeError("Reader snapshot did not open")
             psql(decision("assertion",uid(201),notice=True),db)
+            assert build(db)[0] != baseline
             snapshot.communicate(input="continue\n",timeout=15)
             if snapshot.returncode:
                 raise RuntimeError("The citation snapshot changed during a withdrawal")

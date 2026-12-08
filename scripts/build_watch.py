@@ -564,11 +564,13 @@ def build(db=None):
             c.execute("SET LOCAL from_collapse_limit=1")
             c.execute('SET LOCAL ROLE em_demo_reader')
             c.execute("SET LOCAL statement_timeout='0'")
-            instance,snapshot=c.execute("SELECT id::text,pg_current_snapshot()::text FROM api.watch_instance").fetchone()
+            instance,snapshot,time_zone=c.execute("""
+                SELECT id::text,pg_current_snapshot()::text,current_setting('TimeZone') FROM api.watch_instance
+            """).fetchone()
             pointer=base/'current.json'
             prior=json.loads(pointer.read_text()) if pointer.exists() else None
             compiler = compiler_revision()
-            if prior and prior.get('compiler') == compiler and prior.get('revision'):
+            if prior and prior.get('compiler') == compiler and prior.get('time_zone') == time_zone and prior.get('revision'):
                 prior_directory = base / (prior['instance'] + '-' + prior['edition'] + '-' + prior['revision'])
                 if (prior_directory/'edition.json').is_file() and c.execute(
                     'SELECT api.watch_snapshot_current(%s,%s)', (prior['instance'],prior['snapshot'])
@@ -595,7 +597,8 @@ def build(db=None):
             finally:
                 if staging.exists():
                     shutil.rmtree(staging)
-            receipt = dict(instance=instance,snapshot=snapshot,edition=edition,revision=revision,compiler=compiler)
+            receipt = dict(instance=instance,snapshot=snapshot,edition=edition,revision=revision,
+                           compiler=compiler,time_zone=time_zone)
         temp=base/'current.tmp';temp.write_text(json.dumps(receipt));temp.replace(pointer)
         # An open old reader may finish on its prior snapshot. Keep the latest
         # and immediately preceding directory until the next successful build.
