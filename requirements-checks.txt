@@ -1,5 +1,5 @@
 boolean.py==5.0
-hypothesis==6.170.27
+hypothesis==6.170.35
 license-expression==30.4.4
 packaging==26.4
 sortedcontainers==2.4.0
