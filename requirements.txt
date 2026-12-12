@@ -1,2 +1,2 @@
-psycopg==3.3.9
+psycopg==3.3.10
 psycopg-binary==3.3.9
